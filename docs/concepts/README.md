@@ -1,6 +1,6 @@
 # What FLUID Is (and Is Not)
 
-FLUID — **Federated Layered Unified Interchange Definition** — is a **declarative specification** (YAML/JSON, version-controlled) that defines a data product's complete lifecycle. It is not an execution engine. It is a universal contract language for the data ecosystem.
+FLUID — **Federated Layered Universal Build Interchange Definition** — is a **declarative specification** (YAML/JSON, version-controlled) that defines a data product's complete lifecycle. It is not an execution engine. It is a universal contract language for the data ecosystem.
 
 One `.fluid.yml` separates **interface** (what you get) from **implementation** (how it's built) — making reliable data ecosystems possible for both humans and AI agents.
 
@@ -16,7 +16,7 @@ A FLUID contract describes a data product end to end: its schema, build logic, d
 |---|---|---|
 | **F** | **Federated** | Distributed ownership and governance. Domain teams own their data products while participating in a unified ecosystem. No central bottlenecks — each team controls its own data destiny. |
 | **L** | **Labeled** | Rich metadata and semantic tagging throughout the spec, making data products discoverable, categorizable, and governable at scale. Every asset carries its context. |
-| **U** | **Unifying** | A single declarative contract consolidates interface definitions, dependencies, build logic, quality rules, and access policies. One source of truth eliminates scattered configuration. |
+| **U** | **Universal Build** | One contract builds the same data product on any platform; only where it lives changes. A single declarative contract consolidates interface definitions, dependencies, build logic, quality rules, and access policies. One source of truth eliminates scattered configuration. |
 | **I** | **Instructional** | Clear, executable specifications tell tools exactly how to build, deploy, and manage data products. The contract is the implementation blueprint. |
 | **D** | **Declaration** | Declarative-first: you specify *what* you want, not *how* to achieve it. Tools interpret the spec to determine the optimal execution strategy. |
 

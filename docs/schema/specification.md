@@ -4,7 +4,7 @@
 **Latest stable: 0.7.6. Preview: 0.7.7.** This page specifies the structure of a FLUID document as defined by the **0.7.5** JSON Schema; the tables in section 1 have not been rewritten for 0.7.6, which is additive over 0.7.5 and adds the members listed in its [release notes](/fluid/releases/0.7.6). For every version's schema and generated field-by-field reference, see [**Versions**](/fluid/schema/versions); for the preview, see [0.7.7](/fluid/releases/0.7.7).
 :::
 
-FLUID (Federated Layered Unified Interchange Definition) is an open, declarative specification for **data products**, written in YAML or JSON and kept in version control. It is not a platform or a single tool: it is a shared language that tools read to build, deploy, govern and serve a data product.
+FLUID (Federated Layered Universal Build Interchange Definition) is an open, declarative specification for **data products**, written in YAML or JSON and kept in version control. It is not a platform or a single tool: it is a shared language that tools read to build, deploy, govern and serve a data product.
 
 A FLUID document describes one data product: what it **consumes** (its inputs), what it **exposes** (its output ports, each with a contract and a binding to where the data lives), how it is **built**, and the policies around it — access, sovereignty, AI-agent use, retention. This page is for anyone implementing a FLUID-aware tool or checking that one conforms.
 

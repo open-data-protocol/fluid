@@ -4,7 +4,7 @@
 
 <h1 align="center">FLUID</h1>
 
-<p align="center"><strong>Federated Layered Unified Interchange Definition</strong></p>
+<p align="center"><strong>Federated Layered Universal Build Interchange Definition</strong></p>
 <p align="center">The open, declarative standard for Data Products — built for the agentic era.</p>
 
 <p align="center">
