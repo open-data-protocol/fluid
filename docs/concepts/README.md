@@ -17,8 +17,8 @@ A FLUID contract describes a data product end to end: its schema, build logic, d
 | **F** | **Federated** | Distributed ownership and governance. Domain teams own their data products while participating in a unified ecosystem. No central bottlenecks — each team controls its own data destiny. |
 | **L** | **Labeled** | Rich metadata and semantic tagging throughout the spec, making data products discoverable, categorizable, and governable at scale. Every asset carries its context. |
 | **U** | **Universal Build** | One contract builds the same data product on any platform; only where it lives changes. A single declarative contract consolidates interface definitions, dependencies, build logic, quality rules, and access policies. One source of truth eliminates scattered configuration. |
-| **I** | **Instructional** | Clear, executable specifications tell tools exactly how to build, deploy, and manage data products. The contract is the implementation blueprint. |
-| **D** | **Declaration** | Declarative-first: you specify *what* you want, not *how* to achieve it. Tools interpret the spec to determine the optimal execution strategy. |
+| **I** | **Interoperable** | Data products follow common standards for contracts, quality, and access, so systems fit together without custom integration. The contract is the implementation blueprint every tool reads the same way. |
+| **D** | **Declarative** | You specify *what* you want, not *how* to achieve it. Tools interpret the spec to determine the optimal execution strategy, so the implementation can improve without breaking consumers. |
 
 ### Key components
 
