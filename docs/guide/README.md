@@ -1,6 +1,6 @@
 # Introduction
 
-**FLUID** — the **Federated Layered Unified Interchange Definition** — is the open, declarative standard for **Data Products**. It is one version-controlled YAML file that describes a data product end to end: schema, build, orchestration, agentic governance, sovereignty, and semantics.
+**FLUID** — the **Federated Layered Universal Build Interchange Definition** — is the open, declarative standard for **Data Products**. It is one version-controlled YAML file that describes a data product end to end: schema, build, orchestration, agentic governance, sovereignty, and semantics.
 
 FLUID provides the foundational protocol for building trustworthy, governable, and scalable data ecosystems — ready for the agentic era.
 

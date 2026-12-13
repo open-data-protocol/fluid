@@ -1,12 +1,12 @@
 # The FLUID Protocol: A Multi-Stakeholder Perspective on the Agentic Data Fabric
 
-> **A perspective on the Federated Layered Unified Interchange Definition (FLUID).**
+> **A perspective on the Federated Layered Universal Build Interchange Definition (FLUID).**
 
 ---
 
 ## Abstract
 
-The rise of the Agentic Ecosystem, powered by standards like the Model Context Protocol (MCP), offers enterprises a transformative leap forward. Yet this promise is stifled by today's fragmented, brittle, and siloed data infrastructure. **FLUID** (Federated Layered Unified Interchange Definition) emerges as the essential protocol to bridge this gap.
+The rise of the Agentic Ecosystem, powered by standards like the Model Context Protocol (MCP), offers enterprises a transformative leap forward. Yet this promise is stifled by today's fragmented, brittle, and siloed data infrastructure. **FLUID** (Federated Layered Universal Build Interchange Definition) emerges as the essential protocol to bridge this gap.
 
 This page examines FLUID from four critical perspectives:
 
