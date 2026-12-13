@@ -45,7 +45,7 @@
                     "strategy": "mask",
                     "params": {
                       "saltEnv": "FLUID_PII_HASH_SECRET",
-                      "keyEnv": "PII_KEY",
+                      "keyEnv": "FLUID_PII_KEY",
                       "keepFirst": 0,
                       "keepLast": 64
                     }
