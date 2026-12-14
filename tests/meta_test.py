@@ -571,7 +571,117 @@ def unaccounted_files_gate_is_load_bearing() -> None:
         )
         stray.unlink()
 
-        # 6. the hash-locked requirements and the pins people edit must agree
+        # 6. a support file of an older page edited, and a support file missing from a synced page
+        support = root / "specs" / "0.7.1" / "js" / "jquery-3.4.1.min.js"
+        original = support.read_bytes()
+        support.write_bytes(original + b" ")
+        r = gate()
+        check(
+            "rejects a one-byte change to a support file of an older page",
+            r.returncode == 1 and "specs/0.7.1/js/jquery-3.4.1.min.js" in r.stderr,
+            f"exit={r.returncode}",
+        )
+        support.write_bytes(original)
+
+        lost = root / "specs" / "0.7.6" / "font" / "qFdH35WCmI96Ajtm81GlU9s.woff2"
+        saved = lost.read_bytes()
+        lost.unlink()
+        r = gate()
+        check(
+            "rejects a synced page directory that lacks a support file",
+            r.returncode == 1 and "qFdH35WCmI96Ajtm81GlU9s.woff2" in r.stderr,
+            f"exit={r.returncode}",
+        )
+        lost.write_bytes(saved)
+
+        # 7. a page or a stylesheet that loads something from another host
+        page = root / "specs" / "0.7.6" / "fluid-spec.html"
+        original = page.read_bytes()
+        page.write_bytes(original.replace(b"<head>", b'<head><script src="https://cdn.example.org/lib.js"></script>', 1))
+        r = gate()
+        check(
+            "rejects a page that loads a script from another host",
+            r.returncode == 1 and "cdn.example.org" in r.stderr,
+            f"exit={r.returncode}",
+        )
+        page.write_bytes(original)
+
+        page.write_bytes(original.replace(b"<head>", b'<head><base href="https://cdn.example.org/">', 1))
+        r = gate()
+        check(
+            "rejects a page that points its base at another host",
+            r.returncode == 1 and "cdn.example.org" in r.stderr,
+            f"exit={r.returncode}",
+        )
+        page.write_bytes(original)
+
+        page.write_bytes(original.replace(b"<head>", b'<head><script src=' + b" " * 40 + b'"https://cdn.example.org/lib.js"></script>', 1))
+        r = gate()
+        check(
+            "rejects a load that hides behind a long run of white space",
+            r.returncode == 1 and "cdn.example.org" in r.stderr,
+            f"exit={r.returncode}",
+        )
+        page.write_bytes(original)
+
+        sheet = root / "specs" / "0.7.6" / "css" / "schema_doc.css"
+        original = sheet.read_bytes()
+        sheet.write_bytes(b"@import'//fonts.example.org/a.css';\nbody{background:url( https://img.example.org/a.png )}\n" + original)
+        r = gate()
+        check(
+            "rejects a stylesheet that imports from, or points a url() at, another host",
+            r.returncode == 1 and "fonts.example.org" in r.stderr and "img.example.org" in r.stderr,
+            f"exit={r.returncode}",
+        )
+        sheet.write_bytes(original)
+
+        # 8. a lock entry that gives no reason
+        versions_file = root / "scripts" / "schema-versions.json"
+        saved = versions_file.read_text()
+
+        def drop_reason(doc):
+            doc["frozen"]["specs/0.7.1/fluid-spec.html"].pop("reason")
+            return doc
+
+        edit_json(versions_file, drop_reason)
+        r = gate()
+        check(
+            "rejects a lock entry that gives no reason",
+            r.returncode == 1 and "specs/0.7.1/fluid-spec.html" in r.stderr and "reason" in r.stderr,
+            f"exit={r.returncode}",
+        )
+        versions_file.write_text(saved)
+
+        edit_json(versions_file, lambda doc: doc["frozen"]["specs/0.7.1/fluid-spec.html"].update({"reason": None}) or doc)
+        r = gate()
+        check(
+            "rejects a lock reason that is not text",
+            r.returncode == 1 and "specs/0.7.1/fluid-spec.html" in r.stderr,
+            f"exit={r.returncode}",
+        )
+        versions_file.write_text(saved)
+
+        edit_json(versions_file, lambda doc: doc["frozen"].update({"specs/../fluid-spec.html": "0" * 64}) or doc)
+        r = gate()
+        check(
+            "rejects a lock path that leaves specs/, with a message and no traceback",
+            r.returncode == 1 and "Traceback" not in r.stderr and "specs/../fluid-spec.html" in r.stderr,
+            f"exit={r.returncode}",
+        )
+        versions_file.write_text(saved)
+
+        # 9. a support file path that leaves its page directory
+        saved = versions_file.read_text()
+        edit_json(versions_file, lambda doc: doc["offlineAssets"].update({"../../escape.txt": "0" * 64}) or doc)
+        r = gate()
+        check(
+            "rejects a support file path that leaves its page directory",
+            r.returncode == 1 and "relative paths inside a page directory" in r.stderr and "escape.txt" in r.stderr,
+            f"exit={r.returncode}",
+        )
+        versions_file.write_text(saved)
+
+        # 10. the hash-locked requirements and the pins people edit must agree
         pins = root / "scripts" / "requirements-docs.txt"
         saved = pins.read_text()
         pins.write_text(saved.replace("Jinja2==3.1.6", "Jinja2==3.1.5"))

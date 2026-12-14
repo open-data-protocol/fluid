@@ -3,13 +3,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Overpass:300,400,600,800">
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-	<link rel="stylesheet" type="text/css" href="schema_doc.css">
-    <script src="https://use.fontawesome.com/facf9fa52c.js"></script>
-    <script src="schema_doc.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="css/overpass300,400,600,800.css">
+    <script src="js/jquery-3.4.1.min.js"></script>
+    <link href="css/bootstrap-4.3.1.min.css" rel="stylesheet">
+    <script src="js/bootstrap-4.3.1.min.js"></script>
+	<link rel="stylesheet" type="text/css" href="css/schema_doc.css">
+    <!-- <script src="js/facf9fa52c.js"></script> -->
+    <script src="js/schema_doc.min.js"></script>
     <meta charset="utf-8"/>
         
     
@@ -57,7 +57,7 @@
 
         <br/>
 <div class="badge badge-secondary">Example:</div>
-<br/><div id="fluidVersion_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;2.3.0&quot;</span>
+<br/><div id="fluidVersion_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"2.3.0"</span>
 </pre></div>
 </div>
             </div>
@@ -95,17 +95,17 @@
 
         <br/>
 <div class="badge badge-secondary">Examples:</div>
-<br/><div id="kind_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;DataProduct&quot;</span>
+<br/><div id="kind_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"DataProduct"</span>
 </pre></div>
-</div><div id="kind_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;VirtualDataProduct&quot;</span>
+</div><div id="kind_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"VirtualDataProduct"</span>
 </pre></div>
-</div><div id="kind_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;EgressFlow&quot;</span>
+</div><div id="kind_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"EgressFlow"</span>
 </pre></div>
-</div><div id="kind_ex4" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;IngestFlow&quot;</span>
+</div><div id="kind_ex4" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"IngestFlow"</span>
 </pre></div>
-</div><div id="kind_ex5" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;MLModelProduct&quot;</span>
+</div><div id="kind_ex5" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"MLModelProduct"</span>
 </pre></div>
-</div><div id="kind_ex6" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;FeatureStoreProduct&quot;</span>
+</div><div id="kind_ex6" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"FeatureStoreProduct"</span>
 </pre></div>
 </div>
             </div>
@@ -310,8 +310,8 @@
     <a href="#metadata_layer" onclick="anchorLink('metadata_layer')">layer</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>The architectural layer of the data product.</p>
 </span><div class="enum-value" id="metadata_layer_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"Bronze"</li><li class="list-group-item enum-item">"Silver"</li><li class="list-group-item enum-item">"Gold"</li><li class="list-group-item enum-item">"Platinum"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"Bronze"</li><li class="list-group-item enum-item">"Silver"</li><li class="list-group-item enum-item">"Gold"</li><li class="list-group-item enum-item">"Platinum"</li></ul>
             </div>
         
 
@@ -671,8 +671,8 @@
         </svg>
     <a href="#metadata_status" onclick="anchorLink('metadata_status')">status</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "Development"</span><br/>
 <div class="enum-value" id="metadata_status_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"Development"</li><li class="list-group-item enum-item">"Published"</li><li class="list-group-item enum-item">"Deprecated"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"Development"</li><li class="list-group-item enum-item">"Published"</li><li class="list-group-item enum-item">"Deprecated"</li></ul>
             </div>
         
 
@@ -1041,31 +1041,31 @@
 
         <br/>
 <div class="badge badge-secondary">Examples:</div>
-<br/><div id="build_engine_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;bigquery&quot;</span>
+<br/><div id="build_engine_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"bigquery"</span>
 </pre></div>
-</div><div id="build_engine_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;redshift-sql&quot;</span>
+</div><div id="build_engine_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"redshift-sql"</span>
 </pre></div>
-</div><div id="build_engine_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;athena-sql&quot;</span>
+</div><div id="build_engine_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"athena-sql"</span>
 </pre></div>
-</div><div id="build_engine_ex4" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;snowflake-sql&quot;</span>
+</div><div id="build_engine_ex4" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"snowflake-sql"</span>
 </pre></div>
-</div><div id="build_engine_ex5" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;dbt&quot;</span>
+</div><div id="build_engine_ex5" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"dbt"</span>
 </pre></div>
-</div><div id="build_engine_ex6" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;spark-sql&quot;</span>
+</div><div id="build_engine_ex6" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"spark-sql"</span>
 </pre></div>
-</div><div id="build_engine_ex7" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;spark-python&quot;</span>
+</div><div id="build_engine_ex7" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"spark-python"</span>
 </pre></div>
-</div><div id="build_engine_ex8" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;databricks-sql&quot;</span>
+</div><div id="build_engine_ex8" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"databricks-sql"</span>
 </pre></div>
-</div><div id="build_engine_ex9" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;databricks-python&quot;</span>
+</div><div id="build_engine_ex9" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"databricks-python"</span>
 </pre></div>
-</div><div id="build_engine_ex10" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;emr-spark&quot;</span>
+</div><div id="build_engine_ex10" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"emr-spark"</span>
 </pre></div>
-</div><div id="build_engine_ex11" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;glue-spark&quot;</span>
+</div><div id="build_engine_ex11" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"glue-spark"</span>
 </pre></div>
-</div><div id="build_engine_ex12" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;dataflow-python&quot;</span>
+</div><div id="build_engine_ex12" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"dataflow-python"</span>
 </pre></div>
-</div><div id="build_engine_ex13" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;custom-python&quot;</span>
+</div><div id="build_engine_ex13" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"custom-python"</span>
 </pre></div>
 </div>
             </div>
@@ -1771,25 +1771,25 @@
 
         <br/>
 <div class="badge badge-secondary">Examples:</div>
-<br/><div id="build_runtime_platform_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;composer&quot;</span>
+<br/><div id="build_runtime_platform_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"composer"</span>
 </pre></div>
-</div><div id="build_runtime_platform_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;mwaa&quot;</span>
+</div><div id="build_runtime_platform_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"mwaa"</span>
 </pre></div>
-</div><div id="build_runtime_platform_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;airflow&quot;</span>
+</div><div id="build_runtime_platform_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"airflow"</span>
 </pre></div>
-</div><div id="build_runtime_platform_ex4" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;dbt-cloud&quot;</span>
+</div><div id="build_runtime_platform_ex4" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"dbt-cloud"</span>
 </pre></div>
-</div><div id="build_runtime_platform_ex5" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;databricks&quot;</span>
+</div><div id="build_runtime_platform_ex5" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"databricks"</span>
 </pre></div>
-</div><div id="build_runtime_platform_ex6" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;emr-serverless&quot;</span>
+</div><div id="build_runtime_platform_ex6" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"emr-serverless"</span>
 </pre></div>
-</div><div id="build_runtime_platform_ex7" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;glue-jobs&quot;</span>
+</div><div id="build_runtime_platform_ex7" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"glue-jobs"</span>
 </pre></div>
-</div><div id="build_runtime_platform_ex8" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;kubernetes-engine&quot;</span>
+</div><div id="build_runtime_platform_ex8" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"kubernetes-engine"</span>
 </pre></div>
-</div><div id="build_runtime_platform_ex9" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;cloud-run&quot;</span>
+</div><div id="build_runtime_platform_ex9" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"cloud-run"</span>
 </pre></div>
-</div><div id="build_runtime_platform_ex10" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;aws-lambda&quot;</span>
+</div><div id="build_runtime_platform_ex10" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"aws-lambda"</span>
 </pre></div>
 </div>
             </div>
@@ -2124,8 +2124,8 @@
         </svg>
     <a href="#build_retries_backoff" onclick="anchorLink('build_retries_backoff')">backoff</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "none"</span><br/>
 <div class="enum-value" id="build_retries_backoff_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"exponential"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"exponential"</li></ul>
             </div>
         
 
@@ -2256,8 +2256,8 @@
         </svg>
     <a href="#build_notifications_items_channel" onclick="anchorLink('build_notifications_items_channel')">channel</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="build_notifications_items_channel_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"slack"</li><li class="list-group-item enum-item">"pagerduty"</li><li class="list-group-item enum-item">"webhook"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"slack"</li><li class="list-group-item enum-item">"pagerduty"</li><li class="list-group-item enum-item">"webhook"</li></ul>
             </div>
         
 
@@ -2485,39 +2485,39 @@
 
         <br/>
 <div class="badge badge-secondary">Examples:</div>
-<br/><div id="exposes_items_type_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;bigquery_table&quot;</span>
+<br/><div id="exposes_items_type_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"bigquery_table"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;bigquery_view&quot;</span>
+</div><div id="exposes_items_type_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"bigquery_view"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;bigquery_materialized_view&quot;</span>
+</div><div id="exposes_items_type_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"bigquery_materialized_view"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex4" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;gcs_delta_table&quot;</span>
+</div><div id="exposes_items_type_ex4" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"gcs_delta_table"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex5" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;gcs_iceberg_table&quot;</span>
+</div><div id="exposes_items_type_ex5" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"gcs_iceberg_table"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex6" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;gcs_parquet_files&quot;</span>
+</div><div id="exposes_items_type_ex6" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"gcs_parquet_files"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex7" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;pubsub_topic&quot;</span>
+</div><div id="exposes_items_type_ex7" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"pubsub_topic"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex8" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;redshift_table&quot;</span>
+</div><div id="exposes_items_type_ex8" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"redshift_table"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex9" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;redshift_view&quot;</span>
+</div><div id="exposes_items_type_ex9" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"redshift_view"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex10" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;redshift_materialized_view&quot;</span>
+</div><div id="exposes_items_type_ex10" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"redshift_materialized_view"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex11" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;s3_delta_table&quot;</span>
+</div><div id="exposes_items_type_ex11" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"s3_delta_table"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex12" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;s3_iceberg_table&quot;</span>
+</div><div id="exposes_items_type_ex12" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"s3_iceberg_table"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex13" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;s3_parquet_files&quot;</span>
+</div><div id="exposes_items_type_ex13" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"s3_parquet_files"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex14" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;kinesis_stream&quot;</span>
+</div><div id="exposes_items_type_ex14" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"kinesis_stream"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex15" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;kafka_topic&quot;</span>
+</div><div id="exposes_items_type_ex15" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"kafka_topic"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex16" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;snowflake_table&quot;</span>
+</div><div id="exposes_items_type_ex16" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"snowflake_table"</span>
 </pre></div>
-</div><div id="exposes_items_type_ex17" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;api_endpoint&quot;</span>
+</div><div id="exposes_items_type_ex17" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"api_endpoint"</span>
 </pre></div>
 </div>
             </div>
@@ -2667,17 +2667,17 @@
 
         <br/>
 <div class="badge badge-secondary">Examples:</div>
-<br/><div id="exposes_items_location_format_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;parquet&quot;</span>
+<br/><div id="exposes_items_location_format_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"parquet"</span>
 </pre></div>
-</div><div id="exposes_items_location_format_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;delta&quot;</span>
+</div><div id="exposes_items_location_format_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"delta"</span>
 </pre></div>
-</div><div id="exposes_items_location_format_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;iceberg&quot;</span>
+</div><div id="exposes_items_location_format_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"iceberg"</span>
 </pre></div>
-</div><div id="exposes_items_location_format_ex4" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;json&quot;</span>
+</div><div id="exposes_items_location_format_ex4" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"json"</span>
 </pre></div>
-</div><div id="exposes_items_location_format_ex5" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;csv&quot;</span>
+</div><div id="exposes_items_location_format_ex5" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"csv"</span>
 </pre></div>
-</div><div id="exposes_items_location_format_ex6" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;avro&quot;</span>
+</div><div id="exposes_items_location_format_ex6" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"avro"</span>
 </pre></div>
 </div>
             </div>
@@ -2831,8 +2831,8 @@
     <a href="#exposes_items_tags_archetype" onclick="anchorLink('exposes_items_tags_archetype')">archetype</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>The modeling archetype of the port.</p>
 </span><div class="enum-value" id="exposes_items_tags_archetype_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"hub"</li><li class="list-group-item enum-item">"satellite"</li><li class="list-group-item enum-item">"link"</li><li class="list-group-item enum-item">"view"</li><li class="list-group-item enum-item">"table"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"hub"</li><li class="list-group-item enum-item">"satellite"</li><li class="list-group-item enum-item">"link"</li><li class="list-group-item enum-item">"view"</li><li class="list-group-item enum-item">"table"</li></ul>
             </div>
         
 
@@ -3070,8 +3070,8 @@
         </svg>
     <a href="#exposes_items_tags_relationships_items_cardinality" onclick="anchorLink('exposes_items_tags_relationships_items_cardinality')">cardinality</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_tags_relationships_items_cardinality_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"one-to-one"</li><li class="list-group-item enum-item">"one-to-many"</li><li class="list-group-item enum-item">"many-to-one"</li><li class="list-group-item enum-item">"many-to-many"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"one-to-one"</li><li class="list-group-item enum-item">"one-to-many"</li><li class="list-group-item enum-item">"many-to-one"</li><li class="list-group-item enum-item">"many-to-many"</li></ul>
             </div>
         
 
@@ -4336,8 +4336,8 @@
         </svg>
     <a href="#exposes_items_quality_items_onFailure_action" onclick="anchorLink('exposes_items_quality_items_onFailure_action')">action</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_quality_items_onFailure_action_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"reject_row"</li><li class="list-group-item enum-item">"quarantine_row"</li><li class="list-group-item enum-item">"fail_pipeline"</li><li class="list-group-item enum-item">"alert"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"reject_row"</li><li class="list-group-item enum-item">"quarantine_row"</li><li class="list-group-item enum-item">"fail_pipeline"</li><li class="list-group-item enum-item">"alert"</li></ul>
             </div>
         
 
@@ -4496,8 +4496,8 @@
         </svg>
     <a href="#exposes_items_privacy_items_classification" onclick="anchorLink('exposes_items_privacy_items_classification')">classification</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_privacy_items_classification_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"PII"</li><li class="list-group-item enum-item">"SPI"</li><li class="list-group-item enum-item">"Confidential"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"PII"</li><li class="list-group-item enum-item">"SPI"</li><li class="list-group-item enum-item">"Confidential"</li></ul>
             </div>
         
 
@@ -4741,8 +4741,8 @@
         </svg>
     <a href="#exposes_items_privacy_items_treatment_type" onclick="anchorLink('exposes_items_privacy_items_treatment_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_privacy_items_treatment_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"hashing"</li><li class="list-group-item enum-item">"masking"</li><li class="list-group-item enum-item">"encryption"</li><li class="list-group-item enum-item">"tokenization"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"hashing"</li><li class="list-group-item enum-item">"masking"</li><li class="list-group-item enum-item">"encryption"</li><li class="list-group-item enum-item">"tokenization"</li></ul>
             </div>
         
 
@@ -5395,8 +5395,8 @@
         </svg>
     <a href="#accessPolicy_grants_items_permissions_items" onclick="anchorLink('accessPolicy_grants_items_permissions_items')">permissions items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="accessPolicy_grants_items_permissions_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"readData"</li><li class="list-group-item enum-item">"readMetadata"</li><li class="list-group-item enum-item">"manage"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"readData"</li><li class="list-group-item enum-item">"readMetadata"</li><li class="list-group-item enum-item">"manage"</li></ul>
             </div>
         
 
@@ -5608,8 +5608,8 @@
         </svg>
     <a href="#operations_lifecycle_deletionPolicy" onclick="anchorLink('operations_lifecycle_deletionPolicy')">deletionPolicy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="operations_lifecycle_deletionPolicy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"hard-delete"</li><li class="list-group-item enum-item">"soft-delete"</li><li class="list-group-item enum-item">"anonymize"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"hard-delete"</li><li class="list-group-item enum-item">"soft-delete"</li><li class="list-group-item enum-item">"anonymize"</li></ul>
             </div>
         
 
@@ -5698,11 +5698,11 @@
 
         <br/>
 <div class="badge badge-secondary">Examples:</div>
-<br/><div id="security_encryptionAtRest_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;AES256&quot;</span>
+<br/><div id="security_encryptionAtRest_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"AES256"</span>
 </pre></div>
-</div><div id="security_encryptionAtRest_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;GCP_CMEK&quot;</span>
+</div><div id="security_encryptionAtRest_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"GCP_CMEK"</span>
 </pre></div>
-</div><div id="security_encryptionAtRest_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;AWS_KMS&quot;</span>
+</div><div id="security_encryptionAtRest_ex3" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"AWS_KMS"</span>
 </pre></div>
 </div>
             </div>
@@ -5747,9 +5747,9 @@
 
         <br/>
 <div class="badge badge-secondary">Examples:</div>
-<br/><div id="security_encryptionInTransit_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;TLS1.2+&quot;</span>
+<br/><div id="security_encryptionInTransit_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"TLS1.2+"</span>
 </pre></div>
-</div><div id="security_encryptionInTransit_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;mTLS&quot;</span>
+</div><div id="security_encryptionInTransit_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"mTLS"</span>
 </pre></div>
 </div>
             </div>
@@ -5980,6 +5980,6 @@
 </div>
 
     <footer>
-        <p class="generated-by-footer">Generated using <a href="https://github.com/coveooss/json-schema-for-humans">json-schema-for-humans</a> on 2025-08-27 at 13:41:39 +0200</p>
+        <p class="generated-by-footer">Generated using <a href="https://github.com/coveooss/json-schema-for-humans">json-schema-for-humans</a></p>
     </footer></body>
 </html>

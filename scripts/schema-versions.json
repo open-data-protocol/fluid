@@ -5,7 +5,8 @@
     "latestStable is deliberately separate from the highest version number: a preview has the higher number and is never 'latest'.",
     "check-schema-drift.py fails when this file disagrees with the release it compares against (a new bundled version, a preview promoted to stable), so editing it is part of every re-vendor, not a separate chore.",
     "upstream.ref and upstream.commit are the forge-cli release the synced schemas were vendored from, and the one check-schema-drift.py compares them with. It fetches by the commit, so the result does not change when forge-cli publishes or moves a tag. Moving to a newer release is a change to these two fields, reviewed in a pull request. commit is the peeled commit of the tag (git ls-remote <repo> refs/tags/<tag>^{}), not the annotated tag object.",
-    "frozen maps every file under schema/ and specs/ that is NOT generated from a synced schema to its sha256: the versions before 0.7.2, which are not synced, and the HTML pages that earlier renderer releases produced for them. generate-docs.py --check verifies the hashes offline and fails on any file under schema/ or specs/ that is neither synced output nor listed here, so these cannot be edited, and nothing can be added beside them, unnoticed. Changing an entry is a deliberate edit to this file."
+    "frozen maps every file under schema/ and specs/ that is NOT generated from a synced schema and is not a support file of a page to its sha256: the versions before 0.7.2, which are not synced, and the HTML pages of those versions. generate-docs.py --check verifies the hashes offline and fails on any file under schema/ or specs/ that is neither synced output, a support file nor listed here, so these cannot be edited, and nothing can be added beside them, unnoticed. Changing an entry is a deliberate edit to this file. An entry is a sha256, or an object with the sha256 and the reason the lock last changed.",
+    "offlineAssets lists the support files of a page, relative to specs/<version>/, with their sha256: the stylesheets, scripts and fonts that the offline page template writes beside the page. They are the same bytes in every version, so no page loads anything from a third-party host. Every page directory, synced or not, holds these files beside its page, and generate-docs.py --check also fails when a fresh render writes a different set."
   ],
   "upstream": {
     "repository": "Agenticstiger/forge-cli",
@@ -21,6 +22,19 @@
     "0.7.1": "The reference implementation bundles a different document under the same $id (it adds orchestration, icebergConfig, binding.properties and more). Re-vendoring it would change which documents the published 0.7.1 accepts, so it is a decision for the maintainers rather than a sync, and the published copy is left as it is.",
     "0.0.1-0.5.7": "Predate the compatibility promise; the reference implementation no longer bundles them."
   },
+  "offlineAssets": {
+    "css/bootstrap-4.3.1.min.css": "60b19e5da6a9234ff9220668a5ec1125c157a268513256188ee80f2d2c8d8d36",
+    "css/overpass300,400,600,800.css": "62f64301d54e8c80c89b95ac44c68b699c3e62235b8b1a5b945302a283793ff8",
+    "css/schema_doc.css": "2768fd01a875d1f58273e76fef9b421986824d2ab02251853840bca777b625c0",
+    "font/qFdH35WCmI96Ajtm81GhU9vyww.woff2": "0907597be07181a6225deb7b8e3b7dff37f1004ec0064c7828a33fc2c4b280f5",
+    "font/qFdH35WCmI96Ajtm81GlU9s.woff2": "e505e654ef4708d9c3d0da4c03e57ae1df262e07377938d4f456a71918c8aa3d",
+    "font/qFdH35WCmI96Ajtm81GoU9vyww.woff2": "93e6a80a4b8b95b951a535864c8d68dc4943bf5a75967c0d223f3a76fc4e0277",
+    "font/qFdH35WCmI96Ajtm81GqU9vyww.woff2": "30eeeeeb722da466a655ea9b9bac1532e8e0b74e5bbbb0c0b07a834da9c0ca5e",
+    "font/qFdH35WCmI96Ajtm81GrU9vyww.woff2": "dbde2db6bb7732d2f16fadd3f37a49427e43d33bd07eff47e115503e71e1c143",
+    "js/bootstrap-4.3.1.min.js": "0a34a87842c539c1f4feec56bba982fd596b73500046a6e6fe38a22260c6577b",
+    "js/jquery-3.4.1.min.js": "0925e8ad7bd971391a8b1e98be8e87a6971919eb5b60c196485941c3c1df089a",
+    "js/schema_doc.min.js": "165a29291d7d66653e46fd1ac5868f63e18f9d67c06ea9ebcb95d4830a528e68"
+  },
   "frozen": {
     "schema/fluid-schema-0.0.1.json": "7415076c34e6faf3b523cc512d0afa270d1402dfe05377933eab82331db0b7f6",
     "schema/fluid-schema-0.1.0.json": "6c9fccfd10f6f9c285a04d292f75f6a0c0f7ca419e5991b7509af31182bf6348",
@@ -31,20 +45,25 @@
     "schema/fluid-schema-0.5.7.json": "2f6f775ff87692548f89567c38b831e2c9f7344e0a6deb7eb6cdc290712b2d46",
     "schema/fluid-schema-0.7.1.json": "b9ed5f201a9462f3267e1ea2b51a4e51066540b965149849aacce2f0e20d9df5",
     "specs/0.2.0/fluid-schema-0.2.0.json": "3b48623e0e50db833ee55fdefe85b2b03791a84d88aad0d1985ba4c33cfe3c75",
-    "specs/0.2.0/fluid-spec.html": "7f4a551399471ca1b457467b75b59546465d43fea54e4408de32c87f82d3d0a9",
-    "specs/0.2.0/schema_doc.css": "2768fd01a875d1f58273e76fef9b421986824d2ab02251853840bca777b625c0",
-    "specs/0.2.0/schema_doc.min.js": "165a29291d7d66653e46fd1ac5868f63e18f9d67c06ea9ebcb95d4830a528e68",
-    "specs/0.3.0/fluid-spec.html": "beb79323e1add68b06dfeefe4e47cd55488d76695ae53b4af8f04e71c14eb681",
-    "specs/0.3.0/schema_doc.css": "2768fd01a875d1f58273e76fef9b421986824d2ab02251853840bca777b625c0",
-    "specs/0.3.0/schema_doc.min.js": "165a29291d7d66653e46fd1ac5868f63e18f9d67c06ea9ebcb95d4830a528e68",
-    "specs/0.4.0/fluid-spec.html": "a2cbbed1f6a98c262e4e2714fe15dc459659ae72d63ef08d2bef222699ea12e4",
-    "specs/0.4.0/schema_doc.css": "2768fd01a875d1f58273e76fef9b421986824d2ab02251853840bca777b625c0",
-    "specs/0.4.0/schema_doc.min.js": "165a29291d7d66653e46fd1ac5868f63e18f9d67c06ea9ebcb95d4830a528e68",
-    "specs/0.5.7/fluid-spec.html": "696b60b249a3445d553f561c3e8e74639c3295c0de979709c40946b79f6592db",
-    "specs/0.5.7/schema_doc.css": "2768fd01a875d1f58273e76fef9b421986824d2ab02251853840bca777b625c0",
-    "specs/0.5.7/schema_doc.min.js": "165a29291d7d66653e46fd1ac5868f63e18f9d67c06ea9ebcb95d4830a528e68",
-    "specs/0.7.1/fluid-spec.html": "5ca45312c66eb6cdceb624dafaca88ced2d042b1f6b111b5f31bd81062884476",
-    "specs/0.7.1/schema_doc.css": "2768fd01a875d1f58273e76fef9b421986824d2ab02251853840bca777b625c0",
-    "specs/0.7.1/schema_doc.min.js": "165a29291d7d66653e46fd1ac5868f63e18f9d67c06ea9ebcb95d4830a528e68"
+    "specs/0.2.0/fluid-spec.html": {
+      "sha256": "06b7094cdb90a96eaae265aa729bc0aec21e1e839c724da627235f6136847d7d",
+      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer."
+    },
+    "specs/0.3.0/fluid-spec.html": {
+      "sha256": "73ab7c42ead2a1be088a2d99b0d760ecbf2a405e75c0df7f0cdd122dc93c9514",
+      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer."
+    },
+    "specs/0.4.0/fluid-spec.html": {
+      "sha256": "c339d4587707bb15e82935831131bb66be81aad68973a0efc34d6d604a3410bb",
+      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer."
+    },
+    "specs/0.5.7/fluid-spec.html": {
+      "sha256": "06ada5283b3ced8ef2534d820e60f797fef3d5b2478c786b6188703207cea1c3",
+      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer."
+    },
+    "specs/0.7.1/fluid-spec.html": {
+      "sha256": "c7edaac52fa6ab3baf435eb66810322edcf7bbd2e60b73fc69f2b4e3a0a30493",
+      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, apart from one example value and the render date in the footer: the example document's fluidVersion read 0.5.7 in the earlier render and reads 0.7.1 now, as in the schema file."
+    }
   }
 }

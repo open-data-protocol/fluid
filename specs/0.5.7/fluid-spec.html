@@ -3,13 +3,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Overpass:300,400,600,800">
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-	<link rel="stylesheet" type="text/css" href="schema_doc.css">
-    <script src="https://use.fontawesome.com/facf9fa52c.js"></script>
-    <script src="schema_doc.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="css/overpass300,400,600,800.css">
+    <script src="js/jquery-3.4.1.min.js"></script>
+    <link href="css/bootstrap-4.3.1.min.css" rel="stylesheet">
+    <script src="js/bootstrap-4.3.1.min.js"></script>
+	<link rel="stylesheet" type="text/css" href="css/schema_doc.css">
+    <!-- <script src="js/facf9fa52c.js"></script> -->
+    <script src="js/schema_doc.min.js"></script>
     <meta charset="utf-8"/>
         
     
@@ -44,75 +44,75 @@
         <br/>
 <div class="badge badge-secondary">Example:</div>
 <br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#root_ex1" aria-controls="root_ex1"></button><div id="root_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">{</span>
-<span class="w">    </span><span class="s2">&quot;fluidVersion&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;0.5.7&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;kind&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;DataProduct&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;id&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;gold.customer.analytics_360_v1&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;name&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Customer 360 Analytics&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;description&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Unified customer profiles with ML-driven insights&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;domain&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Customer Experience&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;tags&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="s2">&quot;customer-data&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">&quot;analytics&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">&quot;gold-layer&quot;</span>
+<span class="w">    </span><span class="s2">"fluidVersion"</span><span class="o">:</span><span class="w"> </span><span class="s2">"0.5.7"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"kind"</span><span class="o">:</span><span class="w"> </span><span class="s2">"DataProduct"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"id"</span><span class="o">:</span><span class="w"> </span><span class="s2">"gold.customer.analytics_360_v1"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"name"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Customer 360 Analytics"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"description"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Unified customer profiles with ML-driven insights"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"domain"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Customer Experience"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"tags"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">"customer-data"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"analytics"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"gold-layer"</span>
 <span class="w">    </span><span class="p">],</span>
-<span class="w">    </span><span class="s2">&quot;labels&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="s2">&quot;team&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;customer-analytics&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">&quot;criticality&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;high&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">&quot;cost-center&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;engineering&quot;</span>
+<span class="w">    </span><span class="s2">"labels"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">"team"</span><span class="o">:</span><span class="w"> </span><span class="s2">"customer-analytics"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"criticality"</span><span class="o">:</span><span class="w"> </span><span class="s2">"high"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"cost-center"</span><span class="o">:</span><span class="w"> </span><span class="s2">"engineering"</span>
 <span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="s2">&quot;metadata&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="s2">&quot;layer&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Gold&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">&quot;owner&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">            </span><span class="s2">&quot;team&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;customer-analytics&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="s2">&quot;email&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;customer-analytics@company.com&quot;</span>
+<span class="w">    </span><span class="s2">"metadata"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">"layer"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Gold"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"owner"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="s2">"team"</span><span class="o">:</span><span class="w"> </span><span class="s2">"customer-analytics"</span><span class="p">,</span>
+<span class="w">            </span><span class="s2">"email"</span><span class="o">:</span><span class="w"> </span><span class="s2">"customer-analytics@company.com"</span>
 <span class="w">        </span><span class="p">},</span>
-<span class="w">        </span><span class="s2">&quot;businessContext&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">            </span><span class="s2">&quot;domain&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Customer Experience&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="s2">&quot;subdomain&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Customer Intelligence&quot;</span>
+<span class="w">        </span><span class="s2">"businessContext"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="s2">"domain"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Customer Experience"</span><span class="p">,</span>
+<span class="w">            </span><span class="s2">"subdomain"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Customer Intelligence"</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="s2">&quot;exposes&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"exposes"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="s2">&quot;exposeId&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;customer_profiles&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="s2">&quot;title&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Unified Customer Profiles&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="s2">&quot;version&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;2.1.0&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="s2">&quot;kind&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;table&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="s2">&quot;tags&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">                </span><span class="s2">&quot;pii&quot;</span><span class="p">,</span>
-<span class="w">                </span><span class="s2">&quot;customer-facing&quot;</span><span class="p">,</span>
-<span class="w">                </span><span class="s2">&quot;real-time&quot;</span>
+<span class="w">            </span><span class="s2">"exposeId"</span><span class="o">:</span><span class="w"> </span><span class="s2">"customer_profiles"</span><span class="p">,</span>
+<span class="w">            </span><span class="s2">"title"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Unified Customer Profiles"</span><span class="p">,</span>
+<span class="w">            </span><span class="s2">"version"</span><span class="o">:</span><span class="w"> </span><span class="s2">"2.1.0"</span><span class="p">,</span>
+<span class="w">            </span><span class="s2">"kind"</span><span class="o">:</span><span class="w"> </span><span class="s2">"table"</span><span class="p">,</span>
+<span class="w">            </span><span class="s2">"tags"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                </span><span class="s2">"pii"</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">"customer-facing"</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">"real-time"</span>
 <span class="w">            </span><span class="p">],</span>
-<span class="w">            </span><span class="s2">&quot;labels&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">                </span><span class="s2">&quot;sensitivity&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;high&quot;</span><span class="p">,</span>
-<span class="w">                </span><span class="s2">&quot;retention&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;7-years&quot;</span><span class="p">,</span>
-<span class="w">                </span><span class="s2">&quot;region&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;us-central1&quot;</span>
+<span class="w">            </span><span class="s2">"labels"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="s2">"sensitivity"</span><span class="o">:</span><span class="w"> </span><span class="s2">"high"</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">"retention"</span><span class="o">:</span><span class="w"> </span><span class="s2">"7-years"</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">"region"</span><span class="o">:</span><span class="w"> </span><span class="s2">"us-central1"</span>
 <span class="w">            </span><span class="p">},</span>
-<span class="w">            </span><span class="s2">&quot;contract&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">                </span><span class="s2">&quot;schema&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">            </span><span class="s2">"contract"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="s2">"schema"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">                    </span><span class="p">{</span>
-<span class="w">                        </span><span class="s2">&quot;name&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;customer_id&quot;</span><span class="p">,</span>
-<span class="w">                        </span><span class="s2">&quot;type&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;STRING&quot;</span><span class="p">,</span>
-<span class="w">                        </span><span class="s2">&quot;required&quot;</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">                        </span><span class="s2">&quot;description&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Unique customer identifier&quot;</span><span class="p">,</span>
-<span class="w">                        </span><span class="s2">&quot;sensitivity&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;cleartext&quot;</span><span class="p">,</span>
-<span class="w">                        </span><span class="s2">&quot;tags&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">                            </span><span class="s2">&quot;identifier&quot;</span><span class="p">,</span>
-<span class="w">                            </span><span class="s2">&quot;primary-key&quot;</span>
+<span class="w">                        </span><span class="s2">"name"</span><span class="o">:</span><span class="w"> </span><span class="s2">"customer_id"</span><span class="p">,</span>
+<span class="w">                        </span><span class="s2">"type"</span><span class="o">:</span><span class="w"> </span><span class="s2">"STRING"</span><span class="p">,</span>
+<span class="w">                        </span><span class="s2">"required"</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">                        </span><span class="s2">"description"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Unique customer identifier"</span><span class="p">,</span>
+<span class="w">                        </span><span class="s2">"sensitivity"</span><span class="o">:</span><span class="w"> </span><span class="s2">"cleartext"</span><span class="p">,</span>
+<span class="w">                        </span><span class="s2">"tags"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                            </span><span class="s2">"identifier"</span><span class="p">,</span>
+<span class="w">                            </span><span class="s2">"primary-key"</span>
 <span class="w">                        </span><span class="p">],</span>
-<span class="w">                        </span><span class="s2">&quot;labels&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">                            </span><span class="s2">&quot;business-name&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Customer ID&quot;</span><span class="p">,</span>
-<span class="w">                            </span><span class="s2">&quot;data-category&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;identifier&quot;</span>
+<span class="w">                        </span><span class="s2">"labels"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                            </span><span class="s2">"business-name"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Customer ID"</span><span class="p">,</span>
+<span class="w">                            </span><span class="s2">"data-category"</span><span class="o">:</span><span class="w"> </span><span class="s2">"identifier"</span>
 <span class="w">                        </span><span class="p">}</span>
 <span class="w">                    </span><span class="p">}</span>
 <span class="w">                </span><span class="p">]</span>
 <span class="w">            </span><span class="p">},</span>
-<span class="w">            </span><span class="s2">&quot;binding&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">                </span><span class="s2">&quot;platform&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;gcp&quot;</span><span class="p">,</span>
-<span class="w">                </span><span class="s2">&quot;format&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;bigquery_table&quot;</span><span class="p">,</span>
-<span class="w">                </span><span class="s2">&quot;location&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">                    </span><span class="s2">&quot;project&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;company-data&quot;</span><span class="p">,</span>
-<span class="w">                    </span><span class="s2">&quot;dataset&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;gold_customer&quot;</span><span class="p">,</span>
-<span class="w">                    </span><span class="s2">&quot;table&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;profiles_v1&quot;</span>
+<span class="w">            </span><span class="s2">"binding"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="s2">"platform"</span><span class="o">:</span><span class="w"> </span><span class="s2">"gcp"</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">"format"</span><span class="o">:</span><span class="w"> </span><span class="s2">"bigquery_table"</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">"location"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="s2">"project"</span><span class="o">:</span><span class="w"> </span><span class="s2">"company-data"</span><span class="p">,</span>
+<span class="w">                    </span><span class="s2">"dataset"</span><span class="o">:</span><span class="w"> </span><span class="s2">"gold_customer"</span><span class="p">,</span>
+<span class="w">                    </span><span class="s2">"table"</span><span class="o">:</span><span class="w"> </span><span class="s2">"profiles_v1"</span>
 <span class="w">                </span><span class="p">}</span>
 <span class="w">            </span><span class="p">}</span>
 <span class="w">        </span><span class="p">}</span>
@@ -151,7 +151,7 @@
 
         <br/>
 <div class="badge badge-secondary">Example:</div>
-<br/><div id="fluidVersion_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;0.5.7&quot;</span>
+<br/><div id="fluidVersion_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"0.5.7"</span>
 </pre></div>
 </div>
             </div>
@@ -182,8 +182,8 @@
     <a href="#kind" onclick="anchorLink('kind')">kind</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Kind of contract. 'MLPipeline' added for basic ML support.</p>
 </span><div class="enum-value" id="kind_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"DataProduct"</li><li class="list-group-item enum-item">"MLPipeline"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"DataProduct"</li><li class="list-group-item enum-item">"MLPipeline"</li></ul>
             </div>
         
 
@@ -430,13 +430,13 @@
         <br/>
 <div class="badge badge-secondary">Example:</div>
 <br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#labels_ex1" aria-controls="labels_ex1"></button><div id="labels_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">{</span>
-<span class="w">    </span><span class="s2">&quot;team&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;customer-analytics&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;criticality&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;high&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;cost-center&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;engineering&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;retention&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;7-years&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;region&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;us-central1&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;business-name&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Customer Profiles&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;data-category&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;analytical&quot;</span>
+<span class="w">    </span><span class="s2">"team"</span><span class="o">:</span><span class="w"> </span><span class="s2">"customer-analytics"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"criticality"</span><span class="o">:</span><span class="w"> </span><span class="s2">"high"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"cost-center"</span><span class="o">:</span><span class="w"> </span><span class="s2">"engineering"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"retention"</span><span class="o">:</span><span class="w"> </span><span class="s2">"7-years"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"region"</span><span class="o">:</span><span class="w"> </span><span class="s2">"us-central1"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"business-name"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Customer Profiles"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"data-category"</span><span class="o">:</span><span class="w"> </span><span class="s2">"analytical"</span>
 <span class="p">}</span>
 </pre></div>
 </div>
@@ -1120,44 +1120,44 @@
         <br/>
 <div class="badge badge-secondary">Example:</div>
 <br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#exposes_items_ex1" aria-controls="exposes_items_ex1"></button><div id="exposes_items_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">{</span>
-<span class="w">    </span><span class="s2">&quot;exposeId&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;customer_profiles&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;title&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Customer Profiles Table&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;kind&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;table&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="s2">&quot;tags&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="s2">&quot;pii&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">&quot;customer-facing&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">&quot;analytical&quot;</span>
+<span class="w">    </span><span class="s2">"exposeId"</span><span class="o">:</span><span class="w"> </span><span class="s2">"customer_profiles"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"title"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Customer Profiles Table"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"kind"</span><span class="o">:</span><span class="w"> </span><span class="s2">"table"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"tags"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">"pii"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"customer-facing"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"analytical"</span>
 <span class="w">    </span><span class="p">],</span>
-<span class="w">    </span><span class="s2">&quot;labels&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="s2">&quot;sensitivity&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;high&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">&quot;retention&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;7-years&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">&quot;team&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;customer-analytics&quot;</span>
+<span class="w">    </span><span class="s2">"labels"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">"sensitivity"</span><span class="o">:</span><span class="w"> </span><span class="s2">"high"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"retention"</span><span class="o">:</span><span class="w"> </span><span class="s2">"7-years"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"team"</span><span class="o">:</span><span class="w"> </span><span class="s2">"customer-analytics"</span>
 <span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="s2">&quot;contract&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="s2">&quot;schema&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"contract"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">"schema"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">            </span><span class="p">{</span>
-<span class="w">                </span><span class="s2">&quot;name&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;customer_id&quot;</span><span class="p">,</span>
-<span class="w">                </span><span class="s2">&quot;type&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;STRING&quot;</span><span class="p">,</span>
-<span class="w">                </span><span class="s2">&quot;required&quot;</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">                </span><span class="s2">&quot;sensitivity&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;cleartext&quot;</span><span class="p">,</span>
-<span class="w">                </span><span class="s2">&quot;tags&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">                    </span><span class="s2">&quot;identifier&quot;</span><span class="p">,</span>
-<span class="w">                    </span><span class="s2">&quot;primary-key&quot;</span>
+<span class="w">                </span><span class="s2">"name"</span><span class="o">:</span><span class="w"> </span><span class="s2">"customer_id"</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">"type"</span><span class="o">:</span><span class="w"> </span><span class="s2">"STRING"</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">"required"</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">"sensitivity"</span><span class="o">:</span><span class="w"> </span><span class="s2">"cleartext"</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">"tags"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                    </span><span class="s2">"identifier"</span><span class="p">,</span>
+<span class="w">                    </span><span class="s2">"primary-key"</span>
 <span class="w">                </span><span class="p">],</span>
-<span class="w">                </span><span class="s2">&quot;labels&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">                    </span><span class="s2">&quot;business-name&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Customer ID&quot;</span><span class="p">,</span>
-<span class="w">                    </span><span class="s2">&quot;data-category&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;identifier&quot;</span>
+<span class="w">                </span><span class="s2">"labels"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="s2">"business-name"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Customer ID"</span><span class="p">,</span>
+<span class="w">                    </span><span class="s2">"data-category"</span><span class="o">:</span><span class="w"> </span><span class="s2">"identifier"</span>
 <span class="w">                </span><span class="p">}</span>
 <span class="w">            </span><span class="p">}</span>
 <span class="w">        </span><span class="p">]</span>
 <span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="s2">&quot;binding&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="s2">&quot;platform&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;gcp&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">&quot;format&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;bigquery_table&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="s2">&quot;location&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">            </span><span class="s2">&quot;project&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;company-data&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="s2">&quot;dataset&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;customer&quot;</span><span class="p">,</span>
-<span class="w">            </span><span class="s2">&quot;table&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;profiles&quot;</span>
+<span class="w">    </span><span class="s2">"binding"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">"platform"</span><span class="o">:</span><span class="w"> </span><span class="s2">"gcp"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"format"</span><span class="o">:</span><span class="w"> </span><span class="s2">"bigquery_table"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"location"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="s2">"project"</span><span class="o">:</span><span class="w"> </span><span class="s2">"company-data"</span><span class="p">,</span>
+<span class="w">            </span><span class="s2">"dataset"</span><span class="o">:</span><span class="w"> </span><span class="s2">"customer"</span><span class="p">,</span>
+<span class="w">            </span><span class="s2">"table"</span><span class="o">:</span><span class="w"> </span><span class="s2">"profiles"</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span>
@@ -1339,8 +1339,8 @@
         </svg>
     <a href="#exposes_items_kind" onclick="anchorLink('exposes_items_kind')">kind</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_kind_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"table"</li><li class="list-group-item enum-item">"view"</li><li class="list-group-item enum-item">"api"</li><li class="list-group-item enum-item">"file"</li><li class="list-group-item enum-item">"stream"</li><li class="list-group-item enum-item">"topic"</li><li class="list-group-item enum-item">"feature_store"</li><li class="list-group-item enum-item">"model"</li><li class="list-group-item enum-item">"vector"</li><li class="list-group-item enum-item">"graph"</li><li class="list-group-item enum-item">"time_series"</li><li class="list-group-item enum-item">"other"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"table"</li><li class="list-group-item enum-item">"view"</li><li class="list-group-item enum-item">"api"</li><li class="list-group-item enum-item">"file"</li><li class="list-group-item enum-item">"stream"</li><li class="list-group-item enum-item">"topic"</li><li class="list-group-item enum-item">"feature_store"</li><li class="list-group-item enum-item">"model"</li><li class="list-group-item enum-item">"vector"</li><li class="list-group-item enum-item">"graph"</li><li class="list-group-item enum-item">"time_series"</li><li class="list-group-item enum-item">"other"</li></ul>
             </div>
         
 
@@ -2082,8 +2082,8 @@
 </span>
 
     <div class="enum-value" id="exposes_items_contract_schema_items_sensitivity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"internal"</li><li class="list-group-item enum-item">"confidential"</li><li class="list-group-item enum-item">"restricted"</li><li class="list-group-item enum-item">"pii"</li><li class="list-group-item enum-item">"phi"</li><li class="list-group-item enum-item">"cleartext"</li><li class="list-group-item enum-item">"treated"</li><li class="list-group-item enum-item">"anonymized"</li><li class="list-group-item enum-item">"tokenized"</li><li class="list-group-item enum-item">"encrypted"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"internal"</li><li class="list-group-item enum-item">"confidential"</li><li class="list-group-item enum-item">"restricted"</li><li class="list-group-item enum-item">"pii"</li><li class="list-group-item enum-item">"phi"</li><li class="list-group-item enum-item">"cleartext"</li><li class="list-group-item enum-item">"treated"</li><li class="list-group-item enum-item">"anonymized"</li><li class="list-group-item enum-item">"tokenized"</li><li class="list-group-item enum-item">"encrypted"</li></ul>
             </div>
         
 
@@ -2500,8 +2500,8 @@
         </svg>
     <a href="#exposes_items_contract_schema_items_validationRules_items_type" onclick="anchorLink('exposes_items_contract_schema_items_validationRules_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_contract_schema_items_validationRules_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"range"</li><li class="list-group-item enum-item">"regex"</li><li class="list-group-item enum-item">"enum"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"range"</li><li class="list-group-item enum-item">"regex"</li><li class="list-group-item enum-item">"enum"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -2972,8 +2972,8 @@
     <a href="#exposes_items_contract_guarantees_compatibility" onclick="anchorLink('exposes_items_contract_guarantees_compatibility')">compatibility</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Compatibility promise for non-breaking evolution.</p>
 </span><div class="enum-value" id="exposes_items_contract_guarantees_compatibility_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"patch"</li><li class="list-group-item enum-item">"minor"</li><li class="list-group-item enum-item">"backward"</li><li class="list-group-item enum-item">"forward"</li><li class="list-group-item enum-item">"strict"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"patch"</li><li class="list-group-item enum-item">"minor"</li><li class="list-group-item enum-item">"backward"</li><li class="list-group-item enum-item">"forward"</li><li class="list-group-item enum-item">"strict"</li></ul>
             </div>
         
 
@@ -3090,8 +3090,8 @@
         </svg>
     <a href="#exposes_items_contract_guarantees_evolution_items" onclick="anchorLink('exposes_items_contract_guarantees_evolution_items')">evolution items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_contract_guarantees_evolution_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"additive_columns"</li><li class="list-group-item enum-item">"additive_fields"</li><li class="list-group-item enum-item">"additive_endpoints"</li><li class="list-group-item enum-item">"nullable_to_required_disallowed"</li><li class="list-group-item enum-item">"field_removal_with_notice"</li><li class="list-group-item enum-item">"type_widening_allowed"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"additive_columns"</li><li class="list-group-item enum-item">"additive_fields"</li><li class="list-group-item enum-item">"additive_endpoints"</li><li class="list-group-item enum-item">"nullable_to_required_disallowed"</li><li class="list-group-item enum-item">"field_removal_with_notice"</li><li class="list-group-item enum-item">"type_widening_allowed"</li></ul>
             </div>
         
 
@@ -3415,8 +3415,8 @@
         </svg>
     <a href="#exposes_items_contract_dq_rules_items_type" onclick="anchorLink('exposes_items_contract_dq_rules_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_contract_dq_rules_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"freshness"</li><li class="list-group-item enum-item">"completeness"</li><li class="list-group-item enum-item">"uniqueness"</li><li class="list-group-item enum-item">"valid_values"</li><li class="list-group-item enum-item">"accuracy"</li><li class="list-group-item enum-item">"schema"</li><li class="list-group-item enum-item">"anomaly_detection"</li><li class="list-group-item enum-item">"drift_detection"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"freshness"</li><li class="list-group-item enum-item">"completeness"</li><li class="list-group-item enum-item">"uniqueness"</li><li class="list-group-item enum-item">"valid_values"</li><li class="list-group-item enum-item">"accuracy"</li><li class="list-group-item enum-item">"schema"</li><li class="list-group-item enum-item">"anomaly_detection"</li><li class="list-group-item enum-item">"drift_detection"</li></ul>
             </div>
         
 
@@ -3643,8 +3643,8 @@
         </svg>
     <a href="#exposes_items_contract_dq_rules_items_operator" onclick="anchorLink('exposes_items_contract_dq_rules_items_operator')">operator</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_contract_dq_rules_items_operator_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">">="</li><li class="list-group-item enum-item">">"</li><li class="list-group-item enum-item">"<="</li><li class="list-group-item enum-item">"<"</li><li class="list-group-item enum-item">"=="</li><li class="list-group-item enum-item">"!="</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">">="</li><li class="list-group-item enum-item">">"</li><li class="list-group-item enum-item">"<="</li><li class="list-group-item enum-item">"<"</li><li class="list-group-item enum-item">"=="</li><li class="list-group-item enum-item">"!="</li></ul>
             </div>
         
 
@@ -3799,8 +3799,8 @@
         </svg>
     <a href="#exposes_items_contract_dq_rules_items_severity" onclick="anchorLink('exposes_items_contract_dq_rules_items_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_contract_dq_rules_items_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"error"</li><li class="list-group-item enum-item">"critical"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"error"</li><li class="list-group-item enum-item">"critical"</li></ul>
             </div>
         
 
@@ -5067,8 +5067,8 @@
         </svg>
     <a href="#exposes_items_policy_authn" onclick="anchorLink('exposes_items_policy_authn')">authn</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_policy_authn_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"oidc"</li><li class="list-group-item enum-item">"oauth2"</li><li class="list-group-item enum-item">"api_key"</li><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"custom"</li><li class="list-group-item enum-item">"iam"</li><li class="list-group-item enum-item">"jwt"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"oidc"</li><li class="list-group-item enum-item">"oauth2"</li><li class="list-group-item enum-item">"api_key"</li><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"custom"</li><li class="list-group-item enum-item">"iam"</li><li class="list-group-item enum-item">"jwt"</li></ul>
             </div>
         
 
@@ -5761,8 +5761,8 @@
         </svg>
     <a href="#exposes_items_policy_authz_columnRestrictions_items_access" onclick="anchorLink('exposes_items_policy_authz_columnRestrictions_items_access')">access</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_policy_authz_columnRestrictions_items_access_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"allow"</li><li class="list-group-item enum-item">"deny"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"allow"</li><li class="list-group-item enum-item">"deny"</li></ul>
             </div>
         
 
@@ -6337,8 +6337,8 @@
         </svg>
     <a href="#exposes_items_policy_privacy_masking_items_strategy" onclick="anchorLink('exposes_items_policy_privacy_masking_items_strategy')">strategy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_policy_privacy_masking_items_strategy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"mask"</li><li class="list-group-item enum-item">"hash"</li><li class="list-group-item enum-item">"tokenize"</li><li class="list-group-item enum-item">"encrypt"</li><li class="list-group-item enum-item">"k_anonymity"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"mask"</li><li class="list-group-item enum-item">"hash"</li><li class="list-group-item enum-item">"tokenize"</li><li class="list-group-item enum-item">"encrypt"</li><li class="list-group-item enum-item">"k_anonymity"</li></ul>
             </div>
         
 
@@ -7069,8 +7069,8 @@
         </svg>
     <a href="#exposes_items_policy_classification" onclick="anchorLink('exposes_items_policy_classification')">classification</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_policy_classification_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"Public"</li><li class="list-group-item enum-item">"Internal"</li><li class="list-group-item enum-item">"Confidential"</li><li class="list-group-item enum-item">"Restricted"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"Public"</li><li class="list-group-item enum-item">"Internal"</li><li class="list-group-item enum-item">"Confidential"</li><li class="list-group-item enum-item">"Restricted"</li></ul>
             </div>
         
 
@@ -7273,8 +7273,8 @@
         </svg>
     <a href="#exposes_items_binding_platform" onclick="anchorLink('exposes_items_binding_platform')">platform</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_binding_platform_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"gcp"</li><li class="list-group-item enum-item">"aws"</li><li class="list-group-item enum-item">"azure"</li><li class="list-group-item enum-item">"snowflake"</li><li class="list-group-item enum-item">"databricks"</li><li class="list-group-item enum-item">"kafka"</li><li class="list-group-item enum-item">"local"</li><li class="list-group-item enum-item">"kubernetes"</li><li class="list-group-item enum-item">"other"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"gcp"</li><li class="list-group-item enum-item">"aws"</li><li class="list-group-item enum-item">"azure"</li><li class="list-group-item enum-item">"snowflake"</li><li class="list-group-item enum-item">"databricks"</li><li class="list-group-item enum-item">"kafka"</li><li class="list-group-item enum-item">"local"</li><li class="list-group-item enum-item">"kubernetes"</li><li class="list-group-item enum-item">"other"</li></ul>
             </div>
         
 
@@ -7330,8 +7330,8 @@
         </svg>
     <a href="#exposes_items_binding_format" onclick="anchorLink('exposes_items_binding_format')">format</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_binding_format_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"bigquery_table"</li><li class="list-group-item enum-item">"snowflake_table"</li><li class="list-group-item enum-item">"gcs_file"</li><li class="list-group-item enum-item">"s3_file"</li><li class="list-group-item enum-item">"http_api"</li><li class="list-group-item enum-item">"grpc_api"</li><li class="list-group-item enum-item">"pubsub_topic"</li><li class="list-group-item enum-item">"kafka_topic"</li><li class="list-group-item enum-item">"delta_table"</li><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"csv"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"other"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"bigquery_table"</li><li class="list-group-item enum-item">"snowflake_table"</li><li class="list-group-item enum-item">"gcs_file"</li><li class="list-group-item enum-item">"s3_file"</li><li class="list-group-item enum-item">"http_api"</li><li class="list-group-item enum-item">"grpc_api"</li><li class="list-group-item enum-item">"pubsub_topic"</li><li class="list-group-item enum-item">"kafka_topic"</li><li class="list-group-item enum-item">"delta_table"</li><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"csv"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"other"</li></ul>
             </div>
         
 
@@ -8462,8 +8462,8 @@
 </span>
 
     <div class="enum-value" id="exposes_items_lifecycle_state_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"preview"</li><li class="list-group-item enum-item">"active"</li><li class="list-group-item enum-item">"deprecated"</li><li class="list-group-item enum-item">"retired"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"preview"</li><li class="list-group-item enum-item">"active"</li><li class="list-group-item enum-item">"deprecated"</li><li class="list-group-item enum-item">"retired"</li></ul>
             </div>
         
 
@@ -9479,8 +9479,8 @@
         </svg>
     <a href="#exposes_items_observability_onBreach_items_type" onclick="anchorLink('exposes_items_observability_onBreach_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_observability_onBreach_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"slack"</li><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"webhook"</li><li class="list-group-item enum-item">"pagerduty"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"slack"</li><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"webhook"</li><li class="list-group-item enum-item">"pagerduty"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -9754,8 +9754,8 @@
         </svg>
     <a href="#exposes_items_observability_onBreach_items_severity" onclick="anchorLink('exposes_items_observability_onBreach_items_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_observability_onBreach_items_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
             </div>
         
 
@@ -10261,8 +10261,8 @@
         </svg>
     <a href="#exposes_items_observability_defaultSLIs_freshness_severity" onclick="anchorLink('exposes_items_observability_defaultSLIs_freshness_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "warning"</span><br/>
 <div class="enum-value" id="exposes_items_observability_defaultSLIs_freshness_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
             </div>
         
 
@@ -10657,8 +10657,8 @@
         </svg>
     <a href="#exposes_items_observability_defaultSLIs_completeness_severity" onclick="anchorLink('exposes_items_observability_defaultSLIs_completeness_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "warning"</span><br/>
 <div class="enum-value" id="exposes_items_observability_defaultSLIs_completeness_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
             </div>
         
 
@@ -11116,8 +11116,8 @@
         </svg>
     <a href="#exposes_items_observability_defaultSLIs_latency_severity" onclick="anchorLink('exposes_items_observability_defaultSLIs_latency_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "warning"</span><br/>
 <div class="enum-value" id="exposes_items_observability_defaultSLIs_latency_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
             </div>
         
 
@@ -13298,8 +13298,8 @@
         </svg>
     <a href="#builds_items_allOf_i0_then_properties_materializations_additionalProperties" onclick="anchorLink('builds_items_allOf_i0_then_properties_materializations_additionalProperties')">additionalProperties</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i0_then_properties_materializations_additionalProperties_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"table"</li><li class="list-group-item enum-item">"view"</li><li class="list-group-item enum-item">"incremental"</li><li class="list-group-item enum-item">"ephemeral"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"table"</li><li class="list-group-item enum-item">"view"</li><li class="list-group-item enum-item">"incremental"</li><li class="list-group-item enum-item">"ephemeral"</li></ul>
             </div>
         
 
@@ -13897,8 +13897,8 @@
         </svg>
     <a href="#builds_items_allOf_i1_then_properties_language" onclick="anchorLink('builds_items_allOf_i1_then_properties_language')">language</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i1_then_properties_language_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"sql"</li><li class="list-group-item enum-item">"flink_sql"</li><li class="list-group-item enum-item">"pyspark"</li><li class="list-group-item enum-item">"scala"</li><li class="list-group-item enum-item">"python"</li><li class="list-group-item enum-item">"r"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"sql"</li><li class="list-group-item enum-item">"flink_sql"</li><li class="list-group-item enum-item">"pyspark"</li><li class="list-group-item enum-item">"scala"</li><li class="list-group-item enum-item">"python"</li><li class="list-group-item enum-item">"r"</li></ul>
             </div>
         
 
@@ -14816,8 +14816,8 @@
         </svg>
     <a href="#builds_items_allOf_i2_then_properties_stages_items_pattern" onclick="anchorLink('builds_items_allOf_i2_then_properties_stages_items_pattern')">pattern</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "hybrid-reference"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i2_then_properties_stages_items_pattern_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"hybrid-reference"</li><li class="list-group-item enum-item">"embedded-logic"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"hybrid-reference"</li><li class="list-group-item enum-item">"embedded-logic"</li></ul>
             </div>
         
 
@@ -15947,8 +15947,8 @@
     <a href="#builds_items_pattern" onclick="anchorLink('builds_items_pattern')">pattern</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "hybrid-reference"</span><br/>
 <span class="description"><p>Build pattern: hybrid-reference (dbt-style), embedded-logic (raw SQL/code), or multi-stage (complex pipelines).</p>
 </span><div class="enum-value" id="builds_items_pattern_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"hybrid-reference"</li><li class="list-group-item enum-item">"embedded-logic"</li><li class="list-group-item enum-item">"multi-stage"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"hybrid-reference"</li><li class="list-group-item enum-item">"embedded-logic"</li><li class="list-group-item enum-item">"multi-stage"</li></ul>
             </div>
         
 
@@ -15997,8 +15997,8 @@
         </svg>
     <a href="#builds_items_engine" onclick="anchorLink('builds_items_engine')">engine</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "dbt"</span><br/>
 <div class="enum-value" id="builds_items_engine_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"dbt"</li><li class="list-group-item enum-item">"sql"</li><li class="list-group-item enum-item">"python"</li><li class="list-group-item enum-item">"spark"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"dbt"</li><li class="list-group-item enum-item">"sql"</li><li class="list-group-item enum-item">"python"</li><li class="list-group-item enum-item">"spark"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -16256,8 +16256,8 @@
         </svg>
     <a href="#builds_items_execution_trigger_type" onclick="anchorLink('builds_items_execution_trigger_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_trigger_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"schedule"</li><li class="list-group-item enum-item">"event"</li><li class="list-group-item enum-item">"manual"</li><li class="list-group-item enum-item">"dependency"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"schedule"</li><li class="list-group-item enum-item">"event"</li><li class="list-group-item enum-item">"manual"</li><li class="list-group-item enum-item">"dependency"</li></ul>
             </div>
         
 
@@ -17131,8 +17131,8 @@
         </svg>
     <a href="#builds_items_execution_retries_backoffStrategy" onclick="anchorLink('builds_items_execution_retries_backoffStrategy')">backoffStrategy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_retries_backoffStrategy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"fixed"</li><li class="list-group-item enum-item">"exponential"</li><li class="list-group-item enum-item">"linear"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"fixed"</li><li class="list-group-item enum-item">"exponential"</li><li class="list-group-item enum-item">"linear"</li></ul>
             </div>
         
 
@@ -17427,8 +17427,8 @@
         </svg>
     <a href="#builds_items_execution_notifications_items_type" onclick="anchorLink('builds_items_execution_notifications_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_notifications_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"slack"</li><li class="list-group-item enum-item">"webhook"</li><li class="list-group-item enum-item">"pagerduty"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"slack"</li><li class="list-group-item enum-item">"webhook"</li><li class="list-group-item enum-item">"pagerduty"</li></ul>
             </div>
         
 
@@ -17566,8 +17566,8 @@
         </svg>
     <a href="#builds_items_execution_notifications_items_condition" onclick="anchorLink('builds_items_execution_notifications_items_condition')">condition</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_notifications_items_condition_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"success"</li><li class="list-group-item enum-item">"failure"</li><li class="list-group-item enum-item">"always"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"success"</li><li class="list-group-item enum-item">"failure"</li><li class="list-group-item enum-item">"always"</li></ul>
             </div>
         
 
@@ -17865,8 +17865,8 @@
         </svg>
     <a href="#builds_items_dependencies_items_condition" onclick="anchorLink('builds_items_dependencies_items_condition')">condition</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_dependencies_items_condition_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"success"</li><li class="list-group-item enum-item">"completion"</li><li class="list-group-item enum-item">"always"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"success"</li><li class="list-group-item enum-item">"completion"</li><li class="list-group-item enum-item">"always"</li></ul>
             </div>
         
 
@@ -18505,8 +18505,8 @@
     <a href="#lineage_granularity" onclick="anchorLink('lineage_granularity')">granularity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "table_level"</span><br/>
 <span class="description"><p>Level of lineage tracking granularity.</p>
 </span><div class="enum-value" id="lineage_granularity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"table_level"</li><li class="list-group-item enum-item">"field_level"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"table_level"</li><li class="list-group-item enum-item">"field_level"</li></ul>
             </div>
         
 
@@ -19049,8 +19049,8 @@
         </svg>
     <a href="#lineage_upstream_items_fieldMappings_items_transformation_type" onclick="anchorLink('lineage_upstream_items_fieldMappings_items_transformation_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="lineage_upstream_items_fieldMappings_items_transformation_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"direct_mapping"</li><li class="list-group-item enum-item">"aggregation"</li><li class="list-group-item enum-item">"calculation"</li><li class="list-group-item enum-item">"lookup"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"direct_mapping"</li><li class="list-group-item enum-item">"aggregation"</li><li class="list-group-item enum-item">"calculation"</li><li class="list-group-item enum-item">"lookup"</li></ul>
             </div>
         
 
@@ -19459,8 +19459,8 @@
     <a href="#lineage_upstream_items_relationship" onclick="anchorLink('lineage_upstream_items_relationship')">relationship</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Type of data relationship.</p>
 </span><div class="enum-value" id="lineage_upstream_items_relationship_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"direct_consumption"</li><li class="list-group-item enum-item">"lookup_enrichment"</li><li class="list-group-item enum-item">"aggregation"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"direct_consumption"</li><li class="list-group-item enum-item">"lookup_enrichment"</li><li class="list-group-item enum-item">"aggregation"</li></ul>
             </div>
         
 
@@ -19740,8 +19740,8 @@
     <a href="#lineage_downstream_items_impact" onclick="anchorLink('lineage_downstream_items_impact')">impact</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Impact level if this data product changes.</p>
 </span><div class="enum-value" id="lineage_downstream_items_impact_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"critical"</li><li class="list-group-item enum-item">"high"</li><li class="list-group-item enum-item">"medium"</li><li class="list-group-item enum-item">"low"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"critical"</li><li class="list-group-item enum-item">"high"</li><li class="list-group-item enum-item">"medium"</li><li class="list-group-item enum-item">"low"</li></ul>
             </div>
         
 
@@ -19994,8 +19994,8 @@
     <a href="#schemaEvolution_strategy" onclick="anchorLink('schemaEvolution_strategy')">strategy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Versioning strategy for schema changes.</p>
 </span><div class="enum-value" id="schemaEvolution_strategy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"semantic_versioning"</li><li class="list-group-item enum-item">"date_based"</li><li class="list-group-item enum-item">"sequential"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"semantic_versioning"</li><li class="list-group-item enum-item">"date_based"</li><li class="list-group-item enum-item">"sequential"</li></ul>
             </div>
         
 
@@ -20038,8 +20038,8 @@
     <a href="#schemaEvolution_compatibility" onclick="anchorLink('schemaEvolution_compatibility')">compatibility</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Compatibility approach for schema evolution.</p>
 </span><div class="enum-value" id="schemaEvolution_compatibility_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"backward_compatible"</li><li class="list-group-item enum-item">"forward_compatible"</li><li class="list-group-item enum-item">"full_compatible"</li><li class="list-group-item enum-item">"breaking"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"backward_compatible"</li><li class="list-group-item enum-item">"forward_compatible"</li><li class="list-group-item enum-item">"full_compatible"</li><li class="list-group-item enum-item">"breaking"</li></ul>
             </div>
         
 
@@ -20537,8 +20537,8 @@
         </svg>
     <a href="#machineLearning_framework" onclick="anchorLink('machineLearning_framework')">framework</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="machineLearning_framework_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"mlflow"</li><li class="list-group-item enum-item">"kubeflow"</li><li class="list-group-item enum-item">"sagemaker"</li><li class="list-group-item enum-item">"vertex_ai"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"mlflow"</li><li class="list-group-item enum-item">"kubeflow"</li><li class="list-group-item enum-item">"sagemaker"</li><li class="list-group-item enum-item">"vertex_ai"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -20766,8 +20766,8 @@
         </svg>
     <a href="#machineLearning_models_items_type" onclick="anchorLink('machineLearning_models_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="machineLearning_models_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"classification"</li><li class="list-group-item enum-item">"regression"</li><li class="list-group-item enum-item">"clustering"</li><li class="list-group-item enum-item">"recommendation"</li><li class="list-group-item enum-item">"other"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"classification"</li><li class="list-group-item enum-item">"regression"</li><li class="list-group-item enum-item">"clustering"</li><li class="list-group-item enum-item">"recommendation"</li><li class="list-group-item enum-item">"other"</li></ul>
             </div>
         
 
@@ -22551,6 +22551,6 @@
 </div>
 
     <footer>
-        <p class="generated-by-footer">Generated using <a href="https://github.com/coveooss/json-schema-for-humans">json-schema-for-humans</a> on 2025-10-17 at 22:03:50 +0200</p>
+        <p class="generated-by-footer">Generated using <a href="https://github.com/coveooss/json-schema-for-humans">json-schema-for-humans</a></p>
     </footer></body>
 </html>

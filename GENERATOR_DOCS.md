@@ -4,7 +4,7 @@ Two directories in this repository are generated from `schema/` and committed:
 
 | Directory | Generator | What it holds |
 |---|---|---|
-| `specs/<version>/` | `generate-docs.py` | `fluid-spec.html`, the field-by-field HTML reference for one schema version, with its `schema_doc.css` and `schema_doc.min.js` |
+| `specs/<version>/` | `generate-docs.py` | `fluid-spec.html`, the field-by-field HTML reference for one schema version, with the stylesheets, scripts and fonts it loads, in `css/`, `js/` and `font/` beside it |
 | `schema-diffs/` | `generate-schema-diffs.py` | one Markdown diff per pair of consecutive schema versions, and an index |
 
 Neither is edited by hand. The `generated` job in
@@ -14,11 +14,13 @@ fails if the committed files differ from a fresh run.
 Nothing else may sit beside them. `generate-docs.py --check` also accounts for
 every file under `schema/` and `specs/`: each is either generated for a synced
 version (or, under `schema/`, a synced schema, which the drift check compares
-with the reference implementation) or listed with its sha256 in the `frozen`
-map of `scripts/schema-versions.json`. A file that is neither, a frozen file
+with the reference implementation), a support file of a page (listed with its
+sha256 in `offlineAssets`), or listed with its sha256 in the `frozen` map of
+`scripts/schema-versions.json`. A file that is none of these, a frozen file
 whose bytes changed, and a frozen file that is gone all fail the check. The
-frozen files are the schemas before 0.7.2 and the HTML pages earlier renderer
-releases produced for them; changing one is a deliberate edit to `frozen`.
+frozen files are the schemas before 0.7.2 and the HTML pages of those
+versions; changing one is a deliberate edit to `frozen`, and the entry records
+why.
 
 ## The version record
 
@@ -58,7 +60,7 @@ python3 generate-docs.py --check-files    # only the offline half of --check;
 ```
 
 It renders with [json-schema-for-humans](https://github.com/coveooss/json-schema-for-humans),
-in-process, using its default configuration with the footer timestamp turned
+in-process, using its `js_offline` template with the footer timestamp turned
 off, so the same schema and the same renderer produce the same bytes. The
 renderer and the libraries that shape its output are pinned exactly in
 `scripts/requirements-docs.txt`, and the script exits with an error naming the
@@ -79,10 +81,28 @@ pip-compile --generate-hashes --strip-extras \
 A preview's page is labelled by its schema's own `title`; for 0.7.7 that reads
 "FLUID 0.7.7 — Preview: recursive streaming types".
 
+A page loads nothing from a third-party host. The `js_offline` template writes
+the stylesheets, scripts and fonts a page needs beside it, in `css/`, `js/` and
+`font/`, and the page refers to them by relative path, so it works from any
+base path and without a network. They are the same files in every version and
+are listed, with their sha256, in `offlineAssets`. `--check` also fails when a
+fresh render writes a different set of files, and `--check-files` fails when a
+tag in a page that fetches a file (`script`, `link`, `img`, `iframe`, `embed`,
+`object`, `source`, `video`, `audio`, `track`, `input`, `base`, `image`, `use`)
+names an absolute or protocol-relative URL, or when an `@import` or `url()` in
+a stylesheet beside the page does. That is a tripwire for the usual ways a page
+pulls in a third-party file, not a sandbox. It does not see an inline `<style>`
+block or `style` attribute, an inline script, a second `srcset` candidate, a
+`<form action>`, a `<` or `>` inside an attribute value, `image-set()`, or a
+comment or an escape inside an `@import`. The pages themselves are compared
+with a fresh render, or locked by hash, byte for byte, which covers all of
+those. The pages use no icon font.
+
 `--version` also renders a version that is not synced, if its schema is in
-`schema/`. The pages for versions before 0.7.2 were rendered by earlier
-releases of the renderer and are not regenerated; they are frozen, which is to
-say checked by hash rather than by re-rendering.
+`schema/`. The pages for versions before 0.7.2 are not regenerated with the
+others; they are frozen, which is to say checked by hash rather than by
+re-rendering. After rendering one on purpose, for example after a renderer
+upgrade, update its entry in `frozen` with the new sha256 and the reason.
 
 ## `generate-schema-diffs.py`
 

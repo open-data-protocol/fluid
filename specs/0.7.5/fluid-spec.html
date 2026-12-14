@@ -3,13 +3,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Overpass:300,400,600,800">
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-	<link rel="stylesheet" type="text/css" href="schema_doc.css">
-    <script src="https://use.fontawesome.com/facf9fa52c.js"></script>
-    <script src="schema_doc.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="css/overpass300,400,600,800.css">
+    <script src="js/jquery-3.4.1.min.js"></script>
+    <link href="css/bootstrap-4.3.1.min.css" rel="stylesheet">
+    <script src="js/bootstrap-4.3.1.min.js"></script>
+	<link rel="stylesheet" type="text/css" href="css/schema_doc.css">
+    <!-- <script src="js/facf9fa52c.js"></script> -->
+    <script src="js/schema_doc.min.js"></script>
     <meta charset="utf-8"/>
         
     
@@ -260,8 +260,8 @@
     <a href="#fluidVersion" onclick="anchorLink('fluidVersion')">fluidVersion</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Contract schema version. Accepts '0.7.3' (source-aligned data products + acquisition pattern + ingestion engines) or '0.7.4' (adds the MCP output-port gateway + runtime agentPolicy enforcement). 0.7.4 is fully backward-compatible with 0.7.3 — every 0.7.3 contract validates as 0.7.4 unchanged.</p>
 </span><div class="enum-value" id="fluidVersion_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"0.7.3"</li><li class="list-group-item enum-item">"0.7.4"</li><li class="list-group-item enum-item">"0.7.5"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"0.7.3"</li><li class="list-group-item enum-item">"0.7.4"</li><li class="list-group-item enum-item">"0.7.5"</li></ul>
             </div><span class="pattern-value" id="fluidVersion_pattern">Must match regular expression: <code>^\d+\.\d+(\.\d+)?$</code></span>
         
 
@@ -303,8 +303,8 @@
     <a href="#kind" onclick="anchorLink('kind')">kind</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Kind of contract. 'MLPipeline' added for basic ML support.</p>
 </span><div class="enum-value" id="kind_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"DataProduct"</li><li class="list-group-item enum-item">"MLPipeline"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"DataProduct"</li><li class="list-group-item enum-item">"MLPipeline"</li></ul>
             </div>
         
 
@@ -1102,8 +1102,8 @@
     <a href="#metadata_productType" onclick="anchorLink('metadata_productType')">productType</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>NEW in v0.7.3: Data Mesh data-product type. SDP = Source-Aligned Data Product (raw ingestion from external systems; corresponds to Bronze). ADP = Aggregated Data Product (cross-source joined / domain-modelled; corresponds to Silver). CDP = Consumption-Aligned Data Product (analytics- or product-shaped; corresponds to Gold). Either <code>metadata.layer</code> or <code>metadata.productType</code> is sufficient — the validator infers the missing one. When both are present they MUST agree.</p>
 </span><div class="enum-value" id="metadata_productType_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"SDP"</li><li class="list-group-item enum-item">"ADP"</li><li class="list-group-item enum-item">"CDP"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"SDP"</li><li class="list-group-item enum-item">"ADP"</li><li class="list-group-item enum-item">"CDP"</li></ul>
             </div>
         
 
@@ -1146,8 +1146,8 @@
     <a href="#metadata_classification" onclick="anchorLink('metadata_classification')">classification</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>NEW in v0.7.3: Data classification label propagated to catalog + access policy enforcement.</p>
 </span><div class="enum-value" id="metadata_classification_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"public"</li><li class="list-group-item enum-item">"internal"</li><li class="list-group-item enum-item">"confidential"</li><li class="list-group-item enum-item">"restricted"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"public"</li><li class="list-group-item enum-item">"internal"</li><li class="list-group-item enum-item">"confidential"</li><li class="list-group-item enum-item">"restricted"</li></ul>
             </div>
         
 
@@ -2102,8 +2102,8 @@
         </svg>
     <a href="#exposes_items_kind" onclick="anchorLink('exposes_items_kind')">kind</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_kind_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"table"</li><li class="list-group-item enum-item">"view"</li><li class="list-group-item enum-item">"api"</li><li class="list-group-item enum-item">"file"</li><li class="list-group-item enum-item">"stream"</li><li class="list-group-item enum-item">"topic"</li><li class="list-group-item enum-item">"feature_store"</li><li class="list-group-item enum-item">"model"</li><li class="list-group-item enum-item">"vector"</li><li class="list-group-item enum-item">"graph"</li><li class="list-group-item enum-item">"time_series"</li><li class="list-group-item enum-item">"other"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"table"</li><li class="list-group-item enum-item">"view"</li><li class="list-group-item enum-item">"api"</li><li class="list-group-item enum-item">"file"</li><li class="list-group-item enum-item">"stream"</li><li class="list-group-item enum-item">"topic"</li><li class="list-group-item enum-item">"feature_store"</li><li class="list-group-item enum-item">"model"</li><li class="list-group-item enum-item">"vector"</li><li class="list-group-item enum-item">"graph"</li><li class="list-group-item enum-item">"time_series"</li><li class="list-group-item enum-item">"other"</li></ul>
             </div>
         
 
@@ -2457,8 +2457,8 @@
     <a href="#exposes_items_contract_schemaPolicy" onclick="anchorLink('exposes_items_contract_schemaPolicy')">schemaPolicy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "strict"</span><br/>
 <span class="description"><p>NEW in v0.7.3: Schema evolution policy. strict = fail on any schema change; discover<em>and</em>freeze = capture from source on first run, fail thereafter; evolve<em>safe = accept additive changes; evolve</em>all = accept all changes (cast on type narrow, route failures to DLQ).</p>
 </span><div class="enum-value" id="exposes_items_contract_schemaPolicy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"strict"</li><li class="list-group-item enum-item">"discover_and_freeze"</li><li class="list-group-item enum-item">"evolve_safe"</li><li class="list-group-item enum-item">"evolve_all"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"strict"</li><li class="list-group-item enum-item">"discover_and_freeze"</li><li class="list-group-item enum-item">"evolve_safe"</li><li class="list-group-item enum-item">"evolve_all"</li></ul>
             </div>
         
 
@@ -2771,8 +2771,8 @@
         </svg>
     <a href="#exposes_items_contract_schema_items_type_anyOf_i0" onclick="anchorLink('exposes_items_contract_schema_items_type_anyOf_i0')">item 0</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_contract_schema_items_type_anyOf_i0_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"string"</li><li class="list-group-item enum-item">"text"</li><li class="list-group-item enum-item">"varchar"</li><li class="list-group-item enum-item">"varchar2"</li><li class="list-group-item enum-item">"nvarchar"</li><li class="list-group-item enum-item">"char"</li><li class="list-group-item enum-item">"nchar"</li><li class="list-group-item enum-item">"character"</li><li class="list-group-item enum-item">"clob"</li><li class="list-group-item enum-item">"int"</li><li class="list-group-item enum-item">"integer"</li><li class="list-group-item enum-item">"int2"</li><li class="list-group-item enum-item">"int4"</li><li class="list-group-item enum-item">"int8"</li><li class="list-group-item enum-item">"int16"</li><li class="list-group-item enum-item">"int32"</li><li class="list-group-item enum-item">"int64"</li><li class="list-group-item enum-item">"tinyint"</li><li class="list-group-item enum-item">"smallint"</li><li class="list-group-item enum-item">"mediumint"</li><li class="list-group-item enum-item">"bigint"</li><li class="list-group-item enum-item">"long"</li><li class="list-group-item enum-item">"longint"</li><li class="list-group-item enum-item">"serial"</li><li class="list-group-item enum-item">"bigserial"</li><li class="list-group-item enum-item">"float"</li><li class="list-group-item enum-item">"float4"</li><li class="list-group-item enum-item">"float8"</li><li class="list-group-item enum-item">"float32"</li><li class="list-group-item enum-item">"float64"</li><li class="list-group-item enum-item">"double"</li><li class="list-group-item enum-item">"real"</li><li class="list-group-item enum-item">"decimal"</li><li class="list-group-item enum-item">"dec"</li><li class="list-group-item enum-item">"numeric"</li><li class="list-group-item enum-item">"number"</li><li class="list-group-item enum-item">"bignumeric"</li><li class="list-group-item enum-item">"money"</li><li class="list-group-item enum-item">"boolean"</li><li class="list-group-item enum-item">"bool"</li><li class="list-group-item enum-item">"bit"</li><li class="list-group-item enum-item">"date"</li><li class="list-group-item enum-item">"time"</li><li class="list-group-item enum-item">"datetime"</li><li class="list-group-item enum-item">"datetime2"</li><li class="list-group-item enum-item">"smalldatetime"</li><li class="list-group-item enum-item">"timestamp"</li><li class="list-group-item enum-item">"timestamptz"</li><li class="list-group-item enum-item">"timestamp_tz"</li><li class="list-group-item enum-item">"timestamp_ntz"</li><li class="list-group-item enum-item">"timestamp_ltz"</li><li class="list-group-item enum-item">"timestampntz"</li><li class="list-group-item enum-item">"interval"</li><li class="list-group-item enum-item">"year"</li><li class="list-group-item enum-item">"variant"</li><li class="list-group-item enum-item">"object"</li><li class="list-group-item enum-item">"array"</li><li class="list-group-item enum-item">"struct"</li><li class="list-group-item enum-item">"map"</li><li class="list-group-item enum-item">"record"</li><li class="list-group-item enum-item">"row"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"jsonb"</li><li class="list-group-item enum-item">"super"</li><li class="list-group-item enum-item">"binary"</li><li class="list-group-item enum-item">"varbinary"</li><li class="list-group-item enum-item">"bytes"</li><li class="list-group-item enum-item">"blob"</li><li class="list-group-item enum-item">"bytea"</li><li class="list-group-item enum-item">"raw"</li><li class="list-group-item enum-item">"geography"</li><li class="list-group-item enum-item">"geometry"</li><li class="list-group-item enum-item">"geom"</li><li class="list-group-item enum-item">"point"</li><li class="list-group-item enum-item">"uuid"</li><li class="list-group-item enum-item">"uniqueidentifier"</li><li class="list-group-item enum-item">"guid"</li><li class="list-group-item enum-item">"enum"</li><li class="list-group-item enum-item">"hll"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"string"</li><li class="list-group-item enum-item">"text"</li><li class="list-group-item enum-item">"varchar"</li><li class="list-group-item enum-item">"varchar2"</li><li class="list-group-item enum-item">"nvarchar"</li><li class="list-group-item enum-item">"char"</li><li class="list-group-item enum-item">"nchar"</li><li class="list-group-item enum-item">"character"</li><li class="list-group-item enum-item">"clob"</li><li class="list-group-item enum-item">"int"</li><li class="list-group-item enum-item">"integer"</li><li class="list-group-item enum-item">"int2"</li><li class="list-group-item enum-item">"int4"</li><li class="list-group-item enum-item">"int8"</li><li class="list-group-item enum-item">"int16"</li><li class="list-group-item enum-item">"int32"</li><li class="list-group-item enum-item">"int64"</li><li class="list-group-item enum-item">"tinyint"</li><li class="list-group-item enum-item">"smallint"</li><li class="list-group-item enum-item">"mediumint"</li><li class="list-group-item enum-item">"bigint"</li><li class="list-group-item enum-item">"long"</li><li class="list-group-item enum-item">"longint"</li><li class="list-group-item enum-item">"serial"</li><li class="list-group-item enum-item">"bigserial"</li><li class="list-group-item enum-item">"float"</li><li class="list-group-item enum-item">"float4"</li><li class="list-group-item enum-item">"float8"</li><li class="list-group-item enum-item">"float32"</li><li class="list-group-item enum-item">"float64"</li><li class="list-group-item enum-item">"double"</li><li class="list-group-item enum-item">"real"</li><li class="list-group-item enum-item">"decimal"</li><li class="list-group-item enum-item">"dec"</li><li class="list-group-item enum-item">"numeric"</li><li class="list-group-item enum-item">"number"</li><li class="list-group-item enum-item">"bignumeric"</li><li class="list-group-item enum-item">"money"</li><li class="list-group-item enum-item">"boolean"</li><li class="list-group-item enum-item">"bool"</li><li class="list-group-item enum-item">"bit"</li><li class="list-group-item enum-item">"date"</li><li class="list-group-item enum-item">"time"</li><li class="list-group-item enum-item">"datetime"</li><li class="list-group-item enum-item">"datetime2"</li><li class="list-group-item enum-item">"smalldatetime"</li><li class="list-group-item enum-item">"timestamp"</li><li class="list-group-item enum-item">"timestamptz"</li><li class="list-group-item enum-item">"timestamp_tz"</li><li class="list-group-item enum-item">"timestamp_ntz"</li><li class="list-group-item enum-item">"timestamp_ltz"</li><li class="list-group-item enum-item">"timestampntz"</li><li class="list-group-item enum-item">"interval"</li><li class="list-group-item enum-item">"year"</li><li class="list-group-item enum-item">"variant"</li><li class="list-group-item enum-item">"object"</li><li class="list-group-item enum-item">"array"</li><li class="list-group-item enum-item">"struct"</li><li class="list-group-item enum-item">"map"</li><li class="list-group-item enum-item">"record"</li><li class="list-group-item enum-item">"row"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"jsonb"</li><li class="list-group-item enum-item">"super"</li><li class="list-group-item enum-item">"binary"</li><li class="list-group-item enum-item">"varbinary"</li><li class="list-group-item enum-item">"bytes"</li><li class="list-group-item enum-item">"blob"</li><li class="list-group-item enum-item">"bytea"</li><li class="list-group-item enum-item">"raw"</li><li class="list-group-item enum-item">"geography"</li><li class="list-group-item enum-item">"geometry"</li><li class="list-group-item enum-item">"geom"</li><li class="list-group-item enum-item">"point"</li><li class="list-group-item enum-item">"uuid"</li><li class="list-group-item enum-item">"uniqueidentifier"</li><li class="list-group-item enum-item">"guid"</li><li class="list-group-item enum-item">"enum"</li><li class="list-group-item enum-item">"hll"</li></ul>
             </div>
         
 
@@ -3056,8 +3056,8 @@
 </span>
 
     <div class="enum-value" id="exposes_items_contract_schema_items_sensitivity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"internal"</li><li class="list-group-item enum-item">"confidential"</li><li class="list-group-item enum-item">"restricted"</li><li class="list-group-item enum-item">"pii"</li><li class="list-group-item enum-item">"phi"</li><li class="list-group-item enum-item">"cleartext"</li><li class="list-group-item enum-item">"treated"</li><li class="list-group-item enum-item">"anonymized"</li><li class="list-group-item enum-item">"pseudonymized"</li><li class="list-group-item enum-item">"tokenized"</li><li class="list-group-item enum-item">"encrypted"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"internal"</li><li class="list-group-item enum-item">"confidential"</li><li class="list-group-item enum-item">"restricted"</li><li class="list-group-item enum-item">"pii"</li><li class="list-group-item enum-item">"phi"</li><li class="list-group-item enum-item">"cleartext"</li><li class="list-group-item enum-item">"treated"</li><li class="list-group-item enum-item">"anonymized"</li><li class="list-group-item enum-item">"pseudonymized"</li><li class="list-group-item enum-item">"tokenized"</li><li class="list-group-item enum-item">"encrypted"</li></ul>
             </div>
         
 
@@ -3474,8 +3474,8 @@
         </svg>
     <a href="#exposes_items_contract_schema_items_validationRules_items_type" onclick="anchorLink('exposes_items_contract_schema_items_validationRules_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_contract_schema_items_validationRules_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"range"</li><li class="list-group-item enum-item">"regex"</li><li class="list-group-item enum-item">"enum"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"range"</li><li class="list-group-item enum-item">"regex"</li><li class="list-group-item enum-item">"enum"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -3946,8 +3946,8 @@
     <a href="#exposes_items_contract_guarantees_compatibility" onclick="anchorLink('exposes_items_contract_guarantees_compatibility')">compatibility</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Compatibility promise for non-breaking evolution.</p>
 </span><div class="enum-value" id="exposes_items_contract_guarantees_compatibility_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"patch"</li><li class="list-group-item enum-item">"minor"</li><li class="list-group-item enum-item">"backward"</li><li class="list-group-item enum-item">"forward"</li><li class="list-group-item enum-item">"strict"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"patch"</li><li class="list-group-item enum-item">"minor"</li><li class="list-group-item enum-item">"backward"</li><li class="list-group-item enum-item">"forward"</li><li class="list-group-item enum-item">"strict"</li></ul>
             </div>
         
 
@@ -4064,8 +4064,8 @@
         </svg>
     <a href="#exposes_items_contract_guarantees_evolution_items" onclick="anchorLink('exposes_items_contract_guarantees_evolution_items')">evolution items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_contract_guarantees_evolution_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"additive_columns"</li><li class="list-group-item enum-item">"additive_fields"</li><li class="list-group-item enum-item">"additive_endpoints"</li><li class="list-group-item enum-item">"nullable_to_required_disallowed"</li><li class="list-group-item enum-item">"field_removal_with_notice"</li><li class="list-group-item enum-item">"type_widening_allowed"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"additive_columns"</li><li class="list-group-item enum-item">"additive_fields"</li><li class="list-group-item enum-item">"additive_endpoints"</li><li class="list-group-item enum-item">"nullable_to_required_disallowed"</li><li class="list-group-item enum-item">"field_removal_with_notice"</li><li class="list-group-item enum-item">"type_widening_allowed"</li></ul>
             </div>
         
 
@@ -4389,8 +4389,8 @@
         </svg>
     <a href="#exposes_items_contract_dq_rules_items_type" onclick="anchorLink('exposes_items_contract_dq_rules_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_contract_dq_rules_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"freshness"</li><li class="list-group-item enum-item">"completeness"</li><li class="list-group-item enum-item">"uniqueness"</li><li class="list-group-item enum-item">"valid_values"</li><li class="list-group-item enum-item">"accuracy"</li><li class="list-group-item enum-item">"schema"</li><li class="list-group-item enum-item">"anomaly_detection"</li><li class="list-group-item enum-item">"drift_detection"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"freshness"</li><li class="list-group-item enum-item">"completeness"</li><li class="list-group-item enum-item">"uniqueness"</li><li class="list-group-item enum-item">"valid_values"</li><li class="list-group-item enum-item">"accuracy"</li><li class="list-group-item enum-item">"schema"</li><li class="list-group-item enum-item">"anomaly_detection"</li><li class="list-group-item enum-item">"drift_detection"</li></ul>
             </div>
         
 
@@ -4617,8 +4617,8 @@
         </svg>
     <a href="#exposes_items_contract_dq_rules_items_operator" onclick="anchorLink('exposes_items_contract_dq_rules_items_operator')">operator</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_contract_dq_rules_items_operator_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">">="</li><li class="list-group-item enum-item">">"</li><li class="list-group-item enum-item">"<="</li><li class="list-group-item enum-item">"<"</li><li class="list-group-item enum-item">"=="</li><li class="list-group-item enum-item">"!="</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">">="</li><li class="list-group-item enum-item">">"</li><li class="list-group-item enum-item">"<="</li><li class="list-group-item enum-item">"<"</li><li class="list-group-item enum-item">"=="</li><li class="list-group-item enum-item">"!="</li></ul>
             </div>
         
 
@@ -4773,8 +4773,8 @@
         </svg>
     <a href="#exposes_items_contract_dq_rules_items_severity" onclick="anchorLink('exposes_items_contract_dq_rules_items_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_contract_dq_rules_items_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"error"</li><li class="list-group-item enum-item">"critical"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"error"</li><li class="list-group-item enum-item">"critical"</li></ul>
             </div>
         
 
@@ -5678,8 +5678,8 @@
     <a href="#exposes_items_contract_quality_items_severity" onclick="anchorLink('exposes_items_contract_quality_items_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Severity when the rule fails.</p>
 </span><div class="enum-value" id="exposes_items_contract_quality_items_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"error"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"info"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"error"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"info"</li></ul>
             </div>
         
 
@@ -6355,8 +6355,8 @@
         </svg>
     <a href="#exposes_items_policy_authn" onclick="anchorLink('exposes_items_policy_authn')">authn</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_policy_authn_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"oidc"</li><li class="list-group-item enum-item">"oauth2"</li><li class="list-group-item enum-item">"api_key"</li><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"custom"</li><li class="list-group-item enum-item">"iam"</li><li class="list-group-item enum-item">"jwt"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"oidc"</li><li class="list-group-item enum-item">"oauth2"</li><li class="list-group-item enum-item">"api_key"</li><li class="list-group-item enum-item">"none"</li><li class="list-group-item enum-item">"custom"</li><li class="list-group-item enum-item">"iam"</li><li class="list-group-item enum-item">"jwt"</li></ul>
             </div>
         
 
@@ -7049,8 +7049,8 @@
         </svg>
     <a href="#exposes_items_policy_authz_columnRestrictions_items_access" onclick="anchorLink('exposes_items_policy_authz_columnRestrictions_items_access')">access</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_policy_authz_columnRestrictions_items_access_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"allow"</li><li class="list-group-item enum-item">"deny"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"allow"</li><li class="list-group-item enum-item">"deny"</li></ul>
             </div>
         
 
@@ -7625,8 +7625,8 @@
         </svg>
     <a href="#exposes_items_policy_privacy_masking_items_strategy" onclick="anchorLink('exposes_items_policy_privacy_masking_items_strategy')">strategy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_policy_privacy_masking_items_strategy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"mask"</li><li class="list-group-item enum-item">"hash"</li><li class="list-group-item enum-item">"tokenize"</li><li class="list-group-item enum-item">"encrypt"</li><li class="list-group-item enum-item">"k_anonymity"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"mask"</li><li class="list-group-item enum-item">"hash"</li><li class="list-group-item enum-item">"tokenize"</li><li class="list-group-item enum-item">"encrypt"</li><li class="list-group-item enum-item">"k_anonymity"</li></ul>
             </div>
         
 
@@ -8357,8 +8357,8 @@
         </svg>
     <a href="#exposes_items_policy_classification" onclick="anchorLink('exposes_items_policy_classification')">classification</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_policy_classification_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"Public"</li><li class="list-group-item enum-item">"Internal"</li><li class="list-group-item enum-item">"Confidential"</li><li class="list-group-item enum-item">"Restricted"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"Public"</li><li class="list-group-item enum-item">"Internal"</li><li class="list-group-item enum-item">"Confidential"</li><li class="list-group-item enum-item">"Restricted"</li></ul>
             </div>
         
 
@@ -8913,8 +8913,8 @@
         </svg>
     <a href="#exposes_items_policy_agentPolicy_allowedUseCases_items" onclick="anchorLink('exposes_items_policy_agentPolicy_allowedUseCases_items')">allowedUseCases items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_policy_agentPolicy_allowedUseCases_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"inference"</li><li class="list-group-item enum-item">"reasoning"</li><li class="list-group-item enum-item">"analysis"</li><li class="list-group-item enum-item">"summarization"</li><li class="list-group-item enum-item">"classification"</li><li class="list-group-item enum-item">"embedding"</li><li class="list-group-item enum-item">"search"</li><li class="list-group-item enum-item">"qa"</li><li class="list-group-item enum-item">"code_generation"</li><li class="list-group-item enum-item">"fine_tuning"</li><li class="list-group-item enum-item">"training"</li><li class="list-group-item enum-item">"rag"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"inference"</li><li class="list-group-item enum-item">"reasoning"</li><li class="list-group-item enum-item">"analysis"</li><li class="list-group-item enum-item">"summarization"</li><li class="list-group-item enum-item">"classification"</li><li class="list-group-item enum-item">"embedding"</li><li class="list-group-item enum-item">"search"</li><li class="list-group-item enum-item">"qa"</li><li class="list-group-item enum-item">"code_generation"</li><li class="list-group-item enum-item">"fine_tuning"</li><li class="list-group-item enum-item">"training"</li><li class="list-group-item enum-item">"rag"</li></ul>
             </div>
         
 
@@ -9048,8 +9048,8 @@
         </svg>
     <a href="#exposes_items_policy_agentPolicy_deniedUseCases_items" onclick="anchorLink('exposes_items_policy_agentPolicy_deniedUseCases_items')">deniedUseCases items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_policy_agentPolicy_deniedUseCases_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"inference"</li><li class="list-group-item enum-item">"reasoning"</li><li class="list-group-item enum-item">"analysis"</li><li class="list-group-item enum-item">"summarization"</li><li class="list-group-item enum-item">"classification"</li><li class="list-group-item enum-item">"embedding"</li><li class="list-group-item enum-item">"search"</li><li class="list-group-item enum-item">"qa"</li><li class="list-group-item enum-item">"code_generation"</li><li class="list-group-item enum-item">"fine_tuning"</li><li class="list-group-item enum-item">"training"</li><li class="list-group-item enum-item">"rag"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"inference"</li><li class="list-group-item enum-item">"reasoning"</li><li class="list-group-item enum-item">"analysis"</li><li class="list-group-item enum-item">"summarization"</li><li class="list-group-item enum-item">"classification"</li><li class="list-group-item enum-item">"embedding"</li><li class="list-group-item enum-item">"search"</li><li class="list-group-item enum-item">"qa"</li><li class="list-group-item enum-item">"code_generation"</li><li class="list-group-item enum-item">"fine_tuning"</li><li class="list-group-item enum-item">"training"</li><li class="list-group-item enum-item">"rag"</li></ul>
             </div>
         
 
@@ -9826,8 +9826,8 @@
     <a href="#exposes_items_binding_platform" onclick="anchorLink('exposes_items_binding_platform')">platform</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Target platform. NEW in v0.7.5: 'pgvector' for the vector/embeddings output port (pgvector-on-PostgreSQL RAG target — emits the embeddings table + ANN index DDL for the ai-embeddable columns). NEW in v0.7.5: 'confluent' for the Confluent Cloud Tableflow managed Kafka→Iceberg emitter. NEW in v0.7.4: 'postgres' for the MCP output-port PostgreSQL driver (AWS Athena uses platform 'aws').</p>
 </span><div class="enum-value" id="exposes_items_binding_platform_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"gcp"</li><li class="list-group-item enum-item">"aws"</li><li class="list-group-item enum-item">"azure"</li><li class="list-group-item enum-item">"snowflake"</li><li class="list-group-item enum-item">"databricks"</li><li class="list-group-item enum-item">"kafka"</li><li class="list-group-item enum-item">"confluent"</li><li class="list-group-item enum-item">"local"</li><li class="list-group-item enum-item">"kubernetes"</li><li class="list-group-item enum-item">"postgres"</li><li class="list-group-item enum-item">"pgvector"</li><li class="list-group-item enum-item">"other"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"gcp"</li><li class="list-group-item enum-item">"aws"</li><li class="list-group-item enum-item">"azure"</li><li class="list-group-item enum-item">"snowflake"</li><li class="list-group-item enum-item">"databricks"</li><li class="list-group-item enum-item">"kafka"</li><li class="list-group-item enum-item">"confluent"</li><li class="list-group-item enum-item">"local"</li><li class="list-group-item enum-item">"kubernetes"</li><li class="list-group-item enum-item">"postgres"</li><li class="list-group-item enum-item">"pgvector"</li><li class="list-group-item enum-item">"other"</li></ul>
             </div>
         
 
@@ -9884,8 +9884,8 @@
     <a href="#exposes_items_binding_format" onclick="anchorLink('exposes_items_binding_format')">format</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Binding format. NEW in v0.7.5: 'pgvector<em>table' — a pgvector embeddings table target for the vector output port. NEW in v0.7.4: 'postgres</em>table' (PostgreSQL driver), 'athena<em>table' / 'glue</em>table' (AWS Athena driver) for the MCP output port.</p>
 </span><div class="enum-value" id="exposes_items_binding_format_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"bigquery_table"</li><li class="list-group-item enum-item">"snowflake_table"</li><li class="list-group-item enum-item">"snowflake_view"</li><li class="list-group-item enum-item">"gcs_file"</li><li class="list-group-item enum-item">"s3_file"</li><li class="list-group-item enum-item">"http_api"</li><li class="list-group-item enum-item">"grpc_api"</li><li class="list-group-item enum-item">"pubsub_topic"</li><li class="list-group-item enum-item">"kafka_topic"</li><li class="list-group-item enum-item">"delta_table"</li><li class="list-group-item enum-item">"iceberg"</li><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"csv"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"redshift_table"</li><li class="list-group-item enum-item">"redshift_serverless"</li><li class="list-group-item enum-item">"redshift_external_schema"</li><li class="list-group-item enum-item">"postgres_table"</li><li class="list-group-item enum-item">"athena_table"</li><li class="list-group-item enum-item">"glue_table"</li><li class="list-group-item enum-item">"pgvector_table"</li><li class="list-group-item enum-item">"other"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"bigquery_table"</li><li class="list-group-item enum-item">"snowflake_table"</li><li class="list-group-item enum-item">"snowflake_view"</li><li class="list-group-item enum-item">"gcs_file"</li><li class="list-group-item enum-item">"s3_file"</li><li class="list-group-item enum-item">"http_api"</li><li class="list-group-item enum-item">"grpc_api"</li><li class="list-group-item enum-item">"pubsub_topic"</li><li class="list-group-item enum-item">"kafka_topic"</li><li class="list-group-item enum-item">"delta_table"</li><li class="list-group-item enum-item">"iceberg"</li><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"csv"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"redshift_table"</li><li class="list-group-item enum-item">"redshift_serverless"</li><li class="list-group-item enum-item">"redshift_external_schema"</li><li class="list-group-item enum-item">"postgres_table"</li><li class="list-group-item enum-item">"athena_table"</li><li class="list-group-item enum-item">"glue_table"</li><li class="list-group-item enum-item">"pgvector_table"</li><li class="list-group-item enum-item">"other"</li></ul>
             </div>
         
 
@@ -10000,8 +10000,8 @@
     <a href="#exposes_items_binding_icebergConfig_writeVersion" onclick="anchorLink('exposes_items_binding_icebergConfig_writeVersion')">writeVersion</a></div><span class="badge badge-dark value-type">Type: enum (of integer)</span><br/>
 <span class="description"><p>Iceberg table format version</p>
 </span><div class="enum-value" id="exposes_items_binding_icebergConfig_writeVersion_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">1</li><li class="list-group-item enum-item">2</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">1</li><li class="list-group-item enum-item">2</li></ul>
             </div>
         
 
@@ -10065,8 +10065,8 @@
     <a href="#exposes_items_binding_icebergConfig_fileFormat" onclick="anchorLink('exposes_items_binding_icebergConfig_fileFormat')">fileFormat</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Underlying file format for data files</p>
 </span><div class="enum-value" id="exposes_items_binding_icebergConfig_fileFormat_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"orc"</li><li class="list-group-item enum-item">"avro"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"orc"</li><li class="list-group-item enum-item">"avro"</li></ul>
             </div>
         
 
@@ -10408,8 +10408,8 @@
     <a href="#exposes_items_binding_icebergConfig_partitionSpec_items_transform" onclick="anchorLink('exposes_items_binding_icebergConfig_partitionSpec_items_transform')">transform</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Partition transform function</p>
 </span><div class="enum-value" id="exposes_items_binding_icebergConfig_partitionSpec_items_transform_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"identity"</li><li class="list-group-item enum-item">"year"</li><li class="list-group-item enum-item">"month"</li><li class="list-group-item enum-item">"day"</li><li class="list-group-item enum-item">"hour"</li><li class="list-group-item enum-item">"bucket"</li><li class="list-group-item enum-item">"truncate"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"identity"</li><li class="list-group-item enum-item">"year"</li><li class="list-group-item enum-item">"month"</li><li class="list-group-item enum-item">"day"</li><li class="list-group-item enum-item">"hour"</li><li class="list-group-item enum-item">"bucket"</li><li class="list-group-item enum-item">"truncate"</li></ul>
             </div>
         
 
@@ -10833,8 +10833,8 @@
     <a href="#exposes_items_binding_icebergConfig_sortOrder_items_direction" onclick="anchorLink('exposes_items_binding_icebergConfig_sortOrder_items_direction')">direction</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Sort direction</p>
 </span><div class="enum-value" id="exposes_items_binding_icebergConfig_sortOrder_items_direction_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"asc"</li><li class="list-group-item enum-item">"desc"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"asc"</li><li class="list-group-item enum-item">"desc"</li></ul>
             </div>
         
 
@@ -10912,8 +10912,8 @@
     <a href="#exposes_items_binding_icebergConfig_sortOrder_items_nullOrder" onclick="anchorLink('exposes_items_binding_icebergConfig_sortOrder_items_nullOrder')">nullOrder</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>NULL value ordering</p>
 </span><div class="enum-value" id="exposes_items_binding_icebergConfig_sortOrder_items_nullOrder_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"nulls-first"</li><li class="list-group-item enum-item">"nulls-last"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"nulls-first"</li><li class="list-group-item enum-item">"nulls-last"</li></ul>
             </div>
         
 
@@ -11292,8 +11292,8 @@
     <a href="#exposes_items_binding_vectorConfig_vectorType" onclick="anchorLink('exposes_items_binding_vectorConfig_vectorType')">vectorType</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "vector"</span><br/>
 <span class="description"><p>pgvector column type: 'vector' (float32, up to 2000 dims) or 'halfvec' (float16, half the storage, up to 4000 dims).</p>
 </span><div class="enum-value" id="exposes_items_binding_vectorConfig_vectorType_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"vector"</li><li class="list-group-item enum-item">"halfvec"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"vector"</li><li class="list-group-item enum-item">"halfvec"</li></ul>
             </div>
         
 
@@ -11357,8 +11357,8 @@
     <a href="#exposes_items_binding_vectorConfig_indexType" onclick="anchorLink('exposes_items_binding_vectorConfig_indexType')">indexType</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "hnsw"</span><br/>
 <span class="description"><p>ANN index built on the embedding column. 'hnsw' (higher recall / lower query latency, buildable before data lands), 'ivfflat' (lower build cost, needs data first), or 'none' (no index — exact search only).</p>
 </span><div class="enum-value" id="exposes_items_binding_vectorConfig_indexType_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"hnsw"</li><li class="list-group-item enum-item">"ivfflat"</li><li class="list-group-item enum-item">"none"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"hnsw"</li><li class="list-group-item enum-item">"ivfflat"</li><li class="list-group-item enum-item">"none"</li></ul>
             </div>
         
 
@@ -11422,8 +11422,8 @@
     <a href="#exposes_items_binding_vectorConfig_distanceMetric" onclick="anchorLink('exposes_items_binding_vectorConfig_distanceMetric')">distanceMetric</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "cosine"</span><br/>
 <span class="description"><p>Distance function the index optimises for → pgvector operator class: cosine→vector<em>cosine</em>ops, l2→vector<em>l2</em>ops, inner<em>product→vector</em>ip<em>ops, l1→vector</em>l1_ops.</p>
 </span><div class="enum-value" id="exposes_items_binding_vectorConfig_distanceMetric_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"cosine"</li><li class="list-group-item enum-item">"l2"</li><li class="list-group-item enum-item">"inner_product"</li><li class="list-group-item enum-item">"l1"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"cosine"</li><li class="list-group-item enum-item">"l2"</li><li class="list-group-item enum-item">"inner_product"</li><li class="list-group-item enum-item">"l1"</li></ul>
             </div>
         
 
@@ -14432,8 +14432,8 @@
         </svg>
     <a href="#exposes_items_binding_governance_lakeFormation_grants_items_permissions_items" onclick="anchorLink('exposes_items_binding_governance_lakeFormation_grants_items_permissions_items')">permissions items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_binding_governance_lakeFormation_grants_items_permissions_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"ALL"</li><li class="list-group-item enum-item">"SELECT"</li><li class="list-group-item enum-item">"ALTER"</li><li class="list-group-item enum-item">"DROP"</li><li class="list-group-item enum-item">"DELETE"</li><li class="list-group-item enum-item">"INSERT"</li><li class="list-group-item enum-item">"DESCRIBE"</li><li class="list-group-item enum-item">"CREATE_TABLE"</li><li class="list-group-item enum-item">"CREATE_DATABASE"</li><li class="list-group-item enum-item">"DATA_LOCATION_ACCESS"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"ALL"</li><li class="list-group-item enum-item">"SELECT"</li><li class="list-group-item enum-item">"ALTER"</li><li class="list-group-item enum-item">"DROP"</li><li class="list-group-item enum-item">"DELETE"</li><li class="list-group-item enum-item">"INSERT"</li><li class="list-group-item enum-item">"DESCRIBE"</li><li class="list-group-item enum-item">"CREATE_TABLE"</li><li class="list-group-item enum-item">"CREATE_DATABASE"</li><li class="list-group-item enum-item">"DATA_LOCATION_ACCESS"</li></ul>
             </div>
         
 
@@ -15777,8 +15777,8 @@
 </span>
 
     <div class="enum-value" id="exposes_items_lifecycle_state_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"preview"</li><li class="list-group-item enum-item">"active"</li><li class="list-group-item enum-item">"deprecated"</li><li class="list-group-item enum-item">"retired"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"preview"</li><li class="list-group-item enum-item">"active"</li><li class="list-group-item enum-item">"deprecated"</li><li class="list-group-item enum-item">"retired"</li></ul>
             </div>
         
 
@@ -16794,8 +16794,8 @@
         </svg>
     <a href="#exposes_items_observability_onBreach_items_type" onclick="anchorLink('exposes_items_observability_onBreach_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_observability_onBreach_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"slack"</li><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"webhook"</li><li class="list-group-item enum-item">"pagerduty"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"slack"</li><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"webhook"</li><li class="list-group-item enum-item">"pagerduty"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -17069,8 +17069,8 @@
         </svg>
     <a href="#exposes_items_observability_onBreach_items_severity" onclick="anchorLink('exposes_items_observability_onBreach_items_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_observability_onBreach_items_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
             </div>
         
 
@@ -17576,8 +17576,8 @@
         </svg>
     <a href="#exposes_items_observability_defaultSLIs_freshness_severity" onclick="anchorLink('exposes_items_observability_defaultSLIs_freshness_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "warning"</span><br/>
 <div class="enum-value" id="exposes_items_observability_defaultSLIs_freshness_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
             </div>
         
 
@@ -17972,8 +17972,8 @@
         </svg>
     <a href="#exposes_items_observability_defaultSLIs_completeness_severity" onclick="anchorLink('exposes_items_observability_defaultSLIs_completeness_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "warning"</span><br/>
 <div class="enum-value" id="exposes_items_observability_defaultSLIs_completeness_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
             </div>
         
 
@@ -18431,8 +18431,8 @@
         </svg>
     <a href="#exposes_items_observability_defaultSLIs_latency_severity" onclick="anchorLink('exposes_items_observability_defaultSLIs_latency_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "warning"</span><br/>
 <div class="enum-value" id="exposes_items_observability_defaultSLIs_latency_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"critical"</li></ul>
             </div>
         
 
@@ -18917,8 +18917,8 @@
         </svg>
     <a href="#exposes_items_observability_alert_channels_items_kind" onclick="anchorLink('exposes_items_observability_alert_channels_items_kind')">kind</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_observability_alert_channels_items_kind_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"log"</li><li class="list-group-item enum-item">"file"</li><li class="list-group-item enum-item">"webhook"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"log"</li><li class="list-group-item enum-item">"file"</li><li class="list-group-item enum-item">"webhook"</li></ul>
             </div>
         
 
@@ -20062,8 +20062,8 @@
     <a href="#exposes_items_semantics_entities_items_type" onclick="anchorLink('exposes_items_semantics_entities_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Entity key type: primary (unique, complete), foreign (references another table), unique (unique, possibly partial), natural (real-world identifier).</p>
 </span><div class="enum-value" id="exposes_items_semantics_entities_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"primary"</li><li class="list-group-item enum-item">"foreign"</li><li class="list-group-item enum-item">"unique"</li><li class="list-group-item enum-item">"natural"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"primary"</li><li class="list-group-item enum-item">"foreign"</li><li class="list-group-item enum-item">"unique"</li><li class="list-group-item enum-item">"natural"</li></ul>
             </div>
         
 
@@ -20512,8 +20512,8 @@
     <a href="#exposes_items_semantics_measures_items_agg" onclick="anchorLink('exposes_items_semantics_measures_items_agg')">agg</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Aggregation function applied to the expression.</p>
 </span><div class="enum-value" id="exposes_items_semantics_measures_items_agg_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"sum"</li><li class="list-group-item enum-item">"avg"</li><li class="list-group-item enum-item">"count"</li><li class="list-group-item enum-item">"count_distinct"</li><li class="list-group-item enum-item">"min"</li><li class="list-group-item enum-item">"max"</li><li class="list-group-item enum-item">"median"</li><li class="list-group-item enum-item">"percentile"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"sum"</li><li class="list-group-item enum-item">"avg"</li><li class="list-group-item enum-item">"count"</li><li class="list-group-item enum-item">"count_distinct"</li><li class="list-group-item enum-item">"min"</li><li class="list-group-item enum-item">"max"</li><li class="list-group-item enum-item">"median"</li><li class="list-group-item enum-item">"percentile"</li></ul>
             </div>
         
 
@@ -20869,8 +20869,8 @@
     <a href="#exposes_items_semantics_measures_items_nonAdditiveDimension_windowChoice" onclick="anchorLink('exposes_items_semantics_measures_items_nonAdditiveDimension_windowChoice')">windowChoice</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Which value to pick when the non-additive dimension is present.</p>
 </span><div class="enum-value" id="exposes_items_semantics_measures_items_nonAdditiveDimension_windowChoice_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"min"</li><li class="list-group-item enum-item">"max"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"min"</li><li class="list-group-item enum-item">"max"</li></ul>
             </div>
         
 
@@ -21187,8 +21187,8 @@
     <a href="#exposes_items_semantics_dimensions_items_type" onclick="anchorLink('exposes_items_semantics_dimensions_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Dimension type: categorical (text/enum grouping) or time (temporal axis).</p>
 </span><div class="enum-value" id="exposes_items_semantics_dimensions_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"categorical"</li><li class="list-group-item enum-item">"time"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"categorical"</li><li class="list-group-item enum-item">"time"</li></ul>
             </div>
         
 
@@ -21468,8 +21468,8 @@
     <a href="#exposes_items_semantics_dimensions_items_typeParams_timeGranularity" onclick="anchorLink('exposes_items_semantics_dimensions_items_typeParams_timeGranularity')">timeGranularity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Default time granularity for this dimension.</p>
 </span><div class="enum-value" id="exposes_items_semantics_dimensions_items_typeParams_timeGranularity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"day"</li><li class="list-group-item enum-item">"week"</li><li class="list-group-item enum-item">"month"</li><li class="list-group-item enum-item">"quarter"</li><li class="list-group-item enum-item">"year"</li><li class="list-group-item enum-item">"hour"</li><li class="list-group-item enum-item">"minute"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"day"</li><li class="list-group-item enum-item">"week"</li><li class="list-group-item enum-item">"month"</li><li class="list-group-item enum-item">"quarter"</li><li class="list-group-item enum-item">"year"</li><li class="list-group-item enum-item">"hour"</li><li class="list-group-item enum-item">"minute"</li></ul>
             </div>
         
 
@@ -21786,8 +21786,8 @@
     <a href="#exposes_items_semantics_metrics_items_type" onclick="anchorLink('exposes_items_semantics_metrics_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Metric type: simple (single measure + filter), derived (expression over other metrics), ratio (numerator/denominator).</p>
 </span><div class="enum-value" id="exposes_items_semantics_metrics_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"simple"</li><li class="list-group-item enum-item">"derived"</li><li class="list-group-item enum-item">"ratio"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"simple"</li><li class="list-group-item enum-item">"derived"</li><li class="list-group-item enum-item">"ratio"</li></ul>
             </div>
         
 
@@ -22868,8 +22868,8 @@
         </svg>
     <a href="#exposes_items_crawler_schemaChangePolicy_updateBehavior" onclick="anchorLink('exposes_items_crawler_schemaChangePolicy_updateBehavior')">updateBehavior</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_crawler_schemaChangePolicy_updateBehavior_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"UPDATE_IN_DATABASE"</li><li class="list-group-item enum-item">"LOG"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"UPDATE_IN_DATABASE"</li><li class="list-group-item enum-item">"LOG"</li></ul>
             </div>
         
 
@@ -22932,8 +22932,8 @@
         </svg>
     <a href="#exposes_items_crawler_schemaChangePolicy_deleteBehavior" onclick="anchorLink('exposes_items_crawler_schemaChangePolicy_deleteBehavior')">deleteBehavior</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="exposes_items_crawler_schemaChangePolicy_deleteBehavior_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"LOG"</li><li class="list-group-item enum-item">"DELETE_FROM_DATABASE"</li><li class="list-group-item enum-item">"DEPRECATE_IN_DATABASE"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"LOG"</li><li class="list-group-item enum-item">"DELETE_FROM_DATABASE"</li><li class="list-group-item enum-item">"DEPRECATE_IN_DATABASE"</li></ul>
             </div>
         
 
@@ -23042,8 +23042,8 @@
     <a href="#exposes_items_iceberg_writeFormat" onclick="anchorLink('exposes_items_iceberg_writeFormat')">writeFormat</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Underlying file format for Iceberg data files.</p>
 </span><div class="enum-value" id="exposes_items_iceberg_writeFormat_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"orc"</li><li class="list-group-item enum-item">"avro"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"orc"</li><li class="list-group-item enum-item">"avro"</li></ul>
             </div>
         
 
@@ -23680,8 +23680,8 @@
     <a href="#exposes_items_mcp_classification_dataClass" onclick="anchorLink('exposes_items_mcp_classification_dataClass')">dataClass</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Surfaced on the <code>describe</code> tool so consumer agents can declare downstream handling. Advisory; the real gate is <code>policy.agentPolicy</code>.</p>
 </span><div class="enum-value" id="exposes_items_mcp_classification_dataClass_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"public"</li><li class="list-group-item enum-item">"internal"</li><li class="list-group-item enum-item">"confidential"</li><li class="list-group-item enum-item">"restricted"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"public"</li><li class="list-group-item enum-item">"internal"</li><li class="list-group-item enum-item">"confidential"</li><li class="list-group-item enum-item">"restricted"</li></ul>
             </div>
         
 
@@ -25886,8 +25886,8 @@
         </svg>
     <a href="#builds_items_allOf_i0_then_properties_materializations_additionalProperties" onclick="anchorLink('builds_items_allOf_i0_then_properties_materializations_additionalProperties')">additionalProperties</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i0_then_properties_materializations_additionalProperties_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"table"</li><li class="list-group-item enum-item">"view"</li><li class="list-group-item enum-item">"incremental"</li><li class="list-group-item enum-item">"ephemeral"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"table"</li><li class="list-group-item enum-item">"view"</li><li class="list-group-item enum-item">"incremental"</li><li class="list-group-item enum-item">"ephemeral"</li></ul>
             </div>
         
 
@@ -26485,8 +26485,8 @@
         </svg>
     <a href="#builds_items_allOf_i1_then_properties_language" onclick="anchorLink('builds_items_allOf_i1_then_properties_language')">language</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i1_then_properties_language_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"sql"</li><li class="list-group-item enum-item">"flink_sql"</li><li class="list-group-item enum-item">"pyspark"</li><li class="list-group-item enum-item">"scala"</li><li class="list-group-item enum-item">"python"</li><li class="list-group-item enum-item">"r"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"sql"</li><li class="list-group-item enum-item">"flink_sql"</li><li class="list-group-item enum-item">"pyspark"</li><li class="list-group-item enum-item">"scala"</li><li class="list-group-item enum-item">"python"</li><li class="list-group-item enum-item">"r"</li></ul>
             </div>
         
 
@@ -27404,8 +27404,8 @@
         </svg>
     <a href="#builds_items_allOf_i2_then_properties_stages_items_pattern" onclick="anchorLink('builds_items_allOf_i2_then_properties_stages_items_pattern')">pattern</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "hybrid-reference"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i2_then_properties_stages_items_pattern_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"hybrid-reference"</li><li class="list-group-item enum-item">"embedded-logic"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"hybrid-reference"</li><li class="list-group-item enum-item">"embedded-logic"</li></ul>
             </div>
         
 
@@ -30173,8 +30173,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_source_mode" onclick="anchorLink('builds_items_allOf_i3_then_properties_source_mode')">mode</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_source_mode_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"full_refresh"</li><li class="list-group-item enum-item">"incremental_append"</li><li class="list-group-item enum-item">"incremental_dedup"</li><li class="list-group-item enum-item">"incremental_merge"</li><li class="list-group-item enum-item">"cdc"</li><li class="list-group-item enum-item">"streaming"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"full_refresh"</li><li class="list-group-item enum-item">"incremental_append"</li><li class="list-group-item enum-item">"incremental_dedup"</li><li class="list-group-item enum-item">"incremental_merge"</li><li class="list-group-item enum-item">"cdc"</li><li class="list-group-item enum-item">"streaming"</li></ul>
             </div>
         
 
@@ -30426,8 +30426,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_source_watermark_strategy" onclick="anchorLink('builds_items_allOf_i3_then_properties_source_watermark_strategy')">strategy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_source_watermark_strategy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"high_water_mark"</li><li class="list-group-item enum-item">"log_position"</li><li class="list-group-item enum-item">"lsn"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"high_water_mark"</li><li class="list-group-item enum-item">"log_position"</li><li class="list-group-item enum-item">"lsn"</li></ul>
             </div>
         
 
@@ -30844,8 +30844,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_source_reader_format" onclick="anchorLink('builds_items_allOf_i3_then_properties_source_reader_format')">format</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_source_reader_format_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"csv"</li><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"ndjson"</li><li class="list-group-item enum-item">"avro"</li><li class="list-group-item enum-item">"orc"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"csv"</li><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"ndjson"</li><li class="list-group-item enum-item">"avro"</li><li class="list-group-item enum-item">"orc"</li></ul>
             </div>
         
 
@@ -31285,8 +31285,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_sink_format" onclick="anchorLink('builds_items_allOf_i3_then_properties_sink_format')">format</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_sink_format_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"iceberg"</li><li class="list-group-item enum-item">"delta"</li><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"csv"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"snowflake_table"</li><li class="list-group-item enum-item">"bigquery_table"</li><li class="list-group-item enum-item">"redshift_table"</li><li class="list-group-item enum-item">"duckdb_table"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"iceberg"</li><li class="list-group-item enum-item">"delta"</li><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"csv"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"snowflake_table"</li><li class="list-group-item enum-item">"bigquery_table"</li><li class="list-group-item enum-item">"redshift_table"</li><li class="list-group-item enum-item">"duckdb_table"</li></ul>
             </div>
         
 
@@ -31370,8 +31370,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_sink_catalog" onclick="anchorLink('builds_items_allOf_i3_then_properties_sink_catalog')">catalog</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_sink_catalog_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"rest"</li><li class="list-group-item enum-item">"glue"</li><li class="list-group-item enum-item">"nessie"</li><li class="list-group-item enum-item">"unity"</li><li class="list-group-item enum-item">"snowflake-managed"</li><li class="list-group-item enum-item">"hive"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"rest"</li><li class="list-group-item enum-item">"glue"</li><li class="list-group-item enum-item">"nessie"</li><li class="list-group-item enum-item">"unity"</li><li class="list-group-item enum-item">"snowflake-managed"</li><li class="list-group-item enum-item">"hive"</li></ul>
             </div>
         
 
@@ -31692,8 +31692,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_delivery_guarantee" onclick="anchorLink('builds_items_allOf_i3_then_properties_delivery_guarantee')">guarantee</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "at_least_once"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_delivery_guarantee_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"at_most_once"</li><li class="list-group-item enum-item">"at_least_once"</li><li class="list-group-item enum-item">"exactly_once"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"at_most_once"</li><li class="list-group-item enum-item">"at_least_once"</li><li class="list-group-item enum-item">"exactly_once"</li></ul>
             </div>
         
 
@@ -32126,8 +32126,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_delivery_dlq_sink_format" onclick="anchorLink('builds_items_allOf_i3_then_properties_delivery_dlq_sink_format')">format</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_delivery_dlq_sink_format_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"ndjson"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"parquet"</li><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"ndjson"</li></ul>
             </div>
         
 
@@ -32489,8 +32489,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_delivery_dlq_alertOn_items" onclick="anchorLink('builds_items_allOf_i3_then_properties_delivery_dlq_alertOn_items')">alertOn items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_delivery_dlq_alertOn_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"pii_classification_failed"</li><li class="list-group-item enum-item">"schema_violation"</li><li class="list-group-item enum-item">"destination_write_failed"</li><li class="list-group-item enum-item">"quality_gate_failed"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"pii_classification_failed"</li><li class="list-group-item enum-item">"schema_violation"</li><li class="list-group-item enum-item">"destination_write_failed"</li><li class="list-group-item enum-item">"quality_gate_failed"</li></ul>
             </div>
         
 
@@ -32658,8 +32658,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_schemaEvolution_policy" onclick="anchorLink('builds_items_allOf_i3_then_properties_schemaEvolution_policy')">policy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "strict"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_schemaEvolution_policy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"strict"</li><li class="list-group-item enum-item">"discover_and_freeze"</li><li class="list-group-item enum-item">"evolve_safe"</li><li class="list-group-item enum-item">"evolve_all"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"strict"</li><li class="list-group-item enum-item">"discover_and_freeze"</li><li class="list-group-item enum-item">"evolve_safe"</li><li class="list-group-item enum-item">"evolve_all"</li></ul>
             </div>
         
 
@@ -32743,8 +32743,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_schemaEvolution_onAddedColumn" onclick="anchorLink('builds_items_allOf_i3_then_properties_schemaEvolution_onAddedColumn')">onAddedColumn</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_schemaEvolution_onAddedColumn_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"include"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"fail"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"include"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"fail"</li></ul>
             </div>
         
 
@@ -32828,8 +32828,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_schemaEvolution_onRemovedColumn" onclick="anchorLink('builds_items_allOf_i3_then_properties_schemaEvolution_onRemovedColumn')">onRemovedColumn</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_schemaEvolution_onRemovedColumn_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"drop"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"fail"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"drop"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"fail"</li></ul>
             </div>
         
 
@@ -32913,8 +32913,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_schemaEvolution_onTypeChange" onclick="anchorLink('builds_items_allOf_i3_then_properties_schemaEvolution_onTypeChange')">onTypeChange</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_schemaEvolution_onTypeChange_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"cast"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"fail"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"cast"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"fail"</li></ul>
             </div>
         
 
@@ -32998,8 +32998,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_schemaEvolution_sourceFingerprint" onclick="anchorLink('builds_items_allOf_i3_then_properties_schemaEvolution_sourceFingerprint')">sourceFingerprint</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "required"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_schemaEvolution_sourceFingerprint_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"required"</li><li class="list-group-item enum-item">"optional"</li><li class="list-group-item enum-item">"disabled"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"required"</li><li class="list-group-item enum-item">"optional"</li><li class="list-group-item enum-item">"disabled"</li></ul>
             </div>
         
 
@@ -33149,8 +33149,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_preLand_items" onclick="anchorLink('builds_items_allOf_i3_then_properties_preLand_items')">preLand items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_preLand_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"dlp_scan"</li><li class="list-group-item enum-item">"tokenize_pii"</li><li class="list-group-item enum-item">"quality_gate"</li><li class="list-group-item enum-item">"emit_lineage_input"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"dlp_scan"</li><li class="list-group-item enum-item">"tokenize_pii"</li><li class="list-group-item enum-item">"quality_gate"</li><li class="list-group-item enum-item">"emit_lineage_input"</li></ul>
             </div>
         
 
@@ -33477,8 +33477,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_quality_gates_items_rule" onclick="anchorLink('builds_items_allOf_i3_then_properties_quality_gates_items_rule')">rule</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_quality_gates_items_rule_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"not_null"</li><li class="list-group-item enum-item">"unique"</li><li class="list-group-item enum-item">"regex"</li><li class="list-group-item enum-item">"range"</li><li class="list-group-item enum-item">"row_count_anomaly"</li><li class="list-group-item enum-item">"freshness"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"not_null"</li><li class="list-group-item enum-item">"unique"</li><li class="list-group-item enum-item">"regex"</li><li class="list-group-item enum-item">"range"</li><li class="list-group-item enum-item">"row_count_anomaly"</li><li class="list-group-item enum-item">"freshness"</li></ul>
             </div>
         
 
@@ -34147,8 +34147,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_quality_gates_items_algorithm" onclick="anchorLink('builds_items_allOf_i3_then_properties_quality_gates_items_algorithm')">algorithm</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_quality_gates_items_algorithm_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"ewma"</li><li class="list-group-item enum-item">"iqr"</li><li class="list-group-item enum-item">"exact"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"ewma"</li><li class="list-group-item enum-item">"iqr"</li><li class="list-group-item enum-item">"exact"</li></ul>
             </div>
         
 
@@ -34342,8 +34342,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_quality_gates_items_severity" onclick="anchorLink('builds_items_allOf_i3_then_properties_quality_gates_items_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_quality_gates_items_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"error"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"error"</li></ul>
             </div>
         
 
@@ -34529,8 +34529,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_quality_onError" onclick="anchorLink('builds_items_allOf_i3_then_properties_quality_onError')">onError</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "route_to_dlq"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_quality_onError_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"route_to_dlq"</li><li class="list-group-item enum-item">"abort_run"</li><li class="list-group-item enum-item">"best_effort"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"route_to_dlq"</li><li class="list-group-item enum-item">"abort_run"</li><li class="list-group-item enum-item">"best_effort"</li></ul>
             </div>
         
 
@@ -34781,8 +34781,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_quality_anomalies_items_signal" onclick="anchorLink('builds_items_allOf_i3_then_properties_quality_anomalies_items_signal')">signal</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_quality_anomalies_items_signal_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"record_count_drop"</li><li class="list-group-item enum-item">"record_count_surge"</li><li class="list-group-item enum-item">"bytes_per_record_outlier"</li><li class="list-group-item enum-item">"latency_outlier"</li><li class="list-group-item enum-item">"dlq_rate_spike"</li><li class="list-group-item enum-item">"cursor_stalled"</li><li class="list-group-item enum-item">"schema_fingerprint_changed"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"record_count_drop"</li><li class="list-group-item enum-item">"record_count_surge"</li><li class="list-group-item enum-item">"bytes_per_record_outlier"</li><li class="list-group-item enum-item">"latency_outlier"</li><li class="list-group-item enum-item">"dlq_rate_spike"</li><li class="list-group-item enum-item">"cursor_stalled"</li><li class="list-group-item enum-item">"schema_fingerprint_changed"</li></ul>
             </div>
         
 
@@ -34880,8 +34880,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_quality_anomalies_items_algorithm" onclick="anchorLink('builds_items_allOf_i3_then_properties_quality_anomalies_items_algorithm')">algorithm</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_quality_anomalies_items_algorithm_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"ewma"</li><li class="list-group-item enum-item">"iqr"</li><li class="list-group-item enum-item">"exact"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"ewma"</li><li class="list-group-item enum-item">"iqr"</li><li class="list-group-item enum-item">"exact"</li></ul>
             </div>
         
 
@@ -35075,8 +35075,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_quality_anomalies_items_severity" onclick="anchorLink('builds_items_allOf_i3_then_properties_quality_anomalies_items_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_quality_anomalies_items_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"error"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"info"</li><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"error"</li></ul>
             </div>
         
 
@@ -35707,8 +35707,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_cost_budget_onExceed" onclick="anchorLink('builds_items_allOf_i3_then_properties_cost_budget_onExceed')">onExceed</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "warn"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_cost_budget_onExceed_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"abort"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"warn"</li><li class="list-group-item enum-item">"abort"</li></ul>
             </div>
         
 
@@ -36387,8 +36387,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_catalog_register_items" onclick="anchorLink('builds_items_allOf_i3_then_properties_catalog_register_items')">register items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_catalog_register_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"datahub"</li><li class="list-group-item enum-item">"openmetadata"</li><li class="list-group-item enum-item">"datamesh_manager"</li><li class="list-group-item enum-item">"unity"</li><li class="list-group-item enum-item">"glue"</li><li class="list-group-item enum-item">"snowflake_horizon"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"datahub"</li><li class="list-group-item enum-item">"openmetadata"</li><li class="list-group-item enum-item">"datamesh_manager"</li><li class="list-group-item enum-item">"unity"</li><li class="list-group-item enum-item">"glue"</li><li class="list-group-item enum-item">"snowflake_horizon"</li></ul>
             </div>
         
 
@@ -36474,8 +36474,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_catalog_documentation" onclick="anchorLink('builds_items_allOf_i3_then_properties_catalog_documentation')">documentation</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "auto"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_catalog_documentation_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"auto"</li><li class="list-group-item enum-item">"manual"</li><li class="list-group-item enum-item">"none"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"auto"</li><li class="list-group-item enum-item">"manual"</li><li class="list-group-item enum-item">"none"</li></ul>
             </div>
         
 
@@ -36722,8 +36722,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_concurrency_lock_scope" onclick="anchorLink('builds_items_allOf_i3_then_properties_concurrency_lock_scope')">scope</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "product"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_concurrency_lock_scope_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"product"</li><li class="list-group-item enum-item">"build"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"product"</li><li class="list-group-item enum-item">"build"</li></ul>
             </div>
         
 
@@ -36898,8 +36898,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_concurrency_lock_onContended" onclick="anchorLink('builds_items_allOf_i3_then_properties_concurrency_lock_onContended')">onContended</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "abort"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_concurrency_lock_onContended_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"abort"</li><li class="list-group-item enum-item">"queue"</li><li class="list-group-item enum-item">"replace"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"abort"</li><li class="list-group-item enum-item">"queue"</li><li class="list-group-item enum-item">"replace"</li></ul>
             </div>
         
 
@@ -37869,8 +37869,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_airbyte_image_signature_verifier" onclick="anchorLink('builds_items_allOf_i3_then_properties_airbyte_image_signature_verifier')">verifier</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "cosign"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_airbyte_image_signature_verifier_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"cosign"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"cosign"</li></ul>
             </div>
         
 
@@ -38050,8 +38050,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_airbyte_image_signature_slsaProvenance" onclick="anchorLink('builds_items_allOf_i3_then_properties_airbyte_image_signature_slsaProvenance')">slsaProvenance</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "optional"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_airbyte_image_signature_slsaProvenance_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"required"</li><li class="list-group-item enum-item">"optional"</li><li class="list-group-item enum-item">"disabled"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"required"</li><li class="list-group-item enum-item">"optional"</li><li class="list-group-item enum-item">"disabled"</li></ul>
             </div>
         
 
@@ -38227,8 +38227,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_airbyte_deployment_mode" onclick="anchorLink('builds_items_allOf_i3_then_properties_airbyte_deployment_mode')">mode</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "embedded"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_airbyte_deployment_mode_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"embedded"</li><li class="list-group-item enum-item">"bring-your-own"</li><li class="list-group-item enum-item">"managed"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"embedded"</li><li class="list-group-item enum-item">"bring-your-own"</li><li class="list-group-item enum-item">"managed"</li></ul>
             </div>
         
 
@@ -38782,8 +38782,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_airbyte_deployment_managed_target" onclick="anchorLink('builds_items_allOf_i3_then_properties_airbyte_deployment_managed_target')">target</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_airbyte_deployment_managed_target_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"docker"</li><li class="list-group-item enum-item">"kubernetes"</li><li class="list-group-item enum-item">"terraform"</li><li class="list-group-item enum-item">"opentofu"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"docker"</li><li class="list-group-item enum-item">"kubernetes"</li><li class="list-group-item enum-item">"terraform"</li><li class="list-group-item enum-item">"opentofu"</li></ul>
             </div>
         
 
@@ -38881,8 +38881,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_airbyte_deployment_managed_profile" onclick="anchorLink('builds_items_allOf_i3_then_properties_airbyte_deployment_managed_profile')">profile</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "small"</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_airbyte_deployment_managed_profile_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"small"</li><li class="list-group-item enum-item">"medium"</li><li class="list-group-item enum-item">"large"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"small"</li><li class="list-group-item enum-item">"medium"</li><li class="list-group-item enum-item">"large"</li></ul>
             </div>
         
 
@@ -43632,8 +43632,8 @@
         </svg>
     <a href="#builds_items_allOf_i3_then_properties_debezium_snapshot_mode" onclick="anchorLink('builds_items_allOf_i3_then_properties_debezium_snapshot_mode')">snapshot_mode</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_allOf_i3_then_properties_debezium_snapshot_mode_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"initial"</li><li class="list-group-item enum-item">"schema_only"</li><li class="list-group-item enum-item">"never"</li><li class="list-group-item enum-item">"when_needed"</li><li class="list-group-item enum-item">"always"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"initial"</li><li class="list-group-item enum-item">"schema_only"</li><li class="list-group-item enum-item">"never"</li><li class="list-group-item enum-item">"when_needed"</li><li class="list-group-item enum-item">"always"</li></ul>
             </div>
         
 
@@ -43954,8 +43954,8 @@
     <a href="#builds_items_pattern" onclick="anchorLink('builds_items_pattern')">pattern</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "hybrid-reference"</span><br/>
 <span class="description"><p>Build pattern: hybrid-reference (dbt-style), embedded-logic (raw SQL/code), multi-stage (complex pipelines), or acquisition (source-aligned ingestion from external systems).</p>
 </span><div class="enum-value" id="builds_items_pattern_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"hybrid-reference"</li><li class="list-group-item enum-item">"embedded-logic"</li><li class="list-group-item enum-item">"multi-stage"</li><li class="list-group-item enum-item">"acquisition"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"hybrid-reference"</li><li class="list-group-item enum-item">"embedded-logic"</li><li class="list-group-item enum-item">"multi-stage"</li><li class="list-group-item enum-item">"acquisition"</li></ul>
             </div>
         
 
@@ -44058,8 +44058,8 @@
         </svg>
     <a href="#builds_items_engine_anyOf_i0" onclick="anchorLink('builds_items_engine_anyOf_i0')">item 0</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_engine_anyOf_i0_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"dbt"</li><li class="list-group-item enum-item">"sql"</li><li class="list-group-item enum-item">"python"</li><li class="list-group-item enum-item">"spark"</li><li class="list-group-item enum-item">"glue"</li><li class="list-group-item enum-item">"custom"</li><li class="list-group-item enum-item">"duckdb"</li><li class="list-group-item enum-item">"airbyte"</li><li class="list-group-item enum-item">"meltano"</li><li class="list-group-item enum-item">"dlt"</li><li class="list-group-item enum-item">"kafka-connect"</li><li class="list-group-item enum-item">"debezium"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"dbt"</li><li class="list-group-item enum-item">"sql"</li><li class="list-group-item enum-item">"python"</li><li class="list-group-item enum-item">"spark"</li><li class="list-group-item enum-item">"glue"</li><li class="list-group-item enum-item">"custom"</li><li class="list-group-item enum-item">"duckdb"</li><li class="list-group-item enum-item">"airbyte"</li><li class="list-group-item enum-item">"meltano"</li><li class="list-group-item enum-item">"dlt"</li><li class="list-group-item enum-item">"kafka-connect"</li><li class="list-group-item enum-item">"debezium"</li></ul>
             </div>
         
 
@@ -44203,8 +44203,8 @@
         </svg>
     <a href="#builds_items_capabilities_items" onclick="anchorLink('builds_items_capabilities_items')">capabilities items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_capabilities_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"full_refresh"</li><li class="list-group-item enum-item">"incremental_append"</li><li class="list-group-item enum-item">"incremental_dedup"</li><li class="list-group-item enum-item">"incremental_merge"</li><li class="list-group-item enum-item">"cdc"</li><li class="list-group-item enum-item">"streaming"</li><li class="list-group-item enum-item">"schema_discovery"</li><li class="list-group-item enum-item">"schema_evolution"</li><li class="list-group-item enum-item">"dlp_scan"</li><li class="list-group-item enum-item">"at_most_once"</li><li class="list-group-item enum-item">"at_least_once"</li><li class="list-group-item enum-item">"exactly_once"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"full_refresh"</li><li class="list-group-item enum-item">"incremental_append"</li><li class="list-group-item enum-item">"incremental_dedup"</li><li class="list-group-item enum-item">"incremental_merge"</li><li class="list-group-item enum-item">"cdc"</li><li class="list-group-item enum-item">"streaming"</li><li class="list-group-item enum-item">"schema_discovery"</li><li class="list-group-item enum-item">"schema_evolution"</li><li class="list-group-item enum-item">"dlp_scan"</li><li class="list-group-item enum-item">"at_most_once"</li><li class="list-group-item enum-item">"at_least_once"</li><li class="list-group-item enum-item">"exactly_once"</li></ul>
             </div>
         
 
@@ -44464,8 +44464,8 @@
         </svg>
     <a href="#builds_items_execution_trigger_type" onclick="anchorLink('builds_items_execution_trigger_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_trigger_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"schedule"</li><li class="list-group-item enum-item">"event"</li><li class="list-group-item enum-item">"manual"</li><li class="list-group-item enum-item">"dependency"</li><li class="list-group-item enum-item">"dataset"</li><li class="list-group-item enum-item">"schedule_and_dataset"</li><li class="list-group-item enum-item">"timetable"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"schedule"</li><li class="list-group-item enum-item">"event"</li><li class="list-group-item enum-item">"manual"</li><li class="list-group-item enum-item">"dependency"</li><li class="list-group-item enum-item">"dataset"</li><li class="list-group-item enum-item">"schedule_and_dataset"</li><li class="list-group-item enum-item">"timetable"</li></ul>
             </div>
         
 
@@ -45232,8 +45232,8 @@
         </svg>
     <a href="#builds_items_execution_trigger_datasetsOperator" onclick="anchorLink('builds_items_execution_trigger_datasetsOperator')">datasetsOperator</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "all"</span><br/>
 <div class="enum-value" id="builds_items_execution_trigger_datasetsOperator_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"any"</li><li class="list-group-item enum-item">"all"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"any"</li><li class="list-group-item enum-item">"all"</li></ul>
             </div>
         
 
@@ -45992,8 +45992,8 @@
         </svg>
     <a href="#builds_items_execution_runtime_platform" onclick="anchorLink('builds_items_execution_runtime_platform')">platform</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_runtime_platform_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"gcp"</li><li class="list-group-item enum-item">"aws"</li><li class="list-group-item enum-item">"azure"</li><li class="list-group-item enum-item">"local"</li><li class="list-group-item enum-item">"kubernetes"</li><li class="list-group-item enum-item">"composer"</li><li class="list-group-item enum-item">"mwaa"</li><li class="list-group-item enum-item">"databricks"</li><li class="list-group-item enum-item">"snowflake"</li><li class="list-group-item enum-item">"athena"</li><li class="list-group-item enum-item">"glue"</li><li class="list-group-item enum-item">"redshift"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"gcp"</li><li class="list-group-item enum-item">"aws"</li><li class="list-group-item enum-item">"azure"</li><li class="list-group-item enum-item">"local"</li><li class="list-group-item enum-item">"kubernetes"</li><li class="list-group-item enum-item">"composer"</li><li class="list-group-item enum-item">"mwaa"</li><li class="list-group-item enum-item">"databricks"</li><li class="list-group-item enum-item">"snowflake"</li><li class="list-group-item enum-item">"athena"</li><li class="list-group-item enum-item">"glue"</li><li class="list-group-item enum-item">"redshift"</li></ul>
             </div>
         
 
@@ -46056,8 +46056,8 @@
         </svg>
     <a href="#builds_items_execution_runtime_executor" onclick="anchorLink('builds_items_execution_runtime_executor')">executor</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_runtime_executor_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"LocalExecutor"</li><li class="list-group-item enum-item">"CeleryExecutor"</li><li class="list-group-item enum-item">"KubernetesExecutor"</li><li class="list-group-item enum-item">"SequentialExecutor"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"LocalExecutor"</li><li class="list-group-item enum-item">"CeleryExecutor"</li><li class="list-group-item enum-item">"KubernetesExecutor"</li><li class="list-group-item enum-item">"SequentialExecutor"</li></ul>
             </div>
         
 
@@ -46361,8 +46361,8 @@
         </svg>
     <a href="#builds_items_execution_retries_backoffStrategy" onclick="anchorLink('builds_items_execution_retries_backoffStrategy')">backoffStrategy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_retries_backoffStrategy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"fixed"</li><li class="list-group-item enum-item">"exponential"</li><li class="list-group-item enum-item">"linear"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"fixed"</li><li class="list-group-item enum-item">"exponential"</li><li class="list-group-item enum-item">"linear"</li></ul>
             </div>
         
 
@@ -46657,8 +46657,8 @@
         </svg>
     <a href="#builds_items_execution_notifications_items_type" onclick="anchorLink('builds_items_execution_notifications_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_notifications_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"slack"</li><li class="list-group-item enum-item">"webhook"</li><li class="list-group-item enum-item">"pagerduty"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"slack"</li><li class="list-group-item enum-item">"webhook"</li><li class="list-group-item enum-item">"pagerduty"</li></ul>
             </div>
         
 
@@ -46796,8 +46796,8 @@
         </svg>
     <a href="#builds_items_execution_notifications_items_condition" onclick="anchorLink('builds_items_execution_notifications_items_condition')">condition</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_notifications_items_condition_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"success"</li><li class="list-group-item enum-item">"failure"</li><li class="list-group-item enum-item">"always"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"success"</li><li class="list-group-item enum-item">"failure"</li><li class="list-group-item enum-item">"always"</li></ul>
             </div>
         
 
@@ -46916,8 +46916,8 @@
         </svg>
     <a href="#builds_items_execution_orchestration_engine" onclick="anchorLink('builds_items_execution_orchestration_engine')">engine</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_orchestration_engine_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"airflow"</li><li class="list-group-item enum-item">"dagster"</li><li class="list-group-item enum-item">"prefect"</li><li class="list-group-item enum-item">"kubeflow"</li><li class="list-group-item enum-item">"custom"</li><li class="list-group-item enum-item">"none"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"airflow"</li><li class="list-group-item enum-item">"dagster"</li><li class="list-group-item enum-item">"prefect"</li><li class="list-group-item enum-item">"kubeflow"</li><li class="list-group-item enum-item">"custom"</li><li class="list-group-item enum-item">"none"</li></ul>
             </div>
         
 
@@ -46980,8 +46980,8 @@
         </svg>
     <a href="#builds_items_execution_orchestration_mode" onclick="anchorLink('builds_items_execution_orchestration_mode')">mode</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "generated"</span><br/>
 <div class="enum-value" id="builds_items_execution_orchestration_mode_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"generated"</li><li class="list-group-item enum-item">"manual"</li><li class="list-group-item enum-item">"hybrid"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"generated"</li><li class="list-group-item enum-item">"manual"</li><li class="list-group-item enum-item">"hybrid"</li></ul>
             </div>
         
 
@@ -48785,8 +48785,8 @@
         </svg>
     <a href="#builds_items_execution_orchestration_airflow_taskDefaults_triggerRule" onclick="anchorLink('builds_items_execution_orchestration_airflow_taskDefaults_triggerRule')">triggerRule</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_orchestration_airflow_taskDefaults_triggerRule_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"all_success"</li><li class="list-group-item enum-item">"all_failed"</li><li class="list-group-item enum-item">"all_done"</li><li class="list-group-item enum-item">"one_success"</li><li class="list-group-item enum-item">"one_failed"</li><li class="list-group-item enum-item">"none_failed"</li><li class="list-group-item enum-item">"none_skipped"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"all_success"</li><li class="list-group-item enum-item">"all_failed"</li><li class="list-group-item enum-item">"all_done"</li><li class="list-group-item enum-item">"one_success"</li><li class="list-group-item enum-item">"one_failed"</li><li class="list-group-item enum-item">"none_failed"</li><li class="list-group-item enum-item">"none_skipped"</li></ul>
             </div>
         
 
@@ -48942,8 +48942,8 @@
         </svg>
     <a href="#builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_strategy" onclick="anchorLink('builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_strategy')">strategy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "exponential_backoff"</span><br/>
 <div class="enum-value" id="builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_strategy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"fixed"</li><li class="list-group-item enum-item">"exponential_backoff"</li><li class="list-group-item enum-item">"linear_backoff"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"fixed"</li><li class="list-group-item enum-item">"exponential_backoff"</li><li class="list-group-item enum-item">"linear_backoff"</li></ul>
             </div>
         
 
@@ -49532,8 +49532,8 @@
         </svg>
     <a href="#builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_onError_items_action" onclick="anchorLink('builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_onError_items_action')">action</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_onError_items_action_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"notify"</li><li class="list-group-item enum-item">"create_incident"</li><li class="list-group-item enum-item">"log"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"notify"</li><li class="list-group-item enum-item">"create_incident"</li><li class="list-group-item enum-item">"log"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -49727,8 +49727,8 @@
         </svg>
     <a href="#builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_onError_items_severity" onclick="anchorLink('builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_onError_items_severity')">severity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_onError_items_severity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"low"</li><li class="list-group-item enum-item">"medium"</li><li class="list-group-item enum-item">"high"</li><li class="list-group-item enum-item">"critical"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"low"</li><li class="list-group-item enum-item">"medium"</li><li class="list-group-item enum-item">"high"</li><li class="list-group-item enum-item">"critical"</li></ul>
             </div>
         
 
@@ -49826,8 +49826,8 @@
         </svg>
     <a href="#builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_onError_items_when" onclick="anchorLink('builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_onError_items_when')">when</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_orchestration_airflow_taskDefaults_errorHandling_onError_items_when_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"always"</li><li class="list-group-item enum-item">"maxAttemptsExceeded"</li><li class="list-group-item enum-item">"nonRetryableError"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"always"</li><li class="list-group-item enum-item">"maxAttemptsExceeded"</li><li class="list-group-item enum-item">"nonRetryableError"</li></ul>
             </div>
         
 
@@ -54010,8 +54010,8 @@
     <a href="#builds_items_execution_orchestration_airflow_tasks_items_type" onclick="anchorLink('builds_items_execution_orchestration_airflow_tasks_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>NEW in v0.7.0: Simplified task type taxonomy. Replaces 'operator' field (backward compatible). Types: provider<em>action (NEW!), fluid</em>validate, fluid<em>plan, fluid</em>apply, fluid<em>execute, fluid</em>verify, fluid<em>dq</em>check, bash, python, sensor, or provider-specific operators.</p>
 </span><div class="enum-value" id="builds_items_execution_orchestration_airflow_tasks_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"provider_action"</li><li class="list-group-item enum-item">"fluid_validate"</li><li class="list-group-item enum-item">"fluid_plan"</li><li class="list-group-item enum-item">"fluid_apply"</li><li class="list-group-item enum-item">"fluid_execute"</li><li class="list-group-item enum-item">"fluid_verify"</li><li class="list-group-item enum-item">"fluid_dq_check"</li><li class="list-group-item enum-item">"bash"</li><li class="list-group-item enum-item">"python"</li><li class="list-group-item enum-item">"branch_python"</li><li class="list-group-item enum-item">"sensor"</li><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"http"</li><li class="list-group-item enum-item">"snowflake_query"</li><li class="list-group-item enum-item">"bigquery_query"</li><li class="list-group-item enum-item">"bigquery_job"</li><li class="list-group-item enum-item">"glue_job"</li><li class="list-group-item enum-item">"databricks_job"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"provider_action"</li><li class="list-group-item enum-item">"fluid_validate"</li><li class="list-group-item enum-item">"fluid_plan"</li><li class="list-group-item enum-item">"fluid_apply"</li><li class="list-group-item enum-item">"fluid_execute"</li><li class="list-group-item enum-item">"fluid_verify"</li><li class="list-group-item enum-item">"fluid_dq_check"</li><li class="list-group-item enum-item">"bash"</li><li class="list-group-item enum-item">"python"</li><li class="list-group-item enum-item">"branch_python"</li><li class="list-group-item enum-item">"sensor"</li><li class="list-group-item enum-item">"email"</li><li class="list-group-item enum-item">"http"</li><li class="list-group-item enum-item">"snowflake_query"</li><li class="list-group-item enum-item">"bigquery_query"</li><li class="list-group-item enum-item">"bigquery_job"</li><li class="list-group-item enum-item">"glue_job"</li><li class="list-group-item enum-item">"databricks_job"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -54179,8 +54179,8 @@
     <a href="#builds_items_execution_orchestration_airflow_tasks_items_provider" onclick="anchorLink('builds_items_execution_orchestration_airflow_tasks_items_provider')">provider</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>NEW in v0.7.0: Provider name when type=provider_action. Examples: aws, gcp, azure, snowflake, databricks.</p>
 </span><div class="enum-value" id="builds_items_execution_orchestration_airflow_tasks_items_provider_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"aws"</li><li class="list-group-item enum-item">"gcp"</li><li class="list-group-item enum-item">"azure"</li><li class="list-group-item enum-item">"snowflake"</li><li class="list-group-item enum-item">"databricks"</li><li class="list-group-item enum-item">"kafka"</li><li class="list-group-item enum-item">"kubernetes"</li><li class="list-group-item enum-item">"local"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"aws"</li><li class="list-group-item enum-item">"gcp"</li><li class="list-group-item enum-item">"azure"</li><li class="list-group-item enum-item">"snowflake"</li><li class="list-group-item enum-item">"databricks"</li><li class="list-group-item enum-item">"kafka"</li><li class="list-group-item enum-item">"kubernetes"</li><li class="list-group-item enum-item">"local"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -55131,8 +55131,8 @@
     <a href="#builds_items_execution_orchestration_airflow_tasks_items_produces_items_updateStrategy" onclick="anchorLink('builds_items_execution_orchestration_airflow_tasks_items_produces_items_updateStrategy')">updateStrategy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "replace"</span><br/>
 <span class="description"><p>How this task updates the data</p>
 </span><div class="enum-value" id="builds_items_execution_orchestration_airflow_tasks_items_produces_items_updateStrategy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"replace"</li><li class="list-group-item enum-item">"append"</li><li class="list-group-item enum-item">"merge"</li><li class="list-group-item enum-item">"upsert"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"replace"</li><li class="list-group-item enum-item">"append"</li><li class="list-group-item enum-item">"merge"</li><li class="list-group-item enum-item">"upsert"</li></ul>
             </div>
         
 
@@ -56630,8 +56630,8 @@
         </svg>
     <a href="#builds_items_execution_orchestration_airflow_tasks_items_xcom_push_items_serializer" onclick="anchorLink('builds_items_execution_orchestration_airflow_tasks_items_xcom_push_items_serializer')">serializer</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_orchestration_airflow_tasks_items_xcom_push_items_serializer_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"pickle"</li><li class="list-group-item enum-item">"cloudpickle"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"json"</li><li class="list-group-item enum-item">"pickle"</li><li class="list-group-item enum-item">"cloudpickle"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -59431,8 +59431,8 @@
         </svg>
     <a href="#builds_items_execution_orchestration_airflow_sensors_items_sensorType" onclick="anchorLink('builds_items_execution_orchestration_airflow_sensors_items_sensorType')">sensorType</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_execution_orchestration_airflow_sensors_items_sensorType_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"FileSensor"</li><li class="list-group-item enum-item">"ExternalTaskSensor"</li><li class="list-group-item enum-item">"TimeSensor"</li><li class="list-group-item enum-item">"HttpSensor"</li><li class="list-group-item enum-item">"S3KeySensor"</li><li class="list-group-item enum-item">"GCSObjectSensor"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"FileSensor"</li><li class="list-group-item enum-item">"ExternalTaskSensor"</li><li class="list-group-item enum-item">"TimeSensor"</li><li class="list-group-item enum-item">"HttpSensor"</li><li class="list-group-item enum-item">"S3KeySensor"</li><li class="list-group-item enum-item">"GCSObjectSensor"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -59762,8 +59762,8 @@
         </svg>
     <a href="#builds_items_execution_orchestration_airflow_sensors_items_mode" onclick="anchorLink('builds_items_execution_orchestration_airflow_sensors_items_mode')">mode</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "poke"</span><br/>
 <div class="enum-value" id="builds_items_execution_orchestration_airflow_sensors_items_mode_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"poke"</li><li class="list-group-item enum-item">"reschedule"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"poke"</li><li class="list-group-item enum-item">"reschedule"</li></ul>
             </div>
         
 
@@ -60798,8 +60798,8 @@
         </svg>
     <a href="#builds_items_dependencies_items_condition" onclick="anchorLink('builds_items_dependencies_items_condition')">condition</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="builds_items_dependencies_items_condition_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"success"</li><li class="list-group-item enum-item">"completion"</li><li class="list-group-item enum-item">"always"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"success"</li><li class="list-group-item enum-item">"completion"</li><li class="list-group-item enum-item">"always"</li></ul>
             </div>
         
 
@@ -61438,8 +61438,8 @@
     <a href="#lineage_granularity" onclick="anchorLink('lineage_granularity')">granularity</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "table_level"</span><br/>
 <span class="description"><p>Level of lineage tracking granularity.</p>
 </span><div class="enum-value" id="lineage_granularity_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"table_level"</li><li class="list-group-item enum-item">"field_level"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"table_level"</li><li class="list-group-item enum-item">"field_level"</li></ul>
             </div>
         
 
@@ -61982,8 +61982,8 @@
         </svg>
     <a href="#lineage_upstream_items_fieldMappings_items_transformation_type" onclick="anchorLink('lineage_upstream_items_fieldMappings_items_transformation_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="lineage_upstream_items_fieldMappings_items_transformation_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"direct_mapping"</li><li class="list-group-item enum-item">"aggregation"</li><li class="list-group-item enum-item">"calculation"</li><li class="list-group-item enum-item">"lookup"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"direct_mapping"</li><li class="list-group-item enum-item">"aggregation"</li><li class="list-group-item enum-item">"calculation"</li><li class="list-group-item enum-item">"lookup"</li></ul>
             </div>
         
 
@@ -62392,8 +62392,8 @@
     <a href="#lineage_upstream_items_relationship" onclick="anchorLink('lineage_upstream_items_relationship')">relationship</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Type of data relationship.</p>
 </span><div class="enum-value" id="lineage_upstream_items_relationship_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"direct_consumption"</li><li class="list-group-item enum-item">"lookup_enrichment"</li><li class="list-group-item enum-item">"aggregation"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"direct_consumption"</li><li class="list-group-item enum-item">"lookup_enrichment"</li><li class="list-group-item enum-item">"aggregation"</li></ul>
             </div>
         
 
@@ -62673,8 +62673,8 @@
     <a href="#lineage_downstream_items_impact" onclick="anchorLink('lineage_downstream_items_impact')">impact</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Impact level if this data product changes.</p>
 </span><div class="enum-value" id="lineage_downstream_items_impact_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"critical"</li><li class="list-group-item enum-item">"high"</li><li class="list-group-item enum-item">"medium"</li><li class="list-group-item enum-item">"low"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"critical"</li><li class="list-group-item enum-item">"high"</li><li class="list-group-item enum-item">"medium"</li><li class="list-group-item enum-item">"low"</li></ul>
             </div>
         
 
@@ -62927,8 +62927,8 @@
     <a href="#schemaEvolution_strategy" onclick="anchorLink('schemaEvolution_strategy')">strategy</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Versioning strategy for schema changes.</p>
 </span><div class="enum-value" id="schemaEvolution_strategy_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"semantic_versioning"</li><li class="list-group-item enum-item">"date_based"</li><li class="list-group-item enum-item">"sequential"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"semantic_versioning"</li><li class="list-group-item enum-item">"date_based"</li><li class="list-group-item enum-item">"sequential"</li></ul>
             </div>
         
 
@@ -62971,8 +62971,8 @@
     <a href="#schemaEvolution_compatibility" onclick="anchorLink('schemaEvolution_compatibility')">compatibility</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Compatibility approach for schema evolution.</p>
 </span><div class="enum-value" id="schemaEvolution_compatibility_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"backward_compatible"</li><li class="list-group-item enum-item">"forward_compatible"</li><li class="list-group-item enum-item">"full_compatible"</li><li class="list-group-item enum-item">"breaking"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"backward_compatible"</li><li class="list-group-item enum-item">"forward_compatible"</li><li class="list-group-item enum-item">"full_compatible"</li><li class="list-group-item enum-item">"breaking"</li></ul>
             </div>
         
 
@@ -63470,8 +63470,8 @@
         </svg>
     <a href="#machineLearning_framework" onclick="anchorLink('machineLearning_framework')">framework</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="machineLearning_framework_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"mlflow"</li><li class="list-group-item enum-item">"kubeflow"</li><li class="list-group-item enum-item">"sagemaker"</li><li class="list-group-item enum-item">"vertex_ai"</li><li class="list-group-item enum-item">"custom"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"mlflow"</li><li class="list-group-item enum-item">"kubeflow"</li><li class="list-group-item enum-item">"sagemaker"</li><li class="list-group-item enum-item">"vertex_ai"</li><li class="list-group-item enum-item">"custom"</li></ul>
             </div>
         
 
@@ -63699,8 +63699,8 @@
         </svg>
     <a href="#machineLearning_models_items_type" onclick="anchorLink('machineLearning_models_items_type')">type</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="machineLearning_models_items_type_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"classification"</li><li class="list-group-item enum-item">"regression"</li><li class="list-group-item enum-item">"clustering"</li><li class="list-group-item enum-item">"recommendation"</li><li class="list-group-item enum-item">"other"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"classification"</li><li class="list-group-item enum-item">"regression"</li><li class="list-group-item enum-item">"clustering"</li><li class="list-group-item enum-item">"recommendation"</li><li class="list-group-item enum-item">"other"</li></ul>
             </div>
         
 
@@ -65575,8 +65575,8 @@
     <a href="#sovereignty_jurisdiction" onclick="anchorLink('sovereignty_jurisdiction')">jurisdiction</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <span class="description"><p>Required legal jurisdiction for data storage and processing. Used to validate binding.location matches sovereignty intent.</p>
 </span><div class="enum-value" id="sovereignty_jurisdiction_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"EU"</li><li class="list-group-item enum-item">"US"</li><li class="list-group-item enum-item">"UK"</li><li class="list-group-item enum-item">"CA"</li><li class="list-group-item enum-item">"AU"</li><li class="list-group-item enum-item">"JP"</li><li class="list-group-item enum-item">"CN"</li><li class="list-group-item enum-item">"IN"</li><li class="list-group-item enum-item">"BR"</li><li class="list-group-item enum-item">"Global"</li><li class="list-group-item enum-item">"Multi-Region"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"EU"</li><li class="list-group-item enum-item">"US"</li><li class="list-group-item enum-item">"UK"</li><li class="list-group-item enum-item">"CA"</li><li class="list-group-item enum-item">"AU"</li><li class="list-group-item enum-item">"JP"</li><li class="list-group-item enum-item">"CN"</li><li class="list-group-item enum-item">"IN"</li><li class="list-group-item enum-item">"BR"</li><li class="list-group-item enum-item">"Global"</li><li class="list-group-item enum-item">"Multi-Region"</li></ul>
             </div>
         
 
@@ -65906,8 +65906,8 @@
         </svg>
     <a href="#sovereignty_transferMechanisms_items" onclick="anchorLink('sovereignty_transferMechanisms_items')">transferMechanisms items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="sovereignty_transferMechanisms_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"SCCs"</li><li class="list-group-item enum-item">"BCRs"</li><li class="list-group-item enum-item">"Adequacy"</li><li class="list-group-item enum-item">"DPF"</li><li class="list-group-item enum-item">"Consent"</li><li class="list-group-item enum-item">"Derogation"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"SCCs"</li><li class="list-group-item enum-item">"BCRs"</li><li class="list-group-item enum-item">"Adequacy"</li><li class="list-group-item enum-item">"DPF"</li><li class="list-group-item enum-item">"Consent"</li><li class="list-group-item enum-item">"Derogation"</li></ul>
             </div>
         
 
@@ -65985,8 +65985,8 @@
         </svg>
     <a href="#sovereignty_regulatoryFramework_items" onclick="anchorLink('sovereignty_regulatoryFramework_items')">regulatoryFramework items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="sovereignty_regulatoryFramework_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"GDPR"</li><li class="list-group-item enum-item">"CCPA"</li><li class="list-group-item enum-item">"CPRA"</li><li class="list-group-item enum-item">"HIPAA"</li><li class="list-group-item enum-item">"PIPEDA"</li><li class="list-group-item enum-item">"LGPD"</li><li class="list-group-item enum-item">"PDPA"</li><li class="list-group-item enum-item">"POPIA"</li><li class="list-group-item enum-item">"DPA"</li><li class="list-group-item enum-item">"APPI"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"GDPR"</li><li class="list-group-item enum-item">"CCPA"</li><li class="list-group-item enum-item">"CPRA"</li><li class="list-group-item enum-item">"HIPAA"</li><li class="list-group-item enum-item">"PIPEDA"</li><li class="list-group-item enum-item">"LGPD"</li><li class="list-group-item enum-item">"PDPA"</li><li class="list-group-item enum-item">"POPIA"</li><li class="list-group-item enum-item">"DPA"</li><li class="list-group-item enum-item">"APPI"</li></ul>
             </div>
         
 
@@ -66046,8 +66046,8 @@
     <a href="#sovereignty_enforcementMode" onclick="anchorLink('sovereignty_enforcementMode')">enforcementMode</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "strict"</span><br/>
 <span class="description"><p>How sovereignty violations are handled. strict = block deployment, advisory = warn, audit = log only.</p>
 </span><div class="enum-value" id="sovereignty_enforcementMode_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"strict"</li><li class="list-group-item enum-item">"advisory"</li><li class="list-group-item enum-item">"audit"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"strict"</li><li class="list-group-item enum-item">"advisory"</li><li class="list-group-item enum-item">"audit"</li></ul>
             </div>
         
 
@@ -66455,8 +66455,8 @@
         </svg>
     <a href="#accessPolicy_grants_items_permissions_items" onclick="anchorLink('accessPolicy_grants_items_permissions_items')">permissions items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="accessPolicy_grants_items_permissions_items_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"read"</li><li class="list-group-item enum-item">"select"</li><li class="list-group-item enum-item">"query"</li><li class="list-group-item enum-item">"write"</li><li class="list-group-item enum-item">"insert"</li><li class="list-group-item enum-item">"update"</li><li class="list-group-item enum-item">"delete"</li><li class="list-group-item enum-item">"create"</li><li class="list-group-item enum-item">"admin"</li><li class="list-group-item enum-item">"manage"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"read"</li><li class="list-group-item enum-item">"select"</li><li class="list-group-item enum-item">"query"</li><li class="list-group-item enum-item">"write"</li><li class="list-group-item enum-item">"insert"</li><li class="list-group-item enum-item">"update"</li><li class="list-group-item enum-item">"delete"</li><li class="list-group-item enum-item">"create"</li><li class="list-group-item enum-item">"admin"</li><li class="list-group-item enum-item">"manage"</li></ul>
             </div>
         
 
@@ -66781,8 +66781,8 @@
         </svg>
     <a href="#orchestration_engine" onclick="anchorLink('orchestration_engine')">engine</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
 <div class="enum-value" id="orchestration_engine_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"airflow"</li><li class="list-group-item enum-item">"dagster"</li><li class="list-group-item enum-item">"prefect"</li><li class="list-group-item enum-item">"kubeflow"</li><li class="list-group-item enum-item">"custom"</li><li class="list-group-item enum-item">"none"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"airflow"</li><li class="list-group-item enum-item">"dagster"</li><li class="list-group-item enum-item">"prefect"</li><li class="list-group-item enum-item">"kubeflow"</li><li class="list-group-item enum-item">"custom"</li><li class="list-group-item enum-item">"none"</li></ul>
             </div>
         
 
@@ -66824,8 +66824,8 @@
         </svg>
     <a href="#orchestration_mode" onclick="anchorLink('orchestration_mode')">mode</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "generated"</span><br/>
 <div class="enum-value" id="orchestration_mode_enum">
-            <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"generated"</li><li class="list-group-item enum-item">"manual"</li><li class="list-group-item enum-item">"hybrid"</li></ul>
+                <h4>Must be one of:</h4>
+                <ul class="list-group"><li class="list-group-item enum-item">"generated"</li><li class="list-group-item enum-item">"manual"</li><li class="list-group-item enum-item">"hybrid"</li></ul>
             </div>
         
 
