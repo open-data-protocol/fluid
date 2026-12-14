@@ -1,0 +1,22 @@
+# Keeps the commit SHAs that pin every GitHub Action in .github/workflows
+# current. Dependabot rewrites the SHA and its "# vX.Y.Z" comment together, so
+# the pins stay readable.
+#
+# A release is proposed only once it is 7 days old (cooldown), which keeps a
+# freshly published, possibly compromised release out of the build. Security
+# updates ignore the cooldown. The week's updates arrive as one pull request,
+# so a review is one diff, not one per action.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: ci
