@@ -41,7 +41,7 @@ are not synced, so nothing regenerates them; instead `scripts/schema-versions.js
 records a sha256 for each of their schemas and HTML pages (`frozen`), and
 `python3 generate-docs.py --check` fails when one changes, or when a file
 appears under `schema/` or `specs/` that is neither generated for a synced
-version nor listed there.
+version, a support file of a page, nor listed there.
 
 [`scripts/schema-versions.json`](scripts/schema-versions.json) is the record of
 which versions are synced, which one is the latest **stable** version, and
@@ -117,7 +117,7 @@ requirements:
 
 ```bash
 pip install --require-hashes -r scripts/requirements-docs.lock
-python3 generate-docs.py --check                    # specs/ is current; every other file in schema/ and specs/ is frozen
+python3 generate-docs.py --check                    # specs/ is current; every other file in schema/ and specs/ is a support file or frozen
 python3 generate-schema-diffs.py --check            # schema-diffs/ is current
 ```
 

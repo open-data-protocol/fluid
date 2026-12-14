@@ -26,15 +26,25 @@ part of the input; the script refuses to run with any other installed version.
 The footer timestamp is switched off so that the same schema and the same
 renderer give the same bytes.
 
+The pages use the renderer's offline template, so a page loads nothing from a
+third-party host: its stylesheets, scripts and fonts are files in
+specs/<version>/css, js and font. They are the same files in every version;
+"offlineAssets" in scripts/schema-versions.json lists them with their sha256,
+and --check compares the file set of a fresh render with that list.
+
 --check also accounts for every file under schema/ and specs/, offline. A file
 is either generated (schema/fluid-schema-<synced>.json, which the drift check
-compares with the reference implementation, and the OUTPUT_FILES of a synced
-version under specs/) or "frozen": listed with its sha256 in
-scripts/schema-versions.json. A file that is neither fails the check, as does a
-frozen file whose bytes changed. Without this, only the synced versions'
+compares with the reference implementation, and the page and support files of a
+synced version under specs/), a support file of a page (hashed against
+"offlineAssets"), or "frozen": listed with its sha256 in
+scripts/schema-versions.json. A file that is none of these fails the check, as
+does a frozen file whose bytes changed. Without this, only the synced versions'
 outputs were compared, and the older pages and schemas -- and any extra file
 dropped beside the generated ones -- could change with every gate green.
---check-files runs just this part and the lock check; it needs no renderer.
+--check-files runs just this part, the lock check, and a tripwire for third-party
+hosts (a tag in a page that fetches a file, or an @import or url() in a
+stylesheet, that names one; GENERATOR_DOCS.md says what it does not see). It
+needs no renderer.
 """
 
 from __future__ import annotations
@@ -46,8 +56,8 @@ import json
 import re
 import sys
 import tempfile
-from pathlib import Path
-from typing import Dict, List
+from pathlib import Path, PurePosixPath
+from typing import Dict, List, Optional
 
 REPO = Path(__file__).resolve().parent
 SCHEMA_DIR = REPO / "schema"
@@ -55,7 +65,23 @@ SPECS_DIR = REPO / "specs"
 VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
 REQUIREMENTS = REPO / "scripts" / "requirements-docs.txt"
 LOCK = REPO / "scripts" / "requirements-docs.lock"
-OUTPUT_FILES = ("fluid-spec.html", "schema_doc.css", "schema_doc.min.js")
+PAGE = "fluid-spec.html"
+# A page loads files from its own directory only. These find a load from another host: an absolute or
+# protocol-relative URL in a tag that fetches something, or in a stylesheet. They are a tripwire for the usual ways
+# a page pulls in a third-party file, not a sandbox: the pages are also checked byte for byte. White space is squeezed
+# to single spaces before the search and a tag body excludes "<" and ">", so the search stays linear on any input.
+LOADING_TAG = re.compile(
+    r"<(?:script|link|img|iframe|embed|object|source|video|audio|track|input|base|image|use)\b([^<>]*)>",
+    re.IGNORECASE,
+)
+EXTERNAL_ATTRIBUTE = re.compile(
+    r"\b(?:src|href|data|poster|srcset|imagesrcset) ?= ?[\"']? ?((?:https?:)?//[^ \"'>]+)",
+    re.IGNORECASE,
+)
+EXTERNAL_LOAD_IN_CSS = re.compile(
+    r"@import ?(?:url\( ?)?[\"']? ?((?:https?:)?//[^ \"')]+)|url\( ?[\"']? ?((?:https?:)?//[^ \"')]+)",
+    re.IGNORECASE,
+)
 
 
 def log(msg: str) -> None:
@@ -142,28 +168,75 @@ def sha256_of(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def frozen_sha256(rel: str, entry: object, problems: List[str]) -> Optional[str]:
+    """A "frozen" entry is a sha256, or an object that also records why the lock last changed."""
+    if isinstance(entry, str):
+        return entry
+    if isinstance(entry, dict) and isinstance(entry.get("sha256"), str) and isinstance(entry.get("reason"), str) and entry["reason"].strip():
+        return entry["sha256"]
+    problems.append(f'{rel}: a "frozen" entry is a sha256 string, or an object with "sha256" and a non-empty "reason"')
+    return None
+
+
+def output_files(data: Dict) -> List[str]:
+    """The files of one page directory: the page, then the support files the offline template writes."""
+    assets = data.get("offlineAssets")
+    if not isinstance(assets, dict) or not assets:
+        sys.exit(f'{VERSIONS_FILE.name} has no "offlineAssets" map (the support files of a page, with their sha256)')
+    for name in assets:
+        path = PurePosixPath(name)
+        if not path.parts or path.is_absolute() or ".." in path.parts or "\\" in name or name == PAGE:
+            sys.exit(f'{VERSIONS_FILE.name}: "offlineAssets" lists relative paths inside a page directory, not {name!r}')
+    return [PAGE, *sorted(assets)]
+
+
+def page_versions(data: Dict) -> List[str]:
+    """Every version with a rendered page: the synced ones, and the older ones whose page is locked in "frozen"."""
+    older = set()
+    for rel in data.get("frozen", {}):
+        m = re.fullmatch(rf"specs/([0-9]+(?:\.[0-9]+)*)/{re.escape(PAGE)}", rel)
+        if m:
+            older.add(m.group(1))
+    return sorted(set(data["synced"]) | older, key=version_key)
+
+
 def check_inventory(data: Dict) -> List[str]:
-    """Every file under schema/ and specs/ is generated output of a synced version, or frozen.
+    """Every file under schema/ and specs/ is generated output of a synced version, a support file of a page, or frozen.
 
     The synced versions' outputs are compared with a fresh render and the synced
-    schemas with the reference implementation, so they are not hashed here. All
-    other files are hashed against the "frozen" map in scripts/schema-versions.json.
+    schemas with the reference implementation. The support files of every page
+    are hashed against "offlineAssets", and all other files against the "frozen"
+    map, both in scripts/schema-versions.json.
     """
     synced = data["synced"]
     frozen = data.get("frozen")
     if not isinstance(frozen, dict):
         return [f'{VERSIONS_FILE.name} has no "frozen" map, so nothing under schema/ or specs/ outside the synced versions can be accounted for']
+    assets = data.get("offlineAssets")
+    if not isinstance(assets, dict) or not assets:
+        return [f'{VERSIONS_FILE.name} has no "offlineAssets" map, so the support files of the pages cannot be accounted for']
 
-    generated = {f"specs/{v}/{name}" for v in synced for name in OUTPUT_FILES}
+    generated = {f"specs/{v}/{name}" for v in synced for name in output_files(data)}
+    support = {f"specs/{v}/{name}": digest for v in page_versions(data) for name, digest in assets.items()}
     synced_schemas = {f"schema/fluid-schema-{v}.json" for v in synced}
     problems: List[str] = []
 
-    for rel, digest in sorted(frozen.items()):
-        if rel in generated or rel in synced_schemas:
-            problems.append(f"{rel}: listed in \"frozen\", but it belongs to a synced version, which is compared instead")
+    for rel, digest in sorted(support.items()):
+        path = REPO / rel
+        if path.is_symlink() or not path.is_file():
+            problems.append(f"{rel}: missing; every page directory holds the support files listed in \"offlineAssets\"")
+        elif sha256_of(path) != digest:
+            problems.append(f"{rel}: differs from its sha256 in \"offlineAssets\"")
+
+    for rel, entry in sorted(frozen.items()):
+        if rel in generated or rel in synced_schemas or rel in support:
+            problems.append(f"{rel}: listed in \"frozen\", but it belongs to a synced version or is a support file, which are compared instead")
             continue
         if not rel.startswith(("schema/", "specs/")) or ".." in rel.split("/"):
             problems.append(f"{rel}: \"frozen\" lists only files under schema/ and specs/")
+            continue
+        digest = frozen_sha256(rel, entry, problems)
+        if digest is None:
             continue
         path = REPO / rel
         if path.is_symlink() or not path.is_file():
@@ -178,11 +251,33 @@ def check_inventory(data: Dict) -> List[str]:
             rel = path.relative_to(REPO).as_posix()
             if path.is_symlink():
                 problems.append(f"{rel}: a symbolic link; schema/ and specs/ hold regular files only")
-            elif rel not in generated and rel not in synced_schemas and rel not in frozen:
+            elif rel not in generated and rel not in synced_schemas and rel not in frozen and rel not in support:
                 problems.append(
-                    f"{rel}: neither generated output of a synced version nor listed in \"frozen\" "
-                    f"in scripts/{VERSIONS_FILE.name}"
+                    f"{rel}: neither generated output of a synced version, a support file of a page, "
+                    f"nor listed in \"frozen\" in scripts/{VERSIONS_FILE.name}"
                 )
+    return problems
+
+
+def squeeze(text: str) -> str:
+    """White space runs become one space, so that a long run cannot hide a URL from the patterns above."""
+    return re.sub(r"\s+", " ", text)
+
+
+def check_no_third_party(data: Dict) -> List[str]:
+    """A tripwire: no tag in a page that fetches a file, and no stylesheet beside one, names a host other than its own."""
+    problems: List[str] = []
+    for v in page_versions(data):
+        page_dir = SPECS_DIR / v
+        page = page_dir / PAGE
+        if page.is_file() and not page.is_symlink():
+            for tag in LOADING_TAG.finditer(squeeze(page.read_text(encoding="utf-8", errors="replace"))):
+                for m in EXTERNAL_ATTRIBUTE.finditer(tag.group(1)):
+                    problems.append(f"specs/{v}/{PAGE}: loads {m.group(1)}; a page loads files from its own directory only")
+        css_dir = page_dir / "css"
+        for css in sorted(css_dir.glob("*.css")) if css_dir.is_dir() else []:
+            for m in EXTERNAL_LOAD_IN_CSS.finditer(squeeze(css.read_text(encoding="utf-8", errors="replace"))):
+                problems.append(f"specs/{v}/css/{css.name}: loads {m.group(1) or m.group(2)}; a stylesheet loads files from its own directory only")
     return problems
 
 
@@ -194,7 +289,7 @@ def render(version: str, out_dir: Path) -> None:
     if not schema_file.is_file():
         sys.exit(f"generate-docs: no schema for version {version}: {schema_file}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    config = GenerationConfiguration(footer_show_time=False)
+    config = GenerationConfiguration(template_name="js_offline", footer_show_time=False)
     generate_from_filename(str(schema_file), str(out_dir / "fluid-spec.html"), config=config)
 
 
@@ -234,11 +329,19 @@ def main(argv: List[str] | None = None) -> int:
             print("generate-docs: files under schema/ and specs/ that are not accounted for:", file=sys.stderr)
             for problem in inventory_problems:
                 print(f"  {problem}", file=sys.stderr)
-        file_problems = lock_problems + inventory_problems
+        offline_problems = check_no_third_party(data)
+        if offline_problems:
+            print("generate-docs: pages that load something from a third-party host:", file=sys.stderr)
+            for problem in offline_problems:
+                print(f"  {problem}", file=sys.stderr)
+        file_problems = lock_problems + inventory_problems + offline_problems
         if args.check_files:
             if file_problems:
                 return 1
-            log("every file under schema/ and specs/ is generated or frozen, and the lock matches the pins")
+            log(
+                "every file under schema/ and specs/ is generated, a support file or frozen, "
+                "the lock matches the pins, and no loading tag, @import or url() names a third-party host"
+            )
             return 0
     else:
         file_problems = []
@@ -252,15 +355,26 @@ def main(argv: List[str] | None = None) -> int:
         log(f"latest stable: {data['latestStable']}; preview: {', '.join(data.get('preview', [])) or 'none'}")
         return 0
 
+    names = output_files(data)
     stale = []
+    unlisted = []
     with tempfile.TemporaryDirectory() as tmp:
         for v in versions:
             fresh = Path(tmp) / v
             render(v, fresh)
-            for name in OUTPUT_FILES:
+            produced = sorted(p.relative_to(fresh).as_posix() for p in fresh.rglob("*") if p.is_file())
+            for name in sorted(set(produced) ^ set(names)):
+                what = "written by the renderer but not listed" if name in produced else "listed but not written by the renderer"
+                unlisted.append(f"specs/{v}/{name}: {what}")
+            for name in names:
                 committed = SPECS_DIR / v / name
-                if not committed.is_file() or not filecmp.cmp(fresh / name, committed, shallow=False):
+                if not (fresh / name).is_file() or not committed.is_file() or not filecmp.cmp(fresh / name, committed, shallow=False):
                     stale.append(f"specs/{v}/{name}")
+    if unlisted:
+        print('generate-docs: the files the renderer writes do not match "offlineAssets":', file=sys.stderr)
+        for line in unlisted:
+            print(f"  {line}", file=sys.stderr)
+        print("Edit \"offlineAssets\" in scripts/schema-versions.json to name exactly the support files it writes.", file=sys.stderr)
     if stale:
         print("generate-docs: specs/ is out of date with schema/:", file=sys.stderr)
         for path in stale:
@@ -269,9 +383,9 @@ def main(argv: List[str] | None = None) -> int:
             "Run `python3 generate-docs.py` and commit the result.",
             file=sys.stderr,
         )
-    if stale or file_problems:
+    if stale or unlisted or file_problems:
         return 1
-    log(f"specs/ is current for {', '.join(versions)}; every other file under schema/ and specs/ is frozen and unchanged")
+    log(f"specs/ is current for {', '.join(versions)}; every other file under schema/ and specs/ is a support file or frozen, and unchanged")
     return 0
 
 
