@@ -209,7 +209,13 @@ export default defineUserConfig({
     editLink: true,
     editLinkText: 'Edit this page on GitHub',
     lastUpdated: true,
-    contributors: true,
+    // `contributors: false` only hides the footer list. The git plugin would still write
+    // each author's name and e-mail address into the built page data, once for the
+    // contributors and once for the page change log, so both are switched off there too.
+    contributors: false,
+    themePlugins: {
+      git: { contributors: false, changelog: false },
+    },
   }),
 
   plugins: [
