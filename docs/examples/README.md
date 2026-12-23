@@ -544,7 +544,7 @@ A FLUID-aware platform takes this file, provisions the connector, registers it i
 > **Goal:** publish an output port that an AI agent can describe, sample, and query directly — with governance enforced from the contract, not bolted on at the gateway.
 > **New in this step:** `exposes[].mcp` (⭐ 0.7.4).
 
-Adding an `mcp` block to an expose opts that output port into an MCP output-port gateway. The reference implementation's `fluid mcp output-port serve` then surfaces the port to Claude Code, Cursor, or any MCP client, exposing `describe` / `sample` / `query` operations against the contract.
+Adding an `mcp` block to an expose opts that output port into an MCP output-port gateway. The reference implementation's `fluid mcp output-port serve` then surfaces the port to any MCP client, exposing `describe` / `sample` / `query` operations against the contract.
 
 The contract below is valid against 0.7.5 and runs without cloud credentials (DuckDB over a local CSV next to the contract):
 
@@ -556,8 +556,8 @@ name: Customer Segments (MCP demo)
 description: |
   Reference contract for `fluid mcp output-port serve`. Backed by a
   small DuckDB-loaded CSV so the demo runs without cloud credentials.
-  Drop into Claude Code / Cursor as an MCP server to see describe /
-  sample / query in action.
+  Add it to any MCP client as a server to see describe / sample /
+  query in action.
 domain: demo
 metadata:
   layer: Silver
