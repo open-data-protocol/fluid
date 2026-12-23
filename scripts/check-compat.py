@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
 """The FLUID backward-compatibility gate.
 
-Every FLUID release makes the same promise, in the README and in every
-``docs/releases/0.7.x.md``:
-
-    "additive and fully backward-compatible -- every valid 0.7.4 contract
-     still validates as 0.7.5 unchanged"
-
-Until now nothing checked it. This script does, two independent ways:
+The promise, from GOVERNANCE.md: a contract valid under one version stays
+valid under its successor. This script checks it two independent ways:
 
   STATIC   walk both schemas together and classify every difference as
-           additive (safe) or narrowing (breaking). A narrowing change is one
-           that can turn a document that used to validate into one that does
-           not: a new required member, a removed enum value, a removed
-           property on a closed object, a tightened bound, a changed type.
+           additive (safe) or breaking. The goal is soundness: when nothing is
+           reported as breaking, every document valid under the old schema is
+           valid under the new one. A difference that no rule can decide is
+           reported as breaking, with a "cannot judge ..." kind. Only
+           annotations (title, description, format and the like) are ignored.
 
   EMPIRICAL run the previous version's conformance corpus against the new
            schema. Every case the old corpus calls valid MUST still be valid.
@@ -32,10 +28,17 @@ Exit 0 when every pair is compatible or every breaking change is waived in
 usage or input error.
 
 A waiver is how a DELIBERATE break ships: it records the decision in the repo
-instead of quietly weakening the gate. Waivers are one ``<from>-><to> <pointer>``
-per line, ``#`` comments, kept sorted -- the failure-list convention from
-protocolbuffers/protobuf (BSD-3-Clause), which keeps a strict gate adoptable on
-the day it lands rather than merge-blocking on history nobody can change.
+instead of quietly weakening the gate. Waivers are one
+``<from>-><to> <pointer> <kind>`` per line, ``#`` comments, kept sorted -- the
+failure-list convention from protocolbuffers/protobuf (BSD-3-Clause), which
+keeps a strict gate adoptable on the day it lands rather than merge-blocking on
+history nobody can change. ``<kind>`` is the finding's kind with hyphens for
+spaces (``pattern-changed``), so a waiver does not cover a later change of
+another kind at the same place. A waiver that matches no finding is an error.
+
+The idea that a result that cannot be proven is reported as unknown, never as
+compatible, comes from jsoncompat (https://github.com/ostrowr/jsoncompat, MIT).
+No code was copied.
 """
 
 from __future__ import annotations
@@ -45,14 +48,18 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from urllib.parse import unquote
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 REPO = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = REPO / "schema"
 TESTS_DIR = REPO / "tests"
 WAIVERS = Path(__file__).resolve().parent / "compat-waivers.txt"
 
-VERSION_RE = re.compile(r"^fluid-schema-(\d+\.\d+\.\d+)\.json$")
+# X.Y or X.Y.Z. A schema file whose name does not fit is an error, not a file
+# to skip: a skipped schema is a release nobody compared.
+VERSION_RE = re.compile(r"^fluid-schema-(\d+\.\d+(?:\.\d+)?)\.json$")
+PAIR_RE = re.compile(r"\d+\.\d+(?:\.\d+)?->\d+\.\d+(?:\.\d+)?")
 
 # The first version the compatibility promise covers. Earlier schemas predate
 # it, and 0.4.0 -> 0.5.7 is a large, deliberate break (accessPolicy, governance,
@@ -60,9 +67,49 @@ VERSION_RE = re.compile(r"^fluid-schema-(\d+\.\d+\.\d+)\.json$")
 # would exit 1 on history no one can change. --all-history still reports it.
 PROMISE_FLOOR = "0.7.1"
 
-# Keywords whose numeric value narrowing the instance set is breaking.
+# Bounds on a number or a size. A size that is not stated is at least zero.
 LOWER_BOUNDS = ("minimum", "exclusiveMinimum", "minItems", "minLength", "minProperties")
 UPPER_BOUNDS = ("maximum", "exclusiveMaximum", "maxItems", "maxLength", "maxProperties")
+SIZE_LOWER_BOUNDS = ("minItems", "minLength", "minProperties")
+
+# These never decide whether a document is valid, so a change to them is not
+# looked at. The specification says that `format` is an annotation. `$schema` is
+# not in the list: another dialect reads the same keywords differently.
+ANNOTATIONS = frozenset(
+    (
+        "title", "description", "$comment", "examples", "default", "deprecated",
+        "readOnly", "writeOnly", "$id", "format",
+    )
+)
+
+# Keywords that have a rule in `_Comparison`. Any other keyword that differs is
+# reported as "cannot judge".
+MODELLED = frozenset(
+    (
+        "$ref", "$defs", "type", "enum", "const", "required", "dependentRequired",
+        "dependentSchemas", "properties", "additionalProperties",
+        "patternProperties", "unevaluatedProperties", "unevaluatedItems",
+        "prefixItems", "items", "propertyNames", "contains", "minContains",
+        "maxContains", "allOf", "anyOf", "oneOf", "not", "if", "then", "else",
+        "pattern", "multipleOf", "uniqueItems",
+    )
+    + LOWER_BOUNDS
+    + UPPER_BOUNDS
+)
+
+# Where subschemas sit, so that a property called "title" is not read as the
+# annotation "title".
+SCHEMA_MAPS = ("properties", "$defs", "patternProperties", "dependentSchemas")
+SCHEMA_LISTS = ("allOf", "anyOf", "oneOf", "prefixItems")
+SCHEMA_SINGLES = (
+    "items", "contains", "not", "additionalProperties", "propertyNames", "if",
+    "then", "else", "unevaluatedProperties", "unevaluatedItems",
+)
+
+# A schema nested deeper than this, or one that needs more comparisons, is not
+# followed to its end. It is reported instead. Two releases need about 1,200.
+MAX_DEPTH = 100
+MAX_COMPARISONS = 50_000
 
 
 class Finding:
@@ -74,9 +121,15 @@ class Finding:
         self.detail = detail
         self.breaking = breaking
 
+    @property
+    def slug(self) -> str:
+        """The kind as one word, which is how a waiver names it."""
+        return self.kind.replace(" ", "-")
+
     def as_dict(self) -> Dict[str, Any]:
         return {
             "pointer": self.pointer,
+            "slug": self.slug,
             "kind": self.kind,
             "detail": self.detail,
             "breaking": self.breaking,
@@ -92,13 +145,29 @@ class Finding:
 # --------------------------------------------------------------------------
 
 
+def die(message: str) -> None:
+    """A usage or input error: exit 2, which no verdict uses."""
+    print(f"check-compat: {message}", file=sys.stderr)
+    sys.exit(2)
+
+
+def version_key(version: str) -> Tuple[int, ...]:
+    """0.7.7 < 0.8 < 0.8.1, and 0.8 is the same version as 0.8.0."""
+    parts = [int(p) for p in version.split(".")]
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
 def published_versions() -> List[str]:
-    found = []
-    for path in SCHEMA_DIR.glob("fluid-schema-*.json"):
+    found: Dict[Tuple[int, ...], str] = {}
+    for path in sorted(SCHEMA_DIR.glob("fluid-schema-*.json")):
         m = VERSION_RE.match(path.name)
-        if m:
-            found.append(m.group(1))
-    return sorted(found, key=lambda v: tuple(int(p) for p in v.split(".")))
+        if not m:
+            die(f"cannot read a version from schema/{path.name} (expected X.Y or X.Y.Z)")
+        key = version_key(m.group(1))
+        if key in found:
+            die(f"schema/ holds the same version twice: {found[key]} and {m.group(1)}")
+        found[key] = m.group(1)
+    return [found[key] for key in sorted(found)]
 
 
 def adjacent_pairs(versions: Sequence[str]) -> List[Tuple[str, str]]:
@@ -108,7 +177,7 @@ def adjacent_pairs(versions: Sequence[str]) -> List[Tuple[str, str]]:
 def load(version: str) -> Dict[str, Any]:
     path = SCHEMA_DIR / f"fluid-schema-{version}.json"
     if not path.is_file():
-        sys.exit(f"check-compat: no such schema: {path}")
+        die(f"no such schema: {path}")
     return json.loads(path.read_text())
 
 
@@ -116,210 +185,843 @@ def load(version: str) -> Dict[str, Any]:
 # static comparison
 # --------------------------------------------------------------------------
 
+def _value(v: Any) -> Any:
+    """A JSON value in one spelling: 1.0 is 1, while true and "1" are not."""
+    if isinstance(v, float) and v.is_integer():
+        return int(v)
+    if isinstance(v, list):
+        return [_value(x) for x in v]
+    if isinstance(v, dict):
+        return {k: _value(x) for k, x in v.items()}
+    return v
 
-def _as_set(value: Any) -> set:
-    return set(value) if isinstance(value, list) else set()
+
+def _key(v: Any) -> str:
+    return json.dumps(_value(v), sort_keys=True)
 
 
-def _type_widened(old: Any, new: Any) -> bool:
-    """True when `new` admits everything `old` did."""
-    o = {old} if isinstance(old, str) else set(old or [])
-    n = {new} if isinstance(new, str) else set(new or [])
-    return o.issubset(n)
-
-
-def compare(old: Any, new: Any, pointer: str, out: List[Finding]) -> None:
-    if not isinstance(old, dict) or not isinstance(new, dict):
-        return
-
-    # -- type -------------------------------------------------------------
-    if "type" in old and "type" in new and old["type"] != new["type"]:
-        breaking = not _type_widened(old["type"], new["type"])
-        out.append(
-            Finding(
-                pointer,
-                "type changed",
-                f"{json.dumps(old['type'])} -> {json.dumps(new['type'])}",
-                breaking,
-            )
-        )
-    elif "type" not in old and "type" in new:
-        out.append(
-            Finding(pointer, "type constraint added", json.dumps(new["type"]), True)
-        )
-
-    # -- enum -------------------------------------------------------------
-    old_enum, new_enum = old.get("enum"), new.get("enum")
-    if old_enum is not None and new_enum is not None:
-        removed = _as_set(old_enum) - _as_set(new_enum)
-        added = _as_set(new_enum) - _as_set(old_enum)
-        if removed:
-            out.append(
-                Finding(
-                    pointer,
-                    "enum values removed",
-                    ", ".join(sorted(map(str, removed))),
-                    True,
-                )
-            )
-        if added:
-            out.append(
-                Finding(
-                    pointer,
-                    "enum values added",
-                    ", ".join(sorted(map(str, added))),
-                    False,
-                )
-            )
-    elif old_enum is None and new_enum is not None:
-        out.append(
-            Finding(
-                pointer,
-                "enum constraint added",
-                f"values now restricted to {len(new_enum)} option(s)",
-                True,
-            )
-        )
-
-    # -- required ---------------------------------------------------------
-    old_req, new_req = _as_set(old.get("required")), _as_set(new.get("required"))
-    newly_required = new_req - old_req
-    if newly_required:
-        out.append(
-            Finding(
-                pointer,
-                "required members added",
-                ", ".join(sorted(newly_required)),
-                True,
-            )
-        )
-    if old_req - new_req:
-        out.append(
-            Finding(
-                pointer,
-                "required members relaxed",
-                ", ".join(sorted(old_req - new_req)),
-                False,
-            )
-        )
-
-    # -- closed object property sets --------------------------------------
-    old_props = old.get("properties") or {}
-    new_props = new.get("properties") or {}
-    old_closed = old.get("additionalProperties") is False
-    new_closed = new.get("additionalProperties") is False
-
-    if not old_closed and new_closed:
-        out.append(
-            Finding(
-                pointer,
-                "object closed",
-                "additionalProperties became false; previously-allowed extra "
-                "members are now rejected",
-                True,
-            )
-        )
-    elif old_closed and not new_closed:
-        out.append(Finding(pointer, "object opened", "additionalProperties relaxed", False))
-
-    dropped = set(old_props) - set(new_props)
-    if dropped and (old_closed or new_closed):
-        out.append(
-            Finding(
-                pointer,
-                "properties removed from a closed object",
-                ", ".join(sorted(dropped)),
-                True,
-            )
-        )
-    elif dropped:
-        out.append(
-            Finding(
-                pointer, "properties removed", ", ".join(sorted(dropped)), False
-            )
-        )
-
-    # -- pattern ----------------------------------------------------------
-    old_pat, new_pat = old.get("pattern"), new.get("pattern")
-    if old_pat != new_pat:
-        if old_pat is None:
-            out.append(Finding(pointer, "pattern added", f"{new_pat!r}", True))
-        elif new_pat is None:
-            out.append(Finding(pointer, "pattern removed", f"was {old_pat!r}", False))
+def _strip(schema: Any) -> Any:
+    """The schema without its annotations."""
+    if not isinstance(schema, dict):
+        return schema
+    out: Dict[str, Any] = {}
+    for kw, v in schema.items():
+        if kw in ANNOTATIONS:
+            continue
+        if kw in SCHEMA_MAPS and isinstance(v, dict):
+            out[kw] = {name: _strip(sub) for name, sub in v.items()}
+        elif kw in SCHEMA_LISTS and isinstance(v, list):
+            out[kw] = [_strip(sub) for sub in v]
+        elif kw in SCHEMA_SINGLES:
+            out[kw] = _strip(v)
         else:
-            # Regex containment is undecidable in the general case, so a changed
-            # pattern is reported as breaking and waived if it is in fact a
-            # widening. Silence here would be the dangerous default.
-            out.append(
-                Finding(
-                    pointer,
-                    "pattern changed",
-                    f"{old_pat!r} -> {new_pat!r} (containment not decidable "
-                    "statically; waive if this is a widening)",
-                    True,
-                )
+            out[kw] = v
+    return out
+
+
+def _norm(schema: Any) -> str:
+    return _key(_strip(schema))
+
+
+def _children(schema: Dict[str, Any], pointer: str):
+    for kw, v in schema.items():
+        if kw in SCHEMA_MAPS and isinstance(v, dict):
+            for name, sub in v.items():
+                yield f"{pointer}/{kw}/{name}", sub
+        elif kw in SCHEMA_LISTS and isinstance(v, list):
+            for i, sub in enumerate(v):
+                yield f"{pointer}/{kw}/{i}", sub
+        elif kw in SCHEMA_SINGLES:
+            yield f"{pointer}/{kw}", v
+
+
+def _refs(schema: Any) -> Set[str]:
+    found: Set[str] = set()
+    if isinstance(schema, dict):
+        if isinstance(schema.get("$ref"), str):
+            found.add(schema["$ref"])
+        for _, sub in _children(schema, ""):
+            found |= _refs(sub)
+    return found
+
+
+def _steps(ref: str) -> List[str]:
+    """The steps of a local reference. RFC 6901 decodes it before it is split."""
+    return [
+        part.replace("~1", "/").replace("~0", "~") for part in unquote(ref).split("/")[1:]
+    ]
+
+
+def _resolve(root: Any, ref: str) -> Any:
+    """The subschema a local JSON Pointer reference leads to, or None.
+
+    Only keywords known to hold subschemas are followed. Anywhere else, such as
+    in the older `definitions`, nothing has looked for what cannot be judged.
+    """
+    if ref != "#" and not ref.startswith("#/"):
+        return None
+    node, at_schema = root, True
+    for part in _steps(ref):
+        if at_schema and part not in SCHEMA_MAPS + SCHEMA_LISTS + SCHEMA_SINGLES:
+            return None
+        if isinstance(node, dict) and part in node:
+            node = node[part]
+        elif isinstance(node, list) and part.isdigit() and int(part) < len(node):
+            node = node[int(part)]
+        else:
+            return None
+        at_schema = not at_schema or part in SCHEMA_SINGLES
+    return node if at_schema and isinstance(node, (dict, bool)) else None
+
+
+def _accepts_all(schema: Any) -> bool:
+    return schema is True or (
+        isinstance(schema, dict) and not set(schema) - ANNOTATIONS - {"$defs"}
+    )
+
+
+def _unjudgeable_references(schema: Any, pointer: str, out: List[Finding]) -> None:
+    """References this script does not follow, in every subschema it looks at."""
+    if not isinstance(schema, dict):
+        return
+    ref = schema.get("$ref")
+    foreign = ref is not None and ref != "#" and not str(ref).startswith("#/")
+    if (
+        foreign
+        or "$dynamicRef" in schema
+        or "$recursiveRef" in schema
+        or (pointer and "$id" in schema)
+    ):
+        out.append(
+            Finding(
+                pointer,
+                "cannot judge reference",
+                f"{ref!r}: only local '#/...' references under the root $id are followed",
+                True,
             )
+        )
+    for where, sub in _children(schema, pointer):
+        _unjudgeable_references(sub, where, out)
 
-    # -- numeric and size bounds ------------------------------------------
-    for kw in LOWER_BOUNDS:
-        if kw in new and (kw not in old or _num(new[kw]) > _num(old[kw])):
+
+def _breaks(findings: Sequence[Finding]) -> bool:
+    return any(f.breaking for f in findings)
+
+
+def _values_of(schema: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The values `enum` and `const` allow, or None when neither is present."""
+    allowed = None
+    if "enum" in schema:
+        allowed = {_key(v): v for v in schema["enum"]}
+    if "const" in schema:
+        key = _key(schema["const"])
+        allowed = (
+            {key: schema["const"]} if allowed is None or key in allowed else {}
+        )
+    return allowed
+
+
+def _types(value: Any) -> Set[str]:
+    return {value} if isinstance(value, str) else set(value)
+
+
+def _show(values: Sequence[Any]) -> str:
+    return ", ".join(sorted(v if isinstance(v, str) else json.dumps(v) for v in values))
+
+
+def _forbids(schema: Dict[str, Any], name: str) -> bool:
+    """No object valid under `schema` has a member called `name`."""
+    props = schema.get("properties", {})
+    if name in props:
+        return props[name] is False
+    return schema.get("additionalProperties") is False and not schema.get(
+        "patternProperties"
+    )
+
+
+def _never(old: Dict[str, Any], condition: Any) -> bool:
+    """True when no document valid under `old` can satisfy `condition`.
+
+    Proved only one way: the condition requires a member that `old` forbids, or
+    whose allowed values `old` rules out.
+    """
+    if not isinstance(condition, dict):
+        return condition is False
+    # `properties` and `required` say nothing about a value that is no object.
+    if "object" not in (old.get("type"), condition.get("type")):
+        return False
+    for name in condition.get("required", ()):
+        if _forbids(old, name):
+            return True
+        had = old.get("properties", {}).get(name)
+        wanted = condition.get("properties", {}).get(name)
+        if isinstance(had, dict) and isinstance(wanted, dict):
+            a, b = _values_of(had), _values_of(wanted)
+            if a is not None and b is not None and not set(a) & set(b):
+                return True
+    return False
+
+
+class _Comparison:
+    """Is every document valid under `old` also valid under `new`?
+
+    Each rule either proves that for its keyword or reports a breaking finding.
+    """
+
+    def __init__(self, old_root: Any, new_root: Any) -> None:
+        self.old_root = old_root
+        self.new_root = new_root
+        self.active: Set[Tuple[int, int]] = set()
+        self.comparisons = 0
+        self.known_same: Dict[Tuple[int, int], Tuple[bool, Any, Any]] = {}
+
+    def same(self, old: Any, new: Any) -> bool:
+        """Do two subschemas mean exactly the same?
+
+        Needed where a wider subschema can make the whole stricter (`not`,
+        `if`, `oneOf`). There the same text is not enough: what it refers to
+        must not have changed either.
+        """
+        key = (id(old), id(new))
+        if key not in self.known_same:
+            # The objects are kept with the answer, so no id is used twice.
+            self.known_same[key] = (self._same(old, new), old, new)
+        return self.known_same[key][0]
+
+    def _same(self, old: Any, new: Any) -> bool:
+        if _norm(old) != _norm(new):
+            return False
+        seen: Set[str] = set()
+        todo = list(_refs(old))
+        while todo:
+            ref = todo.pop()
+            if ref in seen:
+                continue
+            seen.add(ref)
+            a, b = _resolve(self.old_root, ref), _resolve(self.new_root, ref)
+            if a is None or b is None or _norm(a) != _norm(b):
+                return False
+            todo.extend(_refs(a))
+        return True
+
+    def trial(self, old: Any, new: Any, pointer: str) -> List[Finding]:
+        found: List[Finding] = []
+        self.walk(old, new, pointer, found)
+        return found
+
+    def walk(self, old: Any, new: Any, pointer: str, out: List[Finding]) -> None:
+        if isinstance(old, dict) and ("$defs" in old):
+            new_defs = new.get("$defs", {}) if isinstance(new, dict) else {}
+            for name in sorted(old["$defs"]):
+                where = f"{pointer}/$defs/{name}"
+                if name not in new_defs:
+                    out.append(Finding(where, "definition removed", name, True))
+                else:
+                    self.walk(old["$defs"][name], new_defs[name], where, out)
+
+        if old is False or _accepts_all(new):
+            return
+        if new is False:
             out.append(
-                Finding(
-                    pointer,
-                    f"{kw} tightened",
-                    f"{old.get(kw, 'absent')} -> {new[kw]}",
-                    True,
-                )
+                Finding(pointer, "schema became false", "nothing is valid here now", True)
             )
-    for kw in UPPER_BOUNDS:
-        if kw in new and (kw not in old or _num(new[kw]) < _num(old[kw])):
-            out.append(
-                Finding(
-                    pointer,
-                    f"{kw} tightened",
-                    f"{old.get(kw, 'absent')} -> {new[kw]}",
-                    True,
+            return
+        if old is True:
+            old = {}
+        if not isinstance(old, dict) or not isinstance(new, dict):
+            if _norm(old) != _norm(new):
+                self.unknown(pointer, "schema", "not a schema", out)
+            return
+
+        # A pair already being compared further up is assumed to hold. If it
+        # does not, that outer comparison is the one that reports it.
+        key = (id(old), id(new))
+        if key in self.active:
+            return
+        self.comparisons += 1
+        if len(self.active) >= MAX_DEPTH or self.comparisons > MAX_COMPARISONS:
+            self.unknown(pointer, "schema", "nested too deeply, or too many combinations", out)
+            return
+        self.active.add(key)
+        try:
+            old_ref, new_ref = old.get("$ref"), new.get("$ref")
+            if old_ref == new_ref:
+                if old_ref is not None:
+                    self.same_ref(old_ref, pointer, out)
+                self.keywords(old, new, pointer, out)
+            else:
+                self.changed_ref(old, new, pointer, out)
+        finally:
+            self.active.discard(key)
+
+    def within(self, old: Dict[str, Any], goal: Any, pointer: str, out: List[Finding]) -> bool:
+        """Can it be proven that everything valid under `old` satisfies `goal`?
+
+        This is how a new assertion is shown to be harmless: the old schema
+        already demanded as much. Nothing is reported when it cannot.
+        """
+        if "$defs" in old:
+            old = {k: v for k, v in old.items() if k != "$defs"}
+        found = self.trial(old, goal, pointer)
+        if _breaks(found):
+            return False
+        out.extend(found)
+        return True
+
+    def types(self, schema: Any, depth: int = 0) -> Optional[Set[str]]:
+        """The types a subschema of the new document admits, if it says."""
+        if isinstance(schema, dict) and depth < 10:
+            if "type" in schema:
+                found = _types(schema["type"])
+                return found | {"integer"} if "number" in found else found
+            if isinstance(schema.get("$ref"), str):
+                return self.types(_resolve(self.new_root, schema["$ref"]), depth + 1)
+        return None
+
+    def exclusive(self, branches: Sequence[Any]) -> bool:
+        """No value can satisfy two of the branches, so `oneOf` acts as `anyOf`."""
+        seen: Set[str] = set()
+        for branch in branches:
+            found = self.types(branch)
+            if found is None or found & seen:
+                return False
+            seen |= found
+        return True
+
+    def unknown(self, pointer: str, keyword: str, why: str, out: List[Finding]) -> None:
+        out.append(Finding(pointer, f"cannot judge {keyword}", why, True))
+
+    # -- references --------------------------------------------------------
+
+    def same_ref(self, ref: str, pointer: str, out: List[Finding]) -> None:
+        old, new = _resolve(self.old_root, ref), _resolve(self.new_root, ref)
+        if old is None or new is None:
+            self.unknown(pointer, "$ref", f"{ref} does not lead to a subschema that is followed", out)
+            return
+        # A definition directly under the root $defs is compared by name, once.
+        steps = _steps(ref)
+        if not (len(steps) == 2 and steps[0] == "$defs"):
+            self.walk(old, new, pointer, out)
+
+    def changed_ref(
+        self, old: Dict[str, Any], new: Dict[str, Any], pointer: str, out: List[Finding]
+    ) -> None:
+        """One side refers elsewhere, or only one side has a `$ref`."""
+        old_ref, new_ref = old.get("$ref"), new.get("$ref")
+        if "$defs" in old:  # already compared by name
+            old = {k: v for k, v in old.items() if k != "$defs"}
+        # Schemas that accept at least everything `old` does. Proving one of
+        # them narrower than what is new is enough.
+        wider = [old]
+        if old_ref is not None:
+            target = _resolve(self.old_root, old_ref)
+            if target is None:
+                self.unknown(pointer, "$ref", f"{old_ref} does not lead to a subschema that is followed", out)
+                return
+            wider = [target]
+            siblings = {k: v for k, v in old.items() if k != "$ref"}
+            # unevaluated* looks through $ref, so without it the rest can be
+            # stricter, not wider.
+            if not {"unevaluatedProperties", "unevaluatedItems"} & set(siblings):
+                wider.append(siblings)
+
+        if new_ref is None:
+            goal = new
+        else:
+            goal = _resolve(self.new_root, new_ref)
+            if goal is None:
+                self.unknown(pointer, "$ref", f"{new_ref} does not lead to a subschema that is followed", out)
+                return
+
+        trials = []
+        for schema in wider:
+            trials.append(self.trial(schema, goal, pointer))
+            if not _breaks(trials[-1]):
+                out.extend(trials[-1])
+                break
+        else:
+            out.extend(trials[0])
+
+        # Keywords beside a new $ref apply as well.
+        if new_ref is not None:
+            self.walk(old, {k: v for k, v in new.items() if k != "$ref"}, pointer, out)
+
+    # -- every other keyword -----------------------------------------------
+
+    def keywords(
+        self, old: Dict[str, Any], new: Dict[str, Any], pointer: str, out: List[Finding]
+    ) -> None:
+        for kw in sorted((set(old) | set(new)) - MODELLED - ANNOTATIONS):
+            if kw not in old or kw not in new or _key(old[kw]) != _key(new[kw]):
+                self.unknown(pointer, kw, "this script has no rule for this keyword", out)
+        self.values(old, new, pointer, out)
+        self.members(old, new, pointer, out)
+        self.limits(old, new, pointer, out)
+        self.objects(old, new, pointer, out)
+        self.arrays(old, new, pointer, out)
+        self.combinators(old, new, pointer, out)
+        self.unevaluated(old, new, pointer, out)
+
+    def values(self, old, new, pointer, out) -> None:
+        """type, enum, const, pattern."""
+        if "type" in new:
+            if "type" not in old:
+                out.append(
+                    Finding(pointer, "type constraint added", json.dumps(new["type"]), True)
                 )
-            )
-    if new.get("uniqueItems") and not old.get("uniqueItems"):
-        out.append(Finding(pointer, "uniqueItems enabled", "duplicates now rejected", True))
-
-    # -- recurse ----------------------------------------------------------
-    for name in sorted(set(old_props) & set(new_props)):
-        compare(old_props[name], new_props[name], f"{pointer}/properties/{name}", out)
-
-    old_defs = old.get("$defs") or {}
-    new_defs = new.get("$defs") or {}
-    for name in sorted(set(old_defs) - set(new_defs)):
-        out.append(Finding(f"{pointer}/$defs/{name}", "definition removed", name, True))
-    for name in sorted(set(old_defs) & set(new_defs)):
-        compare(old_defs[name], new_defs[name], f"{pointer}/$defs/{name}", out)
-
-    for kw in ("items", "contains", "not", "additionalProperties", "propertyNames"):
-        if isinstance(old.get(kw), dict) and isinstance(new.get(kw), dict):
-            compare(old[kw], new[kw], f"{pointer}/{kw}", out)
-
-    for kw in ("anyOf", "oneOf", "allOf"):
-        o, n = old.get(kw), new.get(kw)
-        if isinstance(o, list) and isinstance(n, list):
-            if kw in ("anyOf", "oneOf") and len(n) < len(o):
+            elif old["type"] != new["type"]:
+                admitted = _types(new["type"])
+                if "number" in admitted:
+                    admitted.add("integer")
                 out.append(
                     Finding(
-                        f"{pointer}/{kw}",
-                        f"{kw} branches removed",
-                        f"{len(o)} -> {len(n)} branch(es)",
+                        pointer,
+                        "type changed",
+                        f"{json.dumps(old['type'])} -> {json.dumps(new['type'])}",
+                        not _types(old["type"]) <= admitted,
+                    )
+                )
+
+        before, after = _values_of(old), _values_of(new)
+        if after is not None:
+            if before is None:
+                out.append(
+                    Finding(
+                        pointer,
+                        "enum constraint added",
+                        f"values now restricted to {len(after)} option(s)",
                         True,
                     )
                 )
-            for i in range(min(len(o), len(n))):
-                compare(o[i], n[i], f"{pointer}/{kw}/{i}", out)
+            else:
+                removed = [before[k] for k in set(before) - set(after)]
+                added = [after[k] for k in set(after) - set(before)]
+                if removed:
+                    out.append(Finding(pointer, "enum values removed", _show(removed), True))
+                if added:
+                    out.append(Finding(pointer, "enum values added", _show(added), False))
+
+        old_pat, new_pat = old.get("pattern"), new.get("pattern")
+        if old_pat != new_pat:
+            if old_pat is None:
+                out.append(Finding(pointer, "pattern added", f"{new_pat!r}", True))
+            elif new_pat is None:
+                out.append(Finding(pointer, "pattern removed", f"was {old_pat!r}", False))
+            else:
+                # Regex containment is undecidable in the general case.
+                out.append(
+                    Finding(
+                        pointer,
+                        "pattern changed",
+                        f"{old_pat!r} -> {new_pat!r} (containment not decidable "
+                        "statically; waive if this is a widening)",
+                        True,
+                    )
+                )
+
+    def members(self, old, new, pointer, out) -> None:
+        """required, dependentRequired, dependentSchemas."""
+        before, after = set(old.get("required", ())), set(new.get("required", ()))
+        if after - before:
+            out.append(
+                Finding(pointer, "required members added", _show(after - before), True)
+            )
+        if before - after:
+            out.append(
+                Finding(pointer, "required members relaxed", _show(before - after), False)
+            )
+
+        had = old.get("dependentRequired", {})
+        for name, needed in sorted(new.get("dependentRequired", {}).items()):
+            # A member no old object could have triggers nothing old.
+            if old.get("type") == "object" and _forbids(old, name):
+                continue
+            extra = set(needed) - set(had.get(name, ()))
+            if extra:
+                out.append(
+                    Finding(
+                        f"{pointer}/dependentRequired/{name}",
+                        "dependentRequired members added",
+                        f"{name} now needs {_show(extra)}",
+                        True,
+                    )
+                )
+
+        had = old.get("dependentSchemas", {})
+        for name, sub in sorted(new.get("dependentSchemas", {}).items()):
+            where = f"{pointer}/dependentSchemas/{name}"
+            if name in had:
+                self.walk(had[name], sub, where, out)
+            elif not _accepts_all(sub):
+                out.append(Finding(where, "dependentSchemas added", name, True))
+
+    def limits(self, old, new, pointer, out) -> None:
+        """Numeric and size bounds, multipleOf, uniqueItems."""
+        for kw in LOWER_BOUNDS + UPPER_BOUNDS:
+            if kw not in new:
+                continue
+            was = old.get(kw, 0 if kw in SIZE_LOWER_BOUNDS else None)
+            if was is None:
+                tighter = True
+            elif kw in LOWER_BOUNDS:
+                tighter = new[kw] > was
+            else:
+                tighter = new[kw] < was
+            if tighter:
+                out.append(
+                    Finding(
+                        pointer,
+                        f"{kw} tightened",
+                        f"{old.get(kw, 'absent')} -> {new[kw]}",
+                        True,
+                    )
+                )
+
+        was, step = old.get("multipleOf"), new.get("multipleOf")
+        if step is not None and step != was:
+            # Safe only when every multiple of the old step is one of the new.
+            # Validators round differently, so that is decided for whole steps.
+            if not (isinstance(was, int) and isinstance(step, int) and was % step == 0):
+                out.append(
+                    Finding(
+                        pointer,
+                        "multipleOf tightened",
+                        f"{old.get('multipleOf', 'absent')} -> {new['multipleOf']}",
+                        True,
+                    )
+                )
+
+        if new.get("uniqueItems") and not old.get("uniqueItems"):
+            out.append(
+                Finding(pointer, "uniqueItems enabled", "duplicates now rejected", True)
+            )
+
+    def objects(self, old, new, pointer, out) -> None:
+        """properties, patternProperties, additionalProperties, propertyNames.
+
+        Which schema applies to a member depends on all of the first three, so
+        each name is followed from what applied to it to what applies now.
+        """
+        old_props, new_props = old.get("properties", {}), new.get("properties", {})
+        old_pats = old.get("patternProperties", {})
+        new_pats = new.get("patternProperties", {})
+        old_rest = old.get("additionalProperties", True)
+        new_rest = new.get("additionalProperties", True)
+
+        for pat in sorted(new_pats):
+            where = f"{pointer}/patternProperties/{pat}"
+            if pat not in old_pats or _norm(old_pats[pat]) != _norm(new_pats[pat]):
+                self.unknown(where, "patternProperties", "a new or changed entry", out)
+            else:
+                # The same text, but what it refers to may have changed.
+                self.walk(old_pats[pat], new_pats[pat], where, out)
+        gone = sorted(set(old_pats) - set(new_pats))
+        if gone:
+            if _accepts_all(new_rest):
+                out.append(Finding(pointer, "patternProperties removed", _show(gone), False))
+            else:
+                self.unknown(
+                    pointer,
+                    "patternProperties",
+                    f"removed {_show(gone)}, so additionalProperties now applies to those names",
+                    out,
+                )
+
+        for name in sorted(set(old_props) & set(new_props)):
+            self.walk(
+                old_props[name], new_props[name], f"{pointer}/properties/{name}", out
+            )
+
+        for name in sorted(set(new_props) - set(old_props)):
+            # A pattern may have covered the name, so assume anything was allowed.
+            applied = True if old_pats else old_rest
+            where = f"{pointer}/properties/{name}"
+            if not _accepts_all(applied):
+                self.walk(applied, new_props[name], where, out)
+                continue
+            # One finding for the new name, not one for every keyword inside it.
+            found = self.trial(True, new_props[name], where)
+            first = next((f for f in found if f.breaking), None)
+            if first is None:
+                out.extend(found)
+            else:
+                out.append(
+                    Finding(
+                        where,
+                        "property added to an open object",
+                        f"{name} could hold any value before; now "
+                        f"{first.kind} at {first.pointer}",
+                        True,
+                    )
+                )
+
+        closed_out, removed = [], []
+        for name in sorted(set(old_props) - set(new_props)):
+            try:
+                # A pattern that stays covered the name before as well.
+                covered = any(re.search(pat, name) for pat in new_pats)
+            except re.error:
+                self.unknown(pointer, "patternProperties", "a pattern does not compile", out)
+                covered = False
+            if not covered and new_rest is False and old_props[name] is not False:
+                closed_out.append(name)
+                continue
+            removed.append(name)
+            if not covered and new_rest is not False:
+                self.walk(
+                    old_props[name], new_rest, f"{pointer}/properties/{name}", out
+                )
+        if closed_out:
+            out.append(
+                Finding(
+                    pointer,
+                    "properties removed from a closed object",
+                    _show(closed_out),
+                    True,
+                )
+            )
+        if removed:
+            out.append(Finding(pointer, "properties removed", _show(removed), False))
+
+        if new_rest is False and old_rest is not False:
+            out.append(
+                Finding(
+                    pointer,
+                    "object closed",
+                    "additionalProperties became false; previously-allowed extra "
+                    "members are now rejected",
+                    True,
+                )
+            )
+        elif old_rest is False and new_rest is not False:
+            out.append(Finding(pointer, "object opened", "additionalProperties relaxed", False))
+        else:
+            self.walk(old_rest, new_rest, f"{pointer}/additionalProperties", out)
+
+        self.walk(
+            old.get("propertyNames", True),
+            new.get("propertyNames", True),
+            f"{pointer}/propertyNames",
+            out,
+        )
+
+    def arrays(self, old, new, pointer, out) -> None:
+        """prefixItems, items, contains, minContains, maxContains."""
+        before, after = old.get("prefixItems", []), new.get("prefixItems", [])
+        if _norm({"prefixItems": before}) != _norm({"prefixItems": after}):
+            # Without a prefix, `items` covers the positions the prefix had.
+            if not after and _accepts_all(new.get("items", True)):
+                out.append(Finding(pointer, "prefixItems removed", "positions are free", False))
+            else:
+                self.unknown(f"{pointer}/prefixItems", "prefixItems", "the prefix changed", out)
+        else:
+            for i, (was_item, item) in enumerate(zip(before, after)):
+                self.walk(was_item, item, f"{pointer}/prefixItems/{i}", out)
+
+        self.walk(old.get("items", True), new.get("items", True), f"{pointer}/items", out)
+
+        if "contains" not in new:
+            return
+        least = new.get("minContains", 1)
+        if "contains" not in old:
+            if least != 0 or "maxContains" in new:
+                out.append(
+                    Finding(f"{pointer}/contains", "contains added", "a match is now required", True)
+                )
+            return
+        was = old.get("minContains", 1)
+        if least > was:
+            out.append(Finding(pointer, "minContains tightened", f"{was} -> {least}", True))
+        if "maxContains" in new and (
+            "maxContains" not in old or new["maxContains"] < old["maxContains"]
+        ):
+            out.append(
+                Finding(
+                    pointer,
+                    "maxContains tightened",
+                    f"{old.get('maxContains', 'absent')} -> {new['maxContains']}",
+                    True,
+                )
+            )
+        where = f"{pointer}/contains"
+        if "maxContains" in old or "maxContains" in new:
+            # More matches can now be too many.
+            if not self.same(old["contains"], new["contains"]):
+                self.unknown(where, "contains", "it changed while maxContains is set", out)
+        else:
+            self.walk(old["contains"], new["contains"], where, out)
+
+    def combinators(self, old, new, pointer, out) -> None:
+        """allOf, anyOf, oneOf, not, if/then/else."""
+        self.all_of(old, new, f"{pointer}/allOf", out)
+
+        where = f"{pointer}/anyOf"
+        if "anyOf" in new:
+            if "anyOf" in old:
+                self.any_of("anyOf", old["anyOf"], new["anyOf"], where, out)
+            elif not any(self.within(old, b, where, out) for b in new["anyOf"]):
+                out.append(Finding(where, "anyOf added", "one branch must now match", True))
+        elif "anyOf" in old:
+            out.append(Finding(where, "anyOf removed", "no longer required", False))
+
+        self.one_of(old, new, f"{pointer}/oneOf", out)
+
+        if "not" in new:
+            if "not" not in old:
+                out.append(Finding(f"{pointer}/not", "not added", "a new exclusion", True))
+            elif not self.same(old["not"], new["not"]):
+                self.unknown(f"{pointer}/not", "not", "the excluded schema changed", out)
+        elif "not" in old:
+            out.append(Finding(f"{pointer}/not", "not removed", "exclusion lifted", False))
+
+        self.conditional(old, new, pointer, out)
+
+    def one_of(self, old, new, pointer, out) -> None:
+        if "oneOf" not in new:
+            if "oneOf" in old:
+                out.append(Finding(pointer, "oneOf removed", "no longer required", False))
+            return
+        before, after = old.get("oneOf", []), new["oneOf"]
+        # The same branches in any order. same(b, b) asks whether what a branch
+        # refers to is still the same.
+        if sorted(map(_norm, before)) == sorted(map(_norm, after)) and all(
+            self.same(b, b) for b in before
+        ):
+            return
+        if self.exclusive(after):
+            # Matching one branch is then the same as matching exactly one.
+            if before:
+                self.any_of("oneOf", before, after, pointer, out)
+                return
+            if any(self.within(old, b, pointer, out) for b in after):
+                return
+        self.unknown(pointer, "oneOf", "the branches differ", out)
+
+    def conditional(self, old, new, pointer, out) -> None:
+        then, other = new.get("then", True), new.get("else", True)
+        if "if" not in new or (_accepts_all(then) and _accepts_all(other)):
+            return
+        where = f"{pointer}/if"
+        if "if" in old and self.same(old["if"], new["if"]):
+            for b in ("then", "else"):
+                self.walk(old.get(b, True), new.get(b, True), f"{pointer}/{b}", out)
+            return
+        # A new or changed condition is harmless when the old schema already
+        # met every outcome that it can reach.
+        reachable = [other] if _never(old, new["if"]) else [then, other]
+        proof: List[Finding] = []
+        if all(self.within(old, goal, where, proof) for goal in reachable):
+            out.extend(proof)
+        elif "if" in old:
+            self.unknown(where, "if", "the condition changed", out)
+        else:
+            out.append(Finding(where, "conditional added", "a new if/then/else", True))
+
+    def all_of(self, old, new, pointer, out) -> None:
+        before, after = old.get("allOf", []), new.get("allOf", [])
+        unmatched = list(range(len(before)))
+        added = []
+        for j, branch in enumerate(after):
+            text = _norm(branch)
+            for i in unmatched:
+                if _norm(before[i]) == text:
+                    unmatched.remove(i)
+                    # The same text is skipped only when nothing it refers to
+                    # has changed; otherwise the two are compared.
+                    if not self.same(before[i], branch):
+                        self.walk(before[i], branch, f"{pointer}/{j}", out)
+                    break
+            else:
+                added.append(j)
+        for j in added:
+            where = f"{pointer}/{j}"
+            if _accepts_all(after[j]) or self.within(old, after[j], where, out):
+                continue
+            if unmatched:
+                self.walk(before[unmatched.pop(0)], after[j], where, out)
+            else:
+                out.append(
+                    Finding(where, "allOf branch added", "documents must now match it too", True)
+                )
+
+    def any_of(self, keyword, before, after, pointer, out) -> None:
+        """Every old branch must fit inside some new branch."""
+        spare = list(range(len(after)))
+        left = []
+        for i, branch in enumerate(before):
+            for j in spare:
+                if self.same(branch, after[j]):
+                    spare.remove(j)
+                    break
+            else:
+                if not any(self.same(branch, b) for b in after):
+                    left.append(i)
+
+        missing = 0
+        for i in left:
+            # Reported at the old branch's own place, which waivers name.
+            where = f"{pointer}/{i}"
+            text = _norm(before[i])
+            alike = [j for j in spare if _norm(after[j]) == text]
+            if alike:
+                partner = alike[0]
+            else:
+                partner = i if i in spare else (spare[0] if spare else None)
+            order = sorted(range(len(after)), key=lambda j: j != partner)
+            trials = {}
+            for j in order:
+                trials[j] = self.trial(before[i], after[j], where)
+                if not _breaks(trials[j]):
+                    out.extend(trials[j])
+                    if j in spare:
+                        spare.remove(j)
+                    break
+            else:
+                if partner is None:
+                    missing += 1
+                else:
+                    spare.remove(partner)
+                    out.extend(trials[partner])
+        if missing:
+            out.append(
+                Finding(
+                    pointer,
+                    f"{keyword} branches removed",
+                    f"{len(before)} -> {len(after)} branch(es)",
+                    True,
+                )
+            )
+
+    def unevaluated(self, old, new, pointer, out) -> None:
+        """unevaluatedProperties and unevaluatedItems.
+
+        What they apply to depends on the outcome of the other keywords, so
+        while one is set, any change to the schema around it cannot be judged.
+        """
+        for kw in ("unevaluatedProperties", "unevaluatedItems"):
+            if kw in new and not _accepts_all(new[kw]):
+                if not self.same(old, new):
+                    self.unknown(pointer, kw, f"the schema changed while {kw} is set", out)
+            elif kw in old and kw not in new:
+                out.append(Finding(pointer, f"{kw} removed", "no longer checked", False))
 
 
-def _num(value: Any) -> float:
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return float("nan")
+def compare(old: Any, new: Any, pointer: str, out: List[Finding]) -> None:
+    """Append to `out` every difference between two schema documents.
+
+    No breaking finding means: every document valid under `old` is valid under
+    `new`. tests/meta_test.py checks that claim on random schemas.
+    """
+    found: List[Finding] = []
+    _unjudgeable_references(old, pointer, found)
+    _unjudgeable_references(new, pointer, found)
+    _Comparison(old, new).walk(old, new, pointer, found)
+    seen: Set[Tuple[str, str, str]] = set()
+    for f in found:
+        key = (f.pointer, f.kind, f.detail)
+        if key not in seen:
+            seen.add(key)
+            out.append(f)
 
 
 # --------------------------------------------------------------------------
@@ -335,14 +1037,7 @@ def empirical(old_version: str, new_version: str) -> List[Finding]:
     try:
         from jsonschema import Draft202012Validator, FormatChecker
     except ImportError:
-        return [
-            Finding(
-                "<empirical>",
-                "skipped",
-                "jsonschema not installed; static pass only",
-                False,
-            )
-        ]
+        die("jsonschema is not installed, so the empirical pass cannot run")
 
     validator = Draft202012Validator(load(new_version), format_checker=FormatChecker())
     findings: List[Finding] = []
@@ -374,8 +1069,9 @@ def empirical(old_version: str, new_version: str) -> List[Finding]:
 # --------------------------------------------------------------------------
 
 
-def load_waivers() -> Dict[str, set]:
-    waived: Dict[str, set] = {}
+def load_waivers() -> Dict[str, Set[Tuple[str, str]]]:
+    """``{"<from>-><to>": {(pointer, kind slug), ...}}``."""
+    waived: Dict[str, Set[Tuple[str, str]]] = {}
     if not WAIVERS.is_file():
         return waived
     lines = []
@@ -384,13 +1080,15 @@ def load_waivers() -> Dict[str, set]:
         if not line:
             continue
         lines.append(line)
-        pair, _, pointer = line.partition(" ")
-        waived.setdefault(pair, set()).add(pointer.strip())
+        # A pointer can hold spaces (an empirical finding is named after its
+        # case), so the pair is the first word and the kind is the last one.
+        pair, _, rest = line.partition(" ")
+        pointer, _, slug = rest.strip().rpartition(" ")
+        if not pointer or not PAIR_RE.fullmatch(pair):
+            die(f"{WAIVERS.name}: expected '<from>-><to> <pointer> <kind>', got {line!r}")
+        waived.setdefault(pair, set()).add((pointer.strip(), slug))
     if lines != sorted(lines):
-        sys.exit(
-            f"check-compat: {WAIVERS.name} must be sorted; run "
-            f"`sort -o {WAIVERS} {WAIVERS}`"
-        )
+        die(f"{WAIVERS.name} must be sorted; run `sort -o {WAIVERS} {WAIVERS}`")
     return waived
 
 
@@ -419,8 +1117,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     versions = published_versions()
     if not args.all_history:
-        floor = tuple(int(p) for p in PROMISE_FLOOR.split("."))
-        versions = [v for v in versions if tuple(int(p) for p in v.split(".")) >= floor]
+        floor = version_key(PROMISE_FLOOR)
+        versions = [v for v in versions if version_key(v) >= floor]
     pairs = [(args.old, args.new)] if args.old else adjacent_pairs(versions)
     if not pairs:
         print("check-compat: fewer than two published schemas; nothing to compare")
@@ -429,6 +1127,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     waived = load_waivers()
     report: Dict[str, Any] = {}
     broke = False
+    stale: List[str] = []
 
     for old_v, new_v in pairs:
         findings: List[Finding] = []
@@ -437,9 +1136,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         key = f"{old_v}->{new_v}"
         allow = waived.get(key, set())
-        breaking = [f for f in findings if f.breaking and f.pointer not in allow]
-        waived_here = [f for f in findings if f.breaking and f.pointer in allow]
+        breaking = [f for f in findings if f.breaking and (f.pointer, f.slug) not in allow]
+        waived_here = [f for f in findings if f.breaking and (f.pointer, f.slug) in allow]
         additive = [f for f in findings if not f.breaking]
+        used = {(f.pointer, f.slug) for f in waived_here}
+        stale += [f"{key} {pointer} {slug}" for pointer, slug in sorted(allow - used)]
         if breaking:
             broke = True
 
@@ -451,6 +1152,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         if args.format == "text":
             verdict = "BREAKS THE PROMISE" if breaking else "compatible"
+            if waived_here and not breaking:
+                verdict = "compatible except for what is waived"
             print(f"\n{key}: {verdict}")
             print(
                 f"  {len(breaking)} breaking, {len(waived_here)} waived, "
@@ -462,12 +1165,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 for f in additive:
                     print(f)
 
+    # A waiver for a pair that was not compared can never match. A run of one
+    # pair says nothing about the others.
+    if not args.old:
+        for key in sorted(set(waived) - set(report)):
+            stale += [f"{key} {pointer} {slug}" for pointer, slug in sorted(waived[key])]
+    for line in stale:
+        print(f"check-compat: stale waiver (matches no finding), remove it: {line}", file=sys.stderr)
+    broke = broke or bool(stale)
+
     if args.format == "json":
         print(json.dumps(report, indent=2))
     elif not broke:
         print(
-            "\ncheck-compat: every release keeps the promise "
-            "-- no document valid under a version stops validating under its successor."
+            "\ncheck-compat: no break that scripts/compat-waivers.txt does not record."
         )
 
     return 1 if broke else 0

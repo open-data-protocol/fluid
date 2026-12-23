@@ -97,7 +97,7 @@ Legend: ✅ deterministic in spec · ⚠️ partial · ❌ silent. Headers abbre
 
 | Capability | F | ODCS | ODPS | v4 |
 |---|---|---|---|---|
-| Semantic model | ✅ `semantics` · [OSI](https://open-semantic-interchange.org/) v1.0 | ❌ | ❌ | ❌ |
+| Semantic model | ✅ `semantics` · [OSI](https://ossie.apache.org/) v1.0 | ❌ | ❌ | ❌ |
 | Business metadata | ⚠️ basic | ⚠️ basic | ⚠️ basic | ✅ full i18n `details.<lang>` |
 | Multi-access | ✅ `exposes[]` independent | ❌ single | ⚠️ free-form | ✅ 6-value enum |
 

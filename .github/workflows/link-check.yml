@@ -1,7 +1,9 @@
 name: Link Check
 
 # External URLs in docs/, checked weekly (lychee), opening an issue when any
-# break. Scheduled only: it does not run on pull requests.
+# break, or updating it while it is open. Any other lychee failure fails the
+# job: the links were then not checked. Scheduled only: it does not run on pull
+# requests.
 #
 # The per-PR base-prefix check that used to live here (absolute body links
 # missing the /fluid/ base) is now the `docs-links` job in conformance.yml.
@@ -28,9 +30,15 @@ jobs:
     name: External URLs
     runs-on: ubuntu-latest
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    env:
+      TITLE: "Link Check: broken external links found"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
+      # Links such as /fluid/schema/ start at the site's root, so lychee needs
+      # the site's address; without it each one counts as broken. A link to a
+      # heading of its own page (#name) then points at the root, where the
+      # heading is not, so those links are left out here.
       - name: Run lychee on external links
         id: lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
@@ -41,14 +49,51 @@ jobs:
             --max-concurrency 8
             --timeout 20
             --exclude-loopback
-            --exclude-mail
+            --base-url https://open-data-protocol.github.io
+            --exclude '^https://open-data-protocol\.github\.io/#'
             './docs/**/*.md'
           fail: false
 
-      - name: Open issue if external links broke
-        if: steps.lychee.outputs.exit_code != '0'
+      # lychee exits 2 for broken links, and also for an option it does not
+      # know. Only a run that wrote a report has checked any link.
+      - name: Tell broken links from a failed check
+        id: result
+        env:
+          CODE: ${{ steps.lychee.outputs.exit_code }}
+        run: |
+          case "$CODE" in
+            0) ;;
+            2)
+              if ! grep -q 'Total' lychee/out.md; then
+                echo "::error::lychee exited 2 without a report, so no link was checked"
+                exit 1
+              fi
+              echo "broken=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::lychee exited '$CODE', so the links were not checked"
+              exit 1
+              ;;
+          esac
+
+      # Only an issue this workflow opened: its text is about to be replaced.
+      - name: Find the open issue
+        id: issue
+        if: steps.result.outputs.broken == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
+            --app github-actions --search "in:title \"$TITLE\"" --json number,title \
+            --jq 'map(select(.title == env.TITLE)) | first | .number // empty')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      # With no number this opens an issue; with one it replaces that issue's text.
+      - name: Open or update the issue
+        if: steps.result.outputs.broken == 'true'
         uses: peter-evans/create-issue-from-file@317443de07254248210a7c9e4ecd6633ed4822fa # v6.1.0
         with:
-          title: "Link Check: broken external links found"
+          title: ${{ env.TITLE }}
+          issue-number: ${{ steps.issue.outputs.number }}
           content-filepath: ./lychee/out.md
           labels: docs, link-check

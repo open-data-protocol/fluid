@@ -22,6 +22,7 @@ import copy
 import importlib.util
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -187,6 +188,35 @@ def conformance_gate_is_load_bearing() -> None:
     shutil.rmtree(root, ignore_errors=True)
 
 
+def conformance_refuses_to_judge_nothing() -> None:
+    print("\nconformance runner, nothing to run:")
+
+    r = run(sandbox_root, "conformance/run.py", "--group", "nosuch")
+    check("exits 2 when a group matches no case", r.returncode == 2, f"exit={r.returncode}")
+    r = run(sandbox_root, "conformance/run.py", "--group", "nosuch", "--list")
+    check("exits 2 when --list selects no case", r.returncode == 2, f"exit={r.returncode}")
+    r = run(sandbox_root, "conformance/mutation_coverage.py", "--group", "nosuch", "--min-coverage", "0")
+    check(
+        "mutation coverage reports no percentage from zero cases",
+        r.returncode == 2 and "%" not in r.stdout,
+        f"exit={r.returncode} {r.stdout[-200:]}",
+    )
+
+    record = json.loads((REPO / "scripts" / "schema-versions.json").read_text())
+    for label, version in (("latestStable", record["latestStable"]), ("preview", record["preview"][0])):
+        root = sandbox()
+        shutil.rmtree(root / "tests" / version)
+        r = run(root, "conformance/run.py", "-q")
+        check(
+            f"exits 2 when the {label} version has no corpus",
+            r.returncode == 2 and version in r.stderr,
+            f"exit={r.returncode}",
+        )
+        r = run(root, "conformance/mutation_coverage.py", "--min-coverage", "0")
+        check(f"mutation coverage exits 2 when the {label} version has no corpus", r.returncode == 2, f"exit={r.returncode}")
+        shutil.rmtree(root, ignore_errors=True)
+
+
 # --------------------------------------------------------------------------
 # the compatibility gate must fail on each class of narrowing
 # --------------------------------------------------------------------------
@@ -242,6 +272,17 @@ def _drop_in(schema: Dict[str, Any], path: List[str], key: str) -> Dict[str, Any
     return out
 
 
+def _add_waiver(path: Path, entry: str) -> None:
+    """Insert `entry` where the file stays sorted."""
+    lines = path.read_text().splitlines()
+    at = next(
+        (i for i, line in enumerate(lines) if line.strip() and not line.startswith("#") and line > entry),
+        len(lines),
+    )
+    lines.insert(at, entry)
+    path.write_text("\n".join(lines) + "\n")
+
+
 def compat_gate_is_load_bearing() -> None:
     print("\ncompatibility gate:")
 
@@ -276,27 +317,57 @@ def compat_gate_is_load_bearing() -> None:
         check(f"catches {name}", r.returncode == 1, f"exit={r.returncode}")
         shutil.rmtree(root, ignore_errors=True)
 
-    # a waiver must silence exactly its own pointer and nothing else
+    # a waiver must silence exactly its own finding and nothing else
     root = sandbox()
     target = root / "schema" / "fluid-schema-0.7.5.json"
-    target.write_text(
-        json.dumps(_set_in(json.loads(target.read_text()), ["properties", "exposes", "minItems"], 2), indent=2)
-    )
+    original = json.loads(target.read_text())
+    narrowed = _set_in(original, ["properties", "exposes", "minItems"], 2)
+    target.write_text(json.dumps(narrowed, indent=2))
     waivers = root / "scripts" / "compat-waivers.txt"
-    # the file must stay sorted, so the new line goes before the first entry of
-    # the last pair, whatever number of entries that pair has
-    text = waivers.read_text()
-    at = text.index("\n0.7.6->0.7.7 ") + 1
-    waivers.write_text(text[:at] + "0.7.4->0.7.5 /properties/exposes\n" + text[at:])
-    r = run(root, "scripts/check-compat.py", "--from", "0.7.4", "--to", "0.7.5")
-    check("a waiver silences its own pointer", r.returncode == 0, f"exit={r.returncode}")
+    pristine = waivers.read_text()
+    _add_waiver(waivers, "0.7.4->0.7.5 /properties/exposes minItems-tightened")
+    pair = ("--from", "0.7.4", "--to", "0.7.5")
+    r = run(root, "scripts/check-compat.py", *pair)
+    check("a waiver silences its own finding", r.returncode == 0, f"exit={r.returncode} {r.stdout[-300:]}")
 
-    # ... but not a different narrowing elsewhere
-    target.write_text(
-        json.dumps(_set_in(json.loads(target.read_text()), ["properties", "kind", "enum"], ["DataProduct"]), indent=2)
+    # ... but not another kind of narrowing at the same pointer
+    target.write_text(json.dumps(_set_in(narrowed, ["properties", "exposes", "maxItems"], 5), indent=2))
+    r = run(root, "scripts/check-compat.py", *pair)
+    check(
+        "a waiver does NOT silence another kind at the same pointer",
+        r.returncode == 1 and "maxItems tightened" in r.stdout,
+        f"exit={r.returncode}",
     )
-    r = run(root, "scripts/check-compat.py", "--from", "0.7.4", "--to", "0.7.5")
+
+    # ... and not a narrowing elsewhere
+    target.write_text(json.dumps(_set_in(narrowed, ["properties", "kind", "enum"], ["DataProduct"]), indent=2))
+    r = run(root, "scripts/check-compat.py", *pair)
     check("a waiver does NOT silence an unrelated narrowing", r.returncode == 1, f"exit={r.returncode}")
+
+    # a waiver that matches nothing is an error, for one pair and for all
+    target.write_text(json.dumps(original, indent=2))
+    for label, args in (("for the pair asked about", pair), ("in the default run", ())):
+        r = run(root, "scripts/check-compat.py", *args)
+        check(
+            f"reports a stale waiver {label}",
+            r.returncode == 1 and "stale waiver" in r.stderr,
+            f"exit={r.returncode}",
+        )
+    waivers.write_text(pristine)
+    _add_waiver(waivers, "0.9.0->0.9.1 /properties/exposes minItems-tightened")
+    r = run(root, "scripts/check-compat.py")
+    check(
+        "reports a waiver for a pair that does not exist",
+        r.returncode == 1 and "0.9.0->0.9.1" in r.stderr,
+        f"exit={r.returncode}",
+    )
+    for label, line in (
+        ("that names no kind", "0.7.4->0.7.5 /properties/exposes"),
+        ("whose first word is not a pair of versions", "0.7.4 -> 0.7.5 /properties/exposes minItems-tightened"),
+    ):
+        waivers.write_text(line + "\n")
+        r = run(root, "scripts/check-compat.py", *pair)
+        check(f"refuses a waiver {label}", r.returncode == 2, f"exit={r.returncode}")
     shutil.rmtree(root, ignore_errors=True)
 
     # the empirical pass must catch a narrowing the static pass would miss:
@@ -317,6 +388,378 @@ def compat_gate_is_load_bearing() -> None:
         f"exit={r.returncode}",
     )
     shutil.rmtree(root, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
+# narrowings on small schemas, each with a document that proves it is one
+# --------------------------------------------------------------------------
+
+
+def _load_script(name: str):
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), REPO / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _breaking(compat, old: Any, new: Any) -> List[str]:
+    found: List[Any] = []
+    compat.compare(old, new, "", found)
+    return [f"{f.pointer} {f.slug}" for f in found if f.breaking]
+
+
+_REFS = {"$defs": {"any": {"type": "string"}, "short": {"type": "string", "maxLength": 1}}}
+
+# (name, old schema, new schema, a document valid under old only)
+SMALL_NARROWINGS: List[Tuple[str, Any, Any, Any]] = [
+    ("a new allOf branch", {}, {"allOf": [{"type": "string"}]}, 1),
+    ("a new if/then", {}, {"if": {"type": "string"}, "then": {"maxLength": 1}}, "ab"),
+    ("a new const", {}, {"const": 1}, 2),
+    ("a new not", {}, {"not": {"type": "null"}}, None),
+    ("new items", {"type": "array"}, {"type": "array", "items": {"type": "string"}}, [1]),
+    ("a new dependentRequired", {}, {"dependentRequired": {"a": ["b"]}}, {"a": 1}),
+    ("a $ref that points elsewhere", {**_REFS, "$ref": "#/$defs/any"}, {**_REFS, "$ref": "#/$defs/short"}, "ab"),
+    ("a new property on an open object", {"type": "object"}, {"type": "object", "properties": {"a": {"type": "string"}}}, {"a": 1}),
+    ("additionalProperties going from true to a schema", {"additionalProperties": True}, {"additionalProperties": {"type": "string"}}, {"a": 1}),
+    ("additionalProperties going from absent to a schema", {}, {"additionalProperties": {"type": "string"}}, {"a": 1}),
+    ("a definition changed under not", {"$defs": {"x": {"maxLength": 0}}, "not": {"$ref": "#/$defs/x"}}, {"$defs": {"x": {"maxLength": 1}}, "not": {"$ref": "#/$defs/x"}}, "a"),
+    ("a pattern removed from a closed object", {"patternProperties": {"^a": True}, "additionalProperties": False}, {"additionalProperties": False}, {"a": 1}),
+    ("a definition widened under not in an unchanged allOf", {"$defs": {"x": {"maxLength": 0}}, "allOf": [{"not": {"$ref": "#/$defs/x"}}]}, {"$defs": {"x": {"maxLength": 1}}, "allOf": [{"not": {"$ref": "#/$defs/x"}}]}, "a"),
+    ("a definition widened under not in an unchanged anyOf", {"$defs": {"x": {"maxLength": 0}}, "anyOf": [{"not": {"$ref": "#/$defs/x"}}]}, {"$defs": {"x": {"maxLength": 1}}, "anyOf": [{"not": {"$ref": "#/$defs/x"}}]}, "a"),
+    ("a changed oneOf", {"oneOf": [{"type": "string"}]}, {"oneOf": [{"type": "string"}, {"maxLength": 1}]}, "a"),
+    ("a new unevaluatedProperties", {}, {"unevaluatedProperties": False}, {"a": 1}),
+    ("a keyword the script has no rule for", {}, {"dependencies": {"a": ["b"]}}, None),
+    ("a tightened multipleOf", {"multipleOf": 2}, {"multipleOf": 4}, 2),
+    ("a fractional multipleOf, which validators round", {"multipleOf": 0.3}, {"multipleOf": 0.1}, 0.6),
+    ("an enum value 1 replaced by true", {"enum": [1]}, {"enum": [True]}, 1),
+    (
+        "a change behind a reference with an encoded slash",
+        {"$defs": {"a": {"$defs": {"b": {"maxLength": 0}}}}, "not": {"$ref": "#/$defs/a%2F$defs%2Fb"}},
+        {"$defs": {"a": {"$defs": {"b": {"maxLength": 1}}}}, "not": {"$ref": "#/$defs/a%2F$defs%2Fb"}},
+        "a",
+    ),
+    (
+        "a change behind a $dynamicRef in a place nobody looked at",
+        {"definitions": {"x": {"$dynamicRef": "#t"}}, "$defs": {"y": {"$dynamicAnchor": "t", "maxLength": 0}}, "not": {"$ref": "#/definitions/x"}},
+        {"definitions": {"x": {"$dynamicRef": "#t"}}, "$defs": {"y": {"$dynamicAnchor": "t", "maxLength": 1}}, "not": {"$ref": "#/definitions/x"}},
+        "a",
+    ),
+    (
+        "another dialect",
+        {"$schema": "https://json-schema.org/draft/2020-12/schema", "dependencies": {"a": ["b"]}},
+        {"$schema": "http://json-schema.org/draft-07/schema#", "dependencies": {"a": ["b"]}},
+        {"a": 1},
+    ),
+]
+
+
+def small_narrowings_are_reported() -> None:
+    print("\ncompatibility gate, each kind of narrowing:")
+    from jsonschema import Draft202012Validator
+    from jsonschema.validators import validator_for
+
+    def valid(schema: Any, document: Any) -> bool:
+        return validator_for(schema, default=Draft202012Validator)(schema).is_valid(document)
+
+    compat = _load_script("check-compat")
+    for name, old, new, document in SMALL_NARROWINGS:
+        found = _breaking(compat, old, new)
+        proven = valid(old, document) and (
+            # 2020-12 does not read `dependencies`, so that one has no proof
+            document is None and "dependencies" in new or not valid(new, document)
+        )
+        check(f"reports {name}", bool(found) and proven, f"findings={found} proven={proven}")
+
+    def nested(limit: int, depth: int) -> Any:
+        """Each level has three branches to compare with three others."""
+        if depth == 0:
+            return {"minLength": limit}
+        inner = nested(limit, depth - 1)
+        return {"anyOf": [{"properties": {"a": inner}, "minProperties": i} for i in range(3)]}
+
+    found = _breaking(compat, nested(1, 8), nested(2, 8))
+    check(
+        "gives up on too many combinations, and says so",
+        any("cannot-judge" in f for f in found),
+        f"{len(found)} findings",
+    )
+
+    reference = _breaking(compat, {"$ref": "https://example.org/a"}, {"$ref": "https://example.org/a"})
+    check("cannot judge a reference that is not local", bool(reference), "no finding")
+    same = {"title": "a", "anyOf": [{"type": "string"}, {"enum": [[1], {"a": 1}]}], "format": "uri"}
+    check(
+        "ignores annotations",
+        not _breaking(compat, same, {**same, "title": "b", "format": "email", "deprecated": True}),
+    )
+
+
+def versions_are_read_or_refused() -> None:
+    print("\nschema file names:")
+
+    def narrowed(root: Path, version: str, source: str) -> None:
+        schema = json.loads((root / "schema" / f"fluid-schema-{source}.json").read_text())
+        schema = _set_in(schema, ["properties", "exposes", "minItems"], 2)
+        (root / "schema" / f"fluid-schema-{version}.json").write_text(json.dumps(schema))
+
+    root = sandbox()
+    narrowed(root, "0.8", "0.7.7")
+    shutil.copy(root / "schema" / "fluid-schema-0.8.json", root / "schema" / "fluid-schema-0.8.1.json")
+    r = run(root, "scripts/check-compat.py")
+    check(
+        "compares 0.7.7 -> 0.8, then 0.8 -> 0.8.1",
+        r.returncode == 1 and "0.7.7->0.8: BREAKS" in r.stdout and "\n0.8->0.8.1:" in r.stdout,
+        f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
+    )
+    shutil.rmtree(root, ignore_errors=True)
+
+    drift = _load_script("check-schema-drift")
+    check(
+        "the drift check reads a two-part preview version",
+        drift.parse_preview('PREVIEW_VERSIONS = frozenset({"0.8"})') == {"0.8"},
+    )
+
+    for label, name in (("a version that cannot be read", "fluid-schema-next.json"), ("one version written twice", "fluid-schema-0.7.7.0.json")):
+        root = sandbox()
+        shutil.copy(REPO / "generate-schema-diffs.py", root / "generate-schema-diffs.py")
+        if "twice" in label:
+            narrowed(root, "0.8", "0.7.7")
+            name = "fluid-schema-0.8.0.json"
+        shutil.copy(root / "schema" / "fluid-schema-0.7.7.json", root / "schema" / name)
+        r = run(root, "scripts/check-compat.py")
+        check(f"check-compat refuses {label}", r.returncode == 2, f"exit={r.returncode} {r.stderr[-200:]}")
+        release, manager = _fake_release(root)
+        shutil.copy(root / "schema" / name, release / name)
+        if "twice" in label:
+            shutil.copy(root / "schema" / "fluid-schema-0.8.json", release / "fluid-schema-0.8.json")
+        r = run(root, "scripts/check-schema-drift.py", "--source-dir", str(release), "--schema-manager", str(manager))
+        check(f"the drift check refuses {label}", r.returncode == 2, f"exit={r.returncode} {r.stderr[-200:]}")
+        r = run(root, "generate-schema-diffs.py", "--check")
+        check(
+            f"the schema diff generator refuses {label}",
+            r.returncode != 0 and name.split("-")[-1][:-5] in r.stdout + r.stderr,
+            f"exit={r.returncode}",
+        )
+        shutil.rmtree(release, ignore_errors=True)
+        shutil.rmtree(root, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
+# soundness: "no breaking finding" must mean that nothing valid became invalid
+# --------------------------------------------------------------------------
+
+
+SOUNDNESS_SEED = 20261223
+SOUNDNESS_PAIRS = 2500
+
+_SCALARS: List[Any] = [None, True, False, -1, 0, 1, 2, 3, 4, 5, 6, 0.5, 1.5, 2.5]
+_STRINGS = ["", "a", "b", "c", "ab", "ba", "abc", "aaaa", "1", "x1"]
+SMALL_VALUES: List[Any] = _SCALARS + _STRINGS + [
+    [], [1], [2], ["a"], ["ab"], [None], [True], [1, 1], [1, 2], [2, 4], ["a", "a"],
+    ["a", "b"], [1, "a"], ["a", 1], [[1]], [[]], [{}], [{"a": 1}], [1, 2, 3], ["a", "b", "c"],
+    {}, {"a": 1}, {"a": "a"}, {"a": "abc"}, {"a": None}, {"a": True}, {"a": []}, {"a": [1]},
+    {"a": {}}, {"a": {"a": 1}}, {"a": {"b": "a"}}, {"b": 1}, {"b": "a"}, {"c": 2},
+    {"ab": 1}, {"x1": "a"}, {"zz": 0}, {"a": 1, "b": 1}, {"a": "a", "b": "b"},
+    {"a": 2, "c": "a"}, {"b": 2, "x1": 2}, {"a": 1, "b": 2, "c": 3},
+]
+_NAMES = ["a", "b", "c", "ab", "x1"]
+_TYPES = ["null", "boolean", "integer", "number", "string", "array", "object"]
+_PATTERNS = ["^a", "b$", "^[a-z]*$", "1", "^x"]
+
+
+def _leaf(rng: random.Random, refs: List[str]) -> Any:
+    pick = rng.randrange(14)
+    if pick == 0:
+        return rng.choice([True, False, {}])
+    if pick == 1:
+        return {"type": rng.choice([rng.choice(_TYPES), rng.sample(_TYPES, 2)])}
+    if pick == 2:
+        return {"enum": rng.sample(SMALL_VALUES, rng.randint(1, 4))}
+    if pick == 3:
+        return {"const": rng.choice(SMALL_VALUES)}
+    if pick == 4:
+        return {"pattern": rng.choice(_PATTERNS)}
+    if pick == 5:
+        return {rng.choice(["minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties"]): rng.randint(0, 3)}
+    if pick == 6:
+        return {rng.choice(["minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"]): rng.randint(-1, 4)}
+    if pick == 7:
+        return {"multipleOf": rng.choice([0.5, 1, 2, 4])}
+    if pick == 8:
+        return {"uniqueItems": rng.choice([True, False])}
+    if pick == 9:
+        return {"required": rng.sample(_NAMES, rng.randint(0, 2))}
+    if pick == 10:
+        return {"dependentRequired": {rng.choice(_NAMES): rng.sample(_NAMES, rng.randint(0, 2))}}
+    if pick == 11 and refs:
+        return {"$ref": rng.choice(refs)}
+    return {"type": rng.choice(_TYPES)}
+
+
+def _keyword(rng: random.Random, depth: int, refs: List[str]) -> Dict[str, Any]:
+    """One random keyword with its value, subschemas included."""
+    def sub() -> Any:
+        return _schema(rng, depth - 1, refs)
+
+    def subs() -> List[Any]:
+        return [sub() for _ in range(rng.randint(1, 3))]
+
+    def named() -> Dict[str, Any]:
+        return {name: sub() for name in rng.sample(_NAMES, rng.randint(1, 2))}
+
+    pick = rng.randrange(20)
+    if pick == 0:
+        return {"properties": named()}
+    if pick == 1:
+        return {"additionalProperties": rng.choice([True, False, sub()])}
+    if pick == 2:
+        return {"patternProperties": {rng.choice(_PATTERNS): sub()}}
+    if pick == 3:
+        return {rng.choice(["unevaluatedProperties", "unevaluatedItems"]): rng.choice([True, False, sub()])}
+    if pick == 4:
+        return {"prefixItems": subs()}
+    if pick == 5:
+        return {"items": sub()}
+    if pick == 6:
+        return {"propertyNames": sub()}
+    if pick == 7:
+        return {"contains": sub()}
+    if pick == 8:
+        return {rng.choice(["minContains", "maxContains"]): rng.randint(0, 2)}
+    if pick in (9, 10, 11):
+        return {["allOf", "anyOf", "oneOf"][pick - 9]: subs()}
+    if pick == 12:
+        return {"not": sub()}
+    if pick == 13:
+        return {"if": sub(), rng.choice(["then", "else"]): sub()}
+    if pick == 14:
+        return {rng.choice(["then", "else"]): sub()}
+    if pick == 15:
+        return {"dependentSchemas": named()}
+    if pick == 16:
+        return {"title": "t", "type": rng.choice(["object", "array", "string"])}
+    leaf = _leaf(rng, refs)
+    return leaf if isinstance(leaf, dict) else {"not": leaf}
+
+
+def _schema(rng: random.Random, depth: int, refs: List[str]) -> Any:
+    if depth <= 0 or rng.random() < 0.35:
+        return _leaf(rng, refs)
+    out: Dict[str, Any] = {}
+    for _ in range(rng.randint(1, 3)):
+        out.update(_keyword(rng, depth, refs))
+    if rng.random() < 0.4:
+        out["type"] = rng.choice(["object", "array", "string"])
+    return out
+
+
+def _mutate(rng: random.Random, schema: Any, depth: int, refs: List[str]) -> Any:
+    """A changed copy: often a small step, so that some changes are safe ones."""
+    if not isinstance(schema, dict) or not schema:
+        return _schema(rng, depth, refs)
+    out = copy.deepcopy(schema)
+    key = rng.choice(sorted(out))
+    value = out[key]
+    how = rng.randrange(10)
+    if how == 0:
+        del out[key]
+    elif how == 1 and depth > 0:
+        out.update(_keyword(rng, depth, refs))
+    elif how == 2 and depth > 0:
+        out = {rng.choice(["allOf", "anyOf", "oneOf"]): [out, _schema(rng, depth - 1, refs)]}
+    elif key in ("properties", "patternProperties", "dependentSchemas", "$defs"):
+        name = rng.choice(sorted(value) or _NAMES)
+        if key != "$defs" and rng.random() < 0.3:
+            if rng.random() < 0.5:
+                value.pop(name, None)
+            else:
+                value[rng.choice(_NAMES)] = _schema(rng, depth - 1, refs)
+        else:
+            if key == "$defs":
+                # Keep the definitions free of loops, as `_pair` built them.
+                refs = ["#/$defs/d0"] if name == "d1" else []
+            value[name] = _mutate(rng, value.get(name, {}), depth - 1, refs)
+    elif key in ("allOf", "anyOf", "oneOf", "prefixItems"):
+        step = rng.randrange(4)
+        if step == 0:
+            rng.shuffle(value)
+        elif step == 1 and len(value) > 1:
+            value.pop(rng.randrange(len(value)))
+        elif step == 2:
+            value.append(_schema(rng, depth - 1, refs))
+        else:
+            at = rng.randrange(len(value))
+            value[at] = _mutate(rng, value[at], depth - 1, refs)
+    elif key in ("enum", "required"):
+        if value and rng.random() < 0.5:
+            value.pop(rng.randrange(len(value)))
+        else:
+            extra = rng.choice(SMALL_VALUES if key == "enum" else _NAMES)
+            if extra not in value:
+                value.append(extra)
+    elif key == "dependentRequired":
+        value[rng.choice(_NAMES)] = rng.sample(_NAMES, rng.randint(0, 2))
+    elif key.startswith(("min", "max", "exclusive")) and isinstance(value, int):
+        out[key] = max(0, value + rng.choice([-1, 1]))
+    elif key == "$ref":
+        out[key] = rng.choice(refs or [value])
+    elif isinstance(value, (dict, bool)) and key != "uniqueItems":
+        out[key] = _mutate(rng, value, depth - 1, refs)
+    else:
+        leaf = _leaf(rng, refs)
+        out.update(leaf if isinstance(leaf, dict) else {"not": leaf})
+    return out
+
+
+def _pair(rng: random.Random) -> Tuple[Any, Any]:
+    refs = ["#/$defs/d0", "#/$defs/d1"]
+    # d0 refers to nothing and d1 to d0, so no reference loops in place. d2
+    # recurses through a member, which always ends.
+    defs = {"d0": _schema(rng, 2, []), "d1": _schema(rng, 2, refs[:1])}
+    if rng.random() < 0.2:
+        defs["d2"] = {"properties": {"a": {"$ref": "#/$defs/d2"}}, **_keyword(rng, 1, [])}
+        refs.append("#/$defs/d2")
+    body = _schema(rng, 3, refs)
+    old = {**(body if isinstance(body, dict) else {"allOf": [body]}), "$defs": defs}
+    new = old
+    for _ in range(rng.choice([1, 1, 1, 2, 3])):
+        new = _mutate(rng, new, 3, refs)
+    if isinstance(new, dict):
+        new.setdefault("$defs", copy.deepcopy(defs))
+    return old, new
+
+
+def soundness(seed: int, pairs: int) -> Tuple[int, str]:
+    """(how many pairs were called compatible, the first counterexample or "")."""
+    from jsonschema import Draft202012Validator
+
+    compat = _load_script("check-compat")
+    rng = random.Random(seed)
+    accepted = 0
+    for number in range(pairs):
+        old, new = _pair(rng)
+        if _breaking(compat, old, new):
+            continue
+        accepted += 1
+        before, after = Draft202012Validator(old), Draft202012Validator(new)
+        for value in SMALL_VALUES:
+            if before.is_valid(value) and not after.is_valid(value):
+                return accepted, (
+                    f"seed={seed} pair={number} value={json.dumps(value)}\n"
+                    f"        old={json.dumps(old)}\n        new={json.dumps(new)}"
+                )
+    return accepted, ""
+
+
+def compat_gate_is_sound() -> None:
+    print("\ncompatibility gate, soundness on random schemas:")
+    accepted, counterexample = soundness(SOUNDNESS_SEED, SOUNDNESS_PAIRS)
+    check(
+        f"no counterexample in {SOUNDNESS_PAIRS} random pairs (seed {SOUNDNESS_SEED})",
+        not counterexample,
+        counterexample,
+    )
+    # A gate that calls everything breaking would pass the check above.
+    check(f"calls some of them compatible ({accepted})", accepted > SOUNDNESS_PAIRS // 20, f"accepted={accepted}")
 
 
 # --------------------------------------------------------------------------
@@ -366,8 +809,9 @@ def drift_gate_is_load_bearing() -> None:
 
     # 2. the release bundles a version this repo does not publish
     release, manager = _fake_release(root)
-    major, minor, patch = newest.split(".")
-    shutil.copy(release / f"fluid-schema-{newest}.json", release / f"fluid-schema-{major}.{minor}.{int(patch) + 1}.json")
+    *head, last = newest.split(".")
+    following = ".".join([*head, str(int(last) + 1)])
+    shutil.copy(release / f"fluid-schema-{newest}.json", release / f"fluid-schema-{following}.json")
     r = drift(root, release, manager)
     check("catches a bundled version that is not vendored here", r.returncode == 1, f"exit={r.returncode}")
     shutil.rmtree(release, ignore_errors=True)
@@ -699,7 +1143,11 @@ if __name__ == "__main__":
     sandbox_root = sandbox()
     try:
         conformance_gate_is_load_bearing()
+        conformance_refuses_to_judge_nothing()
         compat_gate_is_load_bearing()
+        small_narrowings_are_reported()
+        versions_are_read_or_refused()
+        compat_gate_is_sound()
         drift_gate_is_load_bearing()
         drift_pin_is_load_bearing()
         unaccounted_files_gate_is_load_bearing()

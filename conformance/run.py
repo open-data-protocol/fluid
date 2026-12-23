@@ -11,6 +11,10 @@ something other than "the reference implementation did not crash".
     python3 conformance/run.py --junit report.xml   # for CI
     python3 conformance/run.py --list               # print test ids
 
+A run that judges nothing is not a pass: it exits 2 when no case is selected,
+and when a version named ``latestStable`` or ``preview`` in
+``scripts/schema-versions.json`` has no case to run.
+
 Exit code is 0 only when every case behaves as the corpus says it must, and
 every id in ``conformance/known-failures.txt`` still fails. A known failure
 that starts passing is an error, not a quiet success: the corpus and the file
@@ -53,6 +57,7 @@ REPO = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = REPO / "schema"
 TESTS_DIR = REPO / "tests"
 KNOWN_FAILURES = Path(__file__).resolve().parent / "known-failures.txt"
+VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
 
 SCHEMA_URI_TEMPLATE = (
     "https://open-data-protocol.github.io/fluid/schema/fluid-schema-{version}.json"
@@ -77,6 +82,24 @@ def discover_versions() -> List[str]:
         if (SCHEMA_DIR / f"fluid-schema-{child.name}.json").is_file():
             versions.append(child.name)
     return versions
+
+
+def required_versions() -> List[str]:
+    """The versions people are told to use, so each must have a corpus."""
+    try:
+        record = json.loads(VERSIONS_FILE.read_text())
+        return sorted({record["latestStable"], *record.get("preview", [])})
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise CorpusError(f"cannot read {VERSIONS_FILE.name}: {exc!r}") from exc
+
+
+def missing_corpora(versions: Sequence[str]) -> List[str]:
+    """Required versions without a published schema and at least one case."""
+    return [
+        v
+        for v in required_versions()
+        if v not in versions or not _corpus_files(v, include_optional=False)
+    ]
 
 
 def load_schema(version: str) -> Dict[str, Any]:
@@ -361,11 +384,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     try:
         known = set(load_known_failures())
+        missing = [] if args.versions else missing_corpora(versions)
+        if missing:
+            raise CorpusError(f"no corpus for {', '.join(missing)}, named in {VERSIONS_FILE.name}")
     except CorpusError as exc:
         print(f"conformance: {exc}", file=sys.stderr)
         return 2
 
     results: List[Dict[str, Any]] = []
+    selected = 0
     for version in versions:
         try:
             cases = load_corpus(
@@ -378,8 +405,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"conformance: {exc}", file=sys.stderr)
             return 2
 
+        # With --group, a version may rightly lack that file.
+        if not cases and not args.group:
+            print(f"conformance: no cases for {version}", file=sys.stderr)
+            return 2
+
         for case in cases:
             test_id = f"{version}/{case['id']}"
+            selected += 1
             if args.list:
                 print(test_id)
                 continue
@@ -404,6 +437,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "detail": detail,
                 }
             )
+
+    if not selected:
+        what = f" in group {args.group!r}" if args.group else ""
+        print(f"conformance: no test cases selected{what}; nothing was checked", file=sys.stderr)
+        return 2
 
     if args.list:
         return 0
