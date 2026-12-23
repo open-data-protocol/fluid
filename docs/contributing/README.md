@@ -20,7 +20,7 @@ What you can change here:
 | `conformance/**` | The corpus runner, the reference-implementation check, and the mutation-coverage tool. |
 | `scripts/check-compat.py`, `scripts/compat-waivers.txt` | The backward-compatibility gate and its decision record. |
 | `docs/**` | This documentation site. |
-| `examples/**` | Example contracts. |
+| `interop/**` | How FLUID maps to other specifications, with an example that is checked on every pull request. |
 
 ---
 
