@@ -410,10 +410,24 @@ def _breaking(compat, old: Any, new: Any) -> List[str]:
 
 _REFS = {"$defs": {"any": {"type": "string"}, "short": {"type": "string", "maxLength": 1}}}
 
+# The first condition is also met by a document without `p`. The second is not.
+_IF_P = {"properties": {"p": {"const": 1}}}
+_IF_HAS_P = {**_IF_P, "required": ["p"]}
+_NEEDS_Q = {"required": ["q"]}
+
 # (name, old schema, new schema, a document valid under old only)
 SMALL_NARROWINGS: List[Tuple[str, Any, Any, Any]] = [
     ("a new allOf branch", {}, {"allOf": [{"type": "string"}]}, 1),
     ("a new if/then", {}, {"if": {"type": "string"}, "then": {"maxLength": 1}}, "ab"),
+    ("a condition that applies to more documents", {"if": _IF_HAS_P, "then": _NEEDS_Q}, {"if": _IF_P, "then": _NEEDS_Q}, {}),
+    ("a narrower condition with a stricter then", {"if": _IF_P, "then": _NEEDS_Q}, {"if": _IF_HAS_P, "then": {"required": ["q", "r"]}}, {"p": 1, "q": 1}),
+    ("a narrower condition that leaves more to else", {"if": _IF_P, "else": _NEEDS_Q}, {"if": _IF_HAS_P, "else": _NEEDS_Q}, {}),
+    (
+        "a narrower condition that refers to a definition which got wider",
+        {"$defs": {"x": {"maxLength": 0}}, "if": {"$ref": "#/$defs/x"}, "then": False},
+        {"$defs": {"x": {"maxLength": 1}}, "if": {"$ref": "#/$defs/x", "type": "string"}, "then": False},
+        "a",
+    ),
     ("a new const", {}, {"const": 1}, 2),
     ("a new not", {}, {"not": {"type": "null"}}, None),
     ("new items", {"type": "array"}, {"type": "array", "items": {"type": "string"}}, [1]),
@@ -469,6 +483,37 @@ def small_narrowings_are_reported() -> None:
             document is None and "dependencies" in new or not valid(new, document)
         )
         check(f"reports {name}", bool(found) and proven, f"findings={found} proven={proven}")
+
+    tree = {"tree": {"properties": {n: {"$ref": "#/$defs/tree"} for n in ("left", "right")}}}
+    both = {"required": ["q", "r"]}
+    for name, old, new in (
+        (
+            "a condition that also asks for the member it tests",
+            {"if": _IF_P, "then": _NEEDS_Q},
+            {"if": _IF_HAS_P, "then": _NEEDS_Q},
+        ),
+        (
+            "a narrower condition with a then that the rest already demands",
+            {**both, "if": _IF_P, "then": _NEEDS_Q},
+            {**both, "if": _IF_HAS_P, "then": both},
+        ),
+        (
+            "a new member whose definition refers to itself twice and accepts everything",
+            {"$defs": tree, "type": "object"},
+            {"$defs": tree, "type": "object", "properties": {"root": {"$ref": "#/$defs/tree"}}},
+        ),
+    ):
+        found = _breaking(compat, old, new)
+        check(f"accepts {name}", not found, f"findings={found[:3]}")
+
+    stable, preview = (
+        json.loads((REPO / "schema" / f"fluid-schema-{v}.json").read_text()) for v in ("0.7.6", "0.7.7")
+    )
+    shipped = _breaking(compat, stable, preview)
+    for rule in preview["$defs"]["build"]["allOf"][1:]:
+        rule["if"]["required"] = ["pattern"]
+    found = _breaking(compat, stable, preview)
+    check("judges the build rules of 0.7.7 with narrower conditions", found == shipped, f"{len(found)} findings")
 
     def nested(limit: int, depth: int) -> Any:
         """Each level has three branches to compare with three others."""
@@ -728,7 +773,27 @@ def _pair(rng: random.Random) -> Tuple[Any, Any]:
     return old, new
 
 
-def soundness(seed: int, pairs: int) -> Tuple[int, str]:
+def _conditional_pair(rng: random.Random) -> Tuple[Any, Any]:
+    """Two schemas that differ in an if/then/else, often by a narrower condition."""
+    refs = ["#/$defs/d0", "#/$defs/d1"]
+    defs = {"d0": _schema(rng, 1, []), "d1": _schema(rng, 1, [])}
+
+    def changed(schema: Any, known: List[str]) -> Any:
+        return _mutate(rng, schema, 1, known) if rng.random() < 0.4 else copy.deepcopy(schema)
+
+    condition = {"$ref": refs[0]} if rng.random() < 0.5 else {"allOf": [_schema(rng, 1, refs)]}
+    old: Dict[str, Any] = {"if": condition, "then": _schema(rng, 1, refs)}
+    new: Dict[str, Any] = {"if": {**condition, **_keyword(rng, 1, refs)}, "then": changed(old["then"], refs)}
+    if rng.random() < 0.3:
+        old["else"] = _schema(rng, 1, refs)
+        new["else"] = changed(old["else"], refs)
+    beside = [_schema(rng, 1, refs) for _ in range(rng.randint(0, 2))]
+    # A definition gets no reference here, so that none leads back to itself.
+    new_defs = {name: changed(schema, []) for name, schema in defs.items()}
+    return {"$defs": defs, "allOf": [old, *beside]}, {"$defs": new_defs, "allOf": [new, *copy.deepcopy(beside)]}
+
+
+def soundness(seed: int, pairs: int, pair: Callable[[random.Random], Tuple[Any, Any]] = _pair) -> Tuple[int, str]:
     """(how many pairs were called compatible, the first counterexample or "")."""
     from jsonschema import Draft202012Validator
 
@@ -736,7 +801,7 @@ def soundness(seed: int, pairs: int) -> Tuple[int, str]:
     rng = random.Random(seed)
     accepted = 0
     for number in range(pairs):
-        old, new = _pair(rng)
+        old, new = pair(rng)
         if _breaking(compat, old, new):
             continue
         accepted += 1
@@ -760,6 +825,10 @@ def compat_gate_is_sound() -> None:
     )
     # A gate that calls everything breaking would pass the check above.
     check(f"calls some of them compatible ({accepted})", accepted > SOUNDNESS_PAIRS // 20, f"accepted={accepted}")
+
+    accepted, counterexample = soundness(SOUNDNESS_SEED, SOUNDNESS_PAIRS, _conditional_pair)
+    check(f"no counterexample in {SOUNDNESS_PAIRS} random changes of a condition", not counterexample, counterexample)
+    check(f"calls some of those compatible ({accepted})", accepted > SOUNDNESS_PAIRS // 20, f"accepted={accepted}")
 
 
 # --------------------------------------------------------------------------
