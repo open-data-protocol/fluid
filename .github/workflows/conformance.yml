@@ -170,9 +170,9 @@ jobs:
       # is what makes a local run and a CI run mean the same thing.
       - run: pip install "jsonschema[format]>=4.22"
 
-      # The default run compares every adjacent pair from 0.7.1, the first
-      # version the compatibility promise covers, to the newest published
-      # schema, so a newly vendored version is covered without editing this
+      # The default run compares every published schema after 0.7.1, the first
+      # version the compatibility promise covers, with the last stable version
+      # before it, so a newly vendored version is covered without editing this
       # file. Earlier pairs predate the promise (`--all-history` shows them).
       - name: every release keeps its backward-compatibility promise
         run: python3 scripts/check-compat.py

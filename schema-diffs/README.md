@@ -1,6 +1,6 @@
 # FLUID Schema Version History
 
-This directory contains human-readable diffs between consecutive versions of the FLUID schema.
+This directory contains human-readable diffs between each version of the FLUID schema and the last stable one before it.
 
 ## Version Progression
 

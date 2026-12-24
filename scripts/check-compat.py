@@ -4,7 +4,9 @@
 """The FLUID backward-compatibility gate.
 
 The promise, from GOVERNANCE.md: a contract valid under one version stays
-valid under its successor. This script checks it two independent ways:
+valid under its successor. A version is compared with the last stable version
+before it: a preview or a release candidate is never the base. This script
+checks the promise two independent ways:
 
   STATIC   walk both schemas together and classify every difference as
            additive (safe) or breaking. The goal is soundness: when nothing is
@@ -15,21 +17,21 @@ valid under its successor. This script checks it two independent ways:
            Where a closed list of texts or numbers is replaced by type, pattern,
            numeric bounds or text lengths, each value of the list is tried.
 
-  EMPIRICAL run the previous version's conformance corpus against the new
+  EMPIRICAL run the old version's conformance corpus against the new
            schema. Every case the old corpus calls valid MUST still be valid.
            This is the promise stated literally, and it only reports on
            behaviour the corpus actually covers -- which is why the static
            pass exists alongside it.
 
 Usage:
-    python3 scripts/check-compat.py                     # every adjacent pair from 0.7.1 on
-    python3 scripts/check-compat.py --all-history       # ... and the pre-promise pairs too
+    python3 scripts/check-compat.py                     # every version after 0.7.1, with its base
+    python3 scripts/check-compat.py --all-history       # ... and the versions before the promise
     python3 scripts/check-compat.py --from 0.7.4 --to 0.7.5
     python3 scripts/check-compat.py --format json
 
 Exit 0 when every pair is compatible or every breaking change is waived in
 ``scripts/compat-waivers.txt``; 1 when a release breaks the promise; 2 on a
-usage or input error.
+usage or input error, or when scripts/schema-versions.json cannot be read.
 
 A waiver is how a DELIBERATE break ships: it records the decision in the repo
 instead of quietly weakening the gate. Waivers are one
@@ -55,15 +57,12 @@ from pathlib import Path
 from urllib.parse import unquote
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
+from schema_versions import VERSION_RE, pairs_to_compare, preview_versions, version_key, versions_in
+
 REPO = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = REPO / "schema"
 TESTS_DIR = REPO / "tests"
 WAIVERS = Path(__file__).resolve().parent / "compat-waivers.txt"
-
-# X.Y or X.Y.Z. A schema file whose name does not fit is an error, not a file
-# to skip: a skipped schema is a release nobody compared.
-VERSION_RE = re.compile(r"^fluid-schema-(\d+\.\d+(?:\.\d+)?)\.json$")
-PAIR_RE = re.compile(r"\d+\.\d+(?:\.\d+)?->\d+\.\d+(?:\.\d+)?")
 
 # The first version the compatibility promise covers. Earlier schemas predate
 # it, and 0.4.0 -> 0.5.7 is a large, deliberate break (accessPolicy, governance,
@@ -185,27 +184,18 @@ def die(message: str) -> None:
     sys.exit(2)
 
 
-def version_key(version: str) -> Tuple[int, ...]:
-    """0.7.7 < 0.8 < 0.8.1, and 0.8 is the same version as 0.8.0."""
-    parts = [int(p) for p in version.split(".")]
-    return tuple(parts + [0] * (3 - len(parts)))
-
-
 def published_versions() -> List[str]:
-    found: Dict[Tuple[int, ...], str] = {}
-    for path in sorted(SCHEMA_DIR.glob("fluid-schema-*.json")):
-        m = VERSION_RE.match(path.name)
-        if not m:
-            die(f"cannot read a version from schema/{path.name} (expected X.Y or X.Y.Z)")
-        key = version_key(m.group(1))
-        if key in found:
-            die(f"schema/ holds the same version twice: {found[key]} and {m.group(1)}")
-        found[key] = m.group(1)
-    return [found[key] for key in sorted(found)]
+    try:
+        return versions_in([p.name for p in SCHEMA_DIR.glob("*.json")], "schema/")
+    except ValueError as exc:
+        die(str(exc))
 
 
-def adjacent_pairs(versions: Sequence[str]) -> List[Tuple[str, str]]:
-    return [(versions[i], versions[i + 1]) for i in range(len(versions) - 1)]
+def version_pairs(versions: Sequence[str]) -> List[Tuple[str, str]]:
+    try:
+        return pairs_to_compare(versions, preview_versions())
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        die(f"cannot read the previews from scripts/schema-versions.json: {exc!r}")
 
 
 def load(version: str) -> Dict[str, Any]:
@@ -1195,7 +1185,8 @@ def load_waivers() -> Dict[str, Set[Tuple[str, str]]]:
         # case), so the pair is the first word and the kind is the last one.
         pair, _, rest = line.partition(" ")
         pointer, _, slug = rest.strip().rpartition(" ")
-        if not pointer or not PAIR_RE.fullmatch(pair):
+        old, _, new = pair.partition("->")
+        if not (pointer and VERSION_RE.fullmatch(old) and VERSION_RE.fullmatch(new)):
             die(f"{WAIVERS.name}: expected '<from>-><to> <pointer> <kind>', got {line!r}")
         waived.setdefault(pair, set()).add((pointer.strip(), slug))
     if lines != sorted(lines):
@@ -1230,7 +1221,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not args.all_history:
         floor = version_key(PROMISE_FLOOR)
         versions = [v for v in versions if version_key(v) >= floor]
-    pairs = [(args.old, args.new)] if args.old else adjacent_pairs(versions)
+    pairs = [(args.old, args.new)] if args.old else version_pairs(versions)
     if not pairs:
         print("check-compat: fewer than two published schemas; nothing to compare")
         return 0

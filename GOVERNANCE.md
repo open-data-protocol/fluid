@@ -55,8 +55,10 @@ conformance, or sustained contribution from outside the current maintainers.
 ## Versioning and compatibility
 
 Pre-1.0, minor versions may add. They may not narrow: a contract valid under one
-version must stay valid under its successor. `scripts/check-compat.py` enforces
-this on every pull request, and deliberate exceptions are recorded in
+version must stay valid under its successor. A version is compared with the last
+stable version before it. A preview or a release candidate can still change, so
+no later version has to accept what only it accepted. `scripts/check-compat.py`
+enforces this on every pull request, and deliberate exceptions are recorded in
 [`scripts/compat-waivers.txt`](scripts/compat-waivers.txt) with the evidence that
 justified them.
 
@@ -68,7 +70,8 @@ lists what is refused.
 
 ### Version status
 
-Each vendored schema version is stable, preview or earlier, as recorded in
+Each vendored schema version other than a release candidate is stable, preview
+or earlier, as recorded in
 [`scripts/schema-versions.json`](scripts/schema-versions.json):
 
 - **Stable.** The latest stable version is the one the reference implementation
@@ -76,6 +79,9 @@ Each vendored schema version is stable, preview or earlier, as recorded in
 - **Preview.** A preview can change before it becomes stable. A contract uses it
   only by naming it in `fluidVersion`. When a release of the reference implementation
   changes a preview, the copy here is re-vendored to match.
+- **Release candidate.** Published for comments before a stable version, under a
+  name such as `0.8.0-rc.1`. It has its own address, and a contract uses it only
+  by naming it in `fluidVersion`.
 - **Earlier.** Versions below the latest stable remain vendored. The
   compatibility rule above covers them from 0.7.1 on.
 

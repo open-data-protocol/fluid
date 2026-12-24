@@ -36,12 +36,13 @@ What the default run checks, against scripts/schema-versions.json:
      is missing from "synced" -- so a new schema cannot ship unpublished;
   3. the release's preview set (PREVIEW_VERSIONS in schema_manager.py) equals
      "preview", and "latestStable" is the release's highest non-preview
-     version -- so a promotion to stable is not missed.
+     version, release candidates not counted -- so a promotion to stable is not
+     missed.
 
 Exit 0 when everything matches; 1 on drift (with --latest: when a newer
 release exists); 2 when the release cannot be read, the pin is malformed, or a
-file named fluid-schema-*.json has no readable version (X.Y or X.Y.Z) or names
-the same version as another. The output says how to re-vendor.
+file named fluid-schema-*.json has no readable version (X.Y.Z or X.Y.Z-rc.N).
+The output says how to re-vendor.
 
 Set GITHUB_TOKEN to avoid the unauthenticated API rate limit; it is sent only
 to api.github.com and is never forwarded across a redirect.
@@ -59,13 +60,11 @@ import urllib.request
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
+from schema_versions import VERSION_RE, is_stable, version_key, versions_in
+
 REPO = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = REPO / "schema"
 VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
-# X.Y or X.Y.Z. A file named like a schema whose version does not fit is an
-# error: skipped, it would be a schema that nobody compared.
-VERSION_PATTERN = r"\d+\.\d+(?:\.\d+)?"
-SCHEMA_RE = re.compile(rf"^fluid-schema-({VERSION_PATTERN})\.json$")
 PREVIEW_RE = re.compile(r"PREVIEW_VERSIONS\b[^=\n]*=\s*frozenset\(\s*\{([^}]*)\}\s*\)")
 
 # A release tag, and nothing else. A ref is interpolated into URLs and into the
@@ -79,28 +78,6 @@ REPO_PATH_RE = re.compile(r"[A-Za-z0-9_.][A-Za-z0-9_./-]*")
 
 class SourceError(RuntimeError):
     pass
-
-
-def vkey(v: str):
-    """0.7.7 < 0.8 < 0.8.1, and 0.8 is the same version as 0.8.0."""
-    parts = [int(p) for p in v.split(".")]
-    return tuple(parts + [0] * (3 - len(parts)))
-
-
-def versions_in(names: List[str], where: str) -> List[str]:
-    """The schema versions among these file names, oldest first."""
-    found: Dict[Tuple[int, ...], str] = {}
-    for name in sorted(names):
-        if not (name.startswith("fluid-schema-") and name.endswith(".json")):
-            continue
-        m = SCHEMA_RE.match(name)
-        if not m:
-            raise SourceError(f"{where}: cannot read a version from {name} (expected X.Y or X.Y.Z)")
-        key = vkey(m.group(1))
-        if key in found:
-            raise SourceError(f"{where}: the same version twice: {found[key]} and {m.group(1)}")
-        found[key] = m.group(1)
-    return [found[key] for key in sorted(found)]
 
 
 def validate_ref(ref: object, what: str) -> str:
@@ -253,7 +230,7 @@ def parse_preview(text: str) -> Set[str]:
             "implementation's schema manager; update PREVIEW_RE in this script"
         )
     quoted = re.findall(r"[\"']([^\"']*)[\"']", m.group(1))
-    unreadable = [v for v in quoted if not re.fullmatch(VERSION_PATTERN, v)]
+    unreadable = [v for v in quoted if not VERSION_RE.fullmatch(v)]
     if unreadable:
         raise SourceError(f"PREVIEW_VERSIONS holds what is not a version: {unreadable}")
     return set(quoted)
@@ -273,7 +250,7 @@ def check(source, record: Dict) -> List[str]:
     synced: List[str] = record["synced"]
     preview: Set[str] = set(record.get("preview", []))
     stable: str = record["latestStable"]
-    floor = min(synced, key=vkey)
+    floor = min(synced, key=version_key)
 
     # schema/ itself must be readable, whatever the release holds.
     versions_in([p.name for p in SCHEMA_DIR.iterdir()], "schema/")
@@ -301,7 +278,7 @@ def check(source, record: Dict) -> List[str]:
         )
 
     for version in upstream:
-        if vkey(version) >= vkey(floor) and version not in synced:
+        if version_key(version) >= version_key(floor) and version not in synced:
             problems.append(
                 f"{version}: {source.label} bundles it, but it is not vendored here "
                 f"(add it to schema/ and to \"synced\" in {VERSIONS_FILE.name})"
@@ -314,17 +291,17 @@ def check(source, record: Dict) -> List[str]:
         theirs = parse_preview(text)
         if theirs != preview:
             problems.append(
-                f"preview versions: {source.label} has {sorted(theirs, key=vkey)}, "
-                f"{VERSIONS_FILE.name} says {sorted(preview, key=vkey)}"
+                f"preview versions: {source.label} has {sorted(theirs, key=version_key)}, "
+                f"{VERSIONS_FILE.name} says {sorted(preview, key=version_key)}"
             )
-        stable_upstream = [v for v in upstream if v not in theirs]
+        stable_upstream = [v for v in upstream if is_stable(v, theirs)]
         if stable_upstream and stable_upstream[-1] != stable:
             problems.append(
-                f"latest stable: {source.label}'s highest non-preview version is "
+                f"latest stable: {source.label}'s highest stable version is "
                 f"{stable_upstream[-1]}, {VERSIONS_FILE.name} says {stable}"
             )
         if not problems:
-            print(f"  ok   preview {sorted(theirs, key=vkey)}, latest stable {stable}")
+            print(f"  ok   preview {sorted(theirs, key=version_key)}, latest stable {stable}")
     return problems
 
 
@@ -438,7 +415,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         problems = check(source, record)
         for w in warnings:
             warn(w)
-    except SourceError as exc:
+    except (SourceError, ValueError) as exc:
         print(f"check-schema-drift: {exc}", file=sys.stderr)
         return 2
 

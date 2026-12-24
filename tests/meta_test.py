@@ -35,6 +35,7 @@ from typing import Any, Callable, Dict, List, Tuple
 
 REPO = Path(__file__).resolve().parent.parent
 PYTHON = sys.executable
+sys.path.insert(0, str(REPO / "scripts"))  # the scripts import schema_versions from there
 
 RESULTS: List[Tuple[bool, str]] = []
 
@@ -397,8 +398,8 @@ def compat_gate_is_load_bearing() -> None:
 # --------------------------------------------------------------------------
 
 
-def _load_script(name: str):
-    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), REPO / "scripts" / f"{name}.py")
+def _load_script(name: str, folder: Path = REPO / "scripts"):
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), folder / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -668,51 +669,136 @@ def opened_lists_are_judged_by_value() -> None:
 def versions_are_read_or_refused() -> None:
     print("\nschema file names:")
 
-    def narrowed(root: Path, version: str, source: str) -> None:
-        schema = json.loads((root / "schema" / f"fluid-schema-{source}.json").read_text())
-        schema = _set_in(schema, ["properties", "exposes", "minItems"], 2)
+    versions = _load_script("schema_versions")
+    ordered = ["0.7.7", "0.8.0-rc.2", "0.8.0-rc.10", "0.8.0", "0.8.1"]
+    got = sorted(reversed(ordered), key=versions.version_key)
+    check("orders release candidates by number, before their stable version", got == ordered, f"got={got}")
+    for bad in ("0.8", "0.8-rc.1", "0.8.0-rc.0", "0.8.0-rc.01", "0.8.0rc1", "0.8.0-beta.1", "0.07.1", "next"):
+        try:
+            versions.versions_in([f"fluid-schema-{bad}.json"], "here")
+            check(f"refuses the name fluid-schema-{bad}.json", False)
+        except ValueError:
+            check(f"refuses the name fluid-schema-{bad}.json", True)
+    listed = ["0.7.5", "0.7.6", "0.7.7", "0.8.0-rc.1", "0.8.0-rc.2", "0.8.0", "0.8.1"]
+    pairs = [f"{old}->{new}" for old, new in versions.pairs_to_compare(listed, {"0.7.7"})]
+    check(
+        "compares each version with the last stable one before it",
+        pairs == [
+            "0.7.5->0.7.6", "0.7.6->0.7.7", "0.7.6->0.8.0-rc.1", "0.7.6->0.8.0-rc.2",
+            "0.7.6->0.8.0", "0.8.0->0.8.1",
+        ],
+        f"pairs={pairs}",
+    )
+
+    for label, preview in (("a preview that is no schema", {"0.7.70"}), ("previews only", set(listed))):
+        try:
+            versions.pairs_to_compare(listed, preview)
+            refused = False
+        except ValueError:
+            refused = True
+        check(f"chooses no base when the record has {label}", refused)
+
+    def candidate(root: Path, version: str, **exposes: int) -> None:
+        """A copy of 0.7.6 under a new name, which a contract can name in fluidVersion."""
+        schema = json.loads((root / "schema" / "fluid-schema-0.7.6.json").read_text())
+        member = schema["properties"]["fluidVersion"]
+        member["enum"].append(version)
+        del member["pattern"]
+        schema["properties"]["exposes"].update(exposes)
         (root / "schema" / f"fluid-schema-{version}.json").write_text(json.dumps(schema))
 
     root = sandbox()
-    narrowed(root, "0.8", "0.7.7")
-    shutil.copy(root / "schema" / "fluid-schema-0.8.json", root / "schema" / "fluid-schema-0.8.1.json")
+    candidate(root, "0.8.0-rc.1")
     r = run(root, "scripts/check-compat.py")
     check(
-        "compares 0.7.7 -> 0.8, then 0.8 -> 0.8.1",
-        r.returncode == 1 and "0.7.7->0.8: BREAKS" in r.stdout and "\n0.8->0.8.1:" in r.stdout,
+        "a candidate that is a copy of 0.7.6 passes, and 0.7.7 is not its base",
+        r.returncode == 0 and "0.7.6->0.8.0-rc.1: compatible" in r.stdout and "0.7.7->" not in r.stdout,
         f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
     )
-    shutil.rmtree(root, ignore_errors=True)
+    candidate(root, "0.8.0-rc.2", maxItems=50)
+    r = run(root, "scripts/check-compat.py")
+    check(
+        "a candidate that breaks something is compared with 0.7.6",
+        r.returncode == 1 and "0.7.6->0.8.0-rc.2: BREAKS" in r.stdout,
+        f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
+    )
+    _add_waiver(root / "scripts" / "compat-waivers.txt", "0.7.6->0.8.0-rc.2 /properties/exposes maxItems-tightened")
+    r = run(root, "scripts/check-compat.py")
+    check("reads a waiver line for a candidate", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
 
+    record = root / "scripts" / "schema-versions.json"
+    pristine = record.read_text()
+    for label, text in (("that is not JSON", "{"), ("with a preview that is no version", '{"preview": ["0.7"]}')):
+        record.write_text(text)
+        r = run(root, "scripts/check-compat.py")
+        check(f"check-compat refuses a record {label}", r.returncode == 2, f"exit={r.returncode} {r.stderr[-200:]}")
+    record.write_text(pristine)
+
+    # the drift check and both generators read a candidate that is listed as synced
+    for name in ("generate-schema-diffs.py", "generate-docs.py"):
+        shutil.copy(REPO / name, root / name)
+    edit_json(record, lambda doc: doc["synced"].append("0.8.0-rc.1") or doc)
+    release, manager = _fake_release(root)
+    drift_args = ("--source-dir", str(release), "--schema-manager", str(manager))
+    r = run(root, "scripts/check-schema-drift.py", *drift_args)
+    check(
+        "the drift check reads a candidate and does not call it the latest stable",
+        r.returncode == 0,
+        f"exit={r.returncode} {r.stderr[-300:]}",
+    )
     drift = _load_script("check-schema-drift")
     check(
-        "the drift check reads a two-part preview version",
-        drift.parse_preview('PREVIEW_VERSIONS = frozenset({"0.8"})') == {"0.8"},
+        "the drift check reads a candidate as a preview version",
+        drift.parse_preview('PREVIEW_VERSIONS = frozenset({"0.8.0-rc.1"})') == {"0.8.0-rc.1"},
     )
+    r = run(root, "generate-schema-diffs.py")
+    index = (root / "schema-diffs" / "README.md")
+    check(
+        "the schema diff generator compares each candidate with 0.7.6",
+        r.returncode == 0
+        and all(f"(diff-0.7.6-to-0.8.0-rc.{n}.md)" in index.read_text() for n in (1, 2))
+        and "diff-0.7.7-to" not in index.read_text(),
+        f"exit={r.returncode} {r.stderr[-300:]}",
+    )
+    (root / "schema-diffs" / "diff-0.7.7-to-0.8.0-rc.1.md").write_text("written before the base changed")
+    r = run(root, "generate-schema-diffs.py", "--check")
+    check(
+        "the schema diff generator names a diff that it does not write any more",
+        r.returncode == 1 and "diff-0.7.7-to-0.8.0-rc.1.md" in r.stdout,
+        f"exit={r.returncode} {r.stdout[-200:]}",
+    )
+    r = run(root, "generate-docs.py", "--print-latest-stable")
+    check(
+        "the docs generator does not call a candidate the latest stable",
+        r.returncode == 0 and r.stdout.strip() == "0.7.6",
+        f"exit={r.returncode} {r.stderr[-300:]}",
+    )
+    docs = _load_script("generate-docs", REPO)
+    pages = docs.page_versions({"synced": ["0.8.0"], "frozen": {"specs/0.8.0-rc.1/fluid-spec.html": ""}})
+    check("the docs generator reads the page of a candidate", pages == ["0.8.0-rc.1", "0.8.0"], f"pages={pages}")
+    shutil.rmtree(release, ignore_errors=True)
 
-    for label, name in (("a version that cannot be read", "fluid-schema-next.json"), ("one version written twice", "fluid-schema-0.7.7.0.json")):
-        root = sandbox()
-        shutil.copy(REPO / "generate-schema-diffs.py", root / "generate-schema-diffs.py")
-        if "twice" in label:
-            narrowed(root, "0.8", "0.7.7")
-            name = "fluid-schema-0.8.0.json"
-        shutil.copy(root / "schema" / "fluid-schema-0.7.7.json", root / "schema" / name)
-        r = run(root, "scripts/check-compat.py")
-        check(f"check-compat refuses {label}", r.returncode == 2, f"exit={r.returncode} {r.stderr[-200:]}")
-        release, manager = _fake_release(root)
-        shutil.copy(root / "schema" / name, release / name)
-        if "twice" in label:
-            shutil.copy(root / "schema" / "fluid-schema-0.8.json", release / "fluid-schema-0.8.json")
-        r = run(root, "scripts/check-schema-drift.py", "--source-dir", str(release), "--schema-manager", str(manager))
-        check(f"the drift check refuses {label}", r.returncode == 2, f"exit={r.returncode} {r.stderr[-200:]}")
-        r = run(root, "generate-schema-diffs.py", "--check")
-        check(
-            f"the schema diff generator refuses {label}",
-            r.returncode != 0 and name.split("-")[-1][:-5] in r.stdout + r.stderr,
-            f"exit={r.returncode}",
-        )
-        shutil.rmtree(release, ignore_errors=True)
-        shutil.rmtree(root, ignore_errors=True)
+    # ... and each refuses a name it cannot read
+    edit_json(record, lambda doc: doc["synced"].append("0.8") or doc)
+    r = run(root, "generate-docs.py", "--print-latest-stable")
+    check("the docs generator refuses the version 0.8", r.returncode != 0 and "0.8" in r.stderr, f"exit={r.returncode}")
+    record.write_text(pristine)
+    release, manager = _fake_release(root)
+    drift_args = ("--source-dir", str(release), "--schema-manager", str(manager))
+    shutil.copy(release / "fluid-schema-0.7.7.json", release / "fluid-schema-0.8.json")
+    r = run(root, "scripts/check-schema-drift.py", *drift_args)
+    check("the drift check refuses the name of 0.8 in a release", r.returncode == 2, f"exit={r.returncode} {r.stderr[-200:]}")
+    shutil.copy(root / "schema" / "fluid-schema-0.7.7.json", root / "schema" / "fluid-schema-next.json")
+    r = run(root, "scripts/check-compat.py")
+    check("check-compat refuses a name it cannot read", r.returncode == 2, f"exit={r.returncode} {r.stderr[-200:]}")
+    r = run(root, "generate-schema-diffs.py", "--check")
+    check(
+        "the schema diff generator refuses a name it cannot read",
+        r.returncode != 0 and "fluid-schema-next.json" in r.stderr,
+        f"exit={r.returncode}",
+    )
+    shutil.rmtree(release, ignore_errors=True)
+    shutil.rmtree(root, ignore_errors=True)
 
 
 # --------------------------------------------------------------------------
@@ -983,7 +1069,7 @@ def _fake_release(root: Path) -> Tuple[Path, Path]:
 def drift_gate_is_load_bearing() -> None:
     print("\nschema drift check:")
     record = json.loads((REPO / "scripts" / "schema-versions.json").read_text())
-    newest = max(record["synced"], key=lambda v: tuple(int(p) for p in v.split(".")))
+    newest = max(record["synced"], key=_load_script("schema_versions").version_key)
 
     def drift(root: Path, release: Path, manager: Path) -> subprocess.CompletedProcess:
         return run(
@@ -1005,7 +1091,7 @@ def drift_gate_is_load_bearing() -> None:
 
     # 2. the release bundles a version this repo does not publish
     release, manager = _fake_release(root)
-    *head, last = newest.split(".")
+    *head, last = newest.split("-")[0].split(".")
     following = ".".join([*head, str(int(last) + 1)])
     shutil.copy(release / f"fluid-schema-{newest}.json", release / f"fluid-schema-{following}.json")
     r = drift(root, release, manager)
