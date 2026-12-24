@@ -106,6 +106,10 @@ SCHEMA_SINGLES = (
     "then", "else", "unevaluatedProperties", "unevaluatedItems",
 )
 
+# The schema that accepts everything. It is one object, because a comparison that
+# comes back to itself is recognised by its two objects.
+ANYTHING: Dict[str, Any] = {}
+
 # A schema nested deeper than this, or one that needs more comparisons, is not
 # followed to its end. It is reported instead. Two releases need about 1,200.
 MAX_DEPTH = 100
@@ -368,9 +372,11 @@ class _Comparison:
     Each rule either proves that for its keyword or reports a breaking finding.
     """
 
-    def __init__(self, old_root: Any, new_root: Any) -> None:
+    def __init__(self, old_root: Any, new_root: Any, reverse: bool = True) -> None:
         self.old_root = old_root
         self.new_root = new_root
+        # The same question the other way round, for conditions. One level only.
+        self.reverse = _Comparison(new_root, old_root, reverse=False) if reverse else None
         self.active: Set[Tuple[int, int]] = set()
         self.comparisons = 0
         self.known_same: Dict[Tuple[int, int], Tuple[bool, Any, Any]] = {}
@@ -409,6 +415,10 @@ class _Comparison:
         self.walk(old, new, pointer, found)
         return found
 
+    def implies(self, condition: Any, earlier: Any) -> bool:
+        """Can it be proven that what meets the new `condition` met the `earlier` one?"""
+        return self.reverse is not None and not _breaks(self.reverse.trial(condition, earlier, ""))
+
     def walk(self, old: Any, new: Any, pointer: str, out: List[Finding]) -> None:
         if isinstance(old, dict) and ("$defs" in old):
             new_defs = new.get("$defs", {}) if isinstance(new, dict) else {}
@@ -427,7 +437,7 @@ class _Comparison:
             )
             return
         if old is True:
-            old = {}
+            old = ANYTHING
         if not isinstance(old, dict) or not isinstance(new, dict):
             if _norm(old) != _norm(new):
                 self.unknown(pointer, "schema", "not a schema", out)
@@ -499,8 +509,9 @@ class _Comparison:
             self.unknown(pointer, "$ref", f"{ref} does not lead to a subschema that is followed", out)
             return
         # A definition directly under the root $defs is compared by name, once.
+        # The reverse comparison never does that, so there it is compared here.
         steps = _steps(ref)
-        if not (len(steps) == 2 and steps[0] == "$defs"):
+        if self.reverse is None or not (len(steps) == 2 and steps[0] == "$defs"):
             self.walk(old, new, pointer, out)
 
     def changed_ref(
@@ -906,6 +917,14 @@ class _Comparison:
             for b in ("then", "else"):
                 self.walk(old.get(b, True), new.get(b, True), f"{pointer}/{b}", out)
             return
+        if "if" in old and _accepts_all(other) and self.implies(new["if"], old["if"]):
+            # A narrower condition: `then` applies to fewer documents, and each of
+            # them already had to meet the old `then`.
+            found = self.trial(old.get("then", True), then, f"{pointer}/then")
+            if not _breaks(found):
+                out.append(Finding(where, "condition narrowed", "applies to fewer documents", False))
+                out.extend(found)
+                return
         # A new or changed condition is harmless when the old schema already
         # met every outcome that it can reach.
         reachable = [other] if _never(old, new["if"]) else [then, other]
