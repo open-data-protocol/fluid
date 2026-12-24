@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2025 The FLUID Authors
+// SPDX-License-Identifier: Apache-2.0
+
 import { defineUserConfig } from 'vuepress'
 import { defaultTheme } from '@vuepress/theme-default'
 import { viteBundler } from '@vuepress/bundler-vite'

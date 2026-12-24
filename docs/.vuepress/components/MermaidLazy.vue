@@ -1,4 +1,9 @@
 <!--
+  SPDX-FileCopyrightText: 2025 The FLUID Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+
+<!--
   <MermaidLazy> — a wrapper around a build-time-rendered Mermaid diagram
   (the markdown-chart plugin emits inline SVG, so no client-side mermaid.js
   ships). Adds a horizontal-scroll container + an expand-to-fullscreen

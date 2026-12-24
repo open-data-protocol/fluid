@@ -1,4 +1,9 @@
 <!--
+  SPDX-FileCopyrightText: 2025 The FLUID Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+
+<!--
   <Deck> — a dependency-free slide engine (no reveal.js, no external lib).
   Async-loaded via client.ts, so its JS ships ONLY on the /deck/ route and
   0 bytes on every docs page.

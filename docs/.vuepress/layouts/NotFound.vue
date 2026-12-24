@@ -1,4 +1,9 @@
 <!--
+  SPDX-FileCopyrightText: 2025 The FLUID Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+
+<!--
   FLUID — branded 404 page
   ============================================================
   Registered as a custom layout named "NotFound" (via client.ts),

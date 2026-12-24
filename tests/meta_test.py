@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
 """Meta-test: prove the gates can actually fail.
 
 A green gate is not evidence that the thing it guards is sound -- it is only
