@@ -1,20 +1,14 @@
 # How-to Guides
 
-Task-focused walkthroughs that show FLUID working alongside the tools you already run — ingestion sources, transformation engines, orchestrators, and AI agents. Each guide is self-contained; start with the one closest to your problem.
+This section held eight guides. Their contracts did not validate, and most of them used a form of the manifest that was never published. The guides were removed in December 2026. The Git history keeps them.
 
-::: warning Most of these guides use a legacy manifest shape
-The YAML in these guides predates the current schema — most of it declares `fluidVersion: "1.0"`, a version that was never published, and the build-patterns guide uses 0.3.0 — and it does **not** validate against the latest stable schema, 0.7.5. Each guide says so at the top. Read them for the integration patterns; for YAML that validates, use [**Examples**](/fluid/examples/), the [**Anatomy**](/fluid/schema/anatomy) and the [**release notes**](/fluid/releases/).
-:::
-
-For a step-by-step tour of the schema itself, see [**Examples**](/fluid/examples/). For field-level reference, see the [**Cheatsheet**](/fluid/schema/cheatsheet).
-
-| Guide | What it covers |
+| You were looking for | Look here now |
 |---|---|
-| [Source-aligned data product](/fluid/how-to/source-aligned-data-product) | Mirror an on-prem Oracle database into a governed cloud bronze layer with in-flight quality and privacy rules. |
-| [Source-aligned from Kafka](/fluid/how-to/source-aligned-kafka) | Continuously ingest a Kafka topic into trusted Parquet, enforcing schema, quality, and PII treatment in-stream. |
-| [dbt integration](/fluid/how-to/dbt) | Orchestrate dbt as a transformation engine and inherit its model contracts into FLUID. |
-| [Airflow integration](/fluid/how-to/airflow) | Generate contract-aware Airflow DAGs from `.fluid.yml` files, with no glue code. |
-| [Agentic access with MCP](/fluid/how-to/mcp) | Serve governable, auditable data to AI agents — including the 0.7.4 `exposes[].mcp` gateway path. |
-| [Data Vault 2.0](/fluid/how-to/datavault) | Model hubs and satellites with dbt + FLUID, letting the orchestrator build the dependency DAG. |
-| [Build patterns](/fluid/how-to/build-patterns) | Tour of the canonical build-pattern styles (declarative, hybrid-reference, embedded, logical-mapping). |
-| [Advanced examples](/fluid/how-to/advanced) | The art of the possible — multi-tenant policies, feature stores, ephemeral agent products, and more. |
+| <a id="source-aligned-data-product"></a>Ingestion from Oracle | [Example 10: source-aligned acquisition](/fluid/examples/#_10-source-aligned-acquisition) (it reads from PostgreSQL; there is no Oracle example) and the [reference implementation guide](https://agenticstiger.github.io/forge_docs/advanced/source-aligned-acquisition.html) |
+| <a id="source-aligned-kafka"></a>Ingestion from Kafka | [Example 12: Kafka into Iceberg](/fluid/examples/#_12-stream-kafka-into-iceberg), [Example 10: source-aligned acquisition](/fluid/examples/#_10-source-aligned-acquisition) and the [reference implementation guide](https://agenticstiger.github.io/forge_docs/advanced/source-aligned-acquisition.html) |
+| <a id="dbt"></a>dbt | [Example 5: consume another product, with a dbt build](/fluid/examples/#_5-consume-another-product) and [Anatomy: `build`](/fluid/schema/anatomy#_5-build-how-the-product-is-produced) |
+| <a id="airflow"></a>Airflow | [Anatomy: `orchestration`](/fluid/schema/anatomy#_6-orchestration-who-actually-runs-the-build) and the [reference implementation guide](https://agenticstiger.github.io/forge_docs/advanced/airflow.html) |
+| <a id="mcp"></a>MCP and AI agents | [Example 11: agent-consumable output port](/fluid/examples/#_11-agent-consumable-output-port-mcp) and the [reference implementation guide](https://agenticstiger.github.io/forge_docs/advanced/mcp.html) |
+| <a id="datavault"></a>Data Vault 2.0 | There is no current example of Data Vault. |
+| <a id="build-patterns"></a>Build patterns | [Anatomy: `build`](/fluid/schema/anatomy#_5-build-how-the-product-is-produced) and the [Specification: `build` and `builds`](/fluid/schema/specification#_1-5-build-and-builds) |
+| <a id="advanced"></a>Advanced examples | [Examples](/fluid/examples/) |

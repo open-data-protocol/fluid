@@ -203,7 +203,7 @@ exposes:
 
 **Why:** the *presence* of a (non-empty) `mcp` block is what flips on runtime enforcement. Once present, the expose's `policy.agentPolicy` (`allowedModels` / `deniedModels`, `allowedUseCases` / `deniedUseCases`, token caps) is enforced **on every read** by an MCP gateway that implements 0.7.4 (the reference implementation's does) — where before those fields were declarative metadata only. The `agentPolicy` shape itself is unchanged from 0.7.3; 0.7.4 makes it a runtime gate.
 
-> 🔗 See the [**MCP how-to**](/fluid/how-to/mcp) for an end-to-end walkthrough of serving an expose over MCP with governed agent access.
+> 🔗 See [**Example 11**](/fluid/examples/#_11-agent-consumable-output-port-mcp) for a complete contract that serves an expose over MCP.
 
 ### `binding`: *where the data physically lives*
 

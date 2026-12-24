@@ -93,7 +93,6 @@ export default defineUserConfig({
         ],
       },
       { text: 'Examples', link: '/examples/' },
-      { text: 'How-to', link: '/how-to/' },
       { text: "What's New", link: '/releases/' },
       { text: 'Deck', link: '/deck/' },
       {
@@ -151,22 +150,6 @@ export default defineUserConfig({
         {
           text: 'Examples',
           children: ['/examples/README.md'],
-        },
-      ],
-      '/how-to/': [
-        {
-          text: 'How-to Guides',
-          children: [
-            '/how-to/README.md',
-            '/how-to/source-aligned-data-product.md',
-            '/how-to/source-aligned-kafka.md',
-            '/how-to/dbt.md',
-            '/how-to/airflow.md',
-            '/how-to/mcp.md',
-            '/how-to/datavault.md',
-            '/how-to/build-patterns.md',
-            '/how-to/advanced.md',
-          ],
         },
       ],
       '/releases/': [

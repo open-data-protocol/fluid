@@ -647,7 +647,7 @@ The `mcp` block opts the port in; the actual *who/what/how* rules come from the 
 
 The result: an agent connected through such a gateway can explore the port's shape and semantics, run governed queries, and stay inside the contract's model/use-case/redaction guardrails — without a single flag or proxy outside the contract.
 
-> See the [MCP how-to](/fluid/how-to/mcp) for the end-to-end agentic-access story, and the [0.7.4 release notes](/fluid/releases/0.7.4) for the full `exposes[].mcp` reference.
+> See the [0.7.4 release notes](/fluid/releases/0.7.4) for the full `exposes[].mcp` reference.
 
 ---
 

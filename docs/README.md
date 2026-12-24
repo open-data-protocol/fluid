@@ -21,7 +21,7 @@ features:
   - title: Build and Operations
     details: Holds the build, orchestration and source-aligned acquisition next to the data contract and its governance.
   - title: Interoperable
-    details: The reference implementation publishes a contract as ODCS, as Bitol's Open Data Product Standard and as ODPS 4.1, for catalogs and consumers that read those formats.
+    details: The reference implementation publishes a contract as ODCS, as Bitol's Open Data Product Standard and as ODPS, for catalogs and consumers that read those formats.
   - title: Federated by Design
     details: Built for Data Mesh — decentralized ownership, globally unique product ids, one unified fabric.
   - title: Open & Apache 2.0-Licensed

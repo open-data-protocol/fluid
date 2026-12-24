@@ -46,7 +46,7 @@ The Open Data Product Initiative describes catalogs, relationships between produ
 
 - **ODPS with ODCS.** The ODPS document is where consumers start. Each way of access can link to the ODCS contract of the data behind it. This works without a FLUID contract.
 - **Bitol's two standards.** An output port of the Open Data Product Standard can name its ODCS contract by id.
-- **FLUID as the source.** A team keeps the build, the schema and the policies in one FLUID contract and publishes the parts that consumers need in the other formats. The reference implementation writes ODCS 3.1 or 3.2, Bitol's Open Data Product Standard 1.0 and ODPS 4.1. See [Reference Implementation](/fluid/concepts/forge-cli).
+- **FLUID as the source.** A team keeps the build, the schema and the policies in one FLUID contract and publishes the parts that consumers need in the other formats. The reference implementation writes ODCS 3.1 or 3.2, Bitol's Open Data Product Standard 1.0 or 1.1, and ODPS 4.1 or 4.2. See [Reference Implementation](/fluid/concepts/forge-cli).
 - **FLUID next to ODPS and ODCS.** The ODPS 4.3 draft can name a FLUID contract as one contract type next to ODCS. A [mapping with an example](https://github.com/open-data-protocol/fluid/tree/main/interop/odps) shows which statements carry over, and which are lost.
 
 ## When you do not need FLUID
