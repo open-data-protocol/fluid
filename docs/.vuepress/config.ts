@@ -152,7 +152,7 @@ export default defineUserConfig({
       '/design/': [
         {
           text: 'Design drafts',
-          children: ['/design/0.8.md'],
+          children: ['/design/0.8.md', '/design/agent-access.md'],
         },
       ],
       '/examples/': [
