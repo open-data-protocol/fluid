@@ -12,6 +12,8 @@ valid under its successor. This script checks it two independent ways:
            valid under the new one. A difference that no rule can decide is
            reported as breaking, with a "cannot judge ..." kind. Only
            annotations (title, description, format and the like) are ignored.
+           Where a closed list of texts or numbers is replaced by type, pattern,
+           numeric bounds or text lengths, each value of the list is tried.
 
   EMPIRICAL run the previous version's conformance corpus against the new
            schema. Every case the old corpus calls valid MUST still be valid.
@@ -73,6 +75,32 @@ PROMISE_FLOOR = "0.7.1"
 LOWER_BOUNDS = ("minimum", "exclusiveMinimum", "minItems", "minLength", "minProperties")
 UPPER_BOUNDS = ("maximum", "exclusiveMaximum", "maxItems", "maxLength", "maxProperties")
 SIZE_LOWER_BOUNDS = ("minItems", "minLength", "minProperties")
+
+# Keywords that judge one text or number on their own. When a new schema has no
+# others, a closed list can be tried against it value by value. multipleOf is not
+# one of them: validators round differently.
+PER_VALUE = frozenset(
+    (
+        "type", "pattern", "minimum", "exclusiveMinimum", "maximum",
+        "exclusiveMaximum", "minLength", "maxLength",
+    )
+)
+
+# The patterns whose reading is the same in Python and in ECMA-262, the dialect of
+# JSON Schema, on printable ASCII. It is a list of what is allowed, because each
+# language has syntax the other lacks. A repeated group is left out: nested
+# repetition can take forever.
+PORTABLE = re.compile(
+    r"""(?: [\^$.|)]
+          | \((?!\?) | \(\?:
+          | [^\\^$.|?*+()\[\]{}]
+          | \\[dDwWsS^$\\.*+?()\[\]{}|/]
+          | \[\^?(?:[^\\\[\]^] | \\[dDwWsS^$\\.*+?()\[\]{}|/-])+\]
+          | (?:(?<!\))[*+?] | (?<!\))\{\d+(?:,\d*)?\} | (?<=\))\?)(?![*+?{])
+          | \(\?!\[\\s\\S\]\)(?![*+?{])
+        )*""",
+    re.VERBOSE,
+)
 
 # These never decide whether a document is valid, so a change to them is not
 # looked at. The specification says that `format` is an annotation. `$schema` is
@@ -335,6 +363,60 @@ def _show(values: Sequence[Any]) -> str:
     return ", ".join(sorted(v if isinstance(v, str) else json.dumps(v) for v in values))
 
 
+def _accepts(schema: Dict[str, Any], value: Any) -> bool:
+    """Whether the PER_VALUE keywords of `schema` accept a text or a number."""
+    text = isinstance(value, str)
+    if "type" in schema:
+        if text:
+            kinds = {"string"}
+        elif isinstance(value, int) or value.is_integer():
+            kinds = {"number", "integer"}
+        else:
+            kinds = {"number"}
+        if not kinds & _types(schema["type"]):
+            return False
+    if text:
+        if "pattern" in schema and not re.search(schema["pattern"], value):
+            return False
+        length = len(value)
+        return schema.get("minLength", 0) <= length <= schema.get("maxLength", length)
+    return (
+        schema.get("minimum", value) <= value <= schema.get("maximum", value)
+        and ("exclusiveMinimum" not in schema or value > schema["exclusiveMinimum"])
+        and ("exclusiveMaximum" not in schema or value < schema["exclusiveMaximum"])
+    )
+
+
+def _tried(old: Dict[str, Any], new: Dict[str, Any], pointer: str) -> Optional[Finding]:
+    """The answer for a closed list that became a rule for one value, or None.
+
+    The old side allows finitely many values, so trying each one decides what
+    comparing keyword by keyword cannot.
+    """
+    listed = _values_of(old)
+    if listed is None or set(new) - ANNOTATIONS - PER_VALUE:
+        return None
+    values = list(listed.values())
+    # type(), not isinstance(): true and false are not numbers here.
+    if any(type(v) not in (str, int, float) for v in values):
+        return None
+    if not isinstance(new.get("type", ""), (str, list)):
+        return None
+    if "pattern" in new:
+        if any(type(v) is str and not (v.isascii() and v.isprintable()) for v in values):
+            return None
+        try:
+            if not PORTABLE.fullmatch(new["pattern"]):
+                return None
+            re.compile(new["pattern"])
+        except (TypeError, re.error, OverflowError):
+            return None
+    refused = [v for v in values if not _accepts(new, v)]
+    if refused:
+        return Finding(pointer, "enum values removed", _show(refused), True)
+    return Finding(pointer, "enum opened", f"all {len(values)} values still fit", False)
+
+
 def _forbids(schema: Dict[str, Any], name: str) -> bool:
     """No object valid under `schema` has a member called `name`."""
     props = schema.get("properties", {})
@@ -567,9 +649,17 @@ class _Comparison:
         for kw in sorted((set(old) | set(new)) - MODELLED - ANNOTATIONS):
             if kw not in old or kw not in new or _key(old[kw]) != _key(new[kw]):
                 self.unknown(pointer, kw, "this script has no rule for this keyword", out)
-        self.values(old, new, pointer, out)
+        listed: List[Finding] = []
+        bounds: List[Finding] = []
+        self.values(old, new, pointer, listed)
+        self.limits(old, new, pointer, bounds)
+        # Where those two see a break, trying the values of a closed list may
+        # decide better. Its one answer then stands for both.
+        tried = _tried(old, new, pointer) if _breaks(listed + bounds) else None
+        out.extend(listed if tried is None else [tried])
         self.members(old, new, pointer, out)
-        self.limits(old, new, pointer, out)
+        if tried is None:
+            out.extend(bounds)
         self.objects(old, new, pointer, out)
         self.arrays(old, new, pointer, out)
         self.combinators(old, new, pointer, out)
