@@ -1,0 +1,15 @@
+# Example only: an invented product, no real system, data or credentials.
+apiVersion: v3.1.0
+kind: DataContract
+id: station-use
+version: 1.0.0
+status: draft
+name: station_use
+schema:
+  - name: station_use
+    logicalType: object
+    physicalType: table
+    properties:
+      - name: station_id
+        logicalType: string
+        required: true

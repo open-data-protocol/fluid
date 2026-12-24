@@ -1,0 +1,70 @@
+# Example only: an invented product, no real system, data or credentials.
+# ODPS 4.3 is a development draft, not a released version.
+schema: https://opendataproducts.org/v4.3/schema/odps.yaml
+version: "4.3"
+product:
+  details:
+    en:
+      name: Station use of a city bike scheme
+      productID: mobility.station_use
+      description: How often each station of a city bike scheme is used.
+      visibility: organisation
+      status: draft
+      type: derived data
+  contract:
+    default:
+      scope: data
+      type: FLUID
+      version: "0.7.6"
+      id: station-use-daily
+      url: https://example.org/contracts/station-use-daily.fluid.yaml
+      buildURL: https://example.org/builds/station-use-daily.tgz
+      hashType: SHA-256
+      checksum: "8c5170bb580502f1843f8a94841f24c455a4c73cc6843c47fd9ac96e475134fc"
+    hourly:
+      scope: data
+      type: FLUID
+      version: "0.7.6"
+      id: station-use-hourly
+      url: https://example.org/contracts/station-use-hourly.fluid.yaml
+      buildURL: https://example.org/builds/station-use-hourly.tgz
+      hashType: SHA-256
+      checksum: "5d44737039649fb05fd8d29d1f41e1aa3fd19f1838d7aea92a6002c27cf9af32"
+  # Two profiles, one address: the interface is shared, the build behind the data is not.
+  dataAccess:
+    default:
+      outputPortType: API
+      format: JSON
+      accessURL: https://api.example.org/station-use
+      contract:
+        $ref: '#/product/contract/default'
+    hourly:
+      outputPortType: API
+      format: JSON
+      accessURL: https://api.example.org/station-use
+      contract:
+        $ref: '#/product/contract/hourly'
+  pricingPlans:
+    declarative:
+      en:
+        - name: Daily
+          priceCurrency: EUR
+          price: 10
+          billingDuration: month
+          unit: Recurring
+          access:
+            $ref: '#/product/dataAccess/default'
+        - name: Research
+          priceCurrency: EUR
+          price: 0
+          billingDuration: month
+          unit: Recurring
+          access:
+            $ref: '#/product/dataAccess/default'
+        - name: Hourly
+          priceCurrency: EUR
+          price: 40
+          billingDuration: month
+          unit: Recurring
+          access:
+            $ref: '#/product/dataAccess/hourly'

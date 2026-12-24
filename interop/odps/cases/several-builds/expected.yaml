@@ -1,0 +1,26 @@
+# What a reader must find in this case; see ../README.md. No script writes this file.
+files:
+  https://example.org/contracts/station-use-daily.fluid.yaml: daily.fluid.yaml
+  https://example.org/builds/station-use-daily.tgz: daily.tgz
+  https://example.org/contracts/station-use-hourly.fluid.yaml: hourly.fluid.yaml
+  https://example.org/builds/station-use-hourly.tgz: hourly.tgz
+plans: {Daily: default, Research: default, Hourly: hourly}
+access:
+  default:
+    link: found
+    address: https://api.example.org/station-use
+    contract: default
+    type: FLUID
+    document: daily.fluid.yaml
+    output: station_use
+    build: daily.tgz
+    checksum: matches
+  hourly:
+    link: found
+    address: https://api.example.org/station-use
+    contract: hourly
+    type: FLUID
+    document: hourly.fluid.yaml
+    output: station_use
+    build: hourly.tgz
+    checksum: matches

@@ -443,7 +443,7 @@ def to_odcs(fluid: Dict[str, Any], publisher: Dict[str, Any], output: str) -> Pu
     out.declared("/version", expose["version"], f"{at}/version", versions)
     out.supplied("/status", publisher["odcs"][output]["status"])
     out.declared("/name", output, f"{at}/exposeId")
-    out.declared("/dataProduct", fluid["name"], "/name")
+    out.leave_out("/name", "ODCS has deprecated its field for the name of the product.")
     if "domain" in fluid:
         out.declared("/domain", fluid["domain"], "/domain")
     out.declared("/team/name", fluid["metadata"]["owner"]["team"], "/metadata/owner/team")

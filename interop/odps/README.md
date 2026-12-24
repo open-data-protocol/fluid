@@ -47,6 +47,9 @@ python3 interop/odps/generate.py --self-test  # the rules, tried on changed copi
 
 No data was read and no build was run. The check says that the documents fit together, not that a target is met.
 
+[`cases/`](cases/) holds small test cases for tools that read such documents: several builds behind one address, a product without FLUID, and contract
+references that lead nowhere. Each has the result a reader must find. [`follow.py`](follow.py) checks them.
+
 ## Rules
 
 1. **Every statement has a mark** that says where it comes from.
@@ -95,6 +98,7 @@ dataAccess:
 - No schema has to change. ODPS leaves the meaning of `id` to the publisher or the contract specification, and this is such a meaning.
 - Look only in the FLUID contract that the same ODPS document names. If it names several, the id must be unique among them.
 - An ODCS contract that was written separately matches only when its id is also written into `exposes[].contract.id`.
+- For a profile of type ODCS with `scope: data`, the `id` inside the ODCS document must be the same one.
 - Names of profiles, display names and the word `default` take no part in the match. Without `scope: data` there is no match.
 - If no output or more than one has the id, the link is unknown, and a tool says so.
 - Set `contract.id` in FLUID. A derived id changes when the product or the output is renamed, and the link breaks.
@@ -109,7 +113,7 @@ that there is no field with that meaning.
 | FLUID | ODPS 4.3 draft | ODCS 3.1 | Note |
 |---|---|---|---|
 | `id` | `details.<language>.productID` (same) | | |
-| `name` | `details.<language>.name` (same) | `dataProduct` (same) | FLUID does not name a language; the publisher does |
+| `name` | `details.<language>.name` (same) | | FLUID does not name a language; the publisher does. ODCS 3.2 marks its field for it, `dataProduct`, as deprecated since 3.1 |
 | `description`, plain text | `details.<language>.description` (same) | `description.purpose` (close) | ODCS asks for the intended purpose |
 | `description.usage`, `description.limitations` | | the same names (same) | |
 | `domain` | `dataHolder.<language>.businessDomain` (close) | `domain` (same) | ODPS keeps it with the data holder, which FLUID does not name |

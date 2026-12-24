@@ -1,0 +1,26 @@
+# What a reader must find in this case; see ../README.md. No script writes this file.
+files:
+  https://example.org/contracts/station-use.odcs.yaml: station-use.odcs.yaml
+plans: {Daily: default}
+access:
+  default:
+    link: found
+    contract: default
+    type: ODCS
+    document: station-use.odcs.yaml
+statements:
+  - measure: uptime
+    odps: {at: /product/SLA/declarative/default/dimensions/0, says: 99.9 percent}
+    odcs: {at: /slaProperties/0, says: 99.5 percent}
+    result: differ
+  - measure: updateFrequency
+    odps: {at: /product/SLA/declarative/default/dimensions/1, says: 1 days}
+    odcs: {at: /slaProperties/1, says: 1 d}
+    result: agree
+  - measure: retention
+    odcs: {at: /slaProperties/2, says: 3 y}
+    result: only in ODCS
+  - measure: completeness
+    odps: {at: /product/dataQuality/declarative/default/dimensions/0, says: 98 percentage}
+    odcs: {at: /schema/0/properties/0/quality/0, says: mustBeLessOrEqualTo 1 percent}
+    result: not compared

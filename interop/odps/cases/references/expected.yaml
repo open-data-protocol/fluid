@@ -1,0 +1,14 @@
+# What a reader must find in this case; see ../README.md. No script writes this file.
+files:
+  https://example.org/contracts/station-use.odcs.yaml: station-use.odcs.yaml
+access:
+  default:
+    link: found
+    contract: default
+    type: ODCS
+    document: station-use.odcs.yaml
+  archive: {link: missing, reference: '#/product/contract/archive'}
+  partner:
+    link: not checked
+    reference: https://example.org/products/partner.odps.yaml#/product/contract/default
+  open: {link: none}

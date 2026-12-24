@@ -1,0 +1,61 @@
+# Example only: an invented product, no real system, data or credentials.
+# ODPS 4.3 is a development draft, not a released version.
+schema: https://opendataproducts.org/v4.3/schema/odps.yaml
+version: "4.3"
+product:
+  details:
+    en:
+      name: Station use of a city bike scheme
+      productID: mobility.station_use
+      description: Trips started per station and day.
+      visibility: organisation
+      status: draft
+      type: derived data
+  contract:
+    default:
+      scope: data
+      type: ODCS
+      version: "3.1.0"
+      id: station-use
+      url: https://example.org/contracts/station-use.odcs.yaml
+  SLA:
+    declarative:
+      default:
+        description:
+          en: Service levels of the station use table.
+        dimensions:
+          - dimension: uptime
+            objective: "99.9"
+            unit: percent
+          - dimension: updateFrequency
+            objective: 1
+            unit: days
+  dataQuality:
+    declarative:
+      default:
+        description:
+          en: Quality targets of the station use table. Targets, not measurements.
+        dimensions:
+          - dimension: completeness
+            objective: 98
+            unit: percentage
+  dataAccess:
+    default:
+      outputPortType: SQL
+      contract:
+        $ref: '#/product/contract/default'
+  # The plan joins the service levels and quality targets to the access profile.
+  pricingPlans:
+    declarative:
+      en:
+        - name: Daily
+          priceCurrency: EUR
+          price: 10
+          billingDuration: month
+          unit: Recurring
+          access:
+            $ref: '#/product/dataAccess/default'
+          SLA:
+            $ref: '#/product/SLA/declarative/default'
+          dataQuality:
+            $ref: '#/product/dataQuality/declarative/default'

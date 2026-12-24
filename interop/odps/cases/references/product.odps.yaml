@@ -1,0 +1,37 @@
+# Example only: an invented product, no real system, data or credentials.
+# ODPS 4.3 is a development draft, not a released version.
+schema: https://opendataproducts.org/v4.3/schema/odps.yaml
+version: "4.3"
+product:
+  details:
+    en:
+      name: Station use of a city bike scheme
+      productID: mobility.station_use
+      description: Access profiles that show what can go wrong with a contract reference.
+      visibility: organisation
+      status: draft
+      type: derived data
+  contract:
+    default:
+      scope: data
+      type: ODCS
+      version: "3.1.0"
+      id: station-use
+      url: https://example.org/contracts/station-use.odcs.yaml
+  dataAccess:
+    default:
+      outputPortType: SQL
+      contract:
+        $ref: '#/product/contract/default'
+    # There is no contract profile of this name.
+    archive:
+      outputPortType: file
+      contract:
+        $ref: '#/product/contract/archive'
+    # The profile is in another document. Nothing is downloaded.
+    partner:
+      outputPortType: API
+      contract:
+        $ref: 'https://example.org/products/partner.odps.yaml#/product/contract/default'
+    open:
+      outputPortType: file
