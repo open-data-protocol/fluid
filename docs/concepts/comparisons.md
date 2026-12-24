@@ -1,146 +1,69 @@
 ---
-title: FLUID vs ODCS / ODPS
-description: Four active "open data product" specs share overlapping names and adjacent scopes. This page disambiguates them and presents a capability matrix sourced from each spec's published JSON Schema.
+title: FLUID, ODPS and ODCS
+description: Four open specifications for data products and data contracts. What each one is for, who maintains it, and how they are used together.
 ---
 
-# 🔄 How FLUID Compares to ODCS, Bitol ODPS, and ODPS v4
+# FLUID, ODPS and ODCS
 
-Four active "open data product" specs share overlapping names and adjacent scopes — three are Linux Foundation projects. This page disambiguates them, shows how they fit together, and presents a capability matrix sourced directly from each spec's published JSON Schema.
+This page covers four open specifications that describe data products or data contracts. They are written for different readers, and a product can use one of them or several. Two of them share the short name ODPS. Below you find what each one is for, who maintains it, and how they fit together.
 
-## TL;DR
+## The four specifications
 
-- 🟢 **Bitol ODCS** — column-level technical contract (schema · DQ · SLA · roles · pricing tier)
-- 🟢 **Bitol ODPS** — thin product manifest that references ODCS contracts via `contractId`
-- 🟣 **ODPS v4** — commercial wrapper (pricing plans · payment gateways · license · i18n · marketplace)
-- 🔵 **FLUID** — operational superset (contract + build + orchestration + agentic governance + sovereignty + multi-layer DQ + semantics); compiles to Bitol ODPS+ODCS via `forge-cli` for ecosystem interop
-
-> All four are open source under Apache 2.0. They aren't mutually exclusive — see the diagram below.
-
-## Disambiguation — which "ODPS" is which?
-
-| Acronym | Maintainer | Latest | What it is |
-|---|---|---|---|
-| **ODCS** (Open Data Contract Standard) | LF AI & Data · Bitol | v3.1.0 — Dec 2025 | Column-level technical contract; producer↔consumer agreement for one dataset |
-| **Bitol ODPS** (Open Data Product Standard) | LF AI & Data · Bitol | v1.0.0 — Sep 2025 | Thin product manifest; bundles ODCS contracts via `contractId` on input/output ports |
-| **ODPS v4** (Open Data Product Specification) | LF · [Open-Data-Product-Initiative](https://github.com/Open-Data-Product-Initiative/v4.0) | v4.0 — Jul 2025 · v4.1 — Oct 2025 | Business + commercial wrapper: pricing · license · multi-language · marketplace |
-| **FLUID** | open-data-protocol | v0.7.6 (stable) — this repo | End-to-end operational contract: schema + build + orchestration + agentic governance + sovereignty + semantics |
-
-## How they actually fit together
-
-<MermaidLazy>
-
-```mermaid
-flowchart LR
-    classDef core fill:#5B8DEF,color:#fff,stroke:#1E3A8A,stroke-width:4px,font-weight:bold
-    classDef opt  fill:#94A3B8,color:#fff,stroke:#475569,stroke-width:1px,stroke-dasharray:6 3
-
-    F["FLUID v0.7.6<br/>your .fluid.yml<br/>standalone — complete on its own"]:::core
-
-    FC["forge-cli<br/>reference implementation<br/>(emits IaC + Airflow DAGs)"]:::opt
-    BIT["Bitol ODPS + ODCS<br/>(catalog interop)"]:::opt
-    V4["ODPS v4 wrapper<br/>(commercial publishing)"]:::opt
-
-    F -.->|"want compile + deploy?"| FC
-    F -.->|"want catalog interop?"| BIT
-    F -.->|"want commercial publishing?"| V4
-
-    click F "https://github.com/open-data-protocol/fluid"
-    click FC "https://github.com/Agenticstiger/forge-cli"
-    click BIT "https://github.com/bitol-io"
-    click V4 "https://github.com/Open-Data-Product-Initiative/v4.0"
-```
-
-</MermaidLazy>
-
-> **FLUID stands on its own.** The boxes above (with dashed borders) are **optional adapters** — pick only what you need. Most teams start with just FLUID, then add `forge-cli` once they want compiled IaC / Airflow DAGs, then add Bitol catalog export when they want data-mesh registry interop, then add ODPS v4 if they're publishing data products commercially.
-
-> 🖱️ Every node in the diagram links to its source repository.
-
-> **From the [forge-docs](https://agenticstiger.github.io/forge_docs/):** *"Bitol Open Data Product Standard v1.0.0 as the default, center-stage ODPS"* — export produces *"1 ODPS doc + N sibling `<contractId>.odcs.yaml` files."*
-
----
-
-## 📊 Capability matrix
-
-Legend: ✅ deterministic in spec · ⚠️ partial · ❌ silent. Headers abbreviated for width: **F** = FLUID v0.7.6 · **ODCS** = Bitol ODCS v3.1 · **ODPS** = Bitol ODPS v1.0 · **v4** = ODPS v4.0. Field-level detail lives in the [**Schema Cheatsheet**](/fluid/schema/cheatsheet) — this matrix is the at-a-glance scoreboard.
-
-### 📐 Data shape & quality
-
-| Capability | F | ODCS | ODPS | v4 |
+| Specification | Short name | Maintained by | Version on this page | What it is for |
 |---|---|---|---|---|
-| Schema | ✅ | ✅ | ❌ delegated | ❌ delegated |
-| Data quality | ✅ 3-layer | ✅ rich | ❌ | ✅ declarative |
-| SLA / SLO | ✅ 4 SLOs | ✅ 11 dims | ❌ | ✅ 11 dims |
-| Privacy / sensitivity | ✅ 12-value + masking | ✅ per-column | ❌ | ⚠️ metadata only |
+| [Open Data Product Specification](https://opendataproducts.org/v4.2/) | ODPS | [Open Data Product Initiative](https://github.com/Open-Data-Product-Initiative), a Linux Foundation project | 4.2, October 2026 | Tells consumers what a product offers: purpose, access, quality, service levels, licence and price |
+| [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/) | ODCS | [Bitol](https://bitol.io/), a project of [LF AI & Data](https://lfaidata.foundation/projects/bitol/) | 3.2.0, September 2026 | Describes data in detail, as an agreement between its producer and its consumers: schema, quality, service levels, roles |
+| [Open Data Product Standard](https://bitol-io.github.io/open-data-product-standard/latest/) | also ODPS | Bitol | 1.1.0, September 2026 | Describes a product by its input and output ports, and can link each port to a data contract |
+| [FLUID](/fluid/schema/anatomy) | | [open-data-protocol](https://github.com/open-data-protocol) | 0.7.6, the latest stable version | Declares how a product and its outputs are built and run, together with their schema and policies |
 
-### 🔒 Access, governance & legal
+All four are published under the Apache License 2.0.
 
-| Capability | F | ODCS | ODPS | v4 |
+**Which ODPS?** On this site, *ODPS* means the Open Data Product Specification, and Bitol's Open Data Product Standard is written out in full. The text of the FLUID schema and some release notes still use the short name for Bitol's standard.
+
+## Which document answers which question
+
+The names in the table are the parts of each document that hold the answer. A dash means that the specification does not ask the question, or leaves it to another document.
+
+| Question | ODPS 4.2 | ODCS 3.2 | Open Data Product Standard 1.1 | FLUID 0.7.6 |
 |---|---|---|---|---|
-| Access (IAM) | ✅ grants + conditions | ✅ roles | ❌ | ⚠️ free-text |
-| Lineage | ✅ top-level graph | ⚠️ column hints | ⚠️ product-level | ⚠️ pointer |
-| AI / LLM governance | ✅ `agentPolicy` | ❌ | ❌ | ⚠️ MCP access only |
-| Sovereignty / residency | ✅ jurisdiction + enforcement | ❌ | ❌ | ⚠️ partial |
-| Legal framework | ✅ regulatory · 10 + 6 | ❌ | ❌ | ✅ commercial · license / IPR |
+| What is the product? | `details` | – | `name`, `description`, `domain` | `name`, `description`, `domain` |
+| Which outputs does it have, and how are they reached? | `dataAccess` | `servers` | `outputPorts` | `exposes`, each with a `binding` |
+| Which columns does the data have? | – (a linked contract) | `schema` | – (a linked contract) | `exposes[].contract.schema` |
+| Which quality is expected? | `dataQuality` | `quality`, on tables and columns | – (a linked contract) | `exposes[].contract.dq` |
+| Which service levels are promised? | `SLA` | `slaProperties` | – (a linked contract) | `exposes[].qos` |
+| What does it cost, and on which terms? | `pricingPlans`, `license`, `paymentGateways` | `price` | – | – |
+| Which purpose or business goal does it serve? | `productStrategy` | `description.purpose` | `description.purpose` | – |
+| Who is responsible for it? | `dataHolder` | `team`, `support` | `team`, `support` | `metadata.owner`, `metadata.team` |
+| Who may use it, and for what? | `license` | `roles`, `description` | `description` | `exposes[].policy`, `accessPolicy` |
+| What does it depend on? | – | `transformSourceObjects`, on columns | `inputPorts`, `outputPorts[].inputContracts` | `consumes`, `lineage` |
+| How is it built, and when does that run? | – | `transformLogic`, on columns | – | `builds`, `orchestration` |
+| What do its terms and measures mean? | – | `semanticType`, `synonyms`, `relationships`, `authoritativeDefinitions`, `context` | `synonyms`, `authoritativeDefinitions`, `context` | `exposes[].semantics` |
+| Where may the data be kept? | – | – | – | `sovereignty` |
 
-### ⚙️ Build & operations
+The Open Data Product Initiative describes catalogs, relationships between products and shared terms in specifications of their own: ODPC, ODPG and ODPV. The next version of ODPS, 4.3, is a development draft. It proposes a part for the meaning of data and an optional link from a contract to a build.
 
-| Capability | F | ODCS | ODPS | v4 |
-|---|---|---|---|---|
-| Build / transformation | ✅ 4 patterns | ❌ | ❌ | ⚠️ pointer only |
-| Source-aligned ingestion | ✅ 6 engines | ❌ | ❌ | ❌ |
-| Orchestration | ✅ Airflow / Dagster / Prefect / Kubeflow | ❌ | ❌ | ⚠️ metadata only |
-| Retention | ✅ `retention` | ❌ | ❌ | ❌ |
-| Delivery guarantees | ✅ `acquisitionDelivery` | ❌ | ❌ | ❌ |
+## Using them together
 
-### 🧭 Discovery & semantics
+- **ODPS with ODCS.** The ODPS document is where consumers start. Each way of access can link to the ODCS contract of the data behind it. This works without a FLUID contract.
+- **Bitol's two standards.** An output port of the Open Data Product Standard can name its ODCS contract by id.
+- **FLUID as the source.** A team keeps the build, the schema and the policies in one FLUID contract and publishes the parts that consumers need in the other formats. The reference implementation writes ODCS 3.1 or 3.2, Bitol's Open Data Product Standard 1.0 and ODPS 4.1. See [Reference Implementation](/fluid/concepts/forge-cli).
+- **FLUID next to ODPS and ODCS.** The ODPS 4.3 draft can name a FLUID contract as one contract type next to ODCS. A [mapping with an example](https://github.com/open-data-protocol/fluid/tree/main/interop/odps) shows which statements carry over, and which are lost.
 
-| Capability | F | ODCS | ODPS | v4 |
-|---|---|---|---|---|
-| Semantic model | ✅ `semantics` · [OSI](https://ossie.apache.org/) v1.0 | ❌ | ❌ | ❌ |
-| Business metadata | ⚠️ basic | ⚠️ basic | ⚠️ basic | ✅ full i18n `details.<lang>` |
-| Multi-access | ✅ `exposes[]` independent | ❌ single | ⚠️ free-form | ✅ 6-value enum |
+## When you do not need FLUID
 
-### ♻️ Lifecycle & supply chain
+- You want to describe a finished product to its consumers, with its terms and price: ODPS does that.
+- You want an agreement about the shape and quality of a dataset: ODCS does that.
+- You want to list the ports of a product and their contracts: Bitol's Open Data Product Standard does that.
 
-| Capability | F | ODCS | ODPS | v4 |
-|---|---|---|---|---|
-| Lifecycle states | ✅ 4-state | ⚠️ free-form | ✅ 5-state | ✅ 8-state |
-| Versioning + schema evolution | ✅ `schemaEvolution` + 4-policy | ⚠️ `version` only | ⚠️ port + product | ⚠️ `productVersion` |
-| SBOM | ⚠️ image signature | ❌ | ✅ `sbom[]` | ❌ |
-
-> Each capability links to its field-level reference in the [**Schema Cheatsheet**](/fluid/schema/cheatsheet). MetricFlow round-trip is on the FLUID roadmap.
-
-> ⚙️ The matrix above shows what each spec *covers*. **[`forge-cli`](/fluid/concepts/forge-cli)** is the reference implementation that turns a FLUID contract into deployed reality and Bitol-compatible outputs.
-
----
-
-## When to use which
-
-- **Use Bitol ODCS alone** when you need a portable, vendor-neutral **column-level contract** any data-mesh tool can consume. The smallest unit of producer↔consumer agreement.
-- **Use Bitol ODPS** when you want a thin manifest to bundle multiple ODCS contracts into one product (ports + SBOM + lifecycle) without build automation or AI governance.
-- **Use opendataproducts.org's ODPS v4** when you're **commercializing data products** — pricing tiers, payment integration, multi-language license, marketplace metadata. It expects an ODCS-shaped contract underneath.
-- **Use FLUID** as your **authoring layer** when you want one file to drive the full lifecycle — source-aligned acquisition, build, orchestration, agentic governance, sovereignty, multi-layer DQ, and semantics — *and* you want Bitol-compatible outputs for catalog/contract-registry interop. FLUID is the only spec covering the operational + agentic surface today.
-
-## Composing them
-
-The cleanest production stack uses all four where each is strongest:
-
-| Layer | Spec | Role |
-|---|---|---|
-| Author | **FLUID** | Single `.fluid.yml` per product — version-controlled, schema-validated, agent-policy-enforced |
-| Compile | **forge-cli** | Emits Bitol ODPS + ODCS files, generates Airflow DAGs, applies IAM grants, runs DLP pre-land hooks |
-| Catalog | **Bitol ODCS + ODPS** | What DataHub / OpenMetadata / Datamesh Manager read for discovery and contracts |
-| Commercialize | **ODPS v4** | Wraps the ODCS for external marketplace publishing — pricing, license, multi-language, payment |
+FLUID is for teams that also want the build, its schedule and its policies in the same reviewed file.
 
 ## Sources
 
-- [Bitol ODCS — open-data-contract-standard](https://github.com/bitol-io/open-data-contract-standard) (v3.1.0)
-- [Bitol ODPS — open-data-product-standard](https://github.com/bitol-io/open-data-product-standard) (v1.0.0)
-- [opendataproducts.org ODPS v4](https://opendataproducts.org/v4.0/) · [v4.0 repo](https://github.com/Open-Data-Product-Initiative/v4.0) · [v4.1 release](https://github.com/Open-Data-Product-Initiative/v4.1)
-- [forge-cli — the FLUID reference implementation](https://github.com/Agenticstiger/forge-cli) · [forge-docs](https://agenticstiger.github.io/forge_docs/) (emits Bitol ODPS + ODCS)
-- [Linux Foundation AI & Data — Bitol project](https://lfaidata.foundation/projects/bitol/)
+The table follows the published JSON Schemas of the versions named above, as of 24 December 2026:
 
----
+- [ODPS 4.2](https://opendataproducts.org/v4.2/schema/odps.json) and the [4.3 development draft](https://github.com/Open-Data-Product-Initiative/semantics/tree/main/drafts/semantics)
+- [ODCS 3.2.0](https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json)
+- [Open Data Product Standard 1.1.0](https://github.com/bitol-io/open-data-product-standard/blob/v1.1.0/schema/odps-json-schema-v1.1.0.json)
+- [FLUID 0.7.6](https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.6.json)
 
-→ See [**The Agentic-Native Layer**](/fluid/concepts/agentic-native) for the four agent failure modes each spec is tested against.
+If something here is wrong or out of date, please [open an issue](https://github.com/open-data-protocol/fluid/issues).

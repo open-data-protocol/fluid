@@ -1,6 +1,6 @@
 # The Reference Implementation — forge-cli
 
-A capability matrix shows what each spec *covers*. **[`forge-cli`](https://github.com/Agenticstiger/forge-cli)** is the reference implementation of FLUID: it validates FLUID contracts and turns them into deployed infrastructure, generated orchestration and catalog-interop documents.
+**[`forge-cli`](https://github.com/Agenticstiger/forge-cli)** is the reference implementation of FLUID: it validates FLUID contracts and turns them into deployed infrastructure, generated orchestration and catalog-interop documents.
 
 [![Repo](https://img.shields.io/badge/Agenticstiger%2Fforge--cli-FF6B35?logo=github&logoColor=white&style=for-the-badge)](https://github.com/Agenticstiger/forge-cli)
 [![License Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-1E3A8A?style=for-the-badge)](https://github.com/Agenticstiger/forge-cli/blob/main/LICENSE)
@@ -38,7 +38,7 @@ The JSON Schemas are authored in forge-cli and published here (see [CONTRIBUTING
 | **Validation** | `fluid validate` — the declared version's schema plus provider rules. |
 | **Infrastructure** | OpenTofu / Terraform for the binding's platform (`fluid plan`, `fluid apply`), and `fluid verify` to check the deployed result. |
 | **Orchestration** | Airflow, Dagster and Prefect workflows (`fluid generate schedule`). |
-| **Standards** | Bitol ODPS and ODCS documents, and Linux Foundation ODPS v4.1 on request (`fluid generate standard`), for catalog interop. |
+| **Standards** | ODCS 3.1 or 3.2, Bitol's Open Data Product Standard 1.0 and the Open Data Product Specification (ODPS) 4.1 (`fluid generate standard`). In this command, the short name `odps` means Bitol's standard; `odps-v4.1` is the specification. |
 | **Governance** | Cloud access grants and governance resources derived from the contract (which ones depend on the platform), and an MCP output-port gateway that enforces `agentPolicy` on exposes that carry an `mcp` block. |
 
 ## Composing a contract from several files
@@ -70,5 +70,5 @@ python3 conformance/check_reference.py
 
 ## Where to go next
 
-- **[FLUID vs ODCS / ODPS](/fluid/concepts/comparisons)** — where the Bitol export and ODPS v4 layers fit.
+- **[FLUID, ODPS and ODCS](/fluid/concepts/comparisons)** — what each specification is for, and how they are used together.
 - **[What FLUID Is (and Is Not)](/fluid/concepts/)** — why FLUID delegates execution to FLUID-aware tools.

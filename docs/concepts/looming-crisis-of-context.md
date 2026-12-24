@@ -36,5 +36,5 @@ No matter how advanced, an AI agent cannot operate on data it does not understan
 
 ## Where to go next
 
-- **[The Agentic-Native Layer](/fluid/concepts/agentic-native)** — the four agent failure modes FLUID answers deterministically.
+- **[Contracts for AI Agents](/fluid/concepts/agentic-native)** — four questions an agent must answer, and where a contract holds the answers.
 - **[What FLUID Is (and Is Not)](/fluid/concepts/)** — the declarative protocol and the F.L.U.I.D philosophy.

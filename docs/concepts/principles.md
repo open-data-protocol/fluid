@@ -15,4 +15,4 @@ Five principles shape every FLUID contract. Together they make governance automa
 ## Where to go next
 
 - **[What FLUID Is (and Is Not)](/fluid/concepts/)** — the conceptual anchor and the F.L.U.I.D philosophy.
-- **[The Agentic-Native Layer](/fluid/concepts/agentic-native)** — how these principles play out for AI agents.
+- **[Contracts for AI Agents](/fluid/concepts/agentic-native)** — what an agent can read from a contract, and what a contract cannot do.
