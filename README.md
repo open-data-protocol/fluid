@@ -11,13 +11,13 @@
   <a href="https://open-data-protocol.github.io/fluid/">📖 Documentation</a> ·
   <a href="https://open-data-protocol.github.io/fluid/schema/anatomy">🧭 Schema Anatomy</a> ·
   <a href="https://open-data-protocol.github.io/fluid/examples/">🚀 Examples</a> ·
-  <a href="https://open-data-protocol.github.io/fluid/concepts/comparisons">🔄 vs ODCS / ODPS</a> ·
+  <a href="https://open-data-protocol.github.io/fluid/concepts/comparisons">🔄 FLUID, ODPS and ODCS</a> ·
   <a href="https://open-data-protocol.github.io/fluid/releases/0.7.6">✨ What's New</a>
 </p>
 
 ---
 
-FLUID is one YAML file that describes a data product end to end — **schema, build, orchestration, agentic governance, sovereignty, and semantics**. Write it once; validate it, compile it, and deploy it anywhere. It compiles to Bitol ODPS + ODCS for catalog interop via the reference implementation, [`forge-cli`](https://github.com/Agenticstiger/forge-cli).
+FLUID is one YAML file that describes a data product end to end — **schema, build, orchestration, agentic governance, sovereignty, and semantics**. Write it once; validate it, compile it, and deploy it anywhere. The reference implementation, [`forge-cli`](https://github.com/Agenticstiger/forge-cli), publishes a contract as ODCS, as Bitol's Open Data Product Standard and as the Open Data Product Specification (ODPS), so that catalogs can read it.
 
 ## How the pieces fit
 
@@ -25,9 +25,9 @@ FLUID is one YAML file that describes a data product end to end — **schema, bu
 flowchart LR
     F["FLUID v0.7.6<br/>your .fluid.yml<br/>complete on its own"]
     FC["forge-cli<br/>compiler → IaC + DAGs"]
-    BIT["Bitol ODPS + ODCS<br/>catalog interop"]
+    BIT["ODCS · ODPS · Open Data Product Standard<br/>for catalogs and consumers"]
     F -.->|compile + deploy| FC
-    F -.->|catalog interop| BIT
+    F -.->|publish| BIT
 ```
 
 FLUID is **standalone** — the contract is complete on its own. Everything else is an optional adapter.

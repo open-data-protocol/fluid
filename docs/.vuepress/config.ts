@@ -73,8 +73,8 @@ export default defineUserConfig({
         children: [
           { text: 'What FLUID Is', link: '/concepts/' },
           { text: 'Core Principles', link: '/concepts/principles' },
-          { text: 'Agentic-Native Layer', link: '/concepts/agentic-native' },
-          { text: 'FLUID vs ODCS / ODPS', link: '/concepts/comparisons' },
+          { text: 'Contracts for AI Agents', link: '/concepts/agentic-native' },
+          { text: 'FLUID, ODPS and ODCS', link: '/concepts/comparisons' },
           { text: 'Reference Implementation', link: '/concepts/forge-cli' },
         ],
       },

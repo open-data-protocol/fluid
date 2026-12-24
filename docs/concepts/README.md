@@ -50,5 +50,5 @@ Instead, FLUID fosters a **decentralized, compliant ecosystem**. Tools become *F
 ## Where to go next
 
 - **[Core Principles](/fluid/concepts/principles)** — the five principles that shape every FLUID contract.
-- **[The Agentic-Native Layer](/fluid/concepts/agentic-native)** — the four agent failure modes FLUID is built to answer deterministically.
-- **[FLUID vs ODCS / ODPS](/fluid/concepts/comparisons)** — how FLUID relates to the adjacent open data product specs.
+- **[Contracts for AI Agents](/fluid/concepts/agentic-native)** — four questions an agent must answer, and where a contract holds the answers.
+- **[FLUID, ODPS and ODCS](/fluid/concepts/comparisons)** — what each specification is for, and how they are used together.

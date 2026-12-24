@@ -35,6 +35,6 @@ FLUID separates **interface** (what you get) from **implementation** (how it's b
 ## Next steps
 
 - **[Quickstart](/fluid/guide/quickstart)** — the smallest valid `.fluid.yml` and how to validate it.
-- **[Concepts](/fluid/concepts/)** — what FLUID is and is not, the agentic-native layer, and how it compares to ODCS / ODPS.
+- **[Concepts](/fluid/concepts/)** — what FLUID is and is not, contracts for AI agents, and how FLUID, ODPS and ODCS fit together.
 - **[Schema Anatomy](/fluid/schema/anatomy)** — a tour of every top-level block.
 - **[FLUID by Example](/fluid/examples/)** — build a production contract up step by step.

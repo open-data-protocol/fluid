@@ -10,18 +10,18 @@ actions:
   - text: Minimal Contract
     link: /schema/minimal-contract
     type: secondary
-  - text: FLUID vs ODCS / ODPS
+  - text: FLUID, ODPS and ODCS
     link: /concepts/comparisons
     type: secondary
 features:
   - title: Contract-First
     details: One .fluid.yml is the source of truth — schema, quality, build, lineage, governance. Version-controlled and schema-validated.
   - title: Agentic-Native
-    details: agentPolicy, sovereignty, and semantics give LLM agents machine-readable answers to PII, allowed-use, metric, and residency questions — and an MCP gateway can enforce them on every read.
-  - title: Operational Superset
-    details: Covers build, orchestration and source-aligned acquisition alongside the data contract and its governance.
+    details: agentPolicy, sovereignty, and semantics give LLM agents machine-readable answers to PII, allowed-use, metric, and residency questions — and an MCP gateway can enforce agentPolicy on every read.
+  - title: Build and Operations
+    details: Holds the build, orchestration and source-aligned acquisition next to the data contract and its governance.
   - title: Interoperable
-    details: Compiles to Bitol ODPS + ODCS via the forge-cli reference implementation for DataHub / OpenMetadata / Datamesh Manager catalog interop.
+    details: The reference implementation publishes a contract as ODCS, as Bitol's Open Data Product Standard and as ODPS 4.1, for catalogs and consumers that read those formats.
   - title: Federated by Design
     details: Built for Data Mesh — decentralized ownership, globally unique product ids, one unified fabric.
   - title: Open & Apache 2.0-Licensed
@@ -63,7 +63,7 @@ exposes:
 ## Where to go next
 
 - **[Guide](/fluid/guide/)** — what FLUID is, the quickstart, and the FAQ.
-- **[Concepts](/fluid/concepts/)** — the agentic-native layer and how FLUID compares to ODCS / ODPS.
+- **[Concepts](/fluid/concepts/)** — contracts for AI agents, and how FLUID, ODPS and ODCS fit together.
 - **[Schema Reference](/fluid/schema/anatomy)** — every top-level block, a cheatsheet, and the full specification.
 - **[What's New in 0.7.6](/fluid/releases/0.7.6)** — the latest stable version: packaging modes, declared consumers, cross-mesh pins, row filters and masked columns, Flink builds, a continuous trigger, and the Bitol-shaped team, description, contract-id, serialization and quality fields.
 - **[0.7.7 (preview)](/fluid/releases/0.7.7)** — nested columns, and the Kafka stream and record mapping an embedded-logic build can read; opt-in, and still subject to change.

@@ -42,4 +42,4 @@ AI agents need **contracts**, not chaos. FLUID provides:
 - **Sovereignty controls** — automated jurisdictional compliance.
 - **Fine-grained permissions** — root-level access policies with automated IAM.
 
-> Want to go deeper on where FLUID is honest about its gaps? See the [Agentic-Native Layer](/fluid/concepts/agentic-native), which tests each spec against its own canonical example.
+> [Contracts for AI Agents](/fluid/concepts/agentic-native) says what a contract can do here, and what it cannot.
