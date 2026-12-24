@@ -540,6 +540,131 @@ def small_narrowings_are_reported() -> None:
     )
 
 
+_TEXT = {"type": "string"}
+
+# (name, listed values, new schema, the values it refuses as the report shows them)
+OPENED_LISTS: List[Tuple[str, List[Any], Dict[str, Any], str]] = [
+    ("a pattern that fits every value", ["gcp", "aws"], {**_TEXT, "pattern": "^[a-z]+$"}, ""),
+    ("annotations beside the rule", ["gcp"], {**_TEXT, "title": "t", "format": "uri"}, ""),
+    ("a pattern that refuses one value", ["gcp", "AWS"], {**_TEXT, "pattern": "^[a-z]+$"}, "AWS"),
+    ("a maxLength", ["ab", "abc"], {**_TEXT, "maxLength": 2}, "abc"),
+    ("a minLength", ["a", "ab"], {**_TEXT, "minLength": 2}, "a"),
+    ("another type for texts", ["a", "b"], {"type": "integer"}, "a, b"),
+    ("integer for numbers", [1.0, 1.5], {"type": "integer"}, "1.5"),
+    ("a list of types", ["a", 2], {"type": ["string", "integer"]}, ""),
+    ("a minimum that fits", [1, 2], {"minimum": 1}, ""),
+    ("a minimum", [1, 2], {"minimum": 2}, "1"),
+    ("a maximum that fits", [1, 2], {"maximum": 2}, ""),
+    ("a maximum", [1, 2], {"maximum": 1}, "2"),
+    ("an exclusiveMinimum that fits", [1, 2], {"exclusiveMinimum": 0}, ""),
+    ("an exclusiveMinimum", [1, 2], {"exclusiveMinimum": 1}, "1"),
+    ("an exclusiveMaximum that fits", [1, 2], {"exclusiveMaximum": 3}, ""),
+    ("an exclusiveMaximum", [1, 2], {"exclusiveMaximum": 2}, "2"),
+    ("an escaped dollar", ["a$"], {"pattern": r"^a\$"}, ""),
+    ("a dollar in a class", ["a$"], {"pattern": "^a[$]$"}, ""),
+]
+
+# (name, listed values, new schema, the breaking kinds, as they were before lists were tried)
+UNTRIED_LISTS: List[Tuple[str, List[Any], Dict[str, Any], List[str]]] = [
+    ("multipleOf", [2, 4], {"multipleOf": 2}, ["multipleOf-tightened"]),
+    ("not", ["a"], {**_TEXT, "not": {"const": "b"}}, ["type-constraint-added", "not-added"]),
+    ("anyOf", ["a"], {**_TEXT, "anyOf": [{"maxLength": 0}]}, ["type-constraint-added", "anyOf-added"]),
+    ("$ref", ["a"], {**_TEXT, "$ref": "#/$defs/s", "$defs": {"s": _TEXT}}, ["type-constraint-added"]),
+    ("a size of something else", ["a"], {**_TEXT, "minItems": 1}, ["type-constraint-added", "minItems-tightened"]),
+    ("true in the list", ["a", True], _TEXT, ["type-constraint-added"]),
+    ("null in the list", ["a", None], _TEXT, ["type-constraint-added"]),
+    ("an object in the list", [{"a": 1}], _TEXT, ["type-constraint-added"]),
+    ("a list in the list", [["a"]], _TEXT, ["type-constraint-added"]),
+    ("a pattern that does not compile", ["a"], {"pattern": "("}, ["pattern-added"]),
+    ("a pattern that is no text", ["a"], {"pattern": 5}, ["pattern-added"]),
+    ("a pattern with a number too large", ["a"], {"pattern": "a{99999999999}"}, ["pattern-added"]),
+    ("a type that is no type", ["a"], {"type": 5}, ["type-constraint-added"]),
+    # Python accepts the value in each of these. ECMA-262, the dialect of JSON
+    # Schema, refuses the value or the pattern.
+    ("a pattern, where one ends in a line break", ["a\n"], {"pattern": "^a$"}, ["pattern-added"]),
+    ("a pattern, where one is not ASCII", ["é"], {"pattern": r"^\w$"}, ["pattern-added"]),
+] + [
+    (f"the pattern {pattern}", [value], {"pattern": pattern}, ["pattern-added"])
+    for pattern, value in (
+        ("(?i)^a$", "A"), (r"^a\Z", "a"), ("^a{,3}$", "aaa"), ("^[]a]$", "a"), ("^[^]a]$", "b"), ("^a++$", "aaa"),
+        ("^a{2}+$", "aa"), (r"^\U00000061$", "a"), (r"^\N{DIGIT ONE}$", "1"), (r"^[^\a]$", "a"), (r"^(?!(a)?\1b)", "b"),
+        (r"^\-$", "-"), ("^[[:alpha:]]+$", "a]"), ("^(?>a)$", "a"), ("^(?P<n>a)$", "a"), ("^(a)(?(1)b)$", "ab"),
+        # Both languages accept these, but a repeated group can take forever.
+        ("^([a-z]+-?)+$", "a-b"), ("^(ab){2}$", "abab"),
+    )
+]
+
+_LISTED_TEXTS = ["", "a", "b", "A", "ab", "abc", "aaaa", "1", "x1", "a$", "a b", "a-b"]
+_LISTED_NUMBERS: List[Any] = [-2, -1, 0, 1, 2, 3, 7, -0.5, 0.5, 1.0, 2.5]
+_LISTED_PATTERNS = ["^a", "b$", "^[a-z]*$", "1", "^x", r"a\$", "[$]", "^a(?![\\s\\S])"]
+
+
+def _random_rule(rng: random.Random) -> Dict[str, Any]:
+    """One to three of the keywords a list can be opened to."""
+    bound = lambda: rng.choice([-1, 0, 0.5, 1, 2, 3])
+    choices: Dict[str, Callable[[], Any]] = {
+        "type": lambda: rng.choice(["string", "integer", "number", "null", ["string", "integer"]]),
+        "pattern": lambda: rng.choice(_LISTED_PATTERNS),
+        "minLength": lambda: rng.randint(0, 3),
+        "maxLength": lambda: rng.randint(0, 4),
+        "minimum": bound,
+        "maximum": bound,
+        "exclusiveMinimum": bound,
+        "exclusiveMaximum": bound,
+    }
+    return {kw: choices[kw]() for kw in rng.sample(sorted(choices), rng.randint(1, 3))}
+
+
+def opened_lists_are_judged_by_value() -> None:
+    print("\ncompatibility gate, a closed list that was opened:")
+    from jsonschema import Draft202012Validator
+
+    compat = _load_script("check-compat")
+
+    def findings(old: Any, new: Any) -> List[Tuple[str, str, bool]]:
+        found: List[Any] = []
+        compat.compare(old, new, "", found)
+        return [(f.slug, f.detail, f.breaking) for f in found]
+
+    for name, values, new, refused in OPENED_LISTS:
+        found = findings({"enum": values}, new)
+        if refused:
+            expected = [("enum-values-removed", refused, True)]
+        else:
+            expected = [("enum-opened", f"all {len(values)} values still fit", False)]
+        check(f"tries the values: {name}", found == expected, f"findings={found}")
+
+    found = findings({"const": "a"}, {**_TEXT, "pattern": "^a$"})
+    check("tries the value of a const", found == [("enum-opened", "all 1 values still fit", False)], f"findings={found}")
+
+    for name, values, new, kinds in UNTRIED_LISTS:
+        found = [slug for slug, _, breaking in findings({"enum": values}, new) if breaking]
+        check(f"does not try the values with {name}", found == kinds, f"findings={found}")
+
+    # A branch is a new schema too: the list is tried against it.
+    found = findings({"enum": ["a"]}, {"anyOf": [{"maxLength": 1}]})
+    check("tries the values against a branch", not any(b for _, _, b in found), f"findings={found}")
+
+    # Nothing was breaking here before, and nothing is said now.
+    found = findings({**_TEXT, "enum": ["a"]}, _TEXT)
+    check("says nothing new where a list is only removed", not found, f"findings={found}")
+
+    rng = random.Random(SOUNDNESS_SEED)
+    wrong, fitting = "", 0
+    for number in range(SOUNDNESS_PAIRS):
+        pool = rng.choice([_LISTED_TEXTS, _LISTED_NUMBERS, _LISTED_TEXTS + _LISTED_NUMBERS])
+        values = rng.sample(pool, rng.randint(1, 4))
+        new = _random_rule(rng)
+        validator = Draft202012Validator(new)
+        fits = all(validator.is_valid(v) for v in values)
+        fitting += fits
+        if fits == any(breaking for _, _, breaking in findings({"enum": values}, new)):
+            wrong = f"seed={SOUNDNESS_SEED} pair={number} values={json.dumps(values)} new={json.dumps(new)}"
+            break
+    check(f"is exact on {SOUNDNESS_PAIRS} random lists (seed {SOUNDNESS_SEED})", not wrong, wrong)
+    check(f"finds some of them fitting ({fitting})", fitting > SOUNDNESS_PAIRS // 20, f"fitting={fitting}")
+
+
 def versions_are_read_or_refused() -> None:
     print("\nschema file names:")
 
@@ -1217,6 +1342,7 @@ if __name__ == "__main__":
         conformance_refuses_to_judge_nothing()
         compat_gate_is_load_bearing()
         small_narrowings_are_reported()
+        opened_lists_are_judged_by_value()
         versions_are_read_or_refused()
         compat_gate_is_sound()
         drift_gate_is_load_bearing()

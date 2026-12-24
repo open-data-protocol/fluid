@@ -182,6 +182,11 @@ reported. Lines are sorted, and a waiver that matches no finding is an error.
 The waiver file is a decision record, not a mute button: read the existing
 entries for the standard being applied.
 
+When a closed list of texts or numbers is replaced by a `type`, a `pattern`,
+numeric bounds or text lengths, the script tries every value of the list. It does
+not try a pattern that Python and JavaScript could read differently, or one with a
+repeated group. Such a change is reported.
+
 ## Pull requests
 
 - One concern per pull request.
