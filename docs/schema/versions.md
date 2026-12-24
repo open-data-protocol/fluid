@@ -4,6 +4,7 @@ Every published version of the FLUID JSON Schema. Point your validator at a vers
 
 - **Latest stable: 0.7.6.** Use it for new contracts.
 - **Preview: 0.7.7.** Published so that it can be read and validated against. It can still change before it is promoted. See [Stable and preview versions](#stable-and-preview-versions).
+- **Next: 0.8.** A [design draft](/fluid/design/0.8) is open for comments. Nothing in it is released.
 
 | Version | Status | JSON Schema | HTML Reference |
 |---|---|---|---|

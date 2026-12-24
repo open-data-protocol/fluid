@@ -149,6 +149,12 @@ export default defineUserConfig({
           ],
         },
       ],
+      '/design/': [
+        {
+          text: 'Design drafts',
+          children: ['/design/0.8.md'],
+        },
+      ],
       '/examples/': [
         {
           text: 'Examples',
