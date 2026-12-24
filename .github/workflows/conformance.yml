@@ -189,6 +189,10 @@ jobs:
         run: python3 interop/odps/generate.py --self-test --cache /tmp/schemas
       - name: the example is current, valid and linked
         run: python3 interop/odps/generate.py --check --cache /tmp/schemas
+      - name: the checks of the consumer cases can fail
+        run: python3 interop/odps/follow.py --self-test --cache /tmp/schemas
+      - name: the consumer cases are as expected
+        run: python3 interop/odps/follow.py --cache /tmp/schemas
 
   drift:
     name: schemas match the reference release

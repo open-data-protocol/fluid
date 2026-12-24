@@ -1,0 +1,53 @@
+# Example only: an invented product, no real system, data or credentials.
+fluidVersion: "0.7.6"
+kind: DataProduct
+id: mobility.station_use_daily
+name: Station use per day
+description: Trips started per station and day.
+domain: mobility
+metadata:
+  productType: ADP
+  owner:
+    team: bike-data
+
+builds:
+  - id: count_station_use_daily
+    pattern: embedded-logic
+    engine: sql
+    outputs:
+      - station_use
+    properties:
+      sql: |
+        SELECT start_station_id AS station_id,
+               CAST(started_at AS DATE) AS usage_date,
+               COUNT(*) AS trips_started
+        FROM trips
+        GROUP BY 1, 2
+    execution:
+      trigger:
+        type: schedule
+        schedule: "30 4 * * *"
+
+exposes:
+  - exposeId: station_use
+    title: Station use per day
+    kind: api
+    description: Trips started per station and day.
+    # The same address as in the other contract: the interface is shared.
+    binding:
+      platform: other
+      format: http_api
+      location:
+        baseUrl: https://api.example.org/station-use
+    contract:
+      id: station-use-daily
+      schema:
+        - name: station_id
+          type: string
+          required: true
+        - name: usage_date
+          type: date
+          required: true
+        - name: trips_started
+          type: integer
+          required: true

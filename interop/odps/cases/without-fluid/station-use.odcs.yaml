@@ -1,0 +1,41 @@
+# Example only: an invented product, no real system, data or credentials.
+apiVersion: v3.1.0
+kind: DataContract
+id: station-use
+version: 1.0.0
+status: draft
+name: station_use
+schema:
+  - name: station_use
+    logicalType: object
+    physicalType: table
+    description: Trips started per station and day.
+    properties:
+      - name: station_id
+        logicalType: string
+        description: Empty when a bike was picked up outside a station.
+        quality:
+          - id: station_mostly_known
+            metric: nullValues
+            mustBeLessOrEqualTo: 1
+            unit: percent
+            dimension: completeness
+      - name: usage_date
+        logicalType: date
+        required: true
+      - name: trips_started
+        logicalType: integer
+        required: true
+slaProperties:
+  - property: availability
+    value: 99.5
+    unit: percent
+    element: station_use
+  - property: frequency
+    value: 1
+    unit: d
+    element: station_use
+  - property: retention
+    value: 3
+    unit: y
+    element: station_use
