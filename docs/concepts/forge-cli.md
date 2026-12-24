@@ -38,7 +38,7 @@ The JSON Schemas are authored in forge-cli and published here (see [CONTRIBUTING
 | **Validation** | `fluid validate` — the declared version's schema plus provider rules. |
 | **Infrastructure** | OpenTofu / Terraform for the binding's platform (`fluid plan`, `fluid apply`), and `fluid verify` to check the deployed result. |
 | **Orchestration** | Airflow, Dagster and Prefect workflows (`fluid generate schedule`). |
-| **Standards** | ODCS 3.1 or 3.2, Bitol's Open Data Product Standard 1.0 and the Open Data Product Specification (ODPS) 4.1 (`fluid generate standard`). In this command, the short name `odps` means Bitol's standard; `odps-v4.1` is the specification. |
+| **Standards** | `fluid generate standard` writes ODCS 3.1 or 3.2, Bitol's Open Data Product Standard 1.0 and the Open Data Product Specification (ODPS) 4.1. `fluid generate artifacts` can also write Bitol's Open Data Product Standard 1.1 and ODPS 4.2. In `generate standard`, the short name `odps` means Bitol's standard; `odps-v4.1` is the specification. |
 | **Governance** | Cloud access grants and governance resources derived from the contract (which ones depend on the platform), and an MCP output-port gateway that enforces `agentPolicy` on exposes that carry an `mcp` block. |
 
 ## Composing a contract from several files
