@@ -52,7 +52,20 @@ A document is validated against the schema whose version matches its `fluidVersi
 
 1. **To use a field, declare the version that defines it.** The 0.7.5 schema's own `fluidVersion` enum also accepts `"0.7.3"` and `"0.7.4"`. That does not make a document declaring `"0.7.4"` valid when it uses a 0.7.5 field: its matching schema is 0.7.4, which rejects the field. For example, `binding.platform: confluent` (added in 0.7.5) in a contract declaring `"0.7.4"` is invalid, although the 0.7.5 schema alone would accept it. The reference implementation agrees: it reports `'confluent' is not one of [...]` against schema v0.7.4.
 2. **Point your editor at the matching schema.** In a `# yaml-language-server: $schema=…` line, use the URL of the version the file declares. Pointing an older file at a newer schema hides exactly the mistake in (1).
-3. **Upgrading is changing the number.** Every stable transition from 0.7.2 on keeps every valid document valid, so moving a valid contract to a later stable version is a one-line change. The one recorded exception is 0.7.1 → 0.7.2, where `notification` became a closed object (see the [0.7.2 release note](/fluid/releases/0.7.2#backward-compatibility-with-0-7-1-one-narrowing-change)).
+3. **To upgrade, change the number.** In almost every case nothing else is needed: a later stable version is meant to accept every valid document of the version before. The few exceptions are in the next section.
+
+### Contracts that a later version refuses
+
+A contract that keeps its `fluidVersion` is not affected by anything here: it is always checked against the version it declares.
+
+The stable versions were released as additive. The compatibility check later found these exceptions, most of them when it became stricter. A published schema does not change, so they stay:
+
+- **0.5.7 to 0.7.1.** Nine members of a build's `execution` took any value and now have a type: `platform`, `image`, `executor` and `serviceAccount` under `runtime`, and `cron`, `timezone`, `datasets`, `datasetsOperator` and `timetable` under `trigger`. `platform`, `executor` and `datasetsOperator` take only the listed values. This step is older than the [compatibility promise](https://github.com/open-data-protocol/fluid/blob/main/GOVERNANCE.md#versioning-and-compatibility).
+- **0.7.1 to 0.7.2.** An entry of `notifications[]` no longer takes extra members. A column `type` must be one of the type names the schema lists, with or without simple parameters in round brackets, such as `varchar(255)`. 0.7.1 took any text, so `array<string>`, `bigint unsigned` or `map(string, array(int))` is refused. See the [release note](/fluid/releases/0.7.2#backward-compatibility-with-0-7-1-two-narrowing-changes).
+- **0.7.4 to 0.7.5.** On an acquisition build, four members of `kafka-connect` took any value and now have a type. `sink_topics` is a list of texts, `iceberg_sink_enabled` is true or false, `iceberg_catalog_overrides` is an object whose values are texts, and `streamingSink` is an object with a fixed set of members.
+- **0.7.5 to 0.7.6.** In `exposes[].policy.privacy.masking[].params`, four members took any value and now have a type. `keepFirst` and `keepLast` are whole numbers from 0 to 64. `keyEnv` and `saltEnv` are names of environment variables in upper case, with at most 128 characters.
+
+[`scripts/compat-waivers.txt`](https://github.com/open-data-protocol/fluid/blob/main/scripts/compat-waivers.txt) records each one from 0.7.1 on, with a value that shows it. It also records what the 0.7.7 preview narrows.
 
 ---
 

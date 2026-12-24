@@ -37,8 +37,9 @@ What the default run checks, against scripts/schema-versions.json:
      version -- so a promotion to stable is not missed.
 
 Exit 0 when everything matches; 1 on drift (with --latest: when a newer
-release exists); 2 when the release cannot be read or the pin is malformed. The
-output says how to re-vendor.
+release exists); 2 when the release cannot be read, the pin is malformed, or a
+file named fluid-schema-*.json has no readable version (X.Y or X.Y.Z) or names
+the same version as another. The output says how to re-vendor.
 
 Set GITHUB_TOKEN to avoid the unauthenticated API rate limit; it is sent only
 to api.github.com and is never forwarded across a redirect.
@@ -59,7 +60,10 @@ from typing import Dict, List, Optional, Set, Tuple
 REPO = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = REPO / "schema"
 VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
-SCHEMA_RE = re.compile(r"^fluid-schema-(\d+\.\d+\.\d+)\.json$")
+# X.Y or X.Y.Z. A file named like a schema whose version does not fit is an
+# error: skipped, it would be a schema that nobody compared.
+VERSION_PATTERN = r"\d+\.\d+(?:\.\d+)?"
+SCHEMA_RE = re.compile(rf"^fluid-schema-({VERSION_PATTERN})\.json$")
 PREVIEW_RE = re.compile(r"PREVIEW_VERSIONS\b[^=\n]*=\s*frozenset\(\s*\{([^}]*)\}\s*\)")
 
 # A release tag, and nothing else. A ref is interpolated into URLs and into the
@@ -76,7 +80,25 @@ class SourceError(RuntimeError):
 
 
 def vkey(v: str):
-    return tuple(int(p) for p in v.split("."))
+    """0.7.7 < 0.8 < 0.8.1, and 0.8 is the same version as 0.8.0."""
+    parts = [int(p) for p in v.split(".")]
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
+def versions_in(names: List[str], where: str) -> List[str]:
+    """The schema versions among these file names, oldest first."""
+    found: Dict[Tuple[int, ...], str] = {}
+    for name in sorted(names):
+        if not (name.startswith("fluid-schema-") and name.endswith(".json")):
+            continue
+        m = SCHEMA_RE.match(name)
+        if not m:
+            raise SourceError(f"{where}: cannot read a version from {name} (expected X.Y or X.Y.Z)")
+        key = vkey(m.group(1))
+        if key in found:
+            raise SourceError(f"{where}: the same version twice: {found[key]} and {m.group(1)}")
+        found[key] = m.group(1)
+    return [found[key] for key in sorted(found)]
 
 
 def validate_ref(ref: object, what: str) -> str:
@@ -186,7 +208,7 @@ class GitHubRelease:
             _get(f"https://api.github.com/repos/{self.repository}/contents/{self.schema_dir}?ref={self.fetch_ref}")
         )
         names = [entry["name"] for entry in listing if entry.get("type") == "file"]
-        return sorted((m.group(1) for n in names if (m := SCHEMA_RE.match(n))), key=vkey)
+        return versions_in(names, self.label)
 
     def schema(self, version: str) -> bytes:
         return self._raw(f"{self.schema_dir}/fluid-schema-{version}.json")
@@ -207,7 +229,7 @@ class LocalDir:
         self.label = str(path)
 
     def versions(self) -> List[str]:
-        return sorted((m.group(1) for p in self.path.iterdir() if (m := SCHEMA_RE.match(p.name))), key=vkey)
+        return versions_in([p.name for p in self.path.iterdir()], self.label)
 
     def schema(self, version: str) -> bytes:
         return (self.path / f"fluid-schema-{version}.json").read_bytes()
@@ -228,7 +250,11 @@ def parse_preview(text: str) -> Set[str]:
             "could not find `PREVIEW_VERSIONS = frozenset({...})` in the reference "
             "implementation's schema manager; update PREVIEW_RE in this script"
         )
-    return set(re.findall(r"[\"'](\d+\.\d+\.\d+)[\"']", m.group(1)))
+    quoted = re.findall(r"[\"']([^\"']*)[\"']", m.group(1))
+    unreadable = [v for v in quoted if not re.fullmatch(VERSION_PATTERN, v)]
+    if unreadable:
+        raise SourceError(f"PREVIEW_VERSIONS holds what is not a version: {unreadable}")
+    return set(quoted)
 
 
 # --------------------------------------------------------------------------
@@ -247,6 +273,8 @@ def check(source, record: Dict) -> List[str]:
     stable: str = record["latestStable"]
     floor = min(synced, key=vkey)
 
+    # schema/ itself must be readable, whatever the release holds.
+    versions_in([p.name for p in SCHEMA_DIR.iterdir()], "schema/")
     upstream = source.versions()
     print(f"reference: {source.label}")
     print(f"  bundles: {', '.join(upstream) or '(none)'}")

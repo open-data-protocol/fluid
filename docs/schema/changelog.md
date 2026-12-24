@@ -8,7 +8,7 @@ Human-readable summaries of what changed between consecutive versions of the FLU
 
 [Full diff →](https://github.com/open-data-protocol/fluid/blob/main/schema-diffs/diff-0.7.6-to-0.7.7.md) · [Release note →](/fluid/releases/0.7.7)
 
-Three narrowings, in secret references, at the edge of the `enum` column type and in the length of an Airflow DAG or task id (see **Changed**); everything else is additive. **Preview:** the 0.7.7 schema can still change before it is promoted. The file published here was re-vendored from forge-cli v0.39.0; it was first published from v0.27.0, and the items under "Added since the v0.27.0 copy" came after that.
+Narrowings in secret references, at the edge of the `enum` column type and in the length of an Airflow DAG or task id (see **Changed**). Six members that took any value have a type now: `deployment.auth.token`, `connection.password`, `poolPerOutputTable`, `binding.properties.registry`, `parameters.spark` and `iceberg.maintenance`. Everything else is additive. **Preview:** the 0.7.7 schema can still change before it is promoted. The file published here was re-vendored from forge-cli v0.39.0; it was first published from v0.27.0, and the items under "Added since the v0.27.0 copy" came after that.
 
 **Added**
 
@@ -36,15 +36,15 @@ Three narrowings, in secret references, at the edge of the `enum` column type an
 **Changed:**
 
 - `embeddedLogicPattern` no longer lists `sql` as unconditionally required. It requires `sql` unless the build has a `stream` and either `parameters.flink` declares `management`, or it has a `mapping` and `parameters.spark`, or it has a `package` and `parameters.spark`; `mapping` requires `stream` (`dependentRequired`). Every document that carried `sql` is unaffected.
-- `secretRef` (an acquisition source's `connection`, the `auth` of an acquisition build's `deployment`, and the `kafka-connect` `schema_registry.auth`) is now the shared `$defs/secretRef`: one pattern per scheme (`env`, `file`, `vault`, `aws-sm`, `gcp-sm`, `azure-kv`, and other lower-case schemes). It was any string of the form `<scheme>://<anything>`. This is the narrowing: a `vault://` reference now needs a `#field`, so `vault://secret/data/crm-db` is refused and `vault://secret/data/crm-db#password` is valid. `scripts/check-compat.py` reports it and `scripts/compat-waivers.txt` records it. See the [0.7.7 notes](/fluid/releases/0.7.7#secret-references).
-- The parameters of an `enum` column `type` are now a comma-separated list of levels, where 0.7.6 accepted any run of letters, digits, underscores, spaces, commas, quotes and hyphens. This is the second narrowing, and a narrow one: 0.7.6 accepted an empty item (`enum(a,,b)`), a quote that does not open and close a level (`enum('it's')`, `enum('a' 'b')`) and a tab, a newline or another whitespace control character inside a quoted level, and 0.7.7 refuses each. Every other type keeps its characters, and `enum`, `enum()` and `enum(IE, United Kingdom)` are unaffected. `scripts/check-compat.py` reports the pattern as changed and `scripts/compat-waivers.txt` records the comparison that settled it. See the [0.7.7 notes](/fluid/releases/0.7.7#enum-levels).
-- `dagId` (`orchestration.airflow`) and `taskId` (an Airflow task) follow the ASCII part of Airflow's own rule, `^[A-Za-z0-9_.-]+(?![\s\S])` with `minLength` 1 and `maxLength` 250, where 0.7.6 required lower case, no leading or trailing dot or dash, and had no length limit. The pattern ends in `(?![\s\S])` instead of `$` so that every validator reads it the same way: in Python's `re`, `$` also matches before a final newline, in ECMA-262 it does not. This is the third narrowing, and a narrow one: an id longer than 250 characters, which Airflow itself refuses, was accepted by 0.7.6 and is refused by 0.7.7. The pattern is no narrowing for an ECMA-262 validator, which never accepted an id that ends in a newline; a Python validator accepted one under 0.7.6 (`"abc\n"`) and refuses it under 0.7.7. Every other id 0.7.6 accepted is still valid. `orchestration.airflow` no longer requires `dagId`.
+- `secretRef` (an acquisition source's `connection`, the `auth` of an acquisition build's `deployment`, and the `kafka-connect` `schema_registry.auth`) is now the shared `$defs/secretRef`: one pattern per scheme (`env`, `file`, `vault`, `aws-sm`, `gcp-sm`, `azure-kv`, and other lower-case schemes). In a source's `connection` it was any string of the form `<scheme>://<anything>`, and in the other two places any text. This is a narrowing: a reference that does not fit the form of its scheme is refused. A `vault://` one needs a `#field`, so `vault://secret/data/crm-db` is refused and `vault://secret/data/crm-db#password` is valid. `scripts/check-compat.py` reports it and `scripts/compat-waivers.txt` records it. See the [0.7.7 notes](/fluid/releases/0.7.7#secret-references).
+- The parameters of an `enum` column `type` are now a comma-separated list of levels, where 0.7.6 accepted any run of letters, digits, underscores, spaces, commas, quotes and hyphens. This is a narrowing too, and a small one: 0.7.6 accepted an empty item (`enum(a,,b)`), a quote that does not open and close a level (`enum('it's')`, `enum('a' 'b')`) and a tab, a newline or another whitespace control character inside a quoted level, and 0.7.7 refuses each. Every other type keeps its characters, and `enum`, `enum()` and `enum(IE, United Kingdom)` are unaffected. `scripts/check-compat.py` reports the pattern as changed and `scripts/compat-waivers.txt` records the comparison that settled it. See the [0.7.7 notes](/fluid/releases/0.7.7#enum-levels).
+- `dagId` (`orchestration.airflow`) and `taskId` (an Airflow task) follow the ASCII part of Airflow's own rule, `^[A-Za-z0-9_.-]+(?![\s\S])` with `minLength` 1 and `maxLength` 250, where 0.7.6 required lower case, no leading or trailing dot or dash, and had no length limit. The pattern ends in `(?![\s\S])` instead of `$` so that every validator reads it the same way: in Python's `re`, `$` also matches before a final newline, in ECMA-262 it does not. This is a narrowing too, and a small one: an id longer than 250 characters, which Airflow itself refuses, was accepted by 0.7.6 and is refused by 0.7.7. The pattern is no narrowing for an ECMA-262 validator, which never accepted an id that ends in a newline; a Python validator accepted one under 0.7.6 (`"abc\n"`) and refuses it under 0.7.7. Every other id 0.7.6 accepted is still valid. `orchestration.airflow` no longer requires `dagId`.
 
 ## 0.7.5 to 0.7.6: Declarative Packaging Modes
 
 [Full diff →](https://github.com/open-data-protocol/fluid/blob/main/schema-diffs/diff-0.7.5-to-0.7.6.md) · [Release note →](/fluid/releases/0.7.6)
 
-No narrowing change.
+One narrowing, found later: four parameters in `masking[].params` have a type now ([details](/fluid/schema/versions#contracts-that-a-later-version-refuses)). Everything else is additive.
 
 **Added**
 
@@ -79,7 +79,7 @@ No narrowing change.
 
 [Full diff →](https://github.com/open-data-protocol/fluid/blob/main/schema-diffs/diff-0.7.4-to-0.7.5.md) · [Release note →](/fluid/releases/0.7.5)
 
-No narrowing change.
+One narrowing, found later: four members of `kafka-connect` have a type now ([details](/fluid/schema/versions#contracts-that-a-later-version-refuses)). Everything else is additive.
 
 **Added**
 
@@ -94,7 +94,7 @@ No narrowing change.
 
 [Full diff →](https://github.com/open-data-protocol/fluid/blob/main/schema-diffs/diff-0.7.3-to-0.7.4.md) · [Release note →](/fluid/releases/0.7.4)
 
-No narrowing change. The gate flags `fluidVersion`, which became an enum; the waiver in `scripts/compat-waivers.txt` records why that is intended.
+No narrowing change. `fluidVersion` became an enum that still holds `"0.7.3"`.
 
 **Added**
 
@@ -109,7 +109,7 @@ No narrowing change. The gate flags `fluidVersion`, which became an enum; the wa
 
 [Full diff →](https://github.com/open-data-protocol/fluid/blob/main/schema-diffs/diff-0.7.2-to-0.7.3.md) · [Release note →](/fluid/releases/0.7.3)
 
-No narrowing change. The gate flags the identifier pattern (upper-case letters became allowed); the waiver records the exhaustive check that shows the new pattern only widens.
+No narrowing change. The gate flags the identifier pattern (upper-case letters became allowed) and the new rule for `acquisition` builds; the waivers record why neither refuses a contract that was valid.
 
 **Added**
 
@@ -124,7 +124,7 @@ No narrowing change. The gate flags the identifier pattern (upper-case letters b
 
 [Full diff →](https://github.com/open-data-protocol/fluid/blob/main/schema-diffs/diff-0.7.1-to-0.7.2.md) · [Release note →](/fluid/releases/0.7.2)
 
-**One narrowing change:** `$defs/notification` gained `additionalProperties: false`, so an extra member on a `notifications[]` entry that 0.7.1 accepted is rejected by 0.7.2. It shipped before the gate existed and is recorded in `scripts/compat-waivers.txt`.
+**Two narrowing changes.** A column `type` must be one of the type names the schema lists, where 0.7.1 took any text, so `array<string>` is refused; this was found later. And `$defs/notification` gained `additionalProperties: false`, so an extra member on a `notifications[]` entry that 0.7.1 accepted is rejected by 0.7.2. Both shipped before the gate existed and are recorded in `scripts/compat-waivers.txt`.
 
 **Added**
 
@@ -141,7 +141,7 @@ No narrowing change. The gate flags the identifier pattern (upper-case letters b
 
 [Full diff →](https://github.com/open-data-protocol/fluid/blob/main/schema-diffs/diff-0.5.7-to-0.7.1.md) · [Release note →](/fluid/releases/0.7.1)
 
-No narrowing change. 0.7.1 is the first version the compatibility promise covers; the gate runs from here on.
+One narrowing, found later: nine members of a build's `execution.runtime` and `execution.trigger` have a type now ([details](/fluid/schema/versions#contracts-that-a-later-version-refuses)). Everything else is additive. 0.7.1 is the first version the compatibility promise covers; the gate runs from here on.
 
 **Added**
 
@@ -161,11 +161,11 @@ These versions predate the promise, and several transitions removed or narrowed 
 
 `check-compat` reports breaking changes. The contract was restructured around today's shape: `exposes[]` gains `exposeId`, `kind`, `contract` and `binding`; `consumes[]` gains `productId`, `exposeId` and `versionConstraint`; `build` gains `id`, `pattern`, `engine` and `properties`. Added at the top level: `builds`, `tags`, `labels`, `lineage`, `schemaEvolution`, `machineLearning`, `environments`, `lifecycle`, `docs`. **Removed** at the top level: `accessPolicy`, `governance`, `operations`, `security`, `slo` (`accessPolicy` returns in 0.7.1 and a different `governance` in 0.7.3).
 
-### 0.3.0 to 0.4.0
+### 0.3.0 to 0.4.0 (breaking)
 
 [Full diff →](https://github.com/open-data-protocol/fluid/blob/main/schema-diffs/diff-0.3.0-to-0.4.0.md)
 
-Apart from the `$id`, the only change is in `build.transformation`: its `properties` are now chosen by `pattern` through `if`/`then` rules instead of a `oneOf`. `check-compat` reports no narrowing change.
+Apart from the `$id`, the only change is in `build.transformation`: its `properties` are now chosen by `pattern` through `if`/`then` rules instead of a `oneOf`. `check-compat` reports it as breaking: 0.4.0 refuses `properties` that do not fit the `pattern` the build names.
 
 ### 0.2.0 to 0.3.0 (breaking)
 

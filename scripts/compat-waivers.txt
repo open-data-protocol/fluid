@@ -1,6 +1,10 @@
 # Backward-compatibility waivers.
 #
-# One "<from>-><to> <pointer>" per line, sorted, '#' for comments.
+# One "<from>-><to> <pointer> <kind>" per line, sorted, '#' for comments.
+# <kind> is the finding's kind with hyphens for spaces, so a waiver covers that
+# kind of finding at that pointer and no other kind. A waiver that matches no
+# finding is an error. Each entry is marked REAL BREAK (a document that was
+# valid is rejected) or FALSE ALARM (none can be), with the evidence.
 # A waiver is how a KNOWN narrowing stays visible instead of being hidden by
 # weakening the gate. Every entry must say what was checked and why it stands.
 #
@@ -12,6 +16,14 @@
 # compatibility promise and are not synced with forge-cli (see
 # scripts/schema-versions.json); check-compat.py starts at 0.7.1 by default
 # (PROMISE_FLOOR) and reports the earlier pairs only with --all-history.
+
+# ---------------------------------------------------------------------------
+# 0.7.1 -> 0.7.2  --  REAL BREAK, SHIPPED. $defs/column/properties/type was any
+# non-empty string and became an anyOf of a list of SQL type names and one
+# pattern. A column with "type": "foo bar" is VALID under 0.7.1 and REJECTED by
+# 0.7.2 (anyOf, at exposes/0/contract/schema/0/type). Waived only because it is
+# published history.
+0.7.1->0.7.2 /$defs/column/properties/type/anyOf anyOf-added
 
 # ---------------------------------------------------------------------------
 # 0.7.1 -> 0.7.2  --  REAL BREAK, SHIPPED. Not benign; waived only because it
@@ -27,20 +39,37 @@
 #     0.7.1: VALID    0.7.2: REJECTED (additionalProperties)
 #
 # docs/releases/0.7.2.md USED TO say "100% backward compatible with 0.7.1" and
-# "No breaking changes". Both were false. The note was corrected in #46 and now
-# opens by naming the break: "One breaking change, corrected here after the
-# fact". The instruction this paragraph used to carry is therefore done, and
-# leaving it standing would send the next reader to fix something already fixed.
+# "No breaking changes". Both were false. The note was corrected in #46 and
+# names this break and the column type above.
 #
 # The waiver itself stays, permanently. 0.7.2 is published and its history
 # cannot be rewritten, so the gate has to be told this break is known rather
 # than new. What a waiver must never become is a way to stop the gate
 # complaining about a break nobody dealt with -- this one was dealt with by
 # correcting the release note, not by adding this line.
-0.7.1->0.7.2 /$defs/notification
+0.7.1->0.7.2 /$defs/notification object-closed
 
 # ---------------------------------------------------------------------------
-# 0.7.2 -> 0.7.3  --  FALSE POSITIVE. A widening, not a narrowing.
+# 0.7.1 -> 0.7.2  --  REAL BREAK, INTENTIONAL: the version gate. fluidVersion
+# went from const "0.7.1" to const "0.7.2", so a document that says "0.7.1" is
+# VALID under 0.7.1 and REJECTED by 0.7.2. The member is expected to move with
+# the release, and the empirical pass rewrites it for the same reason.
+0.7.1->0.7.2 /properties/fluidVersion enum-values-removed
+
+# ---------------------------------------------------------------------------
+# 0.7.2 -> 0.7.3  --  FALSE ALARM. $defs/build gained a fourth conditional,
+# if pattern is "acquisition" then properties is an acquisitionPattern. 0.7.2
+# did not allow that value of pattern, so only a build WITHOUT pattern can
+# reach the branch ("properties" alone does not require the member). Such a
+# build already had to meet the three older conditionals at once, which no
+# properties value can: hybrid-reference requires "model", embedded-logic
+# requires "sql" and is closed, so "model" is refused. Checked with no pattern:
+# without properties, VALID under both; with {}, {"sql": "x"}, {"model": "m"},
+# {"model": "m", "sql": "x"}, "str", [] or 5, rejected by 0.7.2 already.
+0.7.2->0.7.3 /$defs/build/allOf/3 allOf-branch-added
+
+# ---------------------------------------------------------------------------
+# 0.7.2 -> 0.7.3  --  FALSE ALARM. A widening, not a narrowing.
 #
 # $defs/identifier: ^[a-z0-9_]...$ -> ^[A-Za-z0-9_]...$ (uppercase admitted).
 # Regex containment is undecidable in general, so the gate reports any changed
@@ -49,25 +78,93 @@
 # Verified exhaustively: 11,110 strings up to length 4 over the alphabet
 # "abz09_.-AZ" were generated; every string the 0.7.2 pattern accepts, the
 # 0.7.3 pattern also accepts. Zero counterexamples.
-0.7.2->0.7.3 /$defs/identifier
+0.7.2->0.7.3 /$defs/identifier pattern-changed
 
 # ---------------------------------------------------------------------------
-# 0.7.3 -> 0.7.4  --  INTENTIONAL, and outside what the promise covers.
+# 0.7.2 -> 0.7.3  --  REAL BREAK, INTENTIONAL: the version gate, as for
+# 0.7.1 -> 0.7.2 above. A document that says "0.7.2" is VALID under 0.7.2 and
+# REJECTED by 0.7.3 (const).
+0.7.2->0.7.3 /properties/fluidVersion enum-values-removed
+
+# ---------------------------------------------------------------------------
+# 0.7.4 -> 0.7.5  --  REAL BREAK, SHIPPED. kafka-connect takes any member
+# (additionalProperties true) and 0.7.5 gave four of them a schema. Each of
+# these is VALID under 0.7.4 and REJECTED by 0.7.5 (type), on an acquisition
+# build: kafka-connect.iceberg_catalog_overrides "x", iceberg_sink_enabled
+# "yes", sink_topics "t", streamingSink "on".
+0.7.4->0.7.5 /$defs/acquisitionPattern/properties/kafka-connect/properties/iceberg_catalog_overrides property-added-to-an-open-object
+0.7.4->0.7.5 /$defs/acquisitionPattern/properties/kafka-connect/properties/iceberg_sink_enabled property-added-to-an-open-object
+0.7.4->0.7.5 /$defs/acquisitionPattern/properties/kafka-connect/properties/sink_topics property-added-to-an-open-object
+0.7.4->0.7.5 /$defs/acquisitionPattern/properties/kafka-connect/properties/streamingSink property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.5 -> 0.7.6  --  REAL BREAK, SHIPPED. masking[].params takes any member
+# and 0.7.6 gave four of them a schema. Each of keepFirst, keepLast, keyEnv and
+# saltEnv set to the string "not ok" is VALID under 0.7.5 and REJECTED by 0.7.6
+# (type for the first two, pattern for the others).
+0.7.5->0.7.6 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/keepFirst property-added-to-an-open-object
+0.7.5->0.7.6 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/keepLast property-added-to-an-open-object
+0.7.5->0.7.6 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/keyEnv property-added-to-an-open-object
+0.7.5->0.7.6 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/saltEnv property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, DELIBERATE, in a PREVIEW. secretRef.
 #
-# properties/fluidVersion changed from const "0.7.3" (with a pattern) to enum
-# ["0.7.3", "0.7.4"]. The gate reports "enum constraint added" because 0.7.3
-# had no enum. Every value 0.7.3 accepted is still accepted. This is the
-# version gate doing its job: a document declares the schema version it
-# targets, and that member is expected to move with the release. The empirical pass in check-compat.py normalises
-# fluidVersion across versions for exactly this reason.
+# secretRef of acquisitionSource.connection was a string matching
+# ^[a-z][a-z0-9_+.-]*://.+ , and in acquisitionDeployment.auth and the
+# kafka-connect schema_registry.auth it was any string. All three are now the
+# shared $defs/secretRef: an anyOf of one grammar per scheme (env, file, vault,
+# aws-sm, gcp-sm, azure-kv, and a catch-all for other lower-case schemes). The
+# vault grammar requires a #field.
 #
-# Re-examine if the enum ever DROPS a version that a supported release still
-# admits -- that would strand real documents rather than just old version
-# strings.
-0.7.3->0.7.4 /properties/fluidVersion
+# Verified with a document from the 0.7.6 acquisition corpus:
+#     build.properties.source.connection.secretRef = "vault://secret/data/crm-db"
+#     0.7.6: VALID    0.7.7: REJECTED (anyOf)
+#     "vault://secret/data/crm-db#password": VALID under 0.7.7
+# A secretRef that fits the grammar of its scheme stays valid. Others are
+# refused as well, each VALID under 0.7.6: "env://my-var", "file://relative",
+# "gcp-sm://p/s", "azure-kv://v/s" (the vault name is too short), "op://a b",
+# and "MY_SECRET" in the two auth blocks.
+#
+# Why it stands: 0.7.7 is a preview, a contract reaches it only by declaring
+# "0.7.7", and the change comes from the reference implementation's
+# "secret references end to end" work. The 0.7.7 corpus (tests/0.7.7/
+# acquisition.json) was updated to the new grammar. docs/schema/changelog.md and
+# docs/releases/0.7.7.md say the pair is not purely additive.
+#
+# Re-examine when 0.7.7 is promoted: a stable version may not narrow.
+#
+# The same new $defs/secretRef is behind the two other secretRef entries below
+# (deployment auth and schema registry auth), each proved with "x" or the
+# vault reference above.
+0.7.6->0.7.7 /$defs/acquisitionDeployment/properties/auth/properties/secretRef/anyOf anyOf-added
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. token was a member an open object
+# took with any value. deployment.auth.token 5 is VALID under 0.7.6 and
+# REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/acquisitionDeployment/properties/auth/properties/token property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK. secretRef of the schema registry auth, see above.
+0.7.6->0.7.7 /$defs/acquisitionPattern/properties/kafka-connect/properties/schema_registry/properties/auth/properties/secretRef/anyOf anyOf-added
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. password was a member an open
+# object took with any value. source.connection.password 5 is VALID under
+# 0.7.6 and REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/acquisitionSource/properties/connection/properties/password property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK. secretRef of the source connection, see above.
+0.7.6->0.7.7 /$defs/acquisitionSource/properties/connection/properties/secretRef/anyOf anyOf-added
 
 # ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: DELIBERATE, in a PREVIEW. A widening with one narrow edge.
+#
+# maxLength and pattern are REAL BREAKS (a 251 character id, and "abc\n" under
+# Python, are VALID under 0.7.6 and REJECTED by 0.7.7). minLength is a FALSE
+# ALARM: the old pattern already refused the empty string.
 #
 # $defs/airflowOrchestration/properties/dagId and
 # $defs/airflowTask/properties/taskId. Through 0.7.6, and in every copy of
@@ -116,11 +213,32 @@
 # 250 characters Airflow itself allows.
 #
 # Re-examine when 0.7.7 is promoted: a stable version may not narrow.
-0.7.6->0.7.7 /$defs/airflowOrchestration/properties/dagId
-0.7.6->0.7.7 /$defs/airflowTask/properties/taskId
+0.7.6->0.7.7 /$defs/airflowOrchestration/properties/dagId maxLength-tightened
+0.7.6->0.7.7 /$defs/airflowOrchestration/properties/dagId minLength-tightened
+0.7.6->0.7.7 /$defs/airflowOrchestration/properties/dagId pattern-changed
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: DELIBERATE, in a PREVIEW. A widening with a narrow edge.
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. poolPerOutputTable was a member an
+# open object took with any value. orchestration.airflow.poolPerOutputTable
+# "yes" is VALID under 0.7.6 and REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/airflowOrchestration/properties/poolPerOutputTable property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: taskId, the same change and evidence as dagId above.
+0.7.6->0.7.7 /$defs/airflowTask/properties/taskId maxLength-tightened
+0.7.6->0.7.7 /$defs/airflowTask/properties/taskId minLength-tightened
+0.7.6->0.7.7 /$defs/airflowTask/properties/taskId pattern-changed
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. registry was a member an open
+# object took with any value. binding.properties.registry "none" is VALID
+# under 0.7.6 and REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/binding/properties/properties/properties/registry property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, DELIBERATE, in a PREVIEW. A widening with a
+# narrow edge: a column of type "enum(a,,b)" is VALID under 0.7.6 and REJECTED
+# by 0.7.7.
 #
 # $defs/column/properties/type, the pattern (second anyOf branch). An enum's
 # parameters are now a comma-separated list of levels. A level is a quoted
@@ -162,29 +280,21 @@
 # purely additive.
 #
 # Re-examine when 0.7.7 is promoted: a stable version may not narrow.
-0.7.6->0.7.7 /$defs/column/properties/type/anyOf/1
+0.7.6->0.7.7 /$defs/column/properties/type/anyOf/1 pattern-changed
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: DELIBERATE, in a PREVIEW. The others in the pair are
-# the column type pattern and the Airflow ids, above.
-#
-# secretRef (acquisitionSource.connection, acquisitionDeployment.auth and the
-# kafka-connect schema_registry.auth) was a string matching
-# ^[a-z][a-z0-9_+.-]*://.+ . It is now the shared $defs/secretRef: an anyOf of
-# one grammar per scheme (env, file, vault, aws-sm, gcp-sm, azure-kv, and a
-# catch-all for other lower-case schemes). The vault grammar requires a #field.
-#
-# Verified with a document from the 0.7.6 acquisition corpus:
-#     build.properties.source.connection.secretRef = "vault://secret/data/crm-db"
-#     0.7.6: VALID    0.7.7: REJECTED (anyOf)
-#     "vault://secret/data/crm-db#password": VALID under 0.7.7
-# A secretRef that already carried #field, or used another scheme, stays valid.
-#
-# Why it stands: 0.7.7 is a preview, a contract reaches it only by declaring
-# "0.7.7", and the change comes from the reference implementation's
-# "secret references end to end" work. The 0.7.7 corpus (tests/0.7.7/
-# acquisition.json) was updated to the new grammar. docs/schema/changelog.md and
-# docs/releases/0.7.7.md say the pair is not purely additive.
-#
-# Re-examine when 0.7.7 is promoted: a stable version may not narrow.
-0.7.6->0.7.7 acquisition/streaming CDC acquisition reaching every sub-block: source, sink, delivery, schema evolution, quality gates and anomalies, cost budget, catalog, concurrency lock, lineage, kafka-connect (schema registry + streaming sink + managed deployment), and debezium
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. spark was a member an open object
+# took with any value. parameters.spark "cluster-1" is VALID under 0.7.6 and
+# REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/embeddedLogicPattern/properties/parameters/properties/spark property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. maintenance was a member an open
+# object took with any value. exposes[].iceberg.maintenance "weekly" is VALID
+# under 0.7.6 and REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/expose/properties/iceberg/properties/maintenance property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK. The corpus case with the vault reference that has
+# no #field, see secretRef above.
+0.7.6->0.7.7 acquisition/streaming CDC acquisition reaching every sub-block: source, sink, delivery, schema evolution, quality gates and anomalies, cost budget, catalog, concurrency lock, lineage, kafka-connect (schema registry + streaming sink + managed deployment), and debezium previously-valid-contract-now-rejected

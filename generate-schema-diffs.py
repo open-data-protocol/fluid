@@ -31,16 +31,17 @@ def log(msg: str):
 
 
 def extract_version(filename: Path) -> str:
-    """Extract version x.x.x from schema filename"""
-    match = re.search(r"(\d+\.\d+\.\d+)", filename.name)
+    """Extract version X.Y or X.Y.Z from schema filename"""
+    match = re.fullmatch(r"fluid-schema-(\d+\.\d+(?:\.\d+)?)\.json", filename.name)
     if not match:
         raise ValueError(f"Could not extract version from: {filename}")
     return match.group(1)
 
 
-def version_key(version_str: str) -> Tuple[int, int, int]:
-    """Convert version string to sortable tuple"""
-    return tuple(map(int, version_str.split(".")))
+def version_key(version_str: str) -> Tuple[int, ...]:
+    """Sortable tuple: 0.7.7 < 0.8 < 0.8.1, and 0.8 is the same as 0.8.0"""
+    parts = [int(p) for p in version_str.split(".")]
+    return tuple(parts + [0] * (3 - len(parts)))
 
 
 def find_schema_files() -> List[Tuple[str, Path]]:
@@ -53,6 +54,9 @@ def find_schema_files() -> List[Tuple[str, Path]]:
     candidates = list(SCHEMA_DIR.glob("fluid-schema-*.json"))
     versions = [(extract_version(f), f) for f in candidates]
     versions.sort(key=lambda x: version_key(x[0]))
+    for (old, _), (new, _) in zip(versions, versions[1:]):
+        if version_key(old) == version_key(new):
+            raise ValueError(f"The same version twice in {SCHEMA_DIR}: {old} and {new}")
     
     log(f"Found {len(versions)} schema versions")
     return versions

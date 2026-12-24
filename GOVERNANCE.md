@@ -60,9 +60,11 @@ this on every pull request, and deliberate exceptions are recorded in
 [`scripts/compat-waivers.txt`](scripts/compat-waivers.txt) with the evidence that
 justified them.
 
-One historical break is on record (0.7.1 → 0.7.2, `notification` became a closed
-object). It was found by the gate after the fact, and the release note that
-claimed otherwise has been corrected rather than quietly left standing.
+Three stable transitions broke this rule in narrow places: 0.7.1 to 0.7.2, 0.7.4
+to 0.7.5 and 0.7.5 to 0.7.6. The gate found them after the fact, the last two when
+it became stricter. The release notes that claimed otherwise have been corrected,
+and [the versions page](docs/schema/versions.md#contracts-that-a-later-version-refuses)
+lists what is refused.
 
 ### Version status
 

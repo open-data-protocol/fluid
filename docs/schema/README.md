@@ -9,7 +9,7 @@ Everything you need to read, write, and validate a FLUID contract. **The latest 
 | [**Minimal Valid Contract**](/fluid/schema/minimal-contract) | The smallest file that validates, plus a glance at every top-level block. |
 | [**Specification**](/fluid/schema/specification) | Validation semantics, document structure, and how multi-file composition relates to validity. |
 | [**Versions**](/fluid/schema/versions) | Every published schema version and its status, how to choose `fluidVersion`, and known caveats. |
-| [**Changelog**](/fluid/schema/changelog) | What changed between consecutive versions, including the pre-0.7.1 breaking changes and the one narrowing in 0.7.2. |
+| [**Changelog**](/fluid/schema/changelog) | What changed between consecutive versions, including the breaking changes before 0.7.1 and the few narrowings since. |
 
 ## Machine-readable artifacts
 

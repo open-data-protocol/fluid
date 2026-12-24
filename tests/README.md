@@ -105,6 +105,13 @@ python3 conformance/run.py --junit report.xml  # for CI
 python3 conformance/run.py --list              # print test ids
 ```
 
+The runner exits 0 when every case behaves as the corpus says, 1 when one does
+not, and 2 when it could not judge: a malformed corpus, a run that selects no
+case (a `--group` that matches nothing, for example), or, without `--version`,
+no corpus for the versions `scripts/schema-versions.json` names as
+`latestStable` and `preview`. `conformance/mutation_coverage.py` likewise exits
+2 instead of giving a percentage of nothing.
+
 Against the reference implementation, which is implementation #1 under test and
 never the referee:
 

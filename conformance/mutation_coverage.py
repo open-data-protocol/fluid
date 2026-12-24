@@ -18,6 +18,10 @@ an accident, which is what this report makes possible.
     python3 conformance/mutation_coverage.py --version 0.7.5 --format json
     python3 conformance/mutation_coverage.py --min-coverage 80   # gate mode
 
+It exits 2, with no percentage, when there is nothing to measure: no cases, no
+constraints, or no corpus for a version that must have one. With --group, a
+version that has no such file is named and left out.
+
 Mutation testing as a coverage measure is standard practice (Stryker, mutmut,
 PIT); what is specific here is mutating the SCHEMA rather than the code, since
 the schema is the artefact under test and the corpus is the test suite.
@@ -40,6 +44,7 @@ from run import (  # noqa: E402
     discover_versions,
     load_corpus,
     load_schema,
+    missing_corpora,
     run_case,
 )
 
@@ -203,12 +208,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     report: Dict[str, Any] = {}
     worst = 100.0
+    versions = args.versions or discover_versions()
 
-    for version in args.versions or discover_versions():
+    try:
+        missing = [] if args.versions else missing_corpora(versions)
+    except CorpusError as exc:
+        print(f"mutation-coverage: {exc}", file=sys.stderr)
+        return 2
+    if missing:
+        print(f"mutation-coverage: no corpus for {', '.join(missing)}", file=sys.stderr)
+        return 2
+
+    for version in versions:
         try:
             cases = load_corpus(version, include_optional=True, group=args.group)
         except CorpusError as exc:
             print(f"mutation-coverage: {exc}", file=sys.stderr)
+            return 2
+        # A percentage of nothing says nothing. With --group, a version may
+        # rightly lack that file; it is then left out.
+        if not cases:
+            print(f"mutation-coverage: {version} has no cases, not measured", file=sys.stderr)
+            if args.group:
+                continue
             return 2
         schema = load_schema(version)
 
@@ -260,7 +282,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 uncovered.append((pointer, label))
 
         total = len(covered) + len(uncovered)
-        pct = (100.0 * len(covered) / total) if total else 100.0
+        if not total:
+            print(f"mutation-coverage: {version} has no constraint to measure", file=sys.stderr)
+            return 2
+        pct = 100.0 * len(covered) / total
         worst = min(worst, pct)
         report[version] = {
             "cases": len(cases),
@@ -286,6 +311,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 print(f"    {pointer}  --  {label}")
             if len(uncovered) > 40:
                 print(f"    ... and {len(uncovered) - 40} more (use --format json)")
+
+    if not report:
+        print("mutation-coverage: no cases selected; nothing was measured", file=sys.stderr)
+        return 2
 
     if args.format == "json":
         print(json.dumps(report, indent=2))

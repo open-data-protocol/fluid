@@ -41,7 +41,7 @@ Inside each `exposes[]` entry:
 - **`contract`** — the schema columns (or an `openapiRef`) plus optional data-quality rules.
 - **`binding`** — where the data physically lives: `platform` + `format` + `location`.
 
-> **0.7.6 note.** 0.7.6 adds declarative packaging modes, declared consumers, row filters and masked columns, Flink builds, a continuous trigger and several optional fields the ODCS and ODPS exporters use — see [What's New in 0.7.6](/fluid/releases/0.7.6). It is additive: a valid 0.7.5 contract stays valid when it declares `"0.7.6"`, and declaring `"0.7.6"` is what lets a contract use the new fields.
+> **0.7.6 note.** 0.7.6 adds declarative packaging modes, declared consumers, row filters and masked columns, Flink builds, a continuous trigger and several optional fields the ODCS and ODPS exporters use — see [What's New in 0.7.6](/fluid/releases/0.7.6). A valid 0.7.5 contract stays valid when it declares `"0.7.6"`, with [a few narrow exceptions](/fluid/schema/versions#contracts-that-a-later-version-refuses), and declaring `"0.7.6"` is what lets a contract use the new fields.
 >
 > **0.7.7 is a preview.** Use it only if you need one of its fields, by declaring `fluidVersion: "0.7.7"`; it can still change. See [0.7.7 (preview)](/fluid/releases/0.7.7).
 

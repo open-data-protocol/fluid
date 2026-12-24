@@ -70,7 +70,7 @@ exposes:
   ```
 - All versions, diffs, and the generated HTML reference: **[Schema → Versions](https://open-data-protocol.github.io/fluid/schema/versions)**.
 
-0.7.6 is additive over 0.7.5: every valid 0.7.5 contract stays valid when it declares `"0.7.6"`. See **[What's New in 0.7.6](https://open-data-protocol.github.io/fluid/releases/0.7.6)**.
+0.7.6 adds to 0.7.5. A valid 0.7.5 contract stays valid when it declares `"0.7.6"`, except for a few masking parameters that now have a type ([the exceptions](https://open-data-protocol.github.io/fluid/schema/versions#contracts-that-a-later-version-refuses)). See **[What's New in 0.7.6](https://open-data-protocol.github.io/fluid/releases/0.7.6)**.
 
 ## Validate a contract
 

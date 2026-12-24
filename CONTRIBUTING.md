@@ -161,11 +161,26 @@ validation — can go straight to a pull request.
 Every FLUID release has claimed that valid contracts keep validating. That
 promise is now enforced by `scripts/check-compat.py` on every pull request.
 
-If it reports a narrowing change, one of two things is true: the change is a
-mistake, or it is deliberate. A deliberate one goes in
+The script reports a change as breaking unless it can show that nothing valid
+becomes invalid. A finding whose kind starts with `cannot judge` means exactly
+that: it has no proof either way. So a finding is a mistake, a deliberate break,
+or a change that is safe for a reason the script cannot see. Settle which with a
+concrete document.
+
+The last two go in
 [`scripts/compat-waivers.txt`](scripts/compat-waivers.txt) **with the evidence
-that settled it**. The waiver file is a decision record, not a mute button —
-read the existing entries for the standard being applied.
+that settled it**, one line each:
+
+```text
+<from>-><to> <pointer> <kind>
+```
+
+`<pointer>` is the one the script prints, and `<kind>` is the finding's kind with
+hyphens for spaces (`pattern changed` is `pattern-changed`). A line covers that
+kind of finding at that place, so a later change of another kind there is still
+reported. Lines are sorted, and a waiver that matches no finding is an error.
+The waiver file is a decision record, not a mute button: read the existing
+entries for the standard being applied.
 
 ## Pull requests
 
