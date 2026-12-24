@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
 """Publish the example product as ODPS 4.3 (development draft) and ODCS.
 
 This is the mapping of README.md as code, for the parts the example uses. It reads

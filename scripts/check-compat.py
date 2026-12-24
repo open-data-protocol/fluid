@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
 """The FLUID backward-compatibility gate.
 
 The promise, from GOVERNANCE.md: a contract valid under one version stays

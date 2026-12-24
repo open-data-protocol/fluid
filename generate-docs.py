@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
 """Render the HTML schema reference: specs/<version>/fluid-spec.html.
 
     python3 generate-docs.py                      # every synced version

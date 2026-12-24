@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
 """Mutation coverage: which schema constraints does the corpus actually pin?
 
 Counting cases measures effort, not coverage. The question that matters is:

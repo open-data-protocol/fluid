@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
+
 # Keeps the commit SHAs that pin every GitHub Action in .github/workflows
 # current. Dependabot rewrites the SHA and its "# vX.Y.Z" comment together, so
 # the pins stay readable.

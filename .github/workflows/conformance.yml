@@ -1,6 +1,9 @@
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
+
 # The gate that makes FLUID a standard rather than a schema with a docs site.
 #
-# Seven jobs, deliberately separate so a red build says WHICH promise broke:
+# Eight jobs, deliberately separate so a red build says WHICH promise broke:
 #
 #   meta         proves the gates below can fail. Runs first: a green
 #                conformance run means nothing if the runner cannot go red.
@@ -26,6 +29,8 @@
 #                under schema/ and specs/ is frozen and unchanged.
 #   docs-links   internal absolute links in docs/ carry the /fluid/ base.
 #                Moved here from link-check.yml for the same reason as drift.
+#   licences     every file states its licence and copyright, in itself or in
+#                REUSE.toml, as the REUSE specification asks.
 #
 # GitHub's inactivity rule disables only workflows that have a `schedule`
 # trigger, and it disables the whole workflow, pull-request checks included.
@@ -45,6 +50,8 @@ on:
       - "specs/**"
       - "schema-diffs/**"
       - "interop/**"
+      - "REUSE.toml"
+      - "LICENSES/**"
       - "generate-docs.py"
       - "generate-schema-diffs.py"
       - ".github/workflows/conformance.yml"
@@ -255,6 +262,15 @@ jobs:
         run: python3 generate-docs.py --check
       - name: schema-diffs/ matches a fresh generation
         run: python3 generate-schema-diffs.py --check
+
+  licences:
+    name: every file states its licence
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # `reuse lint`: a file without a licence or a copyright line, or a licence
+      # used without its text under LICENSES/, fails the run.
+      - uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
 
   docs-links:
     name: docs links carry the site base

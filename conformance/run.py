@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
 """The FLUID conformance runner.
 
 Runs the vector corpus in ``tests/`` against a FLUID schema and reports which

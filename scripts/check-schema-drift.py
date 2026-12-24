@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
 """Check that the vendored schemas equal the reference implementation's release.
 
     python3 scripts/check-schema-drift.py                  # the PINNED release

@@ -212,6 +212,13 @@ There is no contributor licence agreement. A CLA on a specification would signal
 reserved relicensing rights, which is not the intent — see
 [GOVERNANCE.md](GOVERNANCE.md).
 
+Every file states its licence, following the
+[REUSE specification](https://reuse.software/spec-3.3/): copy the two SPDX
+comment lines from the top of an existing script into a new one, and for a file
+that cannot or should not carry a comment, check that [`REUSE.toml`](REUSE.toml)
+lists its place. `pipx run reuse lint` checks this, as CI does; where libmagic
+is not installed, use `pipx run --spec "reuse[charset-normalizer]" reuse lint`.
+
 ### Who "The FLUID Authors" are
 
 The [LICENSE](LICENSE) is held by **The FLUID Authors** — everyone whose work

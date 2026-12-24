@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
 """Run the corpus against the reference implementation, not just the schema.
 
 ``conformance/run.py`` checks the corpus against the published JSON Schema
