@@ -51,10 +51,12 @@ to api.github.com and is never forwarded across a redirect.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -106,7 +108,7 @@ def validate_repo_fields(repository: object, schema_dir: object, preview_source:
 # --------------------------------------------------------------------------
 
 
-def _get(url: str, accept: Optional[str] = None) -> bytes:
+def _request(url: str, accept: Optional[str]) -> urllib.request.Request:
     req = urllib.request.Request(url, headers={"User-Agent": "fluid-schema-drift-check"})
     if accept:
         req.add_header("Accept", accept)
@@ -116,11 +118,22 @@ def _get(url: str, accept: Optional[str] = None) -> bytes:
         # request, so a redirect away from api.github.com would carry the token
         # with it. Unredirected headers are sent to the original host only.
         req.add_unredirected_header("Authorization", f"Bearer {token}")
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return r.read()
-    except (urllib.error.URLError, TimeoutError) as exc:
-        raise SourceError(f"could not fetch {url}: {exc}") from exc
+    return req
+
+
+def _get(url: str, accept: Optional[str] = None) -> bytes:
+    for wait in (2, 5, 10, None):  # four tries
+        try:
+            # A new request for each try. Behind a proxy, urllib changes the one
+            # it gets, and the next try with it would leave https, token included.
+            with urllib.request.urlopen(_request(url, accept), timeout=30) as r:
+                return r.read()
+        except (OSError, http.client.HTTPException) as exc:
+            # A 4xx such as 404 is an answer, but 429 asks to wait. The rest can pass.
+            answered = isinstance(exc, urllib.error.HTTPError) and exc.code < 500 and exc.code != 429
+            if answered or wait is None:
+                raise SourceError(f"could not fetch {url}: {exc}") from exc
+            time.sleep(wait)
 
 
 def latest_release_tag(repository: str) -> str:

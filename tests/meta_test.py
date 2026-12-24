@@ -20,8 +20,12 @@ broken gate fails.
 
 from __future__ import annotations
 
+import contextlib
 import copy
+import hashlib
+import http.client
 import importlib.util
+import io
 import json
 import os
 import random
@@ -29,6 +33,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
@@ -1209,7 +1215,6 @@ def drift_pin_is_load_bearing() -> None:
     mod.GitHubRelease = lambda *a, **k: mod.LocalDir(release, manager)
     try:
         mod.latest_release_tag = lambda repository: "v99.0.0"
-        import contextlib, io
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             code = mod.run_latest(record)
@@ -1225,6 +1230,133 @@ def drift_pin_is_load_bearing() -> None:
     finally:
         shutil.rmtree(release, ignore_errors=True)
         shutil.rmtree(root, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
+# a download is tried again when the trouble can pass, and only then
+# --------------------------------------------------------------------------
+
+
+def _reply(body: bytes, length: int) -> http.client.HTTPResponse:
+    """A real response that announces `length` bytes and then closes after `body`."""
+    raw = f"HTTP/1.1 200 OK\r\nContent-Length: {length}\r\n\r\n".encode() + body
+
+    class _Socket:
+        def makefile(self, mode: str) -> io.BytesIO:
+            return io.BytesIO(raw)
+
+    response = http.client.HTTPResponse(_Socket())  # type: ignore[arg-type]
+    response.begin()
+    return response
+
+
+def _downloads(fetch: Callable[[], Any], outcomes: List[Any]) -> Tuple[Any, int, List[float]]:
+    """Run `fetch` with no network and no waiting: the result or the error, the tries, the waits.
+
+    Each try takes the next outcome, and the last one stays. An error is raised,
+    a pair (body, announced length) is answered, a function gets the request.
+    """
+    tries: List[Any] = []
+    waits: List[float] = []
+
+    def urlopen(request: Any, timeout: Any = None) -> http.client.HTTPResponse:
+        tries.append(request)
+        outcome = outcomes[min(len(tries), len(outcomes)) - 1]
+        if isinstance(outcome, BaseException):
+            raise outcome
+        return outcome(request) if callable(outcome) else _reply(*outcome)
+
+    real = urllib.request.urlopen, time.sleep
+    urllib.request.urlopen, time.sleep = urlopen, waits.append
+    try:
+        result = fetch()
+    except Exception as exc:  # the error is what some checks look at
+        result = exc
+    finally:
+        urllib.request.urlopen, time.sleep = real
+    return result, len(tries), waits
+
+
+def failed_downloads_are_tried_again() -> None:
+    print("\ndownloads:")
+
+    def status(code: int) -> urllib.error.HTTPError:
+        return urllib.error.HTTPError("https://example.invalid", code, "status", None, None)  # type: ignore[arg-type]
+
+    body = b'{"a": 1}'
+    good = (body, len(body))
+    broken = (body[:3], len(body))
+
+    drift = _load_drift_module()
+    odps = _load_script("generate", REPO / "interop" / "odps")
+    odps.PINNED["test"] = ("https://example.invalid/schema.json", hashlib.sha256(body).hexdigest())
+
+    def pinned() -> Any:
+        with tempfile.TemporaryDirectory() as cache:
+            return odps.pinned_schema("test", Path(cache))
+
+    for label, fetch, value, failure in (
+        ("the drift check", lambda: drift._get("https://example.invalid"), body, drift.SourceError),
+        ("the ODPS example", pinned, {"a": 1}, odps.CannotCheck),
+    ):
+        for trouble, outcome in (
+            ("two answers 503", status(503)),
+            ("two answers 429", status(429)),
+            ("no connection twice", urllib.error.URLError("no route")),
+            ("two timeouts", TimeoutError("timed out")),
+            ("two reads that break", broken),
+        ):
+            result, tries, waits = _downloads(fetch, [outcome, outcome, good])
+            check(
+                f"{label} gets the answer after {trouble}",
+                result == value and tries == 3 and waits == [2, 5],
+                f"result={result!r} tries={tries} waits={waits}",
+            )
+        for code in (403, 404):
+            result, tries, waits = _downloads(fetch, [status(code)])
+            check(
+                f"{label} fails at once on {code}",
+                isinstance(result, failure) and tries == 1 and not waits,
+                f"result={result!r} tries={tries} waits={waits}",
+            )
+        for trouble, outcome in (("503", status(503)), ("broken reads", broken)):
+            result, tries, waits = _downloads(fetch, [outcome])
+            check(
+                f"{label} gives up after four tries of {trouble}",
+                isinstance(result, failure) and tries == 4 and waits == [2, 5, 10],
+                f"result={result!r} tries={tries} waits={waits}",
+            )
+
+    # urllib changes a request that goes through a proxy. Used twice, it leaves https.
+    schemes: List[str] = []
+
+    def through_a_proxy(request: Any) -> Any:
+        request.set_proxy("proxy.invalid:3128", "http")
+        schemes.append(request.type)
+        raise status(503)
+
+    _downloads(lambda: drift._get("https://api.github.com/repos"), [through_a_proxy])
+    check("the drift check stays on https behind a proxy, on every try", schemes == ["https"] * 4, f"{schemes}")
+
+    limit, odps.MAX_BYTES = odps.MAX_BYTES, 4
+    result, tries, _ = _downloads(pinned, [good])
+    odps.MAX_BYTES = limit
+    check(
+        "the ODPS example does not ask again for a file that is too big",
+        isinstance(result, odps.CannotCheck) and tries == 1,
+        f"result={result!r} tries={tries}",
+    )
+
+    # exit 1 means drift, so a download that keeps failing must end in 2
+    code, tries, _ = _downloads(lambda: _quietly(drift.main, []), [broken])
+    check("the drift check exits 2 when every read breaks", code == 2, f"exit={code!r} tries={tries}")
+    code, tries, _ = _downloads(lambda: _quietly(odps.main, ["--check"]), [status(503)])
+    check("the ODPS example exits 2 when every try fails", code == 2, f"exit={code!r} tries={tries}")
+
+
+def _quietly(main: Callable[[List[str]], int], argv: List[str]) -> int:
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        return main(argv)
 
 
 # --------------------------------------------------------------------------
@@ -1433,6 +1565,7 @@ if __name__ == "__main__":
         compat_gate_is_sound()
         drift_gate_is_load_bearing()
         drift_pin_is_load_bearing()
+        failed_downloads_are_tried_again()
         unaccounted_files_gate_is_load_bearing()
     finally:
         shutil.rmtree(sandbox_root, ignore_errors=True)

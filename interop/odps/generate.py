@@ -36,11 +36,14 @@ import argparse
 import copy
 import gzip
 import hashlib
+import http.client
 import io
 import json
 import sys
 import tarfile
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import zlib
 from fractions import Fraction
@@ -598,14 +601,26 @@ def pinned_schema(name: str, cache: Path) -> Dict[str, Any]:
         if path.is_file():
             data = path.read_bytes()
         else:
-            with urllib.request.urlopen(url, timeout=30) as reply:  # a fixed https address
-                data = reply.read(MAX_BYTES + 1)
+            for wait in (2, 5, 10, None):  # four tries
+                try:
+                    with urllib.request.urlopen(url, timeout=30) as reply:  # a fixed https address
+                        data = reply.read(MAX_BYTES + 1)
+                        # A read with a limit does not complain when the connection breaks.
+                        if reply.length and len(data) <= MAX_BYTES:
+                            raise http.client.IncompleteRead(data, reply.length)
+                    break
+                except (OSError, http.client.HTTPException) as exc:
+                    # A 4xx such as 404 is an answer, but 429 asks to wait. The rest can pass.
+                    answered = isinstance(exc, urllib.error.HTTPError) and exc.code < 500 and exc.code != 429
+                    if answered or wait is None:
+                        raise
+                    time.sleep(wait)
         got = hashlib.sha256(data).hexdigest()
         if got != want:
             raise CannotCheck(f"{name}: SHA-256 is {got}, expected {want}")
         cache.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
-    except OSError as exc:
+    except (OSError, http.client.HTTPException) as exc:
         raise CannotCheck(f"{name}: {exc}") from exc
     return json.loads(data)
 

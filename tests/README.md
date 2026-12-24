@@ -123,6 +123,7 @@ python3 conformance/check_reference.py
 And to prove the gates can actually fail:
 
 ```bash
+pip install "pyyaml>=6,<7"
 python3 tests/meta_test.py
 ```
 
