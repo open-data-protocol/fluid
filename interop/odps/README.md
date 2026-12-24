@@ -175,7 +175,7 @@ same text is proposed for a later version of the specification.
 
 - `selector` can be a column or a condition. Only the bare name of a column is mapped here.
 - For `completeness` and `uniqueness`, `threshold` is a share from 0 to 1, and `operator` compares the measured share with it. Without them the rule asks for a
-  share of 1. For `accuracy` the threshold is a limit on the values; for `anomaly_detection`, on the values or the number of rows.
+  share of 1. `== 1` asks for the same as `>= 1`, because no share is above 1. For `accuracy` the threshold is a limit on the values; for `anomaly_detection`, on the values or the number of rows.
 - `completeness` measures the rows in which the column has a value, divided by all rows.
 - `uniqueness` measures the number of different values, divided by the rows in which the column has a value.
 - `freshness` measures the age of the newest value in a timestamp column. Its limit is `window`, not `threshold`.

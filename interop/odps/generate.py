@@ -207,14 +207,16 @@ def quality_rules(at: str, expose: Dict[str, Any]) -> List[Tuple[str, Dict[str, 
 
 
 def share(rule: Dict[str, Any]) -> Optional[Fraction]:
-    """The smallest share a quality rule accepts, from 0 to 1. None when its operator is not ">=".
+    """The smallest share a quality rule accepts, from 0 to 1. None when its operator states another limit.
 
     Without a threshold a rule asks for all rows, as the reference implementation reads it.
+    No share is above 1, so "== 1" asks for the same as ">= 1".
     """
     least = Fraction(str(rule.get("threshold", 1)))  # str(): 0.995 is meant, not a binary neighbour
     if not 0 <= least <= 1:
         raise NoRule(f"quality rule {rule['id']}: a threshold is a share from 0 to 1")
-    return least if rule.get("operator", ">=") == ">=" else None
+    operator = rule.get("operator", ">=")
+    return least if operator == ">=" or (operator == "==" and least == 1) else None
 
 
 def number(value: Fraction) -> Any:
@@ -299,7 +301,7 @@ MEASURES = {
     "uniqueness": "Different values, as a share of the rows in which the column has a value.",
 }
 NO_PERIOD = "The contract states no measurement period."
-OTHER_OPERATOR = "Only the operator >= is mapped."
+OTHER_OPERATOR = "Only the operator >= is mapped, and == for a share of 1."
 # Parts of every contract that ODPS has no place for.
 NOT_IN_ODPS = {
     "/kind": "ODPS always describes one data product.",
@@ -693,6 +695,8 @@ def self_test(source: Dict[str, Any], committed: Dict[str, str], schemas: Dict[s
     no_qos = changed(lambda f: f["exposes"][0].pop("qos", None))
     no_threshold = changed(lambda f: [rules(f)[0].pop(key, None) for key in ("threshold", "operator")])
     at_most = changed(lambda f: rules(f)[0].update(operator="<="))
+    all_rows = changed(lambda f: rules(f)[0].update(operator="==", threshold=1.0))
+    exactly = changed(lambda f: rules(f)[0].update(operator="==", threshold=0.95))
     renamed = changed(lambda f: f["exposes"][0]["contract"].update(id="another-id"))
     target = "/product/dataQuality/declarative/default/dimensions/0/objective"
     edited = {**committed, ODPS: committed[ODPS].replace("objective: '99.5'", "objective: '99.9'")}
@@ -715,6 +719,10 @@ def self_test(source: Dict[str, Any], committed: Dict[str, str], schemas: Dict[s
             v["at"] == target and v["from"] == first for v in odps(no_threshold).values
         ),
         "an upper limit is not published as a target": left_out(odps(at_most), first),
+        "== 1 gives the same documents as >= 1": odps(all_rows).document == odps(source["fluid"]).document
+        and to_odcs(all_rows, publisher, "trips").document == odcs.document,
+        "a share that must be exactly 0.95 is not published as a target": left_out(odps(exactly), first)
+        and left_out(to_odcs(exactly, publisher, "trips"), first),
         "a new contract id still leads to the same output": find_output(renamed_odps, renamed, "default")
         == "trips",
         "two outputs with one contract id stop the script": stops(
