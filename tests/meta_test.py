@@ -26,9 +26,11 @@ import hashlib
 import http.client
 import importlib.util
 import io
+import itertools
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -37,7 +39,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 REPO = Path(__file__).resolve().parent.parent
 PYTHON = sys.executable
@@ -569,15 +571,16 @@ OPENED_LISTS: List[Tuple[str, List[Any], Dict[str, Any], str]] = [
     ("an exclusiveMaximum", [1, 2], {"exclusiveMaximum": 2}, "2"),
     ("an escaped dollar", ["a$"], {"pattern": r"^a\$"}, ""),
     ("a dollar in a class", ["a$"], {"pattern": "^a[$]$"}, ""),
+    ("a pattern that repeats a group", ["a-b"], {"pattern": "^([a-z]+-?)+$"}, ""),
+    # Python accepts these two. ECMA-262, the dialect of JSON Schema, does not.
+    ("a pattern, for a line break at the end", ["a\n"], {"pattern": "^a$"}, "a\n"),
+    ("a pattern, for a letter outside ASCII", ["é"], {"pattern": r"^\w$"}, "é"),
 ]
 
 # (name, listed values, new schema, the breaking kinds, as they were before lists were tried)
 UNTRIED_LISTS: List[Tuple[str, List[Any], Dict[str, Any], List[str]]] = [
     ("multipleOf", [2, 4], {"multipleOf": 2}, ["multipleOf-tightened"]),
-    ("not", ["a"], {**_TEXT, "not": {"const": "b"}}, ["type-constraint-added", "not-added"]),
     ("anyOf", ["a"], {**_TEXT, "anyOf": [{"maxLength": 0}]}, ["type-constraint-added", "anyOf-added"]),
-    ("$ref", ["a"], {**_TEXT, "$ref": "#/$defs/s", "$defs": {"s": _TEXT}}, ["type-constraint-added"]),
-    ("a size of something else", ["a"], {**_TEXT, "minItems": 1}, ["type-constraint-added", "minItems-tightened"]),
     ("true in the list", ["a", True], _TEXT, ["type-constraint-added"]),
     ("null in the list", ["a", None], _TEXT, ["type-constraint-added"]),
     ("an object in the list", [{"a": 1}], _TEXT, ["type-constraint-added"]),
@@ -586,18 +589,15 @@ UNTRIED_LISTS: List[Tuple[str, List[Any], Dict[str, Any], List[str]]] = [
     ("a pattern that is no text", ["a"], {"pattern": 5}, ["pattern-added"]),
     ("a pattern with a number too large", ["a"], {"pattern": "a{99999999999}"}, ["pattern-added"]),
     ("a type that is no type", ["a"], {"type": 5}, ["type-constraint-added"]),
-    # Python accepts the value in each of these. ECMA-262, the dialect of JSON
-    # Schema, refuses the value or the pattern.
-    ("a pattern, where one ends in a line break", ["a\n"], {"pattern": "^a$"}, ["pattern-added"]),
-    ("a pattern, where one is not ASCII", ["é"], {"pattern": r"^\w$"}, ["pattern-added"]),
 ] + [
+    # Python accepts the value in each of these. ECMA-262, the dialect of JSON
+    # Schema, does not have the pattern, or text_rules.py does not read it.
     (f"the pattern {pattern}", [value], {"pattern": pattern}, ["pattern-added"])
     for pattern, value in (
         ("(?i)^a$", "A"), (r"^a\Z", "a"), ("^a{,3}$", "aaa"), ("^[]a]$", "a"), ("^[^]a]$", "b"), ("^a++$", "aaa"),
         ("^a{2}+$", "aa"), (r"^\U00000061$", "a"), (r"^\N{DIGIT ONE}$", "1"), (r"^[^\a]$", "a"), (r"^(?!(a)?\1b)", "b"),
         (r"^\-$", "-"), ("^[[:alpha:]]+$", "a]"), ("^(?>a)$", "a"), ("^(?P<n>a)$", "a"), ("^(a)(?(1)b)$", "ab"),
-        # Both languages accept these, but a repeated group can take forever.
-        ("^([a-z]+-?)+$", "a-b"), ("^(ab){2}$", "abab"),
+        (r"^(a)\1$", "aa"), (r"^a\b", "a"), ("^a*?*$", "a"), ("^a(?!b)", "a"), ("^a(?<=a)$", "a"),
     )
 ]
 
@@ -670,6 +670,161 @@ def opened_lists_are_judged_by_value() -> None:
             break
     check(f"is exact on {SOUNDNESS_PAIRS} random lists (seed {SOUNDNESS_SEED})", not wrong, wrong)
     check(f"finds some of them fitting ({fitting})", fitting > SOUNDNESS_PAIRS // 20, f"fitting={fitting}")
+
+
+def _like(pattern: str, **more: Any) -> Dict[str, Any]:
+    return {**_TEXT, "pattern": pattern, **more}
+
+
+_ONE_LINE = {"not": {"pattern": "[\n\r]"}}
+
+# (name, old rule, new rule, a shortest text that is refused now, or None)
+TEXT_RULES: List[Tuple[str, Any, Any, Optional[str]]] = [
+    ("a pattern that takes more", _like("^[a-z]+$"), _like("^[a-z0-9]+$"), None),
+    ("a pattern that takes less", _like("^[a-z0-9]+$"), _like("^[a-z]+$"), "0"),
+    ("the end of a text, written in another way", _like("^a$"), _like(r"^a(?![\s\S])"), None),
+    ("line breaks refused, where the pattern ends before one", _like("^a$"), _like("^a$", **_ONE_LINE), None),
+    ("line breaks refused, where the pattern has no end", _like("^a"), _like("^a", **_ONE_LINE), "a\n"),
+    ("digits, written in another way", _like(r"^\d+$"), _like("^[0-9]+$"), None),
+    ("a dot, which takes no line break", _like("^.$"), _like("^[^\n]$"), None),
+    ("a dot, which takes no carriage return either", _like("^[^\n]$"), _like("^.$"), "\r"),
+    ("a pattern that may match anywhere", _like("^b"), _like("b"), None),
+    ("a pattern that must match at the start", _like("b"), _like("^b"), "!b"),
+    ("a look-ahead, written out", _like("^(?=[a-z]*[0-9])[a-z0-9]{2,}$"), _like("^([0-9][a-z0-9]|[a-z]+[0-9])[a-z0-9]*$"), None),
+    ("a look-ahead, written out badly", _like("^(?=[a-z]*[0-9])[a-z0-9]{2,}$"), _like("^[0-9][a-z0-9]+$"), "a0"),
+    ("a look-ahead that begins in the middle", _like("(^|_)(?=[a-z]*[0-9])[a-z0-9]{2}(_|$)"), _like("[0-9]"), None),
+    ("more than the first letter, as a length", _like("^P(?!$)([0-9]+D)?$"), _like("^P([0-9]+D)?$", minLength=2), None),
+    ("a list or a pattern", {"anyOf": [{"enum": ["dbt"]}, _like("^dbt-[a-z]+$")]}, _like("^[a-z][a-z-]*$"), None),
+    ("a list or a pattern, one of which breaks", {"anyOf": [{"enum": ["d b"]}, _like("^x$")]}, _like("^[a-z]+$"), "d b"),
+    ("a length that grew", {**_TEXT, "minLength": 1}, {**_TEXT, "minLength": 2}, "!"),
+    ("an exclusion that got smaller", {**_TEXT, "not": {"pattern": "a"}}, {**_TEXT, "not": {"pattern": "aa"}}, None),
+    ("an exclusion that grew", {**_TEXT, "not": {"pattern": "aa"}}, {**_TEXT, "not": {"pattern": "a"}}, "a"),
+    ("branches that exclude each other", {"enum": ["a", "b"]}, {"oneOf": [_like("^[ab]$"), _like("^c")]}, None),
+    ("branches that overlap", {"enum": ["a", "b"]}, {"oneOf": [_like("^[ab]$"), _like("^b")]}, "b"),
+    ("a condition", {"enum": ["ax", "b"]}, {"if": _like("^a"), "then": {"minLength": 2}, "else": {"maxLength": 1}}, None),
+    ("a condition that one breaks", {"enum": ["a", "b"]}, {"if": _like("^a"), "then": {"minLength": 2}}, "a"),
+    ("a reference", {"enum": ["a"]}, {**_TEXT, "$ref": "#/$defs/s", "$defs": {"s": _like("^a")}}, None),
+    ("a rule for something else", {"enum": ["a"]}, {**_TEXT, "minItems": 1, "minimum": 5, "required": ["x"]}, None),
+    ("capital and small letters", _like("(?i)^ab$"), _like("^[ABab]{2}$"), None),
+    ("the other letters that Python takes for i", _like("(?i)^i$"), _like("^[Ii]$"), "\u0130"),
+    ("the other white space of Python beside (?i)", _like(r"(?i)^a\s*$"), _like("^[Aa][ \t\n\v\f\r]*$"), "A\x1c"),
+    ("a pattern, where something else than a text was valid too", {"pattern": "^a"}, {"pattern": "^[ab]"}, None),
+    ("the same, when it takes less", {"pattern": "^[ab]"}, {"pattern": "^a"}, "b"),
+    ("a length, where something else was valid too", {"pattern": "^aa"}, {"pattern": "^aa", "minLength": 2}, None),
+    ("names of members", {"propertyNames": {"pattern": "^a$"}}, {"propertyNames": _like("^[a-z]$")}, None),
+]
+
+
+def _random_pattern(rng: random.Random, depth: int = 2) -> str:
+    """A pattern that Python and ECMA-262 read the same way, for printable ASCII."""
+    if depth == 0 or rng.random() < 0.4:
+        return rng.choice(["a", "b", "1", "-", "[ab]", "[^a]", "[a-c1]", "[^b-]", r"\d", r"\w", ".", r"\-"[1:], r"\."])
+    kind = rng.randrange(6)
+    if kind == 0:
+        return "".join(_random_pattern(rng, depth - 1) for _ in range(rng.randint(2, 3)))
+    if kind == 1:
+        return f"({_random_pattern(rng, depth - 1)}|{_random_pattern(rng, depth - 1)})"
+    if kind == 2:
+        return f"(?:{_random_pattern(rng, depth - 1)}){rng.choice(['*', '+', '?', '{2}', '{1,}', '{0,2}', '*?', '+?'])}"
+    if kind == 3:
+        return f"(?={_random_pattern(rng, depth - 1)}){_random_pattern(rng, depth - 1)}"
+    if kind == 4:
+        return f"(^|{_random_pattern(rng, depth - 1)}){_random_pattern(rng, depth - 1)}"
+    return rng.choice(["^", ""]) + _random_pattern(rng, depth - 1) + rng.choice(["$", "", r"(?![\s\S])", "(?!$)"])
+
+
+def _random_text_rule(rng: random.Random, depth: int = 2) -> Dict[str, Any]:
+    if depth == 0 or rng.random() < 0.5:
+        return rng.choice([
+            lambda: {"pattern": _random_pattern(rng)},
+            lambda: {"enum": rng.sample(_SHORT_TEXTS, 3)},
+            lambda: {rng.choice(["minLength", "maxLength"]): rng.randint(0, 3)},
+        ])()
+    kind = rng.choice(["not", "allOf", "anyOf", "oneOf", "if"])
+    below = [_random_text_rule(rng, depth - 1) for _ in range(3)]
+    if kind == "not":
+        return {"not": below[0]}
+    if kind == "if":
+        return {"if": below[0], "then": below[1], "else": below[2]}
+    return {kind: below[: rng.randint(1, 3)]}
+
+
+_SHORT_TEXTS = ["".join(t) for n in range(4) for t in itertools.product("ab1-", repeat=n)]
+
+
+def rules_for_texts_are_compared_as_a_whole() -> None:
+    print("\ncompatibility gate, rules for a text:")
+    from jsonschema import Draft202012Validator
+
+    compat = _load_script("check-compat")
+    rules = _load_script("text_rules")
+
+    for name, old, new, refused in TEXT_RULES:
+        found: List[Any] = []
+        compat.compare(old, new, "", found)
+        breaking = [f for f in found if f.breaking]
+        if refused is None:
+            check(f"accepts {name}", not breaking, f"findings={[(f.slug, f.detail) for f in breaking]}")
+        else:
+            check(f"refuses {name}", any(refused in f.detail or repr(refused) in f.detail for f in breaking),
+                  f"findings={[(f.slug, f.detail) for f in found]}")
+
+    nowhere = lambda ref: None
+    twice = {"$defs": {str(n): {"allOf": [{"$ref": f"#/$defs/{n + 1}"}] * 2} for n in range(30)}}
+    twice["$defs"]["30"] = {}
+    ahead = "^" + "".join(f"(?=.*{c})" for c in "abcdefgh") + ".*$"
+    for name, old, new in (
+        ("a pattern with too many places", {}, _like("^((((a{9}){9}){9}){9}){9}$")),
+        ("a number that is too large", {}, _like("^a{" + "9" * 5000 + "}$")),
+        ("a pattern with 2000 groups in each other", {}, _like("(" * 2000 + "a" + ")" * 2000)),
+        ("eight look-aheads at once", _like(ahead), _like(ahead)),
+        ("30 definitions that each refer to the next one twice", {}, {"$ref": "#/$defs/0"}),
+        ("a rule that refers nowhere", {}, {"$ref": "#/x"}),
+        ("a rule in another dialect", {}, {"$schema": "http://json-schema.org/draft-04/schema#", "maxLength": 1}),
+        ("a repeated condition", _like("^a$"), _like("^{1}a")),
+        ("a repeated look-ahead", _like("^a$"), _like("(?=a){1}a")),
+        ("(?i) in the new rule", _like("^a$"), _like("(?i)^a$")),
+        ("(?i) beside a letter outside ASCII", _like("(?i)^\u00e9$"), _like("^\u00e9$")),
+        ("(?i) beside a short name for digits", _like(r"(?i)^\d$"), _like("^[0-9]$")),
+        ("(?i) beside a class that excludes", _like("(?i)^[^a]$"), _like("^[^a]$")),
+        ("(?i) beside a dot", _like("(?i)^.$"), _like("^.$")),
+    ):
+        begin = time.monotonic()
+        try:
+            answer = repr(rules.refused_text(old, new, nowhere, lambda ref: twice["$defs"].get(ref[len("#/$defs/"):])))
+        except rules.Unknown:
+            answer = "unknown"
+        took = time.monotonic() - begin
+        check(f"does not guess about {name}", answer == "unknown" and took < 60, f"answer={answer} after {took:.0f} s")
+
+    rng = random.Random(SOUNDNESS_SEED)
+    wrong, hits = "", 0
+    for _ in range(1500):
+        pattern = _random_pattern(rng, 3)
+        for text in rng.sample(_SHORT_TEXTS, 8) + ["".join(rng.choices("ab1-c .", k=rng.randint(4, 7)))]:
+            expected = bool(re.search(pattern, text))
+            hits += expected
+            if rules.matches(pattern, text) != expected:
+                wrong = f"pattern={pattern!r} text={text!r} python={expected}"
+    check("reads 1500 random patterns as Python does, for printable ASCII", not wrong and hits > 1000, wrong or f"{hits} matches")
+
+    wrong, fits = "", 0
+    for number in range(400):
+        old, new = ({"type": "string", **_random_text_rule(rng)} for _ in range(2))
+        refused = rules.refused_text(old, new, nowhere, nowhere)
+        before, after = Draft202012Validator(old), Draft202012Validator(new)
+        if refused is None:
+            fits += 1
+            shown = [t for t in _SHORT_TEXTS if before.is_valid(t) and not after.is_valid(t)]
+        else:
+            shorter = [t for t in _SHORT_TEXTS if len(t) < len(refused) and before.is_valid(t) and not after.is_valid(t)]
+            printable = refused.isascii() and refused.isprintable()
+            shown = shorter or ([refused] if printable and not (before.is_valid(refused) and not after.is_valid(refused)) else [])
+        if shown:
+            wrong = f"pair={number} answer={refused!r} but {shown[0]!r}\n        old={json.dumps(old)}\n        new={json.dumps(new)}"
+            break
+    check("is right for 400 random pairs of rules", not wrong, wrong)
+    check(f"finds some of them fitting ({fits})", 20 < fits < 380, f"fits={fits}")
 
 
 def versions_are_read_or_refused() -> None:
@@ -1794,6 +1949,7 @@ if __name__ == "__main__":
         compat_gate_is_load_bearing()
         small_narrowings_are_reported()
         opened_lists_are_judged_by_value()
+        rules_for_texts_are_compared_as_a_whole()
         versions_are_read_or_refused()
         source_gate_is_load_bearing()
         compat_gate_is_sound()

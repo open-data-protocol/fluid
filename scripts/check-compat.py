@@ -17,6 +17,8 @@ This script checks the promise two independent ways:
            annotations (title, description, format and the like) are ignored.
            Where a closed list of texts or numbers is replaced by type, pattern,
            numeric bounds or text lengths, each value of the list is tried.
+           Rules for a text are compared as a whole. The answer is exact where
+           text_rules.py can read them.
 
   EMPIRICAL run the old version's conformance corpus against the new
            schema. Every case the old corpus calls valid MUST still be valid.
@@ -60,6 +62,7 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from build_schema import SourceError, build, version_in_work
 from schema_versions import VERSION_RE, pairs_to_compare, preview_versions, version_key, versions_in
+from text_rules import Unknown, matches, only_texts, refused_text
 
 REPO = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = REPO / "schema"
@@ -87,21 +90,8 @@ PER_VALUE = frozenset(
     )
 )
 
-# The patterns whose reading is the same in Python and in ECMA-262, the dialect of
-# JSON Schema, on printable ASCII. It is a list of what is allowed, because each
-# language has syntax the other lacks. A repeated group is left out: nested
-# repetition can take forever.
-PORTABLE = re.compile(
-    r"""(?: [\^$.|)]
-          | \((?!\?) | \(\?:
-          | [^\\^$.|?*+()\[\]{}]
-          | \\[dDwWsS^$\\.*+?()\[\]{}|/]
-          | \[\^?(?:[^\\\[\]^] | \\[dDwWsS^$\\.*+?()\[\]{}|/-])+\]
-          | (?:(?<!\))[*+?] | (?<!\))\{\d+(?:,\d*)?\} | (?<=\))\?)(?![*+?{])
-          | \(\?!\[\\s\\S\]\)(?![*+?{])
-        )*""",
-    re.VERBOSE,
-)
+# Findings that say nothing about anything but a text.
+ABOUT_TEXTS = ("pattern added", "pattern changed", "minLength tightened", "maxLength tightened")
 
 # These never decide whether a document is valid, so a change to them is not
 # looked at. The specification says that `format` is an annotation. `$schema` is
@@ -380,7 +370,7 @@ def _accepts(schema: Dict[str, Any], value: Any) -> bool:
         if not kinds & _types(schema["type"]):
             return False
     if text:
-        if "pattern" in schema and not re.search(schema["pattern"], value):
+        if "pattern" in schema and not matches(schema["pattern"], value):
             return False
         length = len(value)
         return schema.get("minLength", 0) <= length <= schema.get("maxLength", length)
@@ -406,16 +396,10 @@ def _tried(old: Dict[str, Any], new: Dict[str, Any], pointer: str) -> Optional[F
         return None
     if not isinstance(new.get("type", ""), (str, list)):
         return None
-    if "pattern" in new:
-        if any(type(v) is str and not (v.isascii() and v.isprintable()) for v in values):
-            return None
-        try:
-            if not PORTABLE.fullmatch(new["pattern"]):
-                return None
-            re.compile(new["pattern"])
-        except (TypeError, re.error, OverflowError):
-            return None
-    refused = [v for v in values if not _accepts(new, v)]
+    try:
+        refused = [v for v in values if not _accepts(new, v)]
+    except Unknown:
+        return None
     if refused:
         return Finding(pointer, "enum values removed", _show(refused), True)
     return Finding(pointer, "enum opened", f"all {len(values)} values still fit", False)
@@ -541,16 +525,52 @@ class _Comparison:
             self.unknown(pointer, "schema", "nested too deeply, or too many combinations", out)
             return
         self.active.add(key)
+        found: List[Finding] = []
         try:
             old_ref, new_ref = old.get("$ref"), new.get("$ref")
             if old_ref == new_ref:
                 if old_ref is not None:
-                    self.same_ref(old_ref, pointer, out)
-                self.keywords(old, new, pointer, out)
+                    self.same_ref(old_ref, pointer, found)
+                self.keywords(old, new, pointer, found)
             else:
-                self.changed_ref(old, new, pointer, out)
+                self.changed_ref(old, new, pointer, found)
         finally:
             self.active.discard(key)
+        out.extend(self.texts(old, new, pointer, found) if _breaks(found) else found)
+
+    def texts(self, old: Any, new: Any, pointer: str, found: List[Finding]) -> List[Finding]:
+        """The findings, after a closer look where only a text was valid before.
+
+        Keyword by keyword, two patterns cannot be compared. For rules about a
+        text as a whole there is an answer, and a text that shows the break.
+        """
+
+        def in_old(ref: str) -> Any:
+            return _resolve(self.old_root, ref)
+
+        # Where something else was valid too, only these say nothing about it.
+        here = Finding(pointer, "", "", False).pointer
+        cleared = [f for f in found if f.breaking and f.pointer == here and f.kind in ABOUT_TEXTS]
+        try:
+            if only_texts(old, in_old):
+                cleared = [f for f in found if f.breaking]
+            if not cleared:
+                return found
+            refused = refused_text(old, new, in_old, lambda ref: _resolve(self.new_root, ref))
+        except Unknown:
+            return found
+        if refused is None:
+            return [f for f in found if f not in cleared] or [
+                Finding(pointer, "rule for texts changed", "every text that was valid still is", False)
+            ]
+        shown = repr(refused)
+        if len(refused) > 60:
+            shown = f"a text of {len(refused)} characters, {refused[:20]!r}...,"
+        return [
+            Finding(f.pointer, f.kind, f"{f.detail}; {shown} was valid", True)
+            if f in cleared and f.kind != "enum values removed" else f
+            for f in found
+        ]
 
     def within(self, old: Dict[str, Any], goal: Any, pointer: str, out: List[Finding]) -> bool:
         """Can it be proven that everything valid under `old` satisfies `goal`?
@@ -715,16 +735,7 @@ class _Comparison:
             elif new_pat is None:
                 out.append(Finding(pointer, "pattern removed", f"was {old_pat!r}", False))
             else:
-                # Regex containment is undecidable in the general case.
-                out.append(
-                    Finding(
-                        pointer,
-                        "pattern changed",
-                        f"{old_pat!r} -> {new_pat!r} (containment not decidable "
-                        "statically; waive if this is a widening)",
-                        True,
-                    )
-                )
+                out.append(Finding(pointer, "pattern changed", f"{old_pat!r} -> {new_pat!r}", True))
 
     def members(self, old, new, pointer, out) -> None:
         """required, dependentRequired, dependentSchemas."""
@@ -905,12 +916,13 @@ class _Comparison:
         else:
             self.walk(old_rest, new_rest, f"{pointer}/additionalProperties", out)
 
-        self.walk(
-            old.get("propertyNames", True),
-            new.get("propertyNames", True),
-            f"{pointer}/propertyNames",
-            out,
-        )
+        # A name is a text, and a closed object has no others than it lists.
+        names = old.get("propertyNames", True)
+        if names is True:
+            names = {"enum": sorted(old_props)} if old_rest is False and not old_pats else {}
+        if isinstance(names, dict):
+            names = {"type": "string", **names}
+        self.walk(names, new.get("propertyNames", True), f"{pointer}/propertyNames", out)
 
     def arrays(self, old, new, pointer, out) -> None:
         """prefixItems, items, contains, minContains, maxContains."""

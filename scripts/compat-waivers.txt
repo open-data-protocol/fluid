@@ -69,18 +69,6 @@
 0.7.2->0.7.3 /$defs/build/allOf/3 allOf-branch-added
 
 # ---------------------------------------------------------------------------
-# 0.7.2 -> 0.7.3  --  FALSE ALARM. A widening, not a narrowing.
-#
-# $defs/identifier: ^[a-z0-9_]...$ -> ^[A-Za-z0-9_]...$ (uppercase admitted).
-# Regex containment is undecidable in general, so the gate reports any changed
-# pattern as breaking and asks for a decision rather than guessing.
-#
-# Verified exhaustively: 11,110 strings up to length 4 over the alphabet
-# "abz09_.-AZ" were generated; every string the 0.7.2 pattern accepts, the
-# 0.7.3 pattern also accepts. Zero counterexamples.
-0.7.2->0.7.3 /$defs/identifier pattern-changed
-
-# ---------------------------------------------------------------------------
 # 0.7.2 -> 0.7.3  --  REAL BREAK, INTENTIONAL: the version gate, as for
 # 0.7.1 -> 0.7.2 above. A document that says "0.7.2" is VALID under 0.7.2 and
 # REJECTED by 0.7.3 (const).
@@ -180,9 +168,8 @@
 # refused it in the other. The same change made dagId optional
 # ($defs/airflowOrchestration no longer requires it), which only widens.
 #
-# Regex containment is undecidable in general, so the gate reports any changed
-# pattern as breaking, and reports minLength and maxLength as tightened because
-# 0.7.6 had neither. The decision rests on two facts.
+# The gate reports the pattern and both lengths, because an id of 251 characters
+# was valid. The decision rests on two facts.
 #   - Every string the old pattern accepts uses only characters the new one
 #     allows, so the patterns alone narrow nothing under ECMA-262. Checked on
 #     66,430 strings: every string of up to 5 characters over the 9 symbols
@@ -249,8 +236,8 @@
 # digits, underscores, spaces, commas, quotes and hyphens. Every other type
 # keeps that character set.
 #
-# Regex containment is undecidable in general, so the gate reports any changed
-# pattern as breaking and asks for a decision. This one rests on comparing the
+# The gate does not judge a new pattern with (?i), which ECMA-262 does not have. It
+# reports the change and asks for a decision. This one rests on comparing the
 # two patterns on 1,195,741 strings: every string of up to 5 characters (6
 # after "enum(") over the 9 symbols  a 0 - space , ' " . )  after each of the
 # 10 prefixes "enum(", "ENUM (", "varchar(", "decimal(", "timestamp with time
