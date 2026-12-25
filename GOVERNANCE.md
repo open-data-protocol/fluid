@@ -56,11 +56,14 @@ conformance, or sustained contribution from outside the current maintainers.
 
 Pre-1.0, minor versions may add. They may not narrow: a contract valid under one
 version must stay valid under its successor. A version is compared with the last
-stable version before it. A preview or a release candidate can still change, so
-no later version has to accept what only it accepted. `scripts/check-compat.py`
-enforces this on every pull request, and deliberate exceptions are recorded in
+stable version before it. `scripts/check-compat.py` enforces this on every pull
+request, and deliberate exceptions are recorded in
 [`scripts/compat-waivers.txt`](scripts/compat-waivers.txt) with the evidence that
-justified them.
+justified them. Where a new stable version is stricter on purpose, for example to
+protect secrets, its release notes name the place and the reason.
+
+Two things are outside this promise: a preview, and a part of a stable version that
+is marked as experimental.
 
 Three stable transitions broke this rule in narrow places: 0.7.1 to 0.7.2, 0.7.4
 to 0.7.5 and 0.7.5 to 0.7.6. The gate found them after the fact, the last two when
@@ -70,18 +73,19 @@ lists what is refused.
 
 ### Version status
 
-Each vendored schema version other than a release candidate is stable, preview
+Each vendored schema version other than a numbered preview is stable, preview
 or earlier, as recorded in
 [`scripts/schema-versions.json`](scripts/schema-versions.json):
 
 - **Stable.** The latest stable version is the one the reference implementation
   treats as current. It is recorded separately from the highest version number.
-- **Preview.** A preview can change before it becomes stable. A contract uses it
-  only by naming it in `fluidVersion`. When a release of the reference implementation
-  changes a preview, the copy here is re-vendored to match.
-- **Release candidate.** Published for comments before a stable version, under a
-  name such as `0.8.0-rc.1`. It has its own address, and a contract uses it only
-  by naming it in `fluidVersion`.
+- **Preview.** 0.7.7 is one. It can change before it becomes stable. A contract uses
+  it only by naming it in `fluidVersion`. When a release of the reference
+  implementation changes it, the copy here is re-vendored to match.
+- **Numbered preview.** From 0.8.0 on, a preview has a number, such as
+  `0.8.0-preview.1`, and its own address. A published one never changes: a change
+  makes the next one. A contract uses it only by naming it in `fluidVersion`. The
+  reference implementation supports the newest one.
 - **Earlier.** Versions below the latest stable remain vendored. The
   compatibility rule above covers them from 0.7.1 on.
 
@@ -89,6 +93,24 @@ or earlier, as recorded in
 reference implementation release it pins (`upstream.ref` and `upstream.commit` in
 the same file), so promoting a preview is a change to that file made in the same
 pull request as the re-vendor.
+
+### Experimental parts
+
+A stable version can have parts that describe how one tool works and are not
+settled. They are marked as experimental, in the schema and in a list that tools can
+read. They work, but a later version can change or move them. No stable version has
+such parts yet. The plan is that 0.7.7 is the first.
+
+### When 0.8.0 becomes stable
+
+0.8.0 has no date. It becomes stable when
+
+1. the reference implementation and the two other tools of the maintainers read it,
+2. people outside this project have reviewed it, and
+3. two previews in a row have broken no contract.
+
+Nine months after the first preview at the latest, the maintainers decide: 0.8.0
+becomes stable, or it ends. So it does not stay a preview for good.
 
 ## Trademarks
 
