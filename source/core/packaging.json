@@ -1,0 +1,69 @@
+{
+  "$comment": "Which containers the product creates itself, and which it shares.",
+  "$defs": {
+    "packaging": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "NEW in v0.7.6: Declarative packaging mode — per-container ownership for the OpenTofu IaC emit (RFC-packaging-modes.md). 'isolated' emits owned resources (today's exact emit); 'shared' emits a data-source reference to a platform-owned pool plus leaf-only owned resources (tables, prefixed objects, scoped grants). Hybrid tiers (e.g. Snowflake shared-database / owned-schema / owned-warehouse) come from the per-kind containers override map. Prior art: Terraform's resource-vs-data-source ownership split, Unity Catalog isolation-mode OPEN|ISOLATED, Kubernetes shared-vs-dedicated node pools.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "isolated",
+            "shared"
+          ],
+          "description": "NEW in v0.7.6: Blanket ownership mode for every container kind. Default when the block is present: 'isolated'. Per-kind exceptions go in `containers`."
+        },
+        "pool": {
+          "type": "string",
+          "minLength": 1,
+          "description": "NEW in v0.7.6: Pool id of the platform-owned tenant pool this product writes into. REQUIRED (enforced by the resolver) whenever any container resolves 'shared' — a pool must be addressable. Propagated as the `fluid_pool` label/tag for cost attribution."
+        },
+        "poolManifest": {
+          "type": "string",
+          "minLength": 1,
+          "description": "NEW in v0.7.6: Optional path to the platform team's pool manifest file; snapshotted into the bundle at stage 1 so bundleDigest covers it (any pool-file edit invalidates downstream plans)."
+        },
+        "containers": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "NEW in v0.7.6: Per-container-kind ownership overrides — each key wins over `mode` for that kind, yielding hybrid tiers. Kind↔platform mapping: bucket → aws_s3_bucket / google_storage_bucket; database → snowflake_database AND aws_glue_catalog_database; dataset → google_bigquery_dataset; schema → snowflake_schema; warehouse → snowflake_warehouse; cluster → Confluent environment/cluster (v1: shared only).",
+          "properties": {
+            "bucket": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "NEW in v0.7.6: Ownership of the object-store bucket (aws_s3_bucket / google_storage_bucket)."
+            },
+            "database": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "NEW in v0.7.6: Ownership of the database container — covers Snowflake `database` AND AWS `glue_database`."
+            },
+            "dataset": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "NEW in v0.7.6: Ownership of the BigQuery dataset (google_bigquery_dataset)."
+            },
+            "schema": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "NEW in v0.7.6: Ownership of the Snowflake schema (snowflake_schema)."
+            },
+            "warehouse": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "NEW in v0.7.6: Ownership of the Snowflake warehouse (snowflake_warehouse) — isolated gives per-product cost attribution."
+            },
+            "cluster": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "NEW in v0.7.6: Ownership of the Confluent environment/cluster. v1 accepts 'shared' only — dedicated-cluster provisioning is not yet supported (the resolver rejects 'isolated')."
+            }
+          }
+        }
+      }
+    },
+    "packagingContainerMode": {
+      "type": "string",
+      "enum": [
+        "isolated",
+        "shared"
+      ],
+      "description": "NEW in v0.7.6: Per-container ownership — 'isolated' (this product creates and owns it) or 'shared' (pre-existing platform-owned pool, referenced not created)."
+    }
+  }
+}

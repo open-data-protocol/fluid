@@ -1,0 +1,1044 @@
+{
+  "$comment": "The build pattern that brings in data from another system.",
+  "$defs": {
+    "acquisitionPattern": {
+      "type": "object",
+      "description": "NEW in v0.7.3: Source-aligned acquisition pattern. The build ingests data from an external system (no transformation). Engine ∈ {duckdb, airbyte, meltano, dlt, kafka-connect, debezium}.",
+      "additionalProperties": false,
+      "required": [
+        "source"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/acquisitionSource"
+        },
+        "sink": {
+          "$ref": "#/$defs/acquisitionSink"
+        },
+        "delivery": {
+          "$ref": "#/$defs/acquisitionDelivery"
+        },
+        "schemaEvolution": {
+          "$ref": "#/$defs/acquisitionSchemaEvolution"
+        },
+        "preLand": {
+          "type": "array",
+          "description": "Pre-land hook chain - runs on each batch before destination write.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "dlp_scan",
+              "tokenize_pii",
+              "quality_gate",
+              "emit_lineage_input"
+            ]
+          }
+        },
+        "quality": {
+          "$ref": "#/$defs/acquisitionQuality"
+        },
+        "cost": {
+          "$ref": "#/$defs/acquisitionCost"
+        },
+        "catalog": {
+          "$ref": "#/$defs/acquisitionCatalog"
+        },
+        "concurrency": {
+          "$ref": "#/$defs/acquisitionConcurrency"
+        },
+        "lineage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "emit": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        "duckdb": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "extensions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "airbyte": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "connector_image": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "normalization": {
+              "type": "boolean"
+            },
+            "image_signature": {
+              "$ref": "#/$defs/acquisitionImageSignature"
+            },
+            "deployment": {
+              "$ref": "#/$defs/acquisitionDeployment"
+            }
+          }
+        },
+        "meltano": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "tap": {
+              "type": "string"
+            },
+            "project_dir": {
+              "type": "string"
+            },
+            "deployment": {
+              "$ref": "#/$defs/acquisitionDeployment"
+            }
+          }
+        },
+        "dlt": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "source_module": {
+              "type": "string"
+            },
+            "pipeline_name": {
+              "type": "string"
+            }
+          }
+        },
+        "kafka-connect": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "connector_class": {
+              "type": "string"
+            },
+            "connector_name": {
+              "type": "string"
+            },
+            "tasks_max": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "schema_registry": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Confluent-compatible Schema Registry config. When ``url`` is set, the runner injects ``key.converter``/``value.converter`` for Avro into the emitted connector config.",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Schema Registry HTTP endpoint, e.g. http://schema-registry:8081"
+                },
+                "auth": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "secretRef": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "sink_connector_name": {
+              "type": "string"
+            },
+            "sink_connector_config": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "image_signature": {
+              "$ref": "#/$defs/acquisitionImageSignature"
+            },
+            "deployment": {
+              "$ref": "#/$defs/acquisitionDeployment"
+            },
+            "iceberg_sink_enabled": {
+              "type": "boolean",
+              "description": "Opt-in: derive the Iceberg sink connector config. Defaults OFF when a hand-written sink_connector_config is present (RFC §6.2)."
+            },
+            "sink_topics": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Explicit topics the derived Iceberg sink consumes (else derived from source streams)."
+            },
+            "iceberg_catalog_overrides": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Operator escape hatch: connector config keys merged LAST over the derived Iceberg sink config."
+            },
+            "streamingSink": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Optional Iceberg streaming-sink tuning (RFC §6.2). All keys optional.",
+              "properties": {
+                "commitIntervalMs": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "routeField": {
+                  "type": "string"
+                },
+                "dynamicEnabled": {
+                  "type": "boolean"
+                },
+                "autoCreate": {
+                  "type": "boolean"
+                },
+                "evolveSchema": {
+                  "type": "boolean"
+                },
+                "upsertMode": {
+                  "type": "boolean"
+                },
+                "controlTopic": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "debezium": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "connector_class": {
+              "type": "string"
+            },
+            "snapshot_mode": {
+              "type": "string",
+              "enum": [
+                "initial",
+                "schema_only",
+                "never",
+                "when_needed",
+                "always"
+              ]
+            },
+            "deployment": {
+              "$ref": "#/$defs/acquisitionDeployment"
+            }
+          }
+        }
+      }
+    },
+    "acquisitionSource": {
+      "type": "object",
+      "description": "External source system specification.",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "mode"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "Source system kind: filesystem, postgres, mysql, sqlite, http, salesforce, stripe, github, kafka, etc. Engine-specific catalog of supported kinds."
+        },
+        "connection": {
+          "type": "object",
+          "description": "Connection details. Use ${VAR} placeholders for env values; use secretRef for credentials. Inline secrets are forbidden by validator.",
+          "additionalProperties": true,
+          "properties": {
+            "uri": {
+              "type": "string"
+            },
+            "host": {
+              "type": "string"
+            },
+            "port": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string",
+                  "description": "Allows ${ENV_VAR} placeholders that resolve to an integer at runtime."
+                }
+              ]
+            },
+            "database": {
+              "type": "string"
+            },
+            "instance_url": {
+              "type": "string"
+            },
+            "secretRef": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_+.-]*://.+",
+              "description": "Reference to a secret in the configured backend (vault://, aws://, gcp://, azure://, env://)."
+            },
+            "user": {
+              "type": "string",
+              "description": "NEW in v0.7.3: Username/principal for SQL- or REST-style sources. Required by most database drivers (Postgres/MySQL/Oracle/etc.) — without it the underlying client falls back to the OS-user identity and typically fails authentication. Goes alongside ``secretRef`` (or an inline ``password``) for the credential pair."
+            },
+            "schema": {
+              "type": "string",
+              "description": "NEW in v0.7.3: Default schema/namespace within the source database to read from. Maps to engine-specific config: dlt sql_database schema=, Meltano tap-postgres filter_schemas=[], Airbyte source-postgres schemas=[], Debezium schema.include.list, Kafka Connect JDBC schema.pattern. Use ``schemas`` (array) to scope to multiple schemas at once."
+            },
+            "schemas": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true,
+              "description": "NEW in v0.7.3: Multi-schema variant of ``schema``. When both are set, ``schemas`` wins and ``schema`` is treated as a deprecated alias. Engines that don't natively support multi-schema reads will iterate the list."
+            }
+          }
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "full_refresh",
+            "incremental_append",
+            "incremental_dedup",
+            "incremental_merge",
+            "cdc",
+            "streaming"
+          ]
+        },
+        "cursor_field": {
+          "type": "string",
+          "description": "Column used for incremental cursor (e.g., updated_at, SystemModstamp)."
+        },
+        "watermark": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "strategy": {
+              "type": "string",
+              "enum": [
+                "high_water_mark",
+                "log_position",
+                "lsn"
+              ]
+            },
+            "allowedLateness": {
+              "$ref": "#/$defs/isoDuration"
+            }
+          }
+        },
+        "streams": {
+          "type": "array",
+          "description": "List of streams/tables/objects to ingest.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reader": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "format": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "parquet",
+                "json",
+                "ndjson",
+                "avro",
+                "orc"
+              ]
+            },
+            "options": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    },
+    "acquisitionSink": {
+      "type": "object",
+      "description": "Destination format for ingested data. binding.platform on the expose remains the source of truth for where; sink.format describes how.",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "iceberg",
+            "delta",
+            "parquet",
+            "csv",
+            "json",
+            "snowflake_table",
+            "bigquery_table",
+            "redshift_table",
+            "duckdb_table"
+          ]
+        },
+        "catalog": {
+          "type": "string",
+          "enum": [
+            "rest",
+            "glue",
+            "nessie",
+            "unity",
+            "snowflake-managed",
+            "hive",
+            "lakekeeper",
+            "polaris"
+          ]
+        },
+        "partitionBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "catalogAuth": {
+          "type": "object",
+          "description": "NEW in v0.7.6: How the Iceberg sink config forge-cli DERIVES (kafka-connect with sink.format iceberg, embedded debezium) authenticates to an Iceberg REST catalog (rest, lakekeeper, polaris, unity, snowflake-managed). Names an environment variable, never a secret: forge-cli emits the secret as the catalog property value env:<NAME>, which Apache Iceberg's REST client resolves from the environment of the process that runs the sink (the Kafka Connect worker, or the Debezium Server forge-cli launches). Iceberg drops a property whose variable is unset, so the embedded Debezium run refuses to start without it; forge-cli cannot see a Connect worker's environment. type oauth2 (client credentials): credentialEnv names a variable holding client_id:client_secret, oauth2ServerUri is the identity provider's token endpoint, scope is required (lakekeeper on a Keycloak-fronted Lakekeeper; PRINCIPAL_ROLE:ALL on Polaris with internal auth, whose oauth2ServerUri is <polaris>/api/catalog/v1/oauth/tokens). type bearer: tokenEnv names a variable holding a bearer token (Unity Catalog OSS). oauth2ServerUri, scope, audience and resource are written as they are and may not hold a ${...} expression or start with env: (Debezium Server would expand it, Kafka Connect would not). fluid validate refuses it on a hand-written sink config, on a catalog not reached over REST, and next to an override that sets rest.auth.type, credential, token, oauth2-server-uri, scope, audience, resource, rest.sigv4-enabled or a header.Authorization.",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "oauth2",
+                "bearer"
+              ],
+              "description": "oauth2: OAuth2 client credentials against oauth2ServerUri. bearer: a static bearer token."
+            },
+            "credentialEnv": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?![\\s\\S])",
+              "not": {
+                "pattern": "(?:^|_)(?=[A-Za-z]*[0-9])[A-Za-z0-9]{20,}(?:_|$)"
+              },
+              "description": "type oauth2: the NAME of the environment variable holding client_id:client_secret (Iceberg splits it on the first ':'). Emitted as credential=env:<NAME>. A value shaped like a token (a run of 20 or more letters and digits, with a digit, between underscores) is refused."
+            },
+            "oauth2ServerUri": {
+              "type": "string",
+              "pattern": "^https?://[^\\s/?#@]+(?:[/?#]\\S*)?$",
+              "not": {
+                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^\\s*env:"
+              },
+              "description": "type oauth2: absolute URL starting with a lowercase http:// or https:// of the identity provider's token endpoint, with no user:password@ part (the client id and secret go in credentialEnv's variable), e.g. a Keycloak realm's <keycloak>/realms/<realm>/protocol/openid-connect/token. Emitted as oauth2-server-uri; without it Iceberg would send the credential to the catalog's own v1/oauth/tokens."
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1,
+              "not": {
+                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^\\s*env:"
+              },
+              "description": "type oauth2: the OAuth2 scope to request (Iceberg's default, catalog, is not one most identity providers know). Emitted as scope."
+            },
+            "audience": {
+              "type": "string",
+              "minLength": 1,
+              "not": {
+                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^\\s*env:"
+              },
+              "description": "type oauth2, optional: sent as the audience parameter on the token request."
+            },
+            "resource": {
+              "type": "string",
+              "minLength": 1,
+              "not": {
+                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^\\s*env:"
+              },
+              "description": "type oauth2, optional: sent as the resource parameter on the token request."
+            },
+            "tokenEnv": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?![\\s\\S])",
+              "not": {
+                "pattern": "(?:^|_)(?=[A-Za-z]*[0-9])[A-Za-z0-9]{20,}(?:_|$)"
+              },
+              "description": "type bearer: the NAME of the environment variable holding the bearer token. Emitted as token=env:<NAME>. A value shaped like a token (a run of 20 or more letters and digits, with a digit, between underscores, such as a dapi... personal access token) is refused."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "oauth2"
+                  }
+                },
+                "type": "object"
+              },
+              "then": {
+                "required": [
+                  "credentialEnv",
+                  "oauth2ServerUri",
+                  "scope"
+                ],
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "tokenEnv"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "bearer"
+                  }
+                },
+                "type": "object"
+              },
+              "then": {
+                "required": [
+                  "tokenEnv"
+                ],
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "credentialEnv"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "oauth2ServerUri"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "scope"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "audience"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "resource"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "acquisitionDelivery": {
+      "type": "object",
+      "description": "Delivery semantics + idempotency + DLQ configuration.",
+      "additionalProperties": false,
+      "properties": {
+        "guarantee": {
+          "type": "string",
+          "enum": [
+            "at_most_once",
+            "at_least_once",
+            "exactly_once"
+          ],
+          "default": "at_least_once"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "description": "Template for the idempotency key. Default: {run_id}:{stream}:{record_pk}",
+          "default": "{run_id}:{stream}:{record_pk}"
+        },
+        "dlq": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "sink": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "parquet",
+                    "json",
+                    "ndjson"
+                  ]
+                },
+                "location": {
+                  "type": "string"
+                }
+              }
+            },
+            "maxRecordsBeforeAbort": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 10000
+            },
+            "alertOn": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "pii_classification_failed",
+                  "schema_violation",
+                  "destination_write_failed",
+                  "quality_gate_failed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "acquisitionSchemaEvolution": {
+      "type": "object",
+      "description": "Schema evolution behavior. Stricter-wins between policy and per-change overrides.",
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "type": "string",
+          "enum": [
+            "strict",
+            "discover_and_freeze",
+            "evolve_safe",
+            "evolve_all"
+          ],
+          "default": "strict"
+        },
+        "onAddedColumn": {
+          "type": "string",
+          "enum": [
+            "include",
+            "warn",
+            "fail"
+          ]
+        },
+        "onRemovedColumn": {
+          "type": "string",
+          "enum": [
+            "drop",
+            "warn",
+            "fail"
+          ]
+        },
+        "onTypeChange": {
+          "type": "string",
+          "enum": [
+            "cast",
+            "warn",
+            "fail"
+          ]
+        },
+        "sourceFingerprint": {
+          "type": "string",
+          "enum": [
+            "required",
+            "optional",
+            "disabled"
+          ],
+          "default": "required"
+        }
+      }
+    },
+    "acquisitionQuality": {
+      "type": "object",
+      "description": "Pre-land quality gates + anomaly signals.",
+      "additionalProperties": false,
+      "properties": {
+        "gates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "rule",
+              "severity"
+            ],
+            "properties": {
+              "rule": {
+                "type": "string",
+                "enum": [
+                  "not_null",
+                  "unique",
+                  "regex",
+                  "range",
+                  "row_count_anomaly",
+                  "freshness"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "column": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "algorithm": {
+                "type": "string",
+                "enum": [
+                  "ewma",
+                  "iqr",
+                  "exact"
+                ]
+              },
+              "sensitivity": {
+                "type": "number"
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "info",
+                  "warn",
+                  "error"
+                ]
+              }
+            }
+          }
+        },
+        "onError": {
+          "type": "string",
+          "enum": [
+            "route_to_dlq",
+            "abort_run",
+            "best_effort"
+          ],
+          "default": "route_to_dlq"
+        },
+        "anomalies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "signal",
+              "severity"
+            ],
+            "properties": {
+              "signal": {
+                "type": "string",
+                "enum": [
+                  "record_count_drop",
+                  "record_count_surge",
+                  "bytes_per_record_outlier",
+                  "latency_outlier",
+                  "dlq_rate_spike",
+                  "cursor_stalled",
+                  "schema_fingerprint_changed"
+                ]
+              },
+              "algorithm": {
+                "type": "string",
+                "enum": [
+                  "ewma",
+                  "iqr",
+                  "exact"
+                ]
+              },
+              "sensitivity": {
+                "type": "number"
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "info",
+                  "warn",
+                  "error"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "acquisitionCost": {
+      "type": "object",
+      "description": "Cost tracking + budget enforcement.",
+      "additionalProperties": false,
+      "properties": {
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "monthly": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "rows": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "bytes": {
+                  "type": "string",
+                  "description": "Human-readable size with unit suffix (e.g., '50GB', '500MB')."
+                },
+                "computeMinutes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "onExceed": {
+              "type": "string",
+              "enum": [
+                "warn",
+                "abort"
+              ],
+              "default": "warn"
+            }
+          }
+        },
+        "chargeback": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "team": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            },
+            "costCenter": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "acquisitionCatalog": {
+      "type": "object",
+      "description": "Catalog auto-registration on first apply.",
+      "additionalProperties": false,
+      "properties": {
+        "register": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "datahub",
+              "openmetadata",
+              "datamesh_manager",
+              "unity",
+              "glue",
+              "snowflake_horizon"
+            ]
+          }
+        },
+        "documentation": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "manual",
+            "none"
+          ],
+          "default": "auto"
+        }
+      }
+    },
+    "acquisitionConcurrency": {
+      "type": "object",
+      "description": "Single-flight concurrency control.",
+      "additionalProperties": false,
+      "properties": {
+        "lock": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scope": {
+              "type": "string",
+              "enum": [
+                "product",
+                "build"
+              ],
+              "default": "product"
+            },
+            "timeout": {
+              "$ref": "#/$defs/isoDuration"
+            },
+            "onContended": {
+              "type": "string",
+              "enum": [
+                "abort",
+                "queue",
+                "replace"
+              ],
+              "default": "abort"
+            }
+          }
+        }
+      }
+    },
+    "acquisitionImageSignature": {
+      "type": "object",
+      "description": "Connector image supply-chain verification.",
+      "additionalProperties": false,
+      "properties": {
+        "verifier": {
+          "type": "string",
+          "enum": [
+            "cosign"
+          ],
+          "default": "cosign"
+        },
+        "publicKey": {
+          "type": "string"
+        },
+        "slsaProvenance": {
+          "type": "string",
+          "enum": [
+            "required",
+            "optional",
+            "disabled"
+          ],
+          "default": "optional"
+        }
+      }
+    },
+    "acquisitionDeployment": {
+      "type": "object",
+      "description": "Engine deployment mode and target.",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "embedded",
+            "bring-your-own",
+            "managed"
+          ],
+          "default": "embedded"
+        },
+        "server_url": {
+          "type": "string",
+          "description": "URL for bring-your-own mode."
+        },
+        "auth": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "secretRef": {
+              "type": "string"
+            }
+          }
+        },
+        "managed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target"
+          ],
+          "properties": {
+            "target": {
+              "type": "string",
+              "enum": [
+                "docker",
+                "kubernetes",
+                "terraform",
+                "opentofu"
+              ]
+            },
+            "profile": {
+              "type": "string",
+              "enum": [
+                "small",
+                "medium",
+                "large"
+              ],
+              "default": "small"
+            },
+            "chart": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "repo": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              }
+            },
+            "values_overlay": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "secrets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "ref": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "network": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "egressAllowList": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

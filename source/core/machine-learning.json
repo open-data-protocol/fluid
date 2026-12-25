@@ -1,0 +1,113 @@
+{
+  "$comment": "How the product is used for machine learning.",
+  "$defs": {
+    "machineLearning": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "framework": {
+          "type": "string",
+          "enum": [
+            "mlflow",
+            "kubeflow",
+            "sagemaker",
+            "vertex_ai",
+            "custom"
+          ]
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "version",
+              "type"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "$ref": "#/$defs/semver"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "classification",
+                  "regression",
+                  "clustering",
+                  "recommendation",
+                  "other"
+                ]
+              },
+              "algorithm": {
+                "type": "string"
+              },
+              "features": {
+                "type": "array",
+                "description": "List of feature names used by this model.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "target": {
+                "type": "string",
+                "description": "Target variable for supervised learning."
+              },
+              "validation": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "metrics": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Validation metrics (e.g., accuracy, auc_roc)."
+                  },
+                  "thresholds": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "description": "Minimum acceptable metric values."
+                  },
+                  "tags": {
+                    "$ref": "#/$defs/tags",
+                    "description": "Model validation tags."
+                  },
+                  "labels": {
+                    "$ref": "#/$defs/labels",
+                    "description": "Model validation labels."
+                  }
+                }
+              },
+              "tags": {
+                "$ref": "#/$defs/tags",
+                "description": "ML model tags."
+              },
+              "labels": {
+                "$ref": "#/$defs/labels",
+                "description": "ML model labels."
+              }
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "ML configuration tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "ML configuration labels."
+        }
+      }
+    }
+  }
+}

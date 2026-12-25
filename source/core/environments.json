@@ -1,0 +1,76 @@
+{
+  "$comment": "What differs in an environment, such as development or production.",
+  "$defs": {
+    "environmentConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metadata": {
+          "type": "object",
+          "description": "Environment-specific metadata overrides.",
+          "additionalProperties": false,
+          "properties": {
+            "owner": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "team": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "slack": {
+                  "type": "string"
+                }
+              }
+            },
+            "tags": {
+              "$ref": "#/$defs/tags",
+              "description": "Environment-specific metadata tags."
+            },
+            "labels": {
+              "$ref": "#/$defs/labels",
+              "description": "Environment-specific metadata labels."
+            }
+          }
+        },
+        "exposes": {
+          "type": "array",
+          "description": "Environment-specific expose overrides.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "exposeId": {
+                "$ref": "#/$defs/identifier"
+              },
+              "binding": {
+                "$ref": "#/$defs/binding"
+              },
+              "qos": {
+                "$ref": "#/$defs/exposeQoS"
+              },
+              "tags": {
+                "$ref": "#/$defs/tags",
+                "description": "Environment-specific expose tags."
+              },
+              "labels": {
+                "$ref": "#/$defs/labels",
+                "description": "Environment-specific expose labels."
+              }
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Environment configuration tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Environment configuration labels."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,332 @@
+{
+  "$comment": "What the columns of an output mean for the business.",
+  "$defs": {
+    "semanticModel": {
+      "type": "object",
+      "description": "NEW in v0.7.2: Semantic model definition for an exposed interface. Maps physical columns to business concepts (entities, measures, dimensions, metrics) enabling AI agents and BI tools to generate correct queries without semantic hallucination. Compatible with dbt MetricFlow, Snowflake Semantic Views, and OSI-aligned formats.",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable name for this semantic model."
+        },
+        "description": {
+          "type": "string",
+          "description": "Business context explaining what this semantic model represents."
+        },
+        "defaultAggTimeDimension": {
+          "type": "string",
+          "description": "Default time dimension used for measure aggregation. Can be overridden per-measure."
+        },
+        "entities": {
+          "type": "array",
+          "description": "Join keys with type annotations. Entities connect this table to others in the semantic graph.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "type"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Entity name (e.g., 'order', 'customer')."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "foreign",
+                  "unique",
+                  "natural"
+                ],
+                "description": "Entity key type: primary (unique, complete), foreign (references another table), unique (unique, possibly partial), natural (real-world identifier)."
+              },
+              "expr": {
+                "type": "string",
+                "description": "Column expression. Defaults to entity name if omitted."
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "measures": {
+          "type": "array",
+          "description": "Aggregatable column expressions. Measures are the atomic building blocks from which metrics are composed.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "agg"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Measure name (e.g., 'total_amount', 'order_count')."
+              },
+              "description": {
+                "type": "string"
+              },
+              "agg": {
+                "type": "string",
+                "enum": [
+                  "sum",
+                  "avg",
+                  "count",
+                  "count_distinct",
+                  "min",
+                  "max",
+                  "median",
+                  "percentile"
+                ],
+                "description": "Aggregation function applied to the expression."
+              },
+              "expr": {
+                "type": "string",
+                "description": "SQL expression to aggregate. Defaults to measure name if omitted."
+              },
+              "aggParams": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Aggregation parameters (mirrors dbt-semantic-interfaces agg_params). Currently used by agg=percentile.",
+                "properties": {
+                  "percentile": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Percentile in [0, 1] for agg=percentile (0.5 = median). Consumers default to 0.5 when omitted."
+                  },
+                  "useDiscretePercentile": {
+                    "type": "boolean",
+                    "description": "Use the discrete percentile (PERCENTILE_DISC / use_discrete_percentile) instead of continuous interpolation."
+                  }
+                }
+              },
+              "aggTimeDimension": {
+                "type": "string",
+                "description": "Override the model-level default time dimension for this measure."
+              },
+              "nonAdditiveDimension": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Dimension over which this measure cannot be naively aggregated (e.g., account balances).",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "windowChoice": {
+                    "type": "string",
+                    "enum": [
+                      "min",
+                      "max"
+                    ],
+                    "description": "Which value to pick when the non-additive dimension is present."
+                  }
+                }
+              },
+              "createMetric": {
+                "type": "boolean",
+                "default": false,
+                "description": "If true, automatically create a simple metric from this measure."
+              }
+            }
+          }
+        },
+        "dimensions": {
+          "type": "array",
+          "description": "Categorical and time-based grouping axes. Dimensions define how data can be sliced in queries.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "type"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Dimension name (e.g., 'order_date', 'region', 'product_category')."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "categorical",
+                  "time"
+                ],
+                "description": "Dimension type: categorical (text/enum grouping) or time (temporal axis)."
+              },
+              "expr": {
+                "type": "string",
+                "description": "SQL expression. Defaults to dimension name if omitted."
+              },
+              "description": {
+                "type": "string"
+              },
+              "typeParams": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Type-specific parameters.",
+                "properties": {
+                  "timeGranularity": {
+                    "type": "string",
+                    "enum": [
+                      "day",
+                      "week",
+                      "month",
+                      "quarter",
+                      "year",
+                      "hour",
+                      "minute"
+                    ],
+                    "description": "Default time granularity for this dimension."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "metrics": {
+          "type": "array",
+          "description": "Composable KPI definitions built from measures. Metrics are the named business calculations that agents and tools resolve.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "type"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Metric name (e.g., 'net_revenue', 'customer_churn_rate')."
+              },
+              "description": {
+                "type": "string",
+                "description": "Business definition of this metric."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "simple",
+                  "derived",
+                  "ratio"
+                ],
+                "description": "Metric type: simple (single measure + filter), derived (expression over other metrics), ratio (numerator/denominator)."
+              },
+              "measure": {
+                "type": "string",
+                "description": "Reference to a measure name (for simple metrics)."
+              },
+              "filter": {
+                "type": "string",
+                "description": "SQL WHERE clause filter (e.g., \"status = 'completed' AND is_refunded = FALSE\")."
+              },
+              "inputMetrics": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "References to other metric names (for derived/ratio metrics)."
+              },
+              "expr": {
+                "type": "string",
+                "description": "Mathematical expression combining input metrics (for derived metrics)."
+              },
+              "numerator": {
+                "type": "string",
+                "description": "Numerator metric name (for ratio metrics)."
+              },
+              "denominator": {
+                "type": "string",
+                "description": "Denominator metric name (for ratio metrics)."
+              },
+              "owner": {
+                "type": "string",
+                "description": "Business owner of this metric definition."
+              }
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Semantic model tags for discovery and categorization."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Semantic model labels for automation and metadata."
+        }
+      },
+      "examples": [
+        {
+          "name": "orders_revenue_model",
+          "description": "Canonical semantic model for revenue analytics",
+          "defaultAggTimeDimension": "order_date",
+          "entities": [
+            {
+              "name": "order",
+              "type": "primary",
+              "expr": "order_id"
+            },
+            {
+              "name": "customer",
+              "type": "foreign",
+              "expr": "customer_id"
+            }
+          ],
+          "measures": [
+            {
+              "name": "order_amount",
+              "agg": "sum",
+              "expr": "amount",
+              "description": "Sum of all order amounts"
+            },
+            {
+              "name": "order_count",
+              "agg": "count_distinct",
+              "expr": "order_id",
+              "createMetric": true
+            }
+          ],
+          "dimensions": [
+            {
+              "name": "order_date",
+              "type": "time",
+              "expr": "completed_at",
+              "typeParams": {
+                "timeGranularity": "day"
+              }
+            },
+            {
+              "name": "region",
+              "type": "categorical"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "net_revenue",
+              "description": "GAAP-compliant net revenue: completed orders minus discounts, excluding refunds",
+              "type": "derived",
+              "inputMetrics": [
+                "gross_revenue",
+                "total_discounts"
+              ],
+              "expr": "gross_revenue - total_discounts",
+              "owner": "finance-data@company.com"
+            },
+            {
+              "name": "gross_revenue",
+              "description": "Total value of completed orders",
+              "type": "simple",
+              "measure": "order_amount",
+              "filter": "status = 'completed'"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
