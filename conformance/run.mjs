@@ -12,14 +12,15 @@
 // conformance/run.py is the runner to use. This one shows that a validator in
 // another language gives the same results: the same verdict for each case, and for
 // a refused contract each declared error, at the same place and with the same
-// keyword. A case can also say which advice it gets, and both runners compare
-// that too. It starts with 0.8, because Ajv cannot load the earlier schemas. The
-// optional cases are left out.
+// keyword. A valid case can also name the problems of its contract and the advice
+// for it, and both runners compare these too. It starts with 0.8, because Ajv cannot
+// load the earlier schemas. The optional cases are left out.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Ajv from 'ajv/dist/2020.js'
+import { problems } from './consistency.mjs'
 
 const TESTS = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'tests')
 
@@ -67,14 +68,21 @@ function adviceOf(advise, contract) {
   return [...new Set(given.map((e) => JSON.stringify([e.instancePath, e.keyword])))]
 }
 
-// What differs between the advice and the one the case declares, or an empty text.
-function adviceProblem(advise, c) {
-  const given = adviceOf(advise, c.contract)
-  const declared = c.advice.map((a) => JSON.stringify([a.pointer, a.keyword]))
-  const missing = declared.filter((a) => !given.includes(a))
-  const extra = given.filter((a) => !declared.includes(a))
+// What differs between two complete lists, or an empty text.
+function difference(what, given, declared) {
+  const missing = declared.filter((one) => !given.includes(one))
+  const extra = given.filter((one) => !declared.includes(one))
   if (!missing.length && !extra.length) return ''
-  return `the advice differs, missing: ${missing.join(' ')}, not declared: ${extra.join(' ')}`
+  return `the ${what} is not as declared, missing: ${missing.join(' ')}, not declared: ${extra.join(' ')}`
+}
+
+const pairs = (list, second) => list.map((one) => JSON.stringify([one.pointer, one[second]]))
+
+// What a tool says about a valid contract beyond the schema: the problems, then the advice.
+function beyondTheSchema(advise, c) {
+  const found = difference('consistency', pairs(problems(c.contract), 'rule'), pairs(c.problems ?? [], 'rule'))
+  if (found || !c.advice) return found
+  return difference('advice', adviceOf(advise, c.contract), pairs(c.advice, 'keyword'))
 }
 
 // Why a case does not come out as the corpus says, or an empty text.
@@ -82,7 +90,7 @@ function problem(validate, advise, c) {
   const errors = errorsOf(validate, c.contract)
   if (c.valid) {
     if (errors.length) return `valid in the corpus, refused here: ${JSON.stringify(errors.slice(0, 3))}`
-    return c.advice ? adviceProblem(advise, c) : ''
+    return beyondTheSchema(advise, c)
   }
   if (!errors.length) return 'refused in the corpus, valid here'
   const missing = c.errors.filter((want) => !errors.some((e) => Object.entries(want).every(([k, v]) => e[k] === v)))
@@ -97,6 +105,11 @@ function selfTest(validate, advise, cases) {
     'a refused contract, called valid': { ...bad, valid: true },
     'another keyword': { ...bad, errors: [{ ...bad.errors[0], keyword: 'maxItems' }] },
     'another place': { ...bad, errors: [{ ...bad.errors[0], pointer: '/nowhere' }] },
+  }
+  const inconsistent = cases.find((c) => c.problems)
+  if (inconsistent) {
+    broken['a problem that the case does not name'] = { ...inconsistent, problems: inconsistent.problems.slice(1) }
+    broken['a problem that is not there'] = { ...good, problems: [{ pointer: '/nowhere', rule: 'output-id' }] }
   }
   const advised = cases.find((c) => c.advice?.length)
   if (advised) {

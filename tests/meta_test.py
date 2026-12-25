@@ -1480,8 +1480,8 @@ def runners_notice_a_wrong_advice() -> None:
         print("  skip  the runner in JavaScript: it needs node and conformance/node_modules")
 
     for label, advice, words in (
-        ("advice that a case does not name", [], "advice not declared"),
-        ("advice that a case names and nobody gives", [{"pointer": "/build/properties/source/connection/password", "keyword": "not"}, nobody], "advice missing"),
+        ("advice that a case does not name", [], "not declared"),
+        ("advice that a case names and nobody gives", [{"pointer": "/build/properties/source/connection/password", "keyword": "not"}, nobody], "declared but missing"),
     ):
         change(written, advice=advice)
         r = run(root, "conformance/run.py", "--version", work)
@@ -1525,6 +1525,89 @@ def runners_notice_a_wrong_advice() -> None:
         (root / "out" / f"fluid-advice-{work}.json").unlink()
         r = javascript()
         check("the runner in JavaScript ends with exit 2 without the advice", r.returncode == 2 and "advice" in r.stderr, f"exit={r.returncode}")
+    shutil.rmtree(root, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
+# the rules of consistency
+# --------------------------------------------------------------------------
+
+
+# One change at a time to conformance/consistency.py. A case must notice each.
+RULES_GONE_WRONG = (
+    ("the tilde in a pointer", '.replace("~", "~0")', ""),
+    ("the slash in a pointer", '.replace("/", "~1")', ""),
+    ("the member build", '    if "build" in contract:\n', "    if False:\n"),
+    ("the member builds", '    yield from _list(("", contract), "builds")\n', ""),
+    ("builds without an id", "value is not None and value in seen", "value in seen"),
+    ("extensions of the contract", "    yield contract\n    environments", "    environments"),
+    ("extensions of an environment", "    yield from environments\n", ""),
+    ("outputs of an environment", "for owner in [contract, *environments]", "for owner in [contract]"),
+    ("extensions of an output", "            yield output\n", ""),
+    ("extensions of a binding", '            yield output.get("binding", {})\n', ""),
+    ("extensions of a column", '"schema"))\n', '"schema") if False)\n'),
+    ("extensions of a build", "    yield from (build for _, build in _builds(contract))\n", ""),
+    ("extensions of an input", '("consumes", "consumers")', '("consumers",)'),
+    ("extensions of a consumer", '("consumes", "consumers")', '("consumes",)'),
+    ("ids in an environment", "for environment in _environments(contract))]", "for environment in ())]"),
+    ("ids of builds", '    yield from _same_id(builds, "id", "build-id")\n', ""),
+    ("outputs of a build", "            if name not in known:", "            if False:"),
+    ("outputs of a transformation", ', *_list(build, "transformations")', ","),
+    ("a required extension", "        if name not in used:", "        if False:"),
+    ("an output without a contract", 'if "contract" not in place[1]]', "if False]"),
+    ("an output with a contract", 'if "contract" not in place[1]]', "]"),
+    ("a build with sql", ' and "sql" not in build["properties"]', ""),
+    ("a build without properties", '"properties" in build and "sql" not in build["properties"]', '"sql" not in build.get("properties", {})'),
+    ("one required extension of several", "if not set(node", "if set(node"),
+)
+
+
+def rules_of_consistency_have_cases() -> None:
+    print("\nrules of consistency:")
+
+    root = sandbox()
+    work = _load_script("build_schema", root / "scripts").version_in_work()
+    rules = root / "conformance" / "consistency.py"
+    file = root / "tests" / work / "consistency.json"
+    pristine, cases = rules.read_text(), file.read_text()
+
+    def corpus() -> subprocess.CompletedProcess:
+        return run(root, "conformance/run.py", "-q", "--version", work, "--group", "consistency")
+
+    r = corpus()
+    check("the cases pass as shipped", r.returncode == 0, f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}")
+    named = {p["rule"] for c in json.loads(cases)["cases"] for p in c.get("problems", [])}
+    known = set(_load_script("consistency", root / "conformance").RULES)
+    check("each rule has a case, and no case names another rule", named == known, f"{sorted(named ^ known)}")
+
+    for name, old, new in RULES_GONE_WRONG:
+        assert old in pristine, f"{name}: {old!r} is not in consistency.py"
+        rules.write_text(pristine.replace(old, new, 1))
+        r = corpus()
+        check(f"a case notices a wrong rule about {name}", r.returncode == 1 or "Error" in r.stderr, f"exit={r.returncode} {r.stdout[-200:]}")
+    rules.write_text(pristine)
+
+    first = json.loads(cases)["cases"][1]
+    assert first["problems"], "the second case has a problem"
+    for label, problems, code, words in (
+        ("a problem that a case does not name", None, 1, "not declared"),
+        ("a problem that is not there", [*first["problems"], {"pointer": "/nowhere", "rule": "build-id"}], 1, "declared but missing"),
+        ("a rule that does not exist", [{"pointer": "", "rule": "nothing"}], 2, "no rule of consistency"),
+        ("problems of another form", [{"pointer": "", "keyword": "enum"}], 2, "exactly 'pointer' and 'rule'"),
+    ):
+        doc = json.loads(cases)
+        doc["cases"][1].pop("problems") if problems is None else doc["cases"][1].update({"problems": problems})
+        file.write_text(json.dumps(doc))
+        r = run(root, "conformance/run.py", "--version", work, "--group", "consistency")
+        check(f"the runner notices {label}", r.returncode == code and words in r.stdout + r.stderr, f"exit={r.returncode} {r.stdout[-300:]}")
+    file.write_text(cases)
+
+    edit_json(
+        root / "tests" / "0.7.6" / "envelope.json",
+        lambda d: {**d, "cases": [{**c, "problems": first["problems"]} if c["valid"] else c for c in d["cases"]]},
+    )
+    r = run(root, "conformance/run.py", "-q", "--version", "0.7.6")
+    check("refuses problems for a version without the rules", r.returncode == 2 and "has no rules" in r.stderr, f"exit={r.returncode} {r.stderr[-200:]}")
     shutil.rmtree(root, ignore_errors=True)
 
 
@@ -2289,6 +2372,7 @@ if __name__ == "__main__":
         register_keeps_the_names_of_076()
         every_advice_rule_has_a_case()
         runners_notice_a_wrong_advice()
+        rules_of_consistency_have_cases()
         compat_gate_is_sound()
         drift_gate_is_load_bearing()
         drift_pin_is_load_bearing()

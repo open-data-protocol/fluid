@@ -12,6 +12,10 @@ written for, as long as ``schema/`` has no file for it. Its schema is made in
 memory by ``scripts/build_schema.py``. A valid case of this version can also say
 which advice it gets; ``scripts/build_advice.py`` makes the schema for that.
 
+From 0.8 on, a valid contract must also be consistent, by the rules in
+``consistency.py``. A case names the problems of its contract. A valid case that
+names none must have none.
+
     python3 conformance/run.py                      # every published version, and the one in work
     python3 conformance/run.py --version 0.7.5      # one version
     python3 conformance/run.py --junit report.xml   # for CI
@@ -57,7 +61,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 from xml.etree import ElementTree as ET
 
 REPO = Path(__file__).resolve().parent.parent
@@ -68,6 +72,8 @@ VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
 sys.path.insert(0, str(REPO / "scripts"))  # the scripts import schema_versions from there
 
 from build_schema import SourceError, build, version_in_work  # noqa: E402
+from consistency import RULES, SINCE, problems  # noqa: E402
+from schema_versions import version_key  # noqa: E402
 
 SCHEMA_URI_TEMPLATE = (
     "https://open-data-protocol.github.io/fluid/schema/fluid-schema-{version}.json"
@@ -190,8 +196,11 @@ def load_corpus(
                     "errors -- an invalid case must say WHY, or it passes for "
                     "any reason at all"
                 )
-            if "advice" in case:
-                _check_advice_form(f"{path}: case {desc!r}", case)
+            for member, second in (("problems", "rule"), ("advice", "keyword")):
+                if member in case:
+                    _check_complete_list(f"{path}: case {desc!r}", case, member, second)
+            if "problems" in case and not has_rules(version):
+                raise CorpusError(f"{path}: case {desc!r} declares problems, and {version} has no rules of consistency")
             cases.append(
                 {
                     "id": f"{label}/{desc}",
@@ -204,23 +213,31 @@ def load_corpus(
     return cases
 
 
-def _check_advice_form(where: str, case: Dict[str, Any]) -> None:
-    """``advice`` is the complete list of the advice a valid contract gets."""
-    advice = case["advice"]
+def _check_complete_list(where: str, case: Dict[str, Any], member: str, second: str) -> None:
+    """``problems`` and ``advice`` name everything that a tool says about a valid contract."""
+    listed = case[member]
     if not case["valid"]:
-        raise CorpusError(f"{where} is not valid, so it cannot declare advice")
-    if not isinstance(advice, list) or not all(
+        raise CorpusError(f"{where} is not valid, so it cannot declare {member}")
+    if not isinstance(listed, list) or not all(
         isinstance(item, dict)
-        and set(item) == {"pointer", "keyword"}
+        and set(item) == {"pointer", second}
         and isinstance(item["pointer"], str)
         and (item["pointer"] == "" or item["pointer"].startswith("/"))
-        and isinstance(item["keyword"], str)
-        and item["keyword"]
-        for item in advice
+        and isinstance(item[second], str)
+        and item[second]
+        for item in listed
     ):
-        raise CorpusError(f"{where}: 'advice' must be a list of objects with exactly 'pointer' and 'keyword'")
-    if len({(item["pointer"], item["keyword"]) for item in advice}) != len(advice):
-        raise CorpusError(f"{where}: 'advice' has the same pointer and keyword twice")
+        raise CorpusError(f"{where}: {member!r} must be a list of objects with exactly 'pointer' and {second!r}")
+    if len({(item["pointer"], item[second]) for item in listed}) != len(listed):
+        raise CorpusError(f"{where}: {member!r} has the same pointer and {second} twice")
+    unknown = sorted({item["rule"] for item in listed} - set(RULES)) if member == "problems" else []
+    if unknown:
+        raise CorpusError(f"{where}: {unknown[0]!r} is no rule of consistency")
+
+
+def has_rules(version: str) -> bool:
+    """Whether the rules of consistency are a part of this version."""
+    return version_key(version)[: len(SINCE)] >= SINCE
 
 
 def load_advice(version: str) -> Any:
@@ -321,27 +338,37 @@ def _matches(expected: Dict[str, Any], observed: Sequence[Dict[str, Any]]) -> bo
     return False
 
 
-def _advice_outcome(case: Dict[str, Any], advisor: Any) -> Dict[str, Any]:
-    """Compare the advice for a contract with the advice that the case declares."""
-    # Only a rule with a text for people is advice. The others are parts of one.
-    given = {
-        (_pointer(e), e.validator)
-        for e in advisor.iter_errors(case["contract"])
-        if isinstance(e.schema, dict) and e.schema.get("description")
-    }
-    declared = {(a["pointer"], a["keyword"]) for a in case["advice"]}
-    if given == declared:
+def _compare(what: str, given: Set[Tuple[str, str]], declared: Sequence[Dict[str, str]], second: str) -> Dict[str, Any]:
+    """Both lists are complete, so each difference counts."""
+    wanted = {(item["pointer"], item[second]) for item in declared}
+    if given == wanted:
         return {"ok": True}
-    as_list = lambda pairs: [{"pointer": p, "keyword": k} for p, k in sorted(pairs)]  # noqa: E731
     return {
         "ok": False,
-        "reason": "the advice differs from the declared one",
-        "missing": as_list(declared - given),
-        "too_much": as_list(given - declared),
+        "reason": f"the {what} is not as declared",
+        **{
+            name: [{"pointer": pointer, second: value} for pointer, value in sorted(pairs)]
+            for name, pairs in (("missing", wanted - given), ("too_much", given - wanted))
+        },
     }
 
 
-def run_case(case: Dict[str, Any], validators: Dict[bool, Any], advisor: Any = None) -> Dict[str, Any]:
+def _result(case: Dict[str, Any], rules: bool, advisor: Any) -> Dict[str, Any]:
+    """What a tool says about a valid contract beyond the schema: the problems, then the advice."""
+    contract = case["contract"]
+    if rules:
+        found = {(p["pointer"], p["rule"]) for p in problems(contract)}
+        outcome = _compare("consistency", found, case.get("problems", []), "rule")
+        if not outcome["ok"]:
+            return outcome
+    if "advice" not in case or advisor is None:  # mutation_coverage.py asks only about the schema
+        return {"ok": True}
+    # Only a rule with a text for people is advice. The others are parts of one.
+    given = {(_pointer(e), e.validator) for e in advisor.iter_errors(contract) if isinstance(e.schema, dict) and e.schema.get("description")}
+    return _compare("advice", given, case["advice"], "keyword")
+
+
+def run_case(case: Dict[str, Any], validators: Dict[bool, Any], rules: bool = False, advisor: Any = None) -> Dict[str, Any]:
     validator = validators[bool(case.get("optional"))]
     errors = sorted(validator.iter_errors(case["contract"]), key=lambda e: str(e.path))
     observed = [_observed(e) for e in errors]
@@ -349,8 +376,7 @@ def run_case(case: Dict[str, Any], validators: Dict[bool, Any], advisor: Any = N
 
     if case["valid"]:
         if actually_valid:
-            # mutation_coverage.py asks only about the schema and gives no advisor.
-            return _advice_outcome(case, advisor) if "advice" in case and advisor else {"ok": True}
+            return _result(case, rules, advisor)
         return {
             "ok": False,
             "reason": "expected the contract to be VALID, but the schema rejected it",
@@ -428,9 +454,9 @@ def _describe(outcome: Dict[str, Any]) -> str:
     for e in outcome.get("unmet", []):
         parts.append(f"  expected error not raised: {json.dumps(e, sort_keys=True)}")
     for a in outcome.get("missing", []):
-        parts.append(f"  advice missing: {json.dumps(a, sort_keys=True)}")
+        parts.append(f"  declared but missing: {json.dumps(a, sort_keys=True)}")
     for a in outcome.get("too_much", []):
-        parts.append(f"  advice not declared: {json.dumps(a, sort_keys=True)}")
+        parts.append(f"  not declared: {json.dumps(a, sort_keys=True)}")
     for o in outcome.get("observed", []):
         parts.append(f"  observed: {json.dumps(o, sort_keys=True)}")
     return "\n".join(parts)
@@ -503,7 +529,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if args.list:
                 print(test_id)
                 continue
-            outcome = run_case(case, validators, advisor)
+            outcome = run_case(case, validators, has_rules(version), advisor)
             expected_fail = test_id in known
             if outcome["ok"]:
                 status = "unexpectedpass" if expected_fail else "pass"

@@ -80,7 +80,35 @@ not require — today, `format` assertion (see "Format assertion" below).
 | `pointer` | RFC 6901 pointer to the failing instance location. `""` is the root. |
 | `keyword` | The JSON Schema keyword that must fail: `required`, `enum`, `pattern`, `type`, `additionalProperties`, `minItems`, … |
 | `detail` | For `required`, the missing property. For `additionalProperties`, the offending one. |
+| `problems` | Only from 0.8 on and when `valid` is true. The problems of a contract that is not consistent. See below. |
 | `advice` | Optional, and only when `valid` is true. The advice that the contract gets. See below. |
+
+### Consistency
+
+From 0.8 on, five rules say what a JSON Schema cannot. They apply to a contract that
+the schema accepts:
+
+| `rule` | The problem | `pointer` |
+|---|---|---|
+| `output-id` | Two outputs have the same `exposeId`, in the contract or in the overrides for one environment | The later `exposeId` |
+| `build-id` | Two builds have the same `id` | The later `id` |
+| `build-output` | A build, or one of its `transformations`, names an output that the contract does not have | The name in `outputs` |
+| `unused-extension` | A required extension is not used anywhere in the contract | The name in `requiredExtensions` |
+| `open-gap` | An extension stands in for a missing `contract` or `sql`, and none of the extensions there is required | The `extensions` at that place |
+
+A contract with a problem is not consistent, and a tool treats that as an error.
+`problems` names all of them. A valid case without `problems` has none, and the
+runner checks that too.
+
+The rules are a part of 0.8, like its schema. A tool goes by the `fluidVersion` of the
+contract: one that says 0.7.6 is checked without them. The runners go by the folder of
+the case.
+
+The rules look at the contract as it is written. A tool that applies the changes for
+an environment checks the result once more. The outputs of a stage in a multi-stage
+build are not looked at, because a stage can make something that only a later stage
+reads. `conformance/consistency.py` and `conformance/consistency.mjs` have the rules as
+code.
 
 ### Advice
 
@@ -143,7 +171,8 @@ that `scripts/schema-versions.json` names as `latestStable` or `preview`.
 percentage of nothing.
 
 The cases of 0.8.0 also run in JavaScript, with the validator Ajv. Both languages
-must give the same verdict, the same declared errors and the same advice:
+must give the same verdict, the same declared errors, the same problems and the same
+advice:
 
 ```bash
 npm ci --prefix conformance
