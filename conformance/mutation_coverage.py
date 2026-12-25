@@ -20,6 +20,10 @@ an accident, which is what this report makes possible.
     python3 conformance/mutation_coverage.py --version 0.7.5 --format json
     python3 conformance/mutation_coverage.py --min-coverage 80   # gate mode
 
+A case that never reaches the changed place in the schema has the same result as
+before, so only the cases that reach it are run again. Stryker does the same and
+calls it coverage analysis per test.
+
 It exits 2, with no percentage, when there is nothing to measure: no cases, no
 constraints, or no corpus for a version that must have one. With --group, a
 version that has no such file is named and left out.
@@ -172,6 +176,37 @@ def is_unfalsifiable(node: Dict[str, Any], keyword: str) -> bool:
     return all(a.is_valid(v) == b.is_valid(v) for v in enum)
 
 
+def cases_by_place(cases: List[Dict[str, Any]], schema: Dict[str, Any]) -> Dict[int, List[Dict[str, Any]]]:
+    """For each object of the schema, by its id(), the cases that reach it.
+
+    This is complete for the keywords that FLUID uses. `unevaluatedProperties` and
+    a `$ref` to the whole schema would need more. A case left out by mistake can
+    only make the coverage lower, never higher.
+    """
+    from jsonschema import Draft202012Validator, FormatChecker
+    from jsonschema.validators import extend
+
+    seen: set = set()
+
+    def watch(rule: Callable[..., Any]) -> Callable[..., Any]:
+        def watched(validator: Any, value: Any, instance: Any, place: Dict[str, Any]) -> Any:
+            seen.update((id(place), id(value)))  # the value too: a property can be called "type"
+            return rule(validator, value, instance, place)
+
+        return watched
+
+    rules = {keyword: watch(rule) for keyword, rule in Draft202012Validator.VALIDATORS.items()}
+    Watching = extend(Draft202012Validator, rules)
+    validators = {False: Watching(schema), True: Watching(schema, format_checker=FormatChecker())}
+    places: Dict[int, List[Dict[str, Any]]] = {}
+    for case in cases:
+        seen.clear()
+        run_case(case, validators)
+        for place in seen:
+            places.setdefault(place, []).append(case)
+    return places
+
+
 def corpus_is_red(cases: List[Dict[str, Any]], schema: Dict[str, Any]) -> bool:
     """True when at least one case fails against this (mutated) schema."""
     validators = _build_validators(schema)
@@ -255,6 +290,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             )
             return 2
 
+        places = cases_by_place(cases, schema)
         covered: List[str] = []
         uncovered: List[Tuple[str, str]] = []
         redundant: List[Tuple[str, str]] = []
@@ -266,7 +302,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 continue
             if mutated == schema:
                 continue
-            if corpus_is_red(cases, mutated):
+            place = _resolve(schema, pointer.rsplit("/", 1)[0])
+            if corpus_is_red(places.get(id(place), []), mutated):
                 covered.append(f"{pointer}: {label}")
                 continue
             # Before blaming the corpus, ask whether ANY case could have caught

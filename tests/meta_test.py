@@ -226,6 +226,36 @@ def conformance_refuses_to_judge_nothing() -> None:
         shutil.rmtree(root, ignore_errors=True)
 
 
+def mutation_coverage_loses_no_case() -> None:
+    """It runs only the cases that reach a mutation. That must not change its result."""
+    print("\nmutation coverage, the cases it leaves out:")
+    module = _load_script("mutation_coverage", REPO / "conformance")
+
+    def report() -> Dict[str, Any]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            # A column has members called "type" and "required", like the keywords.
+            module.main(["--version", "0.7.6", "--group", "contract-schema",
+                         "--pointer-filter", "/$defs/column/", "--format", "json"])
+        return json.loads(out.getvalue())["0.7.6"]
+
+    class Every:
+        def __init__(self, cases: List[Dict[str, Any]]) -> None:
+            self.cases = cases
+
+        def get(self, place: int, default: Any) -> List[Dict[str, Any]]:
+            return self.cases
+
+    chosen = report()
+    module.cases_by_place = lambda cases, schema: Every(cases)
+    every = report()
+    check(
+        "the result is the same as with every case",
+        chosen == every and 0 < every["covered"] < every["mutations"],
+        f"{chosen['covered']} covered, {every['covered']} with every case, of {every['mutations']}",
+    )
+
+
 # --------------------------------------------------------------------------
 # the compatibility gate must fail on each class of narrowing
 # --------------------------------------------------------------------------
@@ -1558,6 +1588,7 @@ if __name__ == "__main__":
     try:
         conformance_gate_is_load_bearing()
         conformance_refuses_to_judge_nothing()
+        mutation_coverage_loses_no_case()
         compat_gate_is_load_bearing()
         small_narrowings_are_reported()
         opened_lists_are_judged_by_value()
