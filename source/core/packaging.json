@@ -4,7 +4,7 @@
     "packaging": {
       "type": "object",
       "additionalProperties": false,
-      "description": "NEW in v0.7.6: Declarative packaging mode — per-container ownership for the OpenTofu IaC emit (RFC-packaging-modes.md). 'isolated' emits owned resources (today's exact emit); 'shared' emits a data-source reference to a platform-owned pool plus leaf-only owned resources (tables, prefixed objects, scoped grants). Hybrid tiers (e.g. Snowflake shared-database / owned-schema / owned-warehouse) come from the per-kind containers override map. Prior art: Terraform's resource-vs-data-source ownership split, Unity Catalog isolation-mode OPEN|ISOLATED, Kubernetes shared-vs-dedicated node pools.",
+      "description": "Who owns the containers that hold the data, such as buckets, databases and datasets. 'isolated': this product creates and owns them. 'shared': they already exist as a pool that the platform owns; the product only refers to them and owns what it puts inside, such as tables, objects under its prefix and grants limited to these. `containers` sets this for each kind of container, so both can be mixed, such as a shared Snowflake database with its own schema and warehouse.",
       "properties": {
         "mode": {
           "type": "string",
@@ -12,17 +12,17 @@
             "isolated",
             "shared"
           ],
-          "description": "NEW in v0.7.6: Blanket ownership mode for every container kind. Default when the block is present: 'isolated'. Per-kind exceptions go in `containers`."
+          "description": "The ownership of every kind of container. When the block is present without this member, it is 'isolated'. Exceptions for a kind go in `containers`."
         },
         "pool": {
           "type": "string",
           "minLength": 1,
-          "description": "NEW in v0.7.6: Pool id of the platform-owned tenant pool this product writes into. REQUIRED (enforced by the resolver) whenever any container resolves 'shared' — a pool must be addressable. Propagated as the `fluid_pool` label/tag for cost attribution."
+          "description": "The id of the pool that the platform owns and this product writes into. It is required when any container is 'shared'. It is also used to label the resources for cost attribution."
         },
         "poolManifest": {
           "type": "string",
           "minLength": 1,
-          "description": "NEW in v0.7.6: Optional path to the platform team's pool manifest file; snapshotted into the bundle at stage 1 so bundleDigest covers it (any pool-file edit invalidates downstream plans)."
+          "description": "Optional path to the file in which the platform team describes the pool."
         },
         "containers": {
           "type": "object",
@@ -33,27 +33,27 @@
           "properties": {
             "bucket": {
               "$ref": "#/$defs/packagingContainerMode",
-              "description": "NEW in v0.7.6: Ownership of the object-store bucket (aws_s3_bucket / google_storage_bucket)."
+              "description": "Who owns the object store bucket."
             },
             "database": {
               "$ref": "#/$defs/packagingContainerMode",
-              "description": "NEW in v0.7.6: Ownership of the database container — covers Snowflake `database` AND AWS `glue_database`."
+              "description": "Who owns the database: a Snowflake database or an AWS Glue database."
             },
             "dataset": {
               "$ref": "#/$defs/packagingContainerMode",
-              "description": "NEW in v0.7.6: Ownership of the BigQuery dataset (google_bigquery_dataset)."
+              "description": "Who owns the BigQuery dataset."
             },
             "schema": {
               "$ref": "#/$defs/packagingContainerMode",
-              "description": "NEW in v0.7.6: Ownership of the Snowflake schema (snowflake_schema)."
+              "description": "Who owns the Snowflake schema."
             },
             "warehouse": {
               "$ref": "#/$defs/packagingContainerMode",
-              "description": "NEW in v0.7.6: Ownership of the Snowflake warehouse (snowflake_warehouse) — isolated gives per-product cost attribution."
+              "description": "Who owns the Snowflake warehouse. With 'isolated', the cost of the warehouse can be attributed to the product."
             },
             "cluster": {
               "$ref": "#/$defs/packagingContainerMode",
-              "description": "NEW in v0.7.6: Ownership of the Confluent environment/cluster. v1 accepts 'shared' only — dedicated-cluster provisioning is not yet supported (the resolver rejects 'isolated')."
+              "description": "Who owns the Confluent environment and cluster. Use 'shared': a product does not create a cluster of its own."
             }
           },
           "propertyNames": {
@@ -69,7 +69,7 @@
         "isolated",
         "shared"
       ],
-      "description": "NEW in v0.7.6: Per-container ownership — 'isolated' (this product creates and owns it) or 'shared' (pre-existing platform-owned pool, referenced not created)."
+      "description": "Who owns one kind of container: 'isolated' (this product creates and owns it) or 'shared' (it already exists in a pool that the platform owns, and is referred to, not created)."
     }
   }
 }

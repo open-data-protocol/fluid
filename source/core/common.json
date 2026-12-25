@@ -4,7 +4,7 @@
     "descriptionObject": {
       "type": "object",
       "additionalProperties": false,
-      "description": "NEW in v0.7.6: The structured form of the root `description`. The three field names are Bitol's — ODPS v1.1.0 `$defs.Description` and the ODCS v3.1.0 root `description` both use exactly purpose/usage/limitations — so import and export are a pass-through rather than a translation.",
+      "description": "The structured form of the root `description`, with `purpose`, `usage` and `limitations`. The three names are those of Bitol ODPS v1.1.0 and ODCS v3.1.0.",
       "properties": {
         "purpose": {
           "type": "string",
@@ -23,7 +23,7 @@
     "teamMember": {
       "type": "object",
       "additionalProperties": false,
-      "description": "NEW in v0.7.6: One member of `metadata.team.members`. The field names and the username-only required list are Bitol's ODCS v3.1.0 / ODPS v1.1.0 `$defs.TeamMember`, copied verbatim so an imported team exports back unchanged.",
+      "description": "One member of `metadata.team.members`. The field names, and the rule that only `username` is required, are those of Bitol ODCS v3.1.0 and ODPS v1.1.0.",
       "required": [
         "username"
       ],
