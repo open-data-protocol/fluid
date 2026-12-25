@@ -7,8 +7,7 @@
       "required": [
         "exposeId",
         "kind",
-        "binding",
-        "contract"
+        "binding"
       ],
       "examples": [
         {
@@ -210,7 +209,27 @@
         "mcp": {
           "$ref": "#/$defs/exposeMcp",
           "description": "NEW in v0.7.4: Declares this expose as agent-consumable over MCP, with per-expose overrides for the consumer-side output-port server (`fluid mcp output-port serve`). Its presence opts the expose into the Fluid MCP gateway, where `policy.agentPolicy.allowedModels` / `allowedUseCases` are enforced at every read."
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
         }
+      },
+      "$comment": "An output of the kind other can have an extension in place of its contract.",
+      "if": {
+        "required": [
+          "kind",
+          "extensions"
+        ],
+        "properties": {
+          "kind": {
+            "const": "other"
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "contract"
+        ]
       }
     },
     "exposeContract": {
@@ -498,6 +517,9 @@
         "labels": {
           "$ref": "#/$defs/labels",
           "description": "Field-level labels for metadata and automation."
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
         }
       }
     },

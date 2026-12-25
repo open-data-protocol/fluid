@@ -356,6 +356,9 @@
               ]
             }
           }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
         }
       },
       "allOf": [

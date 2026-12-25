@@ -62,7 +62,21 @@
     "extensions": {
       "type": "object",
       "additionalProperties": true,
-      "description": "Vendor / plugin-namespaced configuration. Each plugin claims a single sub-key (e.g. customScaffold, customCatalog) and validates its own schema there via the fluid_build.extension_validators entry-point."
+      "description": "Extensions that belong to the contract as a whole. New extensions follow the rules of the definition extensions. This place accepts more, because 0.7.6 accepted any name and any value here."
+    },
+    "requiredExtensions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/extensionName"
+      },
+      "description": "The extensions that must not be ignored. A tool that does not know one of them must not run a build, publish the product or give access based on this contract.",
+      "examples": [
+        [
+          "com.example.costs"
+        ]
+      ]
     },
     "fluidVersion": {
       "$ref": "#/$defs/oneLine",
@@ -293,7 +307,7 @@
     },
     "environments": {
       "type": "object",
-      "description": "Optional environment-specific overrides (dev, staging, prod).",
+      "description": "What differs in an environment, such as dev or prod. An object changes member by member. An output is found by its exposeId. Anything else, such as a list, is replaced by what is given here.",
       "additionalProperties": {
         "$ref": "#/$defs/environmentConfig"
       }
@@ -335,5 +349,83 @@
       "$ref": "#/$defs/packaging",
       "description": "NEW in v0.7.6: Contract-wide packaging default — declarative container ownership (isolated = this product creates and owns its infrastructure containers; shared = containers are pre-existing, platform-owned pools the product writes into but does not own). Overridable per exposure via binding.packaging. An ABSENT block means legacy behavior: the IaC emit is byte-identical to pre-packaging releases."
     }
+  },
+  "$comment": "An output without a contract, and an embedded-logic build whose properties have no sql, are complete only with an extension. So the contract must say which extensions a tool has to know.",
+  "if": {
+    "anyOf": [
+      {
+        "required": [
+          "exposes"
+        ],
+        "properties": {
+          "exposes": {
+            "contains": {
+              "not": {
+                "required": [
+                  "contract"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "required": [
+          "build"
+        ],
+        "properties": {
+          "build": {
+            "required": [
+              "pattern",
+              "properties"
+            ],
+            "properties": {
+              "pattern": {
+                "const": "embedded-logic"
+              },
+              "properties": {
+                "not": {
+                  "required": [
+                    "sql"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "required": [
+          "builds"
+        ],
+        "properties": {
+          "builds": {
+            "contains": {
+              "required": [
+                "pattern",
+                "properties"
+              ],
+              "properties": {
+                "pattern": {
+                  "const": "embedded-logic"
+                },
+                "properties": {
+                  "not": {
+                    "required": [
+                      "sql"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "then": {
+    "required": [
+      "requiredExtensions"
+    ]
   }
 }

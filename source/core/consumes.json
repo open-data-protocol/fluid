@@ -86,6 +86,9 @@
           "$ref": "#/$defs/oneLine",
           "pattern": "^(sha256:[0-9a-f]{64}|sha384:[0-9a-f]{96}|sha512:[0-9a-f]{128})$",
           "description": "Only for an input from another mesh, and required when upstreamWorkspace is set. The digest of the contract that this product was built against: the algorithm, a colon and the hash in small hexadecimal letters. A tool compares it with the digest of the contract today. When they differ, the input has changed since."
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
         }
       },
       "dependentRequired": {

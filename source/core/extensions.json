@@ -1,0 +1,31 @@
+{
+  "$comment": "Optional parts that are defined outside of this schema.",
+  "$defs": {
+    "extensions": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/extensionName"
+      },
+      "additionalProperties": {
+        "type": "object"
+      },
+      "description": "Extensions: optional parts that are defined outside of this schema. Each member has the name of an extension and an object with what the extension says here. An extension has a schema of its own, which checks this object and where it stands. A tool that does not know an extension says so, and keeps it when it writes the contract.",
+      "examples": [
+        {
+          "com.example.costs": {
+            "costCentre": "4711"
+          }
+        }
+      ]
+    },
+    "extensionName": {
+      "$ref": "#/$defs/openName",
+      "maxLength": 128,
+      "description": "The name of an extension. A shared extension has a plain name and is kept with this specification. The name of a private one begins with a domain name, written backwards, such as com.example.costs.",
+      "examples": [
+        "com.example.costs"
+      ]
+    }
+  }
+}

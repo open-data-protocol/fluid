@@ -119,6 +119,9 @@
         },
         "labels": {
           "$ref": "#/$defs/labels"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
         }
       },
       "allOf": [
@@ -156,6 +159,21 @@
             "properties": {
               "properties": {
                 "$ref": "#/$defs/embeddedLogicPattern"
+              }
+            },
+            "$comment": "An extension of the build can stand in for its sql.",
+            "if": {
+              "required": [
+                "extensions"
+              ]
+            },
+            "else": {
+              "properties": {
+                "properties": {
+                  "required": [
+                    "sql"
+                  ]
+                }
               }
             }
           }
@@ -307,10 +325,7 @@
         "labels": {
           "$ref": "#/$defs/labels"
         }
-      },
-      "required": [
-        "sql"
-      ]
+      }
     },
     "multiStagePattern": {
       "type": "object",

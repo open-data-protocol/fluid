@@ -294,3 +294,11 @@
 # without properties, VALID under both. With {}, {"sql": "x"}, {"model": "m"},
 # {"model": "m", "sql": "x"}, "str", [] or 5, rejected by 0.7.6 already.
 0.7.6->0.8.0 /$defs/build/dependentRequired/properties dependentRequired-members-added
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.8.0  --  FALSE ALARM. A contract with an output that has no
+# "contract", or with an embedded-logic build whose properties have no "sql", must
+# have "requiredExtensions". No such contract was valid as 0.7.6, which required
+# both members, so the condition holds for none of them. The cases of
+# tests/0.7.6 without these members are all refused by 0.7.6.
+0.7.6->0.8.0 /if conditional-added
