@@ -103,7 +103,7 @@ When the drift check fails, or forge-cli releases a new schema version
 ## Setup
 
 ```bash
-pip install "jsonschema[format]>=4.22"
+pip install "jsonschema[format]>=4.22" "pyyaml>=6,<7"
 
 python3 conformance/run.py                          # the corpus must be green
 python3 conformance/mutation_coverage.py --min-coverage 40   # and still worth something

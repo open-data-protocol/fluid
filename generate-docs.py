@@ -61,6 +61,10 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Dict, List, Optional
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
+
+from schema_versions import VERSION_RE, is_stable, version_key  # noqa: E402
+
 REPO = Path(__file__).resolve().parent
 SCHEMA_DIR = REPO / "schema"
 SPECS_DIR = REPO / "specs"
@@ -90,10 +94,6 @@ def log(msg: str) -> None:
     print(f"[fluid-docs] {msg}")
 
 
-def version_key(version: str):
-    return tuple(int(p) for p in version.split("."))
-
-
 def load_versions() -> Dict:
     data = json.loads(VERSIONS_FILE.read_text())
     stable = data["latestStable"]
@@ -103,7 +103,7 @@ def load_versions() -> Dict:
         sys.exit(f"{VERSIONS_FILE.name}: latestStable {stable} is also listed as preview")
     if stable not in synced:
         sys.exit(f"{VERSIONS_FILE.name}: latestStable {stable} is not in synced")
-    highest_stable = max((v for v in synced if v not in preview), key=version_key)
+    highest_stable = max((v for v in synced if is_stable(v, preview)), key=version_key)
     if highest_stable != stable:
         sys.exit(
             f"{VERSIONS_FILE.name}: latestStable is {stable}, but {highest_stable} "
@@ -196,8 +196,8 @@ def page_versions(data: Dict) -> List[str]:
     """Every version with a rendered page: the synced ones, and the older ones whose page is locked in "frozen"."""
     older = set()
     for rel in data.get("frozen", {}):
-        m = re.fullmatch(rf"specs/([0-9]+(?:\.[0-9]+)*)/{re.escape(PAGE)}", rel)
-        if m:
+        m = re.fullmatch(rf"specs/([^/]+)/{re.escape(PAGE)}", rel)
+        if m and VERSION_RE.fullmatch(m.group(1)):
             older.add(m.group(1))
     return sorted(set(data["synced"]) | older, key=version_key)
 

@@ -5,7 +5,7 @@ Two directories in this repository are generated from `schema/` and committed:
 | Directory | Generator | What it holds |
 |---|---|---|
 | `specs/<version>/` | `generate-docs.py` | `fluid-spec.html`, the field-by-field HTML reference for one schema version, with the stylesheets, scripts and fonts it loads, in `css/`, `js/` and `font/` beside it |
-| `schema-diffs/` | `generate-schema-diffs.py` | one Markdown diff per pair of consecutive schema versions, and an index |
+| `schema-diffs/` | `generate-schema-diffs.py` | one Markdown diff per schema version, against the last stable one before it, and an index |
 
 Neither is edited by hand. The `generated` job in
 `.github/workflows/conformance.yml` regenerates both on every pull request and
@@ -111,10 +111,11 @@ python3 generate-schema-diffs.py           # rewrite schema-diffs/
 python3 generate-schema-diffs.py --check   # exit 1 if schema-diffs/ is stale
 ```
 
-It compares every pair of consecutive files in `schema/`, key by key, and
-writes `diff-<old>-to-<new>.md` plus `README.md`. Long values are truncated in
-the output, so a diff file is a map of where to look, not a substitute for the
-schema. A hand-written summary between `<!-- HUMAN-NOTE:START -->` and
+It compares each version in `schema/` with the last stable one before it, key by
+key, and writes `diff-<old>-to-<new>.md` plus `README.md`. A preview or a release
+candidate is never the older one. Long values are truncated in the output, so a
+diff file is a map of where to look, not a substitute for the schema. A
+hand-written summary between `<!-- HUMAN-NOTE:START -->` and
 `<!-- HUMAN-NOTE:END -->` in a diff file survives regeneration. The index marks
 a pair whose newer version is a preview.
 

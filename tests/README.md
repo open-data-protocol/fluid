@@ -123,6 +123,7 @@ python3 conformance/check_reference.py
 And to prove the gates can actually fail:
 
 ```bash
+pip install "pyyaml>=6,<7"
 python3 tests/meta_test.py
 ```
 
@@ -262,10 +263,10 @@ unpinned enums, required members, closed objects and bounds.
    ones. `conformance/mutation_coverage.py --version <version>` lists the new
    constraints no case pins yet; the CI floor applies to every version
    separately, so a new version with thin coverage fails the build.
-4. Run `scripts/check-compat.py --from <previous> --to <version>`. If it
-   reports a narrowing, either the change is a mistake or it is deliberate and
-   belongs in `scripts/compat-waivers.txt` **with the evidence that settled
-   it** — the waiver file is a decision record, not a mute button.
+4. Run `scripts/check-compat.py`. It compares the version with the last stable
+   one before it. If it reports a narrowing, either the change is a mistake or it
+   is deliberate and belongs in `scripts/compat-waivers.txt` **with the evidence
+   that settled it** — the waiver file is a decision record, not a mute button.
 5. Regenerate `specs/` and `schema-diffs/` (`python3 generate-docs.py`,
    `python3 generate-schema-diffs.py`) and run `conformance/check_reference.py`
    against the reference implementation.

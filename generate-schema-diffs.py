@@ -4,7 +4,8 @@
 """
 generate-schema-diffs.py
 ------------------------
-Generates human-readable diff files between consecutive versions of FLUID schemas.
+Generates human-readable diff files between each version of the FLUID schema and
+the last stable one before it.
 
 Creates markdown files showing:
 - New properties added
@@ -15,16 +16,17 @@ Creates markdown files showing:
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Set, Tuple
 
 # Resolve paths relative to this script
 SCRIPT_DIR = Path(__file__).resolve().parent
 SCHEMA_DIR = SCRIPT_DIR / "schema"
 DIFFS_DIR = SCRIPT_DIR / "schema-diffs"
-VERSIONS_FILE = SCRIPT_DIR / "scripts" / "schema-versions.json"
+sys.path.insert(0, str(SCRIPT_DIR / "scripts"))
+
+from schema_versions import pairs_to_compare, preview_versions, versions_in  # noqa: E402
 
 
 def log(msg: str):
@@ -32,34 +34,14 @@ def log(msg: str):
     print(f"[schema-diff] {msg}")
 
 
-def extract_version(filename: Path) -> str:
-    """Extract version X.Y or X.Y.Z from schema filename"""
-    match = re.fullmatch(r"fluid-schema-(\d+\.\d+(?:\.\d+)?)\.json", filename.name)
-    if not match:
-        raise ValueError(f"Could not extract version from: {filename}")
-    return match.group(1)
-
-
-def version_key(version_str: str) -> Tuple[int, ...]:
-    """Sortable tuple: 0.7.7 < 0.8 < 0.8.1, and 0.8 is the same as 0.8.0"""
-    parts = [int(p) for p in version_str.split(".")]
-    return tuple(parts + [0] * (3 - len(parts)))
-
-
-def find_schema_files() -> List[Tuple[str, Path]]:
-    """Find all schema files and return sorted list of (version, path) tuples"""
+def find_schema_files() -> List[str]:
+    """The versions in schema/, oldest first"""
     log(f"Looking for schema files in: {SCHEMA_DIR}")
     if not SCHEMA_DIR.exists():
         log("❌ Schema directory does not exist.")
         return []
 
-    candidates = list(SCHEMA_DIR.glob("fluid-schema-*.json"))
-    versions = [(extract_version(f), f) for f in candidates]
-    versions.sort(key=lambda x: version_key(x[0]))
-    for (old, _), (new, _) in zip(versions, versions[1:]):
-        if version_key(old) == version_key(new):
-            raise ValueError(f"The same version twice in {SCHEMA_DIR}: {old} and {new}")
-    
+    versions = versions_in([p.name for p in SCHEMA_DIR.glob("*.json")], str(SCHEMA_DIR))
     log(f"Found {len(versions)} schema versions")
     return versions
 
@@ -255,28 +237,18 @@ def generate_diff(old_version: str, old_path: Path,
     return output_file, markdown
 
 
-def preview_versions() -> set:
-    """Versions scripts/schema-versions.json marks as preview."""
-    if not VERSIONS_FILE.is_file():
-        return set()
-    return set(json.loads(VERSIONS_FILE.read_text()).get("preview", []))
-
-
-def generate_index(versions: List[Tuple[str, Path]]) -> Tuple[Path, str]:
+def generate_index(versions: List[str], pairs: List[Tuple[str, str]], preview: Set[str]) -> Tuple[Path, str]:
     """Render the index file listing all diffs (not yet written)."""
-    preview = preview_versions()
     md = [
         "# FLUID Schema Version History",
         "",
-        "This directory contains human-readable diffs between consecutive versions of the FLUID schema.",
+        "This directory contains human-readable diffs between each version of the FLUID schema and the last stable one before it.",
         "",
         "## Version Progression",
         ""
     ]
 
-    for i in range(len(versions) - 1):
-        old_ver = versions[i][0]
-        new_ver = versions[i + 1][0]
+    for old_ver, new_ver in pairs:
         note = f" ({new_ver} is a preview and may still change)" if new_ver in preview else ""
         md.append(f"- [{old_ver} → {new_ver}](diff-{old_ver}-to-{new_ver}.md){note}")
 
@@ -284,7 +256,7 @@ def generate_index(versions: List[Tuple[str, Path]]) -> Tuple[Path, str]:
     md.append("---")
     md.append("")
     md.append(f"**Versions tracked:** {len(versions)}")
-    md.append(f"**Diff files generated:** {len(versions) - 1}")
+    md.append(f"**Diff files generated:** {len(pairs)}")
     md.append("")
 
     return DIFFS_DIR / "README.md", "\n".join(md)
@@ -306,22 +278,25 @@ def main(argv=None) -> int:
         log("❌ Need at least 2 schema versions to generate diffs")
         return 1
 
+    preview = preview_versions()
+    pairs = pairs_to_compare(versions, preview)
     outputs: List[Tuple[Path, str]] = []
-    for i in range(len(versions) - 1):
-        old_ver, old_path = versions[i]
-        new_ver, new_path = versions[i + 1]
+    for old_ver, new_ver in pairs:
         log(f"Comparing {old_ver} -> {new_ver}")
+        old_path, new_path = (SCHEMA_DIR / f"fluid-schema-{v}.json" for v in (old_ver, new_ver))
         outputs.append(generate_diff(old_ver, old_path, new_ver, new_path))
-    outputs.append(generate_index(versions))
+    outputs.append(generate_index(versions, pairs, preview))
 
     if args.check:
         stale = [p for p, text in outputs
                  if not p.is_file() or p.read_text(encoding="utf-8") != text]
+        # A version that became stable can leave a diff behind that nobody writes any more.
+        stale += sorted(set(DIFFS_DIR.glob("diff-*.md")) - {p for p, _ in outputs})
         if stale:
             log("❌ schema-diffs/ is out of date with schema/:")
             for p in stale:
                 log(f"  {p.relative_to(SCRIPT_DIR)}")
-            log("Run `python3 generate-schema-diffs.py` and commit the result.")
+            log("Run `python3 generate-schema-diffs.py`, remove a diff it does not write, and commit the result.")
             return 1
         log(f"✅ schema-diffs/ is current ({len(outputs) - 1} diff files)")
         return 0
@@ -330,7 +305,7 @@ def main(argv=None) -> int:
     for path, text in outputs:
         path.write_text(text, encoding="utf-8")
         log(f"✅ Generated: {path.name}")
-    log(f"✅ Complete! Generated {len(versions) - 1} diff files in {DIFFS_DIR}")
+    log(f"✅ Complete! Generated {len(pairs)} diff files in {DIFFS_DIR}")
     return 0
 
 
