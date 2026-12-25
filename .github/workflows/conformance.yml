@@ -117,6 +117,8 @@ jobs:
       # The schema that this makes is not committed before the release candidate.
       - name: the files in source/ make one valid schema
         run: python3 scripts/build_schema.py
+      - name: the register and the advice are in order
+        run: python3 scripts/build_advice.py
 
   conformance:
     name: corpus
@@ -195,6 +197,7 @@ jobs:
       # Exactly the versions in conformance/package-lock.json, and no install scripts.
       - run: npm ci --prefix conformance --ignore-scripts
       - run: python3 scripts/build_schema.py --out /tmp/fluid
+      - run: python3 scripts/build_advice.py --out /tmp/fluid
       - name: the runner notices mistakes
         run: node conformance/run.mjs /tmp/fluid --self-test
       - name: every case has the same result in JavaScript

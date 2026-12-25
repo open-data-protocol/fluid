@@ -8,6 +8,8 @@ FLUID is an open specification, licensed under the [Apache License 2.0](https://
 
 From 0.8 on, the JSON Schema is written in this repository, in [`source/`](https://github.com/open-data-protocol/fluid/blob/main/source/README.md), and a change to it is a pull request here. 0.8 is in work: the [design draft](/fluid/design/0.8) says what it is about.
 
+To add a known name, such as a platform, to the register of 0.8, see [Registering a name](https://github.com/open-data-protocol/fluid/blob/main/source/README.md#registering-a-name).
+
 The JSON Schemas up to 0.7.7, under `schema/`, are **vendored**: they are authored in [forge-cli](https://github.com/Agenticstiger/forge-cli), the reference implementation, and this repository is their public distribution point. Nothing copies them here automatically: the `drift` job in `.github/workflows/conformance.yml` runs on every pull request and fails when a synced schema differs by even one byte from the copy in the forge-cli release **pinned** in [`scripts/schema-versions.json`](https://github.com/open-data-protocol/fluid/blob/main/scripts/schema-versions.json) (`upstream.ref`, and `upstream.commit`, which is what the check fetches), when that release bundles a schema version not published here, or when its preview versions or latest stable version differ from that file. A pull request that edits a file under `schema/` by hand fails the `drift` job — not because the change is wrong, but because the published schema must be the one the reference implementation ships. The job fails that pull request's checks; whether a failing check also blocks the merge is a branch-protection setting, not something this page promises. Propose a change to one of these versions in forge-cli.
 
 The comparison is with the pinned release, not with whatever forge-cli released last, so a new forge-cli release does not turn unrelated pull requests red; moving to one is a change to the pin, reviewed in a pull request. A separate, advisory `drift-latest` job warns when forge-cli has released after the pinned release, and cannot fail a run. The `generated` job also fails when a file under `schema/` or `specs/` is neither generated for a synced version nor listed, with its sha256, in the `frozen` map of `scripts/schema-versions.json`, or when a frozen file changes.
@@ -41,6 +43,7 @@ Run the gates locally before opening a pull request:
 ```bash
 pip install "jsonschema[format]>=4.22"
 python3 scripts/build_schema.py     # the source of 0.8 must make one valid schema
+python3 scripts/build_advice.py     # the register and the advice of 0.8 are in order
 python3 conformance/run.py          # the corpus must be green
 python3 tests/meta_test.py          # the gates must be able to fail
 python3 scripts/check-compat.py     # no release may break its promise

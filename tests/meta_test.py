@@ -1230,6 +1230,305 @@ def source_gate_is_load_bearing() -> None:
 
 
 # --------------------------------------------------------------------------
+# the register and the advice
+# --------------------------------------------------------------------------
+
+
+def _ordered(entries: Dict[str, Any]) -> Dict[str, Any]:
+    return dict(sorted(entries.items(), key=lambda item: (item[0].lower(), item[0])))
+
+
+def _listed(part: str, name: str, **entry: Any) -> Callable[[Path], None]:
+    """Add an entry to the register, where the order of the alphabet wants it."""
+    made = {"kinds": ["platform"], "title": f"META {name}", **entry}
+    if part == "names":
+        made.setdefault("link", "https://example.com/meta")
+    return _source_edit("register.json", lambda d: d.update({part: _ordered({**d[part], name: made})}))
+
+
+def _advice_mistakes(example: str) -> List[Tuple[str, Callable[[Path], None], List[str]]]:
+    """(name, edit of source/, words the message must hold). `example` is a registered example of the core."""
+
+    def register(change: Callable[[Dict[str, Any]], Any]) -> Callable[[Path], None]:
+        return _source_edit("register.json", change)
+
+    def advice(change: Callable[[Dict[str, Any]], Any]) -> Callable[[Path], None]:
+        return _source_edit("advice.json", change)
+
+    airflow = "/$defs/airflowOrchestration/properties/dagId"
+    platform = "/$defs/binding/properties/platform"
+    return [
+        (
+            "a name out of order",
+            register(lambda d: d.update({"names": {**{k: v for k, v in d["names"].items() if k != "airflow"}, "airflow": d["names"]["airflow"]}})),
+            ["names must be in the order", "look at"],
+        ),
+        ("a name in names and in words", _listed("words", "airflow"), ["'airflow'", "in names and in words"]),
+        ("a name with a form the core refuses", _listed("names", "two words"), ["'two words'", "core accepts"]),
+        ("an unknown kind", _listed("names", "meta-x", kinds=["nothing"]), ["'meta-x'", "kinds must be"]),
+        ("a kind that no place takes", register(lambda d: d["kinds"].update({"orphan": "x"})), ["no place takes", "'orphan'"]),
+        (
+            "two entries with the same title",
+            register(lambda d: d.update({"names": _ordered({**d["names"], "zz-meta": dict(d["names"]["airflow"])})})),
+            ["'zz-meta'", "same title", "'airflow'"],
+        ),
+        ("a link that is not https", _listed("names", "meta-x", link="http://example.com/x"), ["'meta-x'", "https://"]),
+        ("a link with another host behind an @", _listed("names", "meta-x", link="https://docs.example.com@evil.example/x"), ["'meta-x'", "plain host name"]),
+        ("a title that changes how the rest is shown", _listed("names", "meta-x", title="Example \u202e DB"), ["'meta-x'", "can be printed"]),
+        ("kinds that are no texts", _listed("names", "meta-x", kinds=[{}]), ["'meta-x'", "kinds must be"]),
+        ("names that are a list", register(lambda d: d.update({"names": []})), ["names must be an object"]),
+        ("an entry with one member too many", _listed("names", "meta-x", since="1"), ["'meta-x'", "exactly the keys"]),
+        ("an entry with one member too few", register(lambda d: d["names"]["airflow"].pop("title") and None), ["'airflow'", "exactly the keys"]),
+        (
+            "an example of the core that is not registered",
+            register(lambda d: d["names"].pop(example) and None),
+            [f"{example!r} is an example at {platform}"],
+        ),
+        ("an open name of the core that places does not have", advice(lambda d: d["places"].pop(platform) and None), [platform, "places does not say its kind"]),
+        ("a place that the core does not have", advice(lambda d: d["places"].update({"/$defs/noSuch": {"kind": "platform"}})), ["/$defs/noSuch", "no open name here"]),
+        ("a rule at a place that the core does not have", advice(lambda d: d["rules"].update({"/$defs/noSuch": {}})), ["/$defs/noSuch", "no such place"]),
+        ("a rule without a description", advice(lambda d: d["rules"][airflow].pop("description") and None), [airflow, "no description"]),
+        ("a rule that refers to nothing", advice(lambda d: d["rules"].update({airflow: {"$ref": "#/$defs/noSuch"}})), ["'noSuch'", "nobody defines"]),
+        (
+            "a pattern with a part that is not simple",
+            advice(lambda d: d["$defs"]["noSecret"]["anyOf"][0].update({"pattern": "\\d"})),
+            ["noSecret", "every language"],
+        ),
+        (
+            "a member that every object in JavaScript has",
+            advice(lambda d: d["rules"].update({airflow: {"required": ["constructor"], "description": "x"}})),
+            [airflow, "'constructor'"],
+        ),
+        (
+            "a keyword that validators report in different ways",
+            advice(lambda d: d["rules"].update({airflow: {"contains": {"type": "string"}, "minContains": 2, "description": "x"}})),
+            [airflow, "contains is not used"],
+        ),
+        ("false as a rule", advice(lambda d: d["rules"].update({airflow: {"items": False}})), [airflow, "false as a rule"]),
+        ("a type without a description", advice(lambda d: d["rules"].update({airflow: {"type": "string"}})), [airflow, "no description"]),
+        (
+            "a rule of the core that stands alone, where it has no text",
+            advice(lambda d: d["rules"].update({airflow: {"$ref": "#/$defs/oneLine", "maxLength": 9, "description": "x"}})),
+            [airflow, "'oneLine'", "inside of anyOf"],
+        ),
+        (
+            "a description in a part of a choice",
+            advice(lambda d: d["$defs"]["secretReference"]["anyOf"][0].update({"description": "x"})),
+            ["secretReference/anyOf/0", "must have no description"],
+        ),
+        (
+            "a description beside if",
+            advice(lambda d: d["rules"].update({airflow: {"if": {"minLength": 9}, "then": {"maxLength": 99, "description": "x"}, "description": "x"}})),
+            [airflow, "one step below"],
+        ),
+        ("a definition with a name of the core", advice(lambda d: d["$defs"].update({"identifier": {}})), ["'identifier'", "also in the core"]),
+    ]
+
+
+def advice_source_gate_is_load_bearing() -> None:
+    print("\nsource of the register and the advice:")
+
+    root = sandbox()
+    source = root / "source"
+    pristine = {name: (source / name).read_bytes() for name in ("register.json", "advice.json")}
+
+    def build(*args: str) -> subprocess.CompletedProcess:
+        return run(root, "scripts/build_advice.py", *args)
+
+    baseline = build("--out", "out")
+    written = sorted(p.name for p in (root / "out").glob("*.json")) if baseline.returncode == 0 else []
+    check(
+        "builds the register and the advice as shipped, and --out writes both",
+        baseline.returncode == 0 and len(written) == 2 and "fluid-register.json" in written,
+        f"exit={baseline.returncode} {written} {baseline.stderr[-300:]}",
+    )
+
+    core = _load_script("build_schema", root / "scripts").build()
+    example = core["$defs"]["binding"]["properties"]["platform"]["examples"][0]
+    for name, edit, words in _advice_mistakes(example):
+        edit(source)
+        r = build()
+        check(
+            f"refuses {name}",
+            r.returncode == 1 and "Traceback" not in r.stderr and all(w in r.stderr for w in words),
+            f"exit={r.returncode} {r.stderr[-300:]}",
+        )
+        for file, data in pristine.items():
+            (source / file).write_bytes(data)
+    _listed("names", "time-series.x", kinds=["columnType"])(source)
+    r = build()
+    check("takes a column type with a hyphen and a dot", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
+    (source / "register.json").write_bytes(pristine["register.json"])
+
+    coverage = run(root, "conformance/mutation_coverage.py", "--version", core["$id"].rsplit("-", 1)[1][:-5], "--group", "advice-rules", "--pointer-filter", "airflowTask/properties/taskId")
+    check("mutation coverage runs with cases that declare advice", "Traceback" not in coverage.stderr and coverage.returncode == 0, f"exit={coverage.returncode} {coverage.stderr[-300:]}")
+    check("exits 2 on a usage error", build("--nope").returncode == 2)
+    shutil.rmtree(root, ignore_errors=True)
+
+
+def register_keeps_the_names_of_076() -> None:
+    print("\nregister and the lists of 0.7.6:")
+    from jsonschema import Draft202012Validator
+
+    advice = _load_script("build_advice")
+    doc, schema, _ = advice.build_advice()
+    places = json.loads((REPO / "source" / "advice.json").read_text())["places"]
+    old = json.loads((REPO / "schema" / "fluid-schema-0.7.6.json").read_text())
+
+    lost: List[str] = []
+    lists = 0
+    types: List[str] = []
+    for place, use in places.items():
+        node: Any = old
+        # 0.7.6 had a closed set of members where 0.8 has names for them.
+        keys = place.split("/")[1:]
+        keys = keys[:-1] if keys[-1] == "propertyNames" else keys
+        for key in keys:
+            node = node.get(key, {})
+        names = [n for part in [node, *node.get("anyOf", [])] for n in part.get("enum", [])]
+        if place.endswith("/propertyNames"):
+            names = list(node.get("properties", {}))
+        lists += bool(names)
+        if use["kind"] == "columnType":
+            types = names
+            continue
+        lost += [f"{name} at {place}" for name in names if name not in advice.known(doc, use["kind"])]
+    check("has every name of a closed list of 0.7.6, with its kind", lists >= 20 and not lost, f"lists={lists} {lost[:5]}")
+
+    rule = {**schema["$defs"]["column"]["properties"]["type"], "$defs": schema["$defs"]}
+    validator = Draft202012Validator(rule)
+    spoken = types + [t.upper() for t in types] + ["double precision", "timestamp with time zone", "timestamp without time zone"]
+    spoken += [f"{t}(10, 2)" for t in types]
+    unknown = [t for t in spoken if not validator.is_valid(t)]
+    check("gives no advice for a column type of 0.7.6", len(types) > 50 and not unknown, f"{len(types)} types, {unknown[:5]}")
+
+
+def _way_to(schema: Any, node: Any, place: str, keys: List[Any], rule: Any) -> Optional[List[str]]:
+    """The places passed on the way to the rule of an error, also behind each `$ref`."""
+    if len(keys) == 1 and node is rule:
+        return []
+    # jsonschema leaves $ref out of the way, and writes "if" before "then" and "else", which stand beside it.
+    if keys and keys[0] == "if" and keys[1:2] in (["then"], ["else"]):
+        keys = keys[1:]
+    if keys and (isinstance(node, list) or (isinstance(node, dict) and keys[0] in node)):
+        below = f"{place}/{keys[0]}"
+        way = _way_to(schema, node[keys[0]], below, keys[1:], rule)
+        if way is not None:
+            return [below, *way]
+    if isinstance(node, dict) and "$ref" in node:
+        name = node["$ref"].rsplit("/", 1)[1]
+        way = _way_to(schema, schema["$defs"][name], f"/$defs/{name}", keys, rule)
+        if way is not None:
+            return [f"/$defs/{name}", *way]
+    return None
+
+
+def every_advice_rule_has_a_case() -> None:
+    print("\nadvice and the corpus:")
+    from jsonschema import Draft202012Validator
+
+    advice = _load_script("build_advice")
+    _, schema, version = advice.build_advice()
+    own = json.loads((REPO / "source" / "advice.json").read_text())
+    validator = Draft202012Validator(schema)
+
+    seen: set = set()
+    for path in sorted((REPO / "tests" / version).glob("*.json")):
+        for case in json.loads(path.read_text())["cases"]:
+            if not case["valid"]:
+                continue
+            for error in validator.iter_errors(case["contract"]):
+                if error.schema.get("description"):
+                    way = _way_to(schema, schema, "", list(error.absolute_schema_path), error.schema)
+                    assert way is not None, f"no way to {list(error.absolute_schema_path)}"
+                    seen.update(way)
+    wanted = set(own["places"]) | set(own["rules"])
+    check(
+        "every place and every rule of advice.json gives advice in a case",
+        len(wanted) > 30 and not wanted - seen,
+        f"{len(wanted)} wanted, none for {sorted(wanted - seen)}",
+    )
+
+
+def runners_notice_a_wrong_advice() -> None:
+    print("\nrunners and the advice of a case:")
+
+    root = sandbox()
+    work = _load_script("build_schema", root / "scripts").version_in_work()
+    file = root / "tests" / work / "advice-rules.json"
+    pristine = file.read_text()
+    secret = "not-a-real-password"
+    written = "a password written in the connection"
+    nobody = {"pointer": "/nowhere", "keyword": "enum"}
+
+    node = shutil.which("node")
+    with_node = bool(node) and (root / "conformance" / "node_modules").is_dir()
+    if with_node:
+        for script in ("build_schema", "build_advice"):
+            run(root, f"scripts/{script}.py", "--out", "out")
+
+    def javascript() -> subprocess.CompletedProcess:
+        return subprocess.run([node, str(root / "conformance" / "run.mjs"), "out"], capture_output=True, text=True, cwd=root)
+
+    def change(description: str, **members: Any) -> None:
+        edit_json(file, lambda d: {**d, "cases": [{**c, **members} if c["description"] == description else c for c in d["cases"]]})
+
+    if with_node:
+        r = javascript()
+        check("the runner in JavaScript accepts the corpus as shipped", r.returncode == 0, f"exit={r.returncode} {r.stdout[-300:]}")
+    else:
+        print("  skip  the runner in JavaScript: it needs node and conformance/node_modules")
+
+    for label, advice, words in (
+        ("advice that a case does not name", [], "advice not declared"),
+        ("advice that a case names and nobody gives", [{"pointer": "/build/properties/source/connection/password", "keyword": "not"}, nobody], "advice missing"),
+    ):
+        change(written, advice=advice)
+        r = run(root, "conformance/run.py", "--version", work)
+        check(
+            f"the runner notices {label}, and prints no value",
+            r.returncode == 1 and words in r.stdout and written in r.stdout and secret not in r.stdout + r.stderr,
+            f"exit={r.returncode} {r.stderr[-300:]}",
+        )
+        if with_node:
+            r = javascript()
+            check(
+                f"the runner in JavaScript notices {label}, and prints no value",
+                r.returncode == 1 and written in r.stdout and secret not in r.stdout + r.stderr,
+                f"exit={r.returncode} {r.stderr[-300:]}",
+            )
+        file.write_text(pristine)
+
+    def refused(label: str, words: str, *args: str) -> None:
+        r = run(root, "conformance/run.py", "-q", *args)
+        check(f"refuses {label}", r.returncode == 2 and words in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+
+    for label, members, words in (
+        ("advice that is no list", {"advice": {}}, "must be a list"),
+        ("advice with another member", {"advice": [{**nobody, "detail": "x"}]}, "exactly 'pointer' and 'keyword'"),
+        ("advice without a keyword", {"advice": [{"pointer": ""}]}, "exactly 'pointer' and 'keyword'"),
+        ("advice with a pointer of another form", {"advice": [{"pointer": "x", "keyword": "enum"}]}, "must be a list"),
+        ("the same advice twice", {"advice": [nobody, nobody]}, "twice"),
+        ("advice for a contract that is not valid", {"valid": False, "errors": [{"keyword": "type"}]}, "cannot declare advice"),
+    ):
+        change(written, **members)
+        refused(label, words, "--version", work)
+        file.write_text(pristine)
+
+    edit_json(
+        root / "tests" / "0.7.6" / "envelope.json",
+        lambda d: {**d, "cases": [{**c, "advice": []} if c["valid"] else c for c in d["cases"]]},
+    )
+    refused("advice for a version without advice", "only the version in work has advice", "--version", "0.7.6")
+
+    if with_node:
+        (root / "out" / f"fluid-advice-{work}.json").unlink()
+        r = javascript()
+        check("the runner in JavaScript ends with exit 2 without the advice", r.returncode == 2 and "advice" in r.stderr, f"exit={r.returncode}")
+    shutil.rmtree(root, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
 # soundness: "no breaking finding" must mean that nothing valid became invalid
 # --------------------------------------------------------------------------
 
@@ -1986,6 +2285,10 @@ if __name__ == "__main__":
         rules_for_texts_are_compared_as_a_whole()
         versions_are_read_or_refused()
         source_gate_is_load_bearing()
+        advice_source_gate_is_load_bearing()
+        register_keeps_the_names_of_076()
+        every_advice_rule_has_a_case()
+        runners_notice_a_wrong_advice()
         compat_gate_is_sound()
         drift_gate_is_load_bearing()
         drift_pin_is_load_bearing()

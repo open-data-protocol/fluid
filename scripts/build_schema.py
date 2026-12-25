@@ -63,7 +63,7 @@ class SourceError(ValueError):
     """A mistake in the source."""
 
 
-def _read(path: Path) -> Any:
+def read_json(path: Path) -> Any:
     def once(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
         out: Dict[str, Any] = {}
         for key, value in pairs:
@@ -88,7 +88,7 @@ def _contract() -> Tuple[Dict[str, Any], str]:
     path = SOURCE / "contract.json"
     if not path.is_file():
         raise SourceError(f"contract.json: not found in {SOURCE}")
-    contract = _read(path)
+    contract = read_json(path)
     if not isinstance(contract, dict):
         raise SourceError("contract.json: must be an object")
     if "$defs" in contract:
@@ -102,24 +102,24 @@ def _contract() -> Tuple[Dict[str, Any], str]:
     raise SourceError(f"contract.json: $id must be {ADDRESS}, not {address!r}")
 
 
-def _rules(node: Any, where: str) -> Iterator[Tuple[str, Dict[str, Any]]]:
+def rules_in(node: Any, where: str) -> Iterator[Tuple[str, Dict[str, Any]]]:
     """Each object below `node` whose keys are keywords, with its place."""
     if isinstance(node, list):
         for i, value in enumerate(node):
-            yield from _rules(value, f"{where}/{i}")
+            yield from rules_in(value, f"{where}/{i}")
     elif isinstance(node, dict):
         yield where, node
         for key, value in node.items():
             if key in NAMED and isinstance(value, dict):
                 for name, below in value.items():
-                    yield from _rules(below, f"{where}/{key}/{name}")
+                    yield from rules_in(below, f"{where}/{key}/{name}")
             elif key not in DATA:
-                yield from _rules(value, f"{where}/{key}")
+                yield from rules_in(value, f"{where}/{key}")
 
 
 def _references(node: Any, where: str, top: bool, out: Set[str]) -> None:
     """Add to `out` the names that `node` refers to, and refuse what it may not hold."""
-    for place, rule in _rules(node, where):
+    for place, rule in rules_in(node, where):
         for key in ONLY_AT_THE_TOP:
             if key in rule and not (top and rule is node):
                 raise SourceError(f"{place}: {key} is only allowed at the top of the schema")
@@ -139,7 +139,7 @@ def _assemble() -> Tuple[Dict[str, Any], Dict[str, str]]:
     for path in sorted(SOURCE.glob("*.json")):
         if path.name == "contract.json":
             continue
-        doc = _read(path)
+        doc = read_json(path)
         if not (
             isinstance(doc, dict)
             and set(doc) == {"$comment", "$defs"}
@@ -183,7 +183,7 @@ def _assemble() -> Tuple[Dict[str, Any], Dict[str, str]]:
     return {**contract, "$defs": {n: definitions[n] for n in sorted(definitions)}}, files
 
 
-def _keywords() -> Set[str]:
+def keywords() -> Set[str]:
     """Every keyword of JSON Schema 2020-12, as its own schemas list them."""
     from jsonschema_specifications import REGISTRY
 
@@ -191,7 +191,7 @@ def _keywords() -> Set[str]:
     return {k for p in parts for k in REGISTRY.contents(f"https://json-schema.org/draft/2020-12/meta/{p}")["properties"]}
 
 
-def _doubt(rule: Dict[str, Any], known: Set[str]) -> str:
+def doubt_about(rule: Dict[str, Any], known: Set[str]) -> str:
     """What validators could read differently in this rule, or an empty text."""
     unknown = sorted(set(rule) - known)
     if unknown:
@@ -205,7 +205,7 @@ def _doubt(rule: Dict[str, Any], known: Set[str]) -> str:
     ends = "$" in re.sub(r"\\.|\[(?:\\.|[^\]])*\]", "", pattern)
     if ends and rule.get("$ref") != ONE_LINE:
         return f"the pattern {pattern!r} has an end, so {{\"$ref\": \"{ONE_LINE}\"}} belongs beside it"
-    for place, tested in _rules(rule.get("if", {}), "if"):
+    for place, tested in rules_in(rule.get("if", {}), "if"):
         if "$ref" in tested:
             return f"{place} refers to {tested['$ref']}, and this script does not look into it"
         loose = sorted(set(tested.get("properties", {})) - set(tested.get("required", [])))
@@ -241,15 +241,15 @@ def build() -> Dict[str, Any]:
         place = "".join(f"/{part}" for part in exc.absolute_path)
         raise SourceError(f"{file_of(place)}: not a valid JSON Schema at {place}: {exc.message}") from exc
 
-    known = _keywords()
-    for place, rule in _rules(schema, ""):
-        doubt = _doubt(rule, known)
+    known = keywords()
+    for place, rule in rules_in(schema, ""):
+        doubt = doubt_about(rule, known)
         if doubt:
             raise SourceError(f"{file_of(place)}: at {place or '/'}: {doubt}")
 
     # An example and a default value must be valid where they stand.
     validator = Draft202012Validator(schema)
-    for place, rule in _rules(schema, ""):
+    for place, rule in rules_in(schema, ""):
         shown = [("example", value) for value in rule.get("examples", [])]
         if "default" in rule:
             shown.append(("default", rule["default"]))

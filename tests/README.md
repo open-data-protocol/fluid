@@ -80,6 +80,27 @@ not require — today, `format` assertion (see "Format assertion" below).
 | `pointer` | RFC 6901 pointer to the failing instance location. `""` is the root. |
 | `keyword` | The JSON Schema keyword that must fail: `required`, `enum`, `pattern`, `type`, `additionalProperties`, `minItems`, … |
 | `detail` | For `required`, the missing property. For `additionalProperties`, the offending one. |
+| `advice` | Optional, and only when `valid` is true. The advice that the contract gets. See below. |
+
+### Advice
+
+Advice is about a contract that is valid. It comes from a second schema, which
+`scripts/build_advice.py` makes (see [`source/`](../source/README.md)). Only the
+version in work has advice.
+
+```json
+{
+  "description": "a column type with a typing error",
+  "contract": { "...": "..." },
+  "valid": true,
+  "advice": [{ "pointer": "/exposes/0/contract/schema/0/type", "keyword": "anyOf" }]
+}
+```
+
+The list is complete: every advice that the contract gets is in it, and an empty
+list says that it gets none. A case without `advice` says nothing about it. Each
+object has exactly `pointer` and `keyword`. A failed rule counts only when the
+rule has a `description`. The same pointer and keyword count once.
 
 Three rules make the assertions portable and durable:
 
@@ -122,11 +143,12 @@ that `scripts/schema-versions.json` names as `latestStable` or `preview`.
 percentage of nothing.
 
 The cases of 0.8.0 also run in JavaScript, with the validator Ajv. Both languages
-must give the same verdict and the same declared errors:
+must give the same verdict, the same declared errors and the same advice:
 
 ```bash
 npm ci --prefix conformance
 python3 scripts/build_schema.py --out /tmp/fluid
+python3 scripts/build_advice.py --out /tmp/fluid
 node conformance/run.mjs /tmp/fluid
 ```
 

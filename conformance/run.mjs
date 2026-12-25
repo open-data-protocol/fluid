@@ -5,13 +5,15 @@
 //
 //     npm ci --prefix conformance
 //     python3 scripts/build_schema.py --out /tmp/fluid
+//     python3 scripts/build_advice.py --out /tmp/fluid
 //     node conformance/run.mjs /tmp/fluid              # every schema in this folder
 //     node conformance/run.mjs /tmp/fluid --self-test  # the runner must be able to fail
 //
 // conformance/run.py is the runner to use. This one shows that a validator in
 // another language gives the same results: the same verdict for each case, and for
 // a refused contract each declared error, at the same place and with the same
-// keyword. It starts with 0.8, because Ajv cannot load the earlier schemas. The
+// keyword. A case can also say which advice it gets, and both runners compare
+// that too. It starts with 0.8, because Ajv cannot load the earlier schemas. The
 // optional cases are left out.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -57,16 +59,37 @@ function errorsOf(validate, contract) {
   }))
 }
 
+// The advice for a contract. Only a rule with a text for people is advice; the
+// others are parts of one. The same place and keyword count once.
+function adviceOf(advise, contract) {
+  if (advise(contract)) return []
+  const given = advise.errors.filter((e) => e.parentSchema?.description)
+  return [...new Set(given.map((e) => JSON.stringify([e.instancePath, e.keyword])))]
+}
+
+// What differs between the advice and the one the case declares, or an empty text.
+function adviceProblem(advise, c) {
+  const given = adviceOf(advise, c.contract)
+  const declared = c.advice.map((a) => JSON.stringify([a.pointer, a.keyword]))
+  const missing = declared.filter((a) => !given.includes(a))
+  const extra = given.filter((a) => !declared.includes(a))
+  if (!missing.length && !extra.length) return ''
+  return `the advice differs, missing: ${missing.join(' ')}, not declared: ${extra.join(' ')}`
+}
+
 // Why a case does not come out as the corpus says, or an empty text.
-function problem(validate, c) {
+function problem(validate, advise, c) {
   const errors = errorsOf(validate, c.contract)
-  if (c.valid) return errors.length ? `valid in the corpus, refused here: ${JSON.stringify(errors.slice(0, 3))}` : ''
+  if (c.valid) {
+    if (errors.length) return `valid in the corpus, refused here: ${JSON.stringify(errors.slice(0, 3))}`
+    return c.advice ? adviceProblem(advise, c) : ''
+  }
   if (!errors.length) return 'refused in the corpus, valid here'
   const missing = c.errors.filter((want) => !errors.some((e) => Object.entries(want).every(([k, v]) => e[k] === v)))
   return missing.length ? `declared but not found: ${JSON.stringify(missing)}, found: ${JSON.stringify(errors.slice(0, 3))}` : ''
 }
 
-function selfTest(validate, cases) {
+function selfTest(validate, advise, cases) {
   const good = cases.find((c) => c.valid)
   const bad = cases.find((c) => !c.valid)
   const broken = {
@@ -75,8 +98,13 @@ function selfTest(validate, cases) {
     'another keyword': { ...bad, errors: [{ ...bad.errors[0], keyword: 'maxItems' }] },
     'another place': { ...bad, errors: [{ ...bad.errors[0], pointer: '/nowhere' }] },
   }
+  const advised = cases.find((c) => c.advice?.length)
+  if (advised) {
+    broken['advice that the case does not name'] = { ...advised, advice: advised.advice.slice(1) }
+    broken['advice that nobody gives'] = { ...advised, advice: [...advised.advice, { pointer: '/nowhere', keyword: 'enum' }] }
+  }
   for (const [name, c] of Object.entries(broken)) {
-    if (!problem(validate, c)) stop(`the runner does not notice: ${name}`)
+    if (!problem(validate, advise, c)) stop(`the runner does not notice: ${name}`)
   }
   console.log(`run.mjs: notices ${Object.keys(broken).length} kinds of mistakes`)
 }
@@ -94,13 +122,20 @@ for (const name of schemas) {
   const validate = ajv.compile(read(join(folder, name)))
   const cases = casesOf(version)
   if (!cases.length) stop(`no cases for ${version}`)
+  let advise
+  if (cases.some((c) => c.advice)) {
+    const file = join(folder, `fluid-advice-${version}.json`)
+    if (!existsSync(file)) stop(`cases of ${version} declare advice, and there is no fluid-advice-${version}.json in ${folder}`)
+    // verbose gives each error the rule it comes from, with its description.
+    advise = new Ajv({ allErrors: true, strict: false, strictSchema: true, validateFormats: false, verbose: true }).compile(read(file))
+  }
   if (flag) {
-    selfTest(validate, cases)
+    selfTest(validate, advise, cases)
     continue
   }
   let wrong = 0
   for (const c of cases) {
-    const why = problem(validate, c)
+    const why = problem(validate, advise, c)
     if (why) {
       wrong += 1
       console.log(`FAIL  ${c.id}\n      ${why}`)

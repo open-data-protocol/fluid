@@ -17,6 +17,18 @@ the [latest stable version](../docs/schema/versions.md).
 - Every other file holds definitions of one topic under `$defs`. Its `$comment`
   says what the topic is.
 
+Two more files are about **advice**. A contract that gets advice is still valid.
+
+- `register.json` is the register: the names that are known, such as platforms and
+  formats, and what each name is.
+- `advice.json` says where in a contract such a name stands. It also has some more
+  rules, for example about the address of a secret.
+
+`scripts/build_advice.py` makes one JSON Schema from these two files and `core/`.
+A tool checks a contract against the core first, and then against the advice. It
+shows the `description` of a rule that fails. It does not show the message of the
+validator, because that message can repeat a secret.
+
 A reference is written `#/$defs/<name>`, also when the definition is in another
 file. The published schema has the same references, so a definition reads the same
 in both places. Each name exists only once.
@@ -34,9 +46,56 @@ A change that decides which contracts are valid starts with an
    pip install "jsonschema[format]>=4.22"
 
    python3 scripts/build_schema.py               # the files make one valid schema
+   python3 scripts/build_advice.py               # the register and the advice are in order
    python3 conformance/run.py --version 0.8.0    # every case gives the expected result
    python3 scripts/check-compat.py               # what is valid as 0.7.6 is valid as 0.8
    ```
+
+## Registering a name
+
+A name that is not in the register is valid. An entry makes it known, so that a
+contract with this name gets no advice and a tool can tell what it is. To add one,
+open a pull request that changes `register.json`.
+
+An entry is one line under `names`, in the order of the alphabet. Capital and small
+letters count as the same. This example is not a real product:
+
+```json
+"example-db": { "kinds": ["platform"], "title": "Example DB", "link": "https://example.com/docs/" },
+```
+
+An entry needs:
+
+- **a name** that the core accepts: it begins with a letter or a digit and goes on
+  with letters, digits, `.`, `_` and `-`;
+- **kinds**: one or more of the keys under `kinds` in the file, in the order of the
+  alphabet;
+- **a title**: what the thing is, in a few words;
+- **a link** to public documentation, which begins with `https://`.
+
+A plain word that stands for no product, such as `none` or `other`, is under
+`words`. It has no link.
+
+`edition` stays 1 while 0.8 is in work. Once an edition is published it does not
+change, and the next change to the register or the advice raises the number.
+
+The rules, which [GOVERNANCE.md](../GOVERNANCE.md#the-register-of-names) explains:
+
+- The maintainers answer a pull request within 14 days.
+- They refuse an entry only when the documentation is missing, or when the thing
+  is already registered under another name.
+- A name is never removed, and it is never given to something else. So a name that two
+  things have today is not registered for one of them: `palantir-foundry` is in the
+  register, and `foundry` is not.
+- One thing has one name. Types of a column are the exception: `int` and `integer`
+  are both listed.
+
+Then run the checks:
+
+```bash
+python3 scripts/build_advice.py               # the register and the advice are in order
+python3 conformance/run.py --version 0.8.0    # every case gives the expected result
+```
 
 ## What the script asks for
 
@@ -57,9 +116,16 @@ Validators in every language must give the same result. So the script stops at:
   error would go unnoticed.
 - **an example or a default value that breaks its own rule.**
 
+A rule in `advice.json` follows the same list, and needs a `description` with the
+text for people. The description stands beside the keyword that fails, and not
+inside `anyOf`, `not` or `if`: some validators report the parts of a choice, and
+others do not. For the same reason, only the keywords that Python and JavaScript
+report in the same way are used.
+
 ## Using the result
 
 To use the schema with another tool, write it to a file with
-`python3 scripts/build_schema.py --out <folder>`. Do not commit that file. The
+`python3 scripts/build_schema.py --out <folder>`. `scripts/build_advice.py` has the
+same option for the register and the advice. Do not commit these files. The
 schema is published with the first release candidate, and a published file never
 changes.

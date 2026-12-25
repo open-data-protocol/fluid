@@ -1,0 +1,122 @@
+{
+  "$comment": "Advice for contracts that are valid. scripts/build_advice.py joins it with the names in register.json and gives it the way through the core to each place. A place is written as in the core. Each rule has a description, which a tool shows instead of the message of its validator, because that message can repeat a secret.",
+  "edition": 1,
+  "places": {
+    "/$defs/acquisitionCatalog/properties/register/items": { "kind": "dataCatalog" },
+    "/$defs/acquisitionDelivery/properties/dlq/properties/sink/properties/format": { "kind": "format" },
+    "/$defs/acquisitionDeployment/properties/managed/properties/target": { "kind": "deploymentTarget" },
+    "/$defs/acquisitionSink/properties/catalog": { "kind": "tableCatalog" },
+    "/$defs/acquisitionSink/properties/format": { "kind": "format" },
+    "/$defs/acquisitionSource/properties/reader/properties/format": { "kind": "format" },
+    "/$defs/binding/properties/format": { "kind": "format" },
+    "/$defs/binding/properties/platform": { "kind": "platform" },
+    "/$defs/binding/properties/serialization/properties/key": { "kind": "encoding" },
+    "/$defs/binding/properties/serialization/properties/value": { "kind": "encoding" },
+    "/$defs/build/properties/engine": { "kind": "engine", "unless": "^dbt-" },
+    "/$defs/buildExecution/properties/orchestration/properties/engine": { "kind": "orchestrator" },
+    "/$defs/column/properties/type": { "kind": "columnType" },
+    "/$defs/embeddedLogicPattern/properties/language": { "kind": "language" },
+    "/$defs/extensionName": { "kind": "extension", "unless": "^([A-Za-z]{2,63}|xn--[A-Za-z0-9-]+)\\.[A-Za-z0-9]" },
+    "/$defs/hybridReferencePattern/properties/materializations/additionalProperties": { "kind": "materialization" },
+    "/$defs/machineLearning/properties/framework": { "kind": "machineLearningFramework" },
+    "/$defs/notification/properties/type": { "kind": "channel" },
+    "/$defs/observability/properties/alert/properties/channels/items/properties/kind": { "kind": "channel" },
+    "/$defs/observability/properties/onBreach/items/properties/type": { "kind": "channel" },
+    "/$defs/orchestration/properties/engine": { "kind": "orchestrator" },
+    "/$defs/packaging/properties/containers/propertyNames": { "kind": "container" },
+    "/$defs/runtime/properties/platform": { "kind": "platform" },
+    "/$defs/sovereignty/properties/regulatoryFramework/items": { "kind": "law" },
+    "/$defs/sovereignty/properties/transferMechanisms/items": { "kind": "transferMechanism" }
+  },
+  "rules": {
+    "/properties/extensions": {
+      "propertyNames": { "$ref": "#/$defs/extensionName" }
+    },
+    "/$defs/acquisitionDeployment/properties/auth": {
+      "properties": {
+        "secretRef": { "$ref": "#/$defs/secretReference" },
+        "token": { "$ref": "#/$defs/useSecretRef" }
+      }
+    },
+    "/$defs/acquisitionDeployment/properties/managed/properties/secrets/items/properties/ref": { "$ref": "#/$defs/secretReference" },
+    "/$defs/acquisitionPattern/properties/kafka-connect/properties/schema_registry/properties/auth/properties/secretRef": { "$ref": "#/$defs/secretReference" },
+    "/$defs/acquisitionSource/properties/connection": {
+      "$comment": "The usual names of a secret. A secret under another name is not found.",
+      "properties": {
+        "access_key": { "$ref": "#/$defs/noSecret" },
+        "access_token": { "$ref": "#/$defs/noSecret" },
+        "accessKey": { "$ref": "#/$defs/noSecret" },
+        "accessToken": { "$ref": "#/$defs/noSecret" },
+        "api_key": { "$ref": "#/$defs/noSecret" },
+        "apiKey": { "$ref": "#/$defs/noSecret" },
+        "client_secret": { "$ref": "#/$defs/noSecret" },
+        "clientSecret": { "$ref": "#/$defs/noSecret" },
+        "passphrase": { "$ref": "#/$defs/noSecret" },
+        "passwd": { "$ref": "#/$defs/noSecret" },
+        "Password": { "$ref": "#/$defs/noSecret" },
+        "password": { "$ref": "#/$defs/useSecretRef" },
+        "private_key": { "$ref": "#/$defs/noSecret" },
+        "privateKey": { "$ref": "#/$defs/noSecret" },
+        "pwd": { "$ref": "#/$defs/noSecret" },
+        "refresh_token": { "$ref": "#/$defs/noSecret" },
+        "refreshToken": { "$ref": "#/$defs/noSecret" },
+        "secret": { "$ref": "#/$defs/noSecret" },
+        "secret_access_key": { "$ref": "#/$defs/noSecret" },
+        "secret_key": { "$ref": "#/$defs/noSecret" },
+        "secretAccessKey": { "$ref": "#/$defs/noSecret" },
+        "secretKey": { "$ref": "#/$defs/noSecret" },
+        "secretRef": { "$ref": "#/$defs/secretReference" },
+        "token": { "$ref": "#/$defs/noSecret" }
+      }
+    },
+    "/$defs/airflowOrchestration/properties/dagId": {
+      "type": "string",
+      "maxLength": 250,
+      "description": "Airflow accepts at most 250 characters in an id."
+    },
+    "/$defs/airflowTask/properties/taskId": {
+      "type": "string",
+      "maxLength": 250,
+      "description": "Airflow accepts at most 250 characters in an id."
+    },
+    "/$defs/binding/properties/icebergConfig/properties/writeVersion": {
+      "maximum": 3,
+      "description": "Versions 1, 2 and 3 of the Iceberg table format are adopted. A later one can still change."
+    },
+    "/$defs/exposePolicy/properties/authz/properties/columnRestrictions/items": {
+      "required": ["principal", "columns", "access"],
+      "description": "Without a principal, columns and access, this entry restricts nothing."
+    }
+  },
+  "$defs": {
+    "noSecret": {
+      "$comment": "The two forms of a placeholder that are in use. A connection has one secretRef, so a second secret needs a placeholder.",
+      "anyOf": [
+        { "type": "string", "$ref": "#/$defs/oneLine", "pattern": "^\\$\\{[A-Za-z_][A-Za-z0-9_]*\\}$" },
+        { "type": "string", "$ref": "#/$defs/oneLine", "pattern": "^\\{\\{ *env\\.[A-Za-z_][A-Za-z0-9_]* *\\}\\}$" }
+      ],
+      "description": "A contract does not carry a secret. Use secretRef, or a placeholder such as ${API_KEY}."
+    },
+    "secretReference": {
+      "type": "string",
+      "anyOf": [
+        { "$ref": "#/$defs/oneLine", "pattern": "^env://[A-Za-z_][A-Za-z0-9_]*$" },
+        { "$ref": "#/$defs/oneLine", "pattern": "^file:///[^ #?]+$" },
+        { "$ref": "#/$defs/oneLine", "pattern": "^(vault|openbao)://[^ #?/]+/[^ #?]+#[A-Za-z0-9_.@-]+(\\?version=[1-9][0-9]*)?$" },
+        { "$ref": "#/$defs/oneLine", "pattern": "^(aws-sm|aws)://[A-Za-z0-9/_+=.@:-]+(#[A-Za-z0-9_.@-]+)?(\\?version=[A-Za-z0-9-]+)?$" },
+        { "$ref": "#/$defs/oneLine", "pattern": "^(gcp-sm|gcp)://projects/[a-z0-9-]+/secrets/[A-Za-z0-9_-]+(/versions/([1-9][0-9]*|latest))?$" },
+        { "$ref": "#/$defs/oneLine", "pattern": "^(azure-kv|azure)://[A-Za-z0-9-]+/[A-Za-z0-9-]+(\\?version=[0-9a-f]+)?$" },
+        {
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^[a-z][a-z0-9+.-]*://[^ #?@]+(#[A-Za-z0-9_.@-]+)?(\\?version=[A-Za-z0-9._-]+)?$",
+          "not": { "pattern": "^(env|file|vault|openbao|aws-sm|aws|gcp-sm|gcp|azure-kv|azure)://" }
+        }
+      ],
+      "description": "This is not the address of a secret in a form that is known for env, file, vault, aws-sm, gcp-sm or azure-kv. Write the store and the place, such as env://DB_PASSWORD, and never the secret itself."
+    },
+    "useSecretRef": {
+      "not": {},
+      "description": "This secret does not stand in a contract, not even as a placeholder. Name it with secretRef, such as env://DB_PASSWORD."
+    }
+  }
+}

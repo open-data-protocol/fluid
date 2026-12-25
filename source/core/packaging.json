@@ -57,7 +57,8 @@
             }
           },
           "propertyNames": {
-            "$ref": "#/$defs/openName"
+            "$ref": "#/$defs/openName",
+            "examples": ["bucket", "cluster", "database", "dataset", "schema", "warehouse"]
           }
         }
       }

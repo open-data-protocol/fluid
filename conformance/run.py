@@ -9,7 +9,8 @@ mean something other than "the reference implementation did not crash".
 
 The version in work is checked too. It is the version that ``source/`` is
 written for, as long as ``schema/`` has no file for it. Its schema is made in
-memory by ``scripts/build_schema.py``.
+memory by ``scripts/build_schema.py``. A valid case of this version can also say
+which advice it gets; ``scripts/build_advice.py`` makes the schema for that.
 
     python3 conformance/run.py                      # every published version, and the one in work
     python3 conformance/run.py --version 0.7.5      # one version
@@ -189,6 +190,8 @@ def load_corpus(
                     "errors -- an invalid case must say WHY, or it passes for "
                     "any reason at all"
                 )
+            if "advice" in case:
+                _check_advice_form(f"{path}: case {desc!r}", case)
             cases.append(
                 {
                     "id": f"{label}/{desc}",
@@ -199,6 +202,39 @@ def load_corpus(
                 }
             )
     return cases
+
+
+def _check_advice_form(where: str, case: Dict[str, Any]) -> None:
+    """``advice`` is the complete list of the advice a valid contract gets."""
+    advice = case["advice"]
+    if not case["valid"]:
+        raise CorpusError(f"{where} is not valid, so it cannot declare advice")
+    if not isinstance(advice, list) or not all(
+        isinstance(item, dict)
+        and set(item) == {"pointer", "keyword"}
+        and isinstance(item["pointer"], str)
+        and (item["pointer"] == "" or item["pointer"].startswith("/"))
+        and isinstance(item["keyword"], str)
+        and item["keyword"]
+        for item in advice
+    ):
+        raise CorpusError(f"{where}: 'advice' must be a list of objects with exactly 'pointer' and 'keyword'")
+    if len({(item["pointer"], item["keyword"]) for item in advice}) != len(advice):
+        raise CorpusError(f"{where}: 'advice' has the same pointer and keyword twice")
+
+
+def load_advice(version: str) -> Any:
+    """The validator for the advice of the version in work."""
+    if version != _in_work():
+        raise CorpusError(f"a case of {version} declares advice, and only the version in work has advice")
+    try:
+        from jsonschema import Draft202012Validator
+
+        from build_advice import build_advice
+
+        return Draft202012Validator(build_advice()[1])
+    except (SourceError, ImportError) as exc:
+        raise CorpusError(str(exc)) from exc
 
 
 # --------------------------------------------------------------------------
@@ -285,7 +321,27 @@ def _matches(expected: Dict[str, Any], observed: Sequence[Dict[str, Any]]) -> bo
     return False
 
 
-def run_case(case: Dict[str, Any], validators: Dict[bool, Any]) -> Dict[str, Any]:
+def _advice_outcome(case: Dict[str, Any], advisor: Any) -> Dict[str, Any]:
+    """Compare the advice for a contract with the advice that the case declares."""
+    # Only a rule with a text for people is advice. The others are parts of one.
+    given = {
+        (_pointer(e), e.validator)
+        for e in advisor.iter_errors(case["contract"])
+        if isinstance(e.schema, dict) and e.schema.get("description")
+    }
+    declared = {(a["pointer"], a["keyword"]) for a in case["advice"]}
+    if given == declared:
+        return {"ok": True}
+    as_list = lambda pairs: [{"pointer": p, "keyword": k} for p, k in sorted(pairs)]  # noqa: E731
+    return {
+        "ok": False,
+        "reason": "the advice differs from the declared one",
+        "missing": as_list(declared - given),
+        "too_much": as_list(given - declared),
+    }
+
+
+def run_case(case: Dict[str, Any], validators: Dict[bool, Any], advisor: Any = None) -> Dict[str, Any]:
     validator = validators[bool(case.get("optional"))]
     errors = sorted(validator.iter_errors(case["contract"]), key=lambda e: str(e.path))
     observed = [_observed(e) for e in errors]
@@ -293,7 +349,8 @@ def run_case(case: Dict[str, Any], validators: Dict[bool, Any]) -> Dict[str, Any
 
     if case["valid"]:
         if actually_valid:
-            return {"ok": True}
+            # mutation_coverage.py asks only about the schema and gives no advisor.
+            return _advice_outcome(case, advisor) if "advice" in case and advisor else {"ok": True}
         return {
             "ok": False,
             "reason": "expected the contract to be VALID, but the schema rejected it",
@@ -370,6 +427,10 @@ def _describe(outcome: Dict[str, Any]) -> str:
     parts = [outcome.get("reason", "failed")]
     for e in outcome.get("unmet", []):
         parts.append(f"  expected error not raised: {json.dumps(e, sort_keys=True)}")
+    for a in outcome.get("missing", []):
+        parts.append(f"  advice missing: {json.dumps(a, sort_keys=True)}")
+    for a in outcome.get("too_much", []):
+        parts.append(f"  advice not declared: {json.dumps(a, sort_keys=True)}")
     for o in outcome.get("observed", []):
         parts.append(f"  observed: {json.dumps(o, sort_keys=True)}")
     return "\n".join(parts)
@@ -426,6 +487,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 group=args.group,
             )
             validators = _build_validators(load_schema(version))
+            advisor = load_advice(version) if any("advice" in c for c in cases) else None
         except CorpusError as exc:
             print(f"conformance: {exc}", file=sys.stderr)
             return 2
@@ -441,7 +503,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if args.list:
                 print(test_id)
                 continue
-            outcome = run_case(case, validators)
+            outcome = run_case(case, validators, advisor)
             expected_fail = test_id in known
             if outcome["ok"]:
                 status = "unexpectedpass" if expected_fail else "pass"

@@ -10,6 +10,8 @@ request — it is the rule that most often surprises people.
 | From 0.8 on (in work) | [`source/`](source/), in this repository | Open a pull request here. [source/README.md](source/README.md) has the steps |
 | Up to 0.7.7 | [`forge-cli`](https://github.com/Agenticstiger/forge-cli), the reference implementation | Propose the change there. The rest of this section says why |
 
+To add a known name, such as a platform, to the register of 0.8, see [Registering a name](source/README.md#registering-a-name).
+
 `schema/fluid-schema-*.json` is **vendored**. The JSON Schemas up to 0.7.7 are
 authored in [`forge-cli`](https://github.com/Agenticstiger/forge-cli), the
 reference implementation. Those from 0.7.2 on are copied here byte for byte. This
@@ -111,6 +113,7 @@ When the drift check fails, or forge-cli releases a new schema version
 pip install "jsonschema[format]>=4.22" "pyyaml>=6,<7"
 
 python3 scripts/build_schema.py                     # the source of 0.8 must make one valid schema
+python3 scripts/build_advice.py                     # the register and the advice of 0.8 are in order
 python3 conformance/run.py                          # the corpus must be green
 python3 conformance/mutation_coverage.py --min-coverage 40   # and still worth something
 python3 tests/meta_test.py                          # the gates must be able to fail
