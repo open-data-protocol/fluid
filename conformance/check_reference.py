@@ -49,6 +49,7 @@ from run import (  # noqa: E402
     load_corpus,
     write_junit,
 )
+from build_schema import SourceError, version_in_work  # noqa: E402  (run adds scripts/ to the path)
 
 
 def load_reference():
@@ -94,7 +95,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if manager is None:
         return 2
 
-    versions = args.versions or discover_versions()
+    versions = args.versions
+    if not versions:
+        try:
+            versions = discover_versions()
+            work = version_in_work()
+        except (CorpusError, SourceError) as exc:
+            print(f"check_reference: {exc}", file=sys.stderr)
+            return 2
+        if work in versions:
+            versions.remove(work)
+            print(f"{work} is in work and no release has it, so it is left out (--version {work} runs it)")
     results: List[Dict[str, Any]] = []
     disagreements: List[str] = []
     unimplemented: List[str] = []

@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
+"""Put the JSON Schema of the next FLUID version together from its source.
+
+The source is in ``source/core``. ``contract.json`` is the contract itself.
+Every other file holds definitions, grouped by topic. The result is
+``contract.json`` followed by ``$defs`` with all definitions, sorted by name.
+
+    python3 scripts/build_schema.py              # check the source, and say what it makes
+    python3 scripts/build_schema.py --out DIR    # also write DIR/fluid-schema-<version>.json
+
+Exit 0 when all is well, 1 for a mistake in the source, 2 for a usage error or
+when ``jsonschema`` is missing.
+
+Prior art: the source of the OpenTelemetry configuration schema
+(https://github.com/open-telemetry/opentelemetry-configuration, Apache-2.0) is
+also a set of files by topic that one script puts together. No code was copied.
+References are written as in the result, so the script rewrites nothing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+
+from schema_versions import VERSION_RE
+
+REPO = Path(__file__).resolve().parent.parent
+SOURCE = REPO / "source" / "core"
+ADDRESS = "https://open-data-protocol.github.io/fluid/schema/fluid-schema-{version}.json"
+
+REF_HEAD = "#/$defs/"
+# The schema has one address and one list of definitions, both at its top.
+ONLY_AT_THE_TOP = ("$id", "$schema", "$anchor", "$dynamicAnchor", "$dynamicRef", "$defs")
+# The values of these are data, not schemas.
+DATA = ("enum", "const", "default", "examples")
+# The keys below these are names, not keywords.
+NAMED = ("properties", "patternProperties", "dependentSchemas", "dependentRequired")
+
+
+class SourceError(ValueError):
+    """A mistake in the source."""
+
+
+def _read(path: Path) -> Any:
+    def once(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
+        out: Dict[str, Any] = {}
+        for key, value in pairs:
+            if key in out:
+                raise SourceError(f"{path.name}: the key {key!r} is there twice in one object")
+            out[key] = value
+        return out
+
+    def no_constant(word: str) -> Any:
+        raise SourceError(f"{path.name}: {word} is not JSON")
+
+    try:
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=once, parse_constant=no_constant)
+    except SourceError:
+        raise
+    except (OSError, ValueError) as exc:
+        raise SourceError(f"{path.name}: cannot read it as JSON: {exc}") from exc
+
+
+def _contract() -> Tuple[Dict[str, Any], str]:
+    """The contents of contract.json, and the version that its $id names."""
+    path = SOURCE / "contract.json"
+    if not path.is_file():
+        raise SourceError(f"contract.json: not found in {SOURCE}")
+    contract = _read(path)
+    if not isinstance(contract, dict):
+        raise SourceError("contract.json: must be an object")
+    if "$defs" in contract:
+        raise SourceError("contract.json: must not have $defs; definitions are in the other files")
+    head, tail = ADDRESS.split("{version}")
+    address = contract.get("$id")
+    if isinstance(address, str) and address.startswith(head) and address.endswith(tail):
+        version = address[len(head):-len(tail)]
+        if VERSION_RE.fullmatch(version):
+            return contract, version
+    raise SourceError(f"contract.json: $id must be {ADDRESS}, not {address!r}")
+
+
+def _references(node: Any, where: str, top: bool, out: Set[str]) -> None:
+    """Add to `out` the names that `node` refers to, and refuse what it may not hold."""
+    if isinstance(node, list):
+        for i, value in enumerate(node):
+            _references(value, f"{where}/{i}", False, out)
+    if not isinstance(node, dict):
+        return
+    for key, value in node.items():
+        if key in ONLY_AT_THE_TOP and not top:
+            raise SourceError(f"{where}: {key} is only allowed at the top of the schema")
+        if key == "$ref":
+            name = value[len(REF_HEAD):] if isinstance(value, str) and value.startswith(REF_HEAD) else ""
+            if not name or "/" in name:
+                raise SourceError(f"{where}: $ref must be written {REF_HEAD}<name>, not {value!r}")
+            out.add(name)
+        elif key in DATA:
+            continue
+        elif key in NAMED and isinstance(value, dict):
+            for name, below in value.items():
+                _references(below, f"{where}/{key}/{name}", False, out)
+        else:
+            _references(value, f"{where}/{key}", False, out)
+
+
+def _assemble() -> Tuple[Dict[str, Any], Dict[str, str]]:
+    """The schema, and the file that each definition is in."""
+    contract, _ = _contract()
+    definitions: Dict[str, Any] = {}
+    files: Dict[str, str] = {}
+    for path in sorted(SOURCE.glob("*.json")):
+        if path.name == "contract.json":
+            continue
+        doc = _read(path)
+        if not (
+            isinstance(doc, dict)
+            and set(doc) == {"$comment", "$defs"}
+            and isinstance(doc["$comment"], str)
+            and doc["$comment"].strip()
+            and isinstance(doc["$defs"], dict)
+            and doc["$defs"]
+        ):
+            raise SourceError(
+                f"{path.name}: must have exactly two keys, $comment (a text) and $defs (an object that is not empty)"
+            )
+        for name, definition in doc["$defs"].items():
+            if name in files:
+                raise SourceError(f"{path.name}: the definition {name!r} is also in {files[name]}")
+            files[name] = path.name
+            definitions[name] = definition
+
+    wanted: Set[str] = set()
+    _references(contract, "contract.json: ", True, wanted)
+    uses: Dict[str, Set[str]] = {}
+    for name, definition in definitions.items():
+        uses[name] = set()
+        _references(definition, f"{files[name]}: definition {name!r}", False, uses[name])
+
+    for where, names in [("contract.json", wanted)] + [(f"{files[n]}: definition {n!r}", uses[n]) for n in uses]:
+        for name in sorted(names):
+            if name not in definitions:
+                raise SourceError(f"{where}: $ref to {name!r}, which no file defines")
+
+    reached: Set[str] = set()
+    todo = list(wanted)
+    while todo:
+        name = todo.pop()
+        if name not in reached:
+            reached.add(name)
+            todo.extend(uses[name])
+    unused = [f"{files[n]}: definition {n!r}" for n in sorted(definitions) if n not in reached]
+    if unused:
+        raise SourceError(f"the contract does not reach {', '.join(unused)}")
+
+    return {**contract, "$defs": {n: definitions[n] for n in sorted(definitions)}}, files
+
+
+def _published(version: str) -> Path:
+    return REPO / "schema" / f"fluid-schema-{version}.json"
+
+
+def version_in_work() -> Optional[str]:
+    """The version of the source, or None when schema/ already has this version."""
+    version = _contract()[1]
+    return None if _published(version).is_file() else version
+
+
+def build() -> Dict[str, Any]:
+    """The schema that the source makes. SourceError when the source is wrong."""
+    from jsonschema import Draft202012Validator
+    from jsonschema.exceptions import SchemaError
+
+    schema, files = _assemble()
+    try:
+        Draft202012Validator.check_schema(schema)
+    except SchemaError as exc:
+        path = [str(part) for part in exc.absolute_path]
+        name = files.get(path[1], "contract.json") if path[:1] == ["$defs"] and len(path) > 1 else "contract.json"
+        raise SourceError(f"{name}: not a valid JSON Schema at /{'/'.join(path)}: {exc.message}") from exc
+
+    validator = Draft202012Validator(schema)
+    for i, example in enumerate(schema.get("examples", [])):
+        try:
+            error = next(validator.iter_errors(example), None)
+        except RecursionError as exc:
+            raise SourceError(f"contract.json: example {i} leads to a definition that refers to itself without end") from exc
+        if error:
+            where = "/".join(str(part) for part in error.absolute_path)
+            raise SourceError(f"contract.json: example {i} is not valid at /{where}: {error.message}")
+
+    published = _published(_contract()[1])
+    if published.is_file():
+        # Compared as sorted text, so that true and 1 are not taken as equal.
+        if json.dumps(json.loads(published.read_text(encoding="utf-8")), sort_keys=True) != json.dumps(schema, sort_keys=True):
+            raise SourceError(
+                f"contract.json: the source differs from schema/{published.name}. "
+                "A published version does not change; the source needs a new version."
+            )
+    return schema
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--out", type=Path, metavar="DIR", help="also write the schema to this folder")
+    args = ap.parse_args(argv)
+
+    try:
+        schema, version = build(), _contract()[1]
+    except ImportError:
+        print("build-schema: jsonschema is not installed", file=sys.stderr)
+        return 2
+    except SourceError as exc:
+        print(f"build-schema: {exc}", file=sys.stderr)
+        return 1
+
+    if args.out:
+        try:
+            args.out.mkdir(parents=True, exist_ok=True)
+            (args.out / f"fluid-schema-{version}.json").write_text(
+                json.dumps(schema, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+        except OSError as exc:
+            print(f"build-schema: cannot write to {args.out}: {exc}", file=sys.stderr)
+            return 2
+
+    print(f"{version}: {len(list(SOURCE.glob('*.json')))} files, {len(schema['$defs'])} definitions")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

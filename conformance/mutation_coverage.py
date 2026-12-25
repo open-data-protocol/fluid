@@ -210,9 +210,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     report: Dict[str, Any] = {}
     worst = 100.0
-    versions = args.versions or discover_versions()
-
     try:
+        versions = args.versions or discover_versions()
         missing = [] if args.versions else missing_corpora(versions)
     except CorpusError as exc:
         print(f"mutation-coverage: {exc}", file=sys.stderr)
@@ -223,6 +222,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     for version in versions:
         try:
+            schema = load_schema(version)
             cases = load_corpus(version, include_optional=True, group=args.group)
         except CorpusError as exc:
             print(f"mutation-coverage: {exc}", file=sys.stderr)
@@ -234,7 +234,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if args.group:
                 continue
             return 2
-        schema = load_schema(version)
 
         mutations: List[Mutation] = []
         _walk(schema, "", mutations)

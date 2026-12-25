@@ -4,18 +4,22 @@
 """The FLUID conformance runner.
 
 Runs the vector corpus in ``tests/`` against a FLUID schema and reports which
-cases an implementation gets right. FLUID's schemas are authored in forge-cli
-and distributed here; this runner is what makes "FLUID-conformant" mean
-something other than "the reference implementation did not crash".
+cases an implementation gets right. This runner is what makes "FLUID-conformant"
+mean something other than "the reference implementation did not crash".
 
-    python3 conformance/run.py                      # every published version
+The version in work is checked too. It is the version that ``source/`` is
+written for, as long as ``schema/`` has no file for it. Its schema is made in
+memory by ``scripts/build_schema.py``.
+
+    python3 conformance/run.py                      # every published version, and the one in work
     python3 conformance/run.py --version 0.7.5      # one version
     python3 conformance/run.py --junit report.xml   # for CI
     python3 conformance/run.py --list               # print test ids
 
 A run that judges nothing is not a pass: it exits 2 when no case is selected,
-and when a version named ``latestStable`` or ``preview`` in
-``scripts/schema-versions.json`` has no case to run.
+when a version named ``latestStable`` or ``preview`` in
+``scripts/schema-versions.json``, or the version in work, has no case to run,
+and when a corpus folder has no schema.
 
 Exit code is 0 only when every case behaves as the corpus says it must, and
 every id in ``conformance/known-failures.txt`` still fails. A known failure
@@ -60,6 +64,9 @@ SCHEMA_DIR = REPO / "schema"
 TESTS_DIR = REPO / "tests"
 KNOWN_FAILURES = Path(__file__).resolve().parent / "known-failures.txt"
 VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
+sys.path.insert(0, str(REPO / "scripts"))  # the scripts import schema_versions from there
+
+from build_schema import SourceError, build, version_in_work  # noqa: E402
 
 SCHEMA_URI_TEMPLATE = (
     "https://open-data-protocol.github.io/fluid/schema/fluid-schema-{version}.json"
@@ -75,28 +82,39 @@ class CorpusError(RuntimeError):
 # --------------------------------------------------------------------------
 
 
+def _in_work() -> Optional[str]:
+    try:
+        return version_in_work()
+    except SourceError as exc:
+        raise CorpusError(str(exc)) from exc
+
+
 def discover_versions() -> List[str]:
-    """Corpus directories that have a matching published schema."""
+    """Corpus directories. Each must have a schema, published or in work."""
+    work = _in_work()
     versions = []
     for child in sorted(TESTS_DIR.iterdir()):
-        if not child.is_dir() or child.name == "optional":
+        if not child.is_dir() or child.name in ("optional", "__pycache__"):
             continue
-        if (SCHEMA_DIR / f"fluid-schema-{child.name}.json").is_file():
-            versions.append(child.name)
+        if child.name != work and not (SCHEMA_DIR / f"fluid-schema-{child.name}.json").is_file():
+            raise CorpusError(f"no schema for the corpus folder tests/{child.name}")
+        versions.append(child.name)
     return versions
 
 
 def required_versions() -> List[str]:
-    """The versions people are told to use, so each must have a corpus."""
+    """The versions people are told to use, and the one in work: each must have a corpus."""
+    work = _in_work()
     try:
         record = json.loads(VERSIONS_FILE.read_text())
-        return sorted({record["latestStable"], *record.get("preview", [])})
+        named = {record["latestStable"], *record.get("preview", [])}
+        return sorted(named | ({work} if work else set()))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise CorpusError(f"cannot read {VERSIONS_FILE.name}: {exc!r}") from exc
 
 
 def missing_corpora(versions: Sequence[str]) -> List[str]:
-    """Required versions without a published schema and at least one case."""
+    """Required versions without a schema and at least one case."""
     return [
         v
         for v in required_versions()
@@ -106,9 +124,14 @@ def missing_corpora(versions: Sequence[str]) -> List[str]:
 
 def load_schema(version: str) -> Dict[str, Any]:
     path = SCHEMA_DIR / f"fluid-schema-{version}.json"
-    if not path.is_file():
-        raise CorpusError(f"no published schema for version {version}: {path}")
-    return json.loads(path.read_text())
+    if path.is_file():
+        return json.loads(path.read_text())
+    if version != _in_work():
+        raise CorpusError(f"no schema for version {version}: {path}")
+    try:
+        return build()
+    except (SourceError, ImportError) as exc:
+        raise CorpusError(str(exc)) from exc
 
 
 def _corpus_files(
@@ -359,7 +382,7 @@ def _describe(outcome: Dict[str, Any]) -> str:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Run the FLUID conformance corpus against a published schema."
+        description="Run the FLUID conformance corpus against a published schema, or the one in work."
     )
     ap.add_argument("--version", action="append", dest="versions", metavar="X.Y.Z")
     ap.add_argument(
@@ -379,16 +402,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("-q", "--quiet", action="store_true")
     args = ap.parse_args(argv)
 
-    versions = args.versions or discover_versions()
-    if not versions:
-        print("conformance: no corpus directories found under tests/", file=sys.stderr)
-        return 2
-
     try:
+        versions = args.versions or discover_versions()
+        if not versions:
+            raise CorpusError("no corpus directories found under tests/")
         known = set(load_known_failures())
         missing = [] if args.versions else missing_corpora(versions)
         if missing:
-            raise CorpusError(f"no corpus for {', '.join(missing)}, named in {VERSIONS_FILE.name}")
+            raise CorpusError(
+                f"no corpus for {', '.join(missing)}, named in {VERSIONS_FILE.name} or in work"
+            )
     except CorpusError as exc:
         print(f"conformance: {exc}", file=sys.stderr)
         return 2
