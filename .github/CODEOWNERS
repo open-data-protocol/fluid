@@ -1,7 +1,7 @@
 # Review routing for the paths that decide what this repository publishes and
-# what its checks mean: the workflows, the check scripts, the schemas and the
-# HTML rendered from them. A pull request that changes one of them is sent to
-# the owner below.
+# what its checks mean: the workflows, the check scripts, the schemas and their
+# source, and the HTML rendered from them. A pull request that changes one of
+# them is sent to the owner below.
 #
 # The file only routes requests. A merge waits for the owner once "Require
 # review from Code Owners" is on for main, which is a branch protection
@@ -13,5 +13,6 @@
 /.github/   @fas89
 /scripts/   @fas89
 /schema/    @fas89
+/source/    @fas89
 /specs/     @fas89
 /interop/   @fas89

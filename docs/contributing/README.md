@@ -4,9 +4,11 @@ FLUID is an open specification, licensed under the [Apache License 2.0](https://
 
 ---
 
-## The schemas are not authored here
+## Where the schema is written
 
-The JSON Schemas under `schema/` are **vendored**: they are authored in [forge-cli](https://github.com/Agenticstiger/forge-cli), the reference implementation, and this repository is their public distribution point. Nothing copies them here automatically: the `drift` job in `.github/workflows/conformance.yml` runs on every pull request and fails when a synced schema differs by even one byte from the copy in the forge-cli release **pinned** in [`scripts/schema-versions.json`](https://github.com/open-data-protocol/fluid/blob/main/scripts/schema-versions.json) (`upstream.ref`, and `upstream.commit`, which is what the check fetches), when that release bundles a schema version not published here, or when its preview versions or latest stable version differ from that file. A pull request that edits a file under `schema/` by hand fails the `drift` job — not because the change is wrong, but because the published schema must be the one the reference implementation ships. The job fails that pull request's checks; whether a failing check also blocks the merge is a branch-protection setting, not something this page promises. Propose schema changes upstream in forge-cli.
+From 0.8 on, the JSON Schema is written in this repository, in [`source/`](https://github.com/open-data-protocol/fluid/blob/main/source/README.md), and a change to it is a pull request here. 0.8 is in work: the [design draft](/fluid/design/0.8) says what it is about.
+
+The JSON Schemas up to 0.7.7, under `schema/`, are **vendored**: they are authored in [forge-cli](https://github.com/Agenticstiger/forge-cli), the reference implementation, and this repository is their public distribution point. Nothing copies them here automatically: the `drift` job in `.github/workflows/conformance.yml` runs on every pull request and fails when a synced schema differs by even one byte from the copy in the forge-cli release **pinned** in [`scripts/schema-versions.json`](https://github.com/open-data-protocol/fluid/blob/main/scripts/schema-versions.json) (`upstream.ref`, and `upstream.commit`, which is what the check fetches), when that release bundles a schema version not published here, or when its preview versions or latest stable version differ from that file. A pull request that edits a file under `schema/` by hand fails the `drift` job — not because the change is wrong, but because the published schema must be the one the reference implementation ships. The job fails that pull request's checks; whether a failing check also blocks the merge is a branch-protection setting, not something this page promises. Propose a change to one of these versions in forge-cli.
 
 The comparison is with the pinned release, not with whatever forge-cli released last, so a new forge-cli release does not turn unrelated pull requests red; moving to one is a change to the pin, reviewed in a pull request. A separate, advisory `drift-latest` job warns when forge-cli has released after the pinned release, and cannot fail a run. The `generated` job also fails when a file under `schema/` or `specs/` is neither generated for a synced version nor listed, with its sha256, in the `frozen` map of `scripts/schema-versions.json`, or when a frozen file changes.
 
@@ -16,6 +18,7 @@ What you can change here:
 
 | Area | What it is |
 |---|---|
+| `source/**` | The JSON Schema of 0.8, in files by topic. See [source/README.md](https://github.com/open-data-protocol/fluid/blob/main/source/README.md). |
 | `tests/**` | The **conformance corpus** — where "FLUID-conformant" is defined. See [tests/README.md](https://github.com/open-data-protocol/fluid/blob/main/tests/README.md). |
 | `conformance/**` | The corpus runner, the reference-implementation check, and the mutation-coverage tool. |
 | `scripts/check-compat.py`, `scripts/compat-waivers.txt` | The backward-compatibility gate and its decision record. |
@@ -37,6 +40,7 @@ Run the gates locally before opening a pull request:
 
 ```bash
 pip install "jsonschema[format]>=4.22"
+python3 scripts/build_schema.py     # the source of 0.8 must make one valid schema
 python3 conformance/run.py          # the corpus must be green
 python3 tests/meta_test.py          # the gates must be able to fail
 python3 scripts/check-compat.py     # no release may break its promise
@@ -73,7 +77,7 @@ Anything that changes which documents validate is **normative**. Open an issue b
 ## Governance in brief
 
 - FLUID is pre-1.0 and is stewarded by its originating maintainers in the [open-data-protocol](https://github.com/open-data-protocol) organization; decisions are made in the open, in issues and pull requests.
-- **Two homes:** the JSON Schemas are authored in forge-cli; the conformance corpus lives here, so that conformance can be checked by someone who has neither the engine nor an account with the maintainers. forge-cli is implementation #1 under test — never the referee.
+- **Where things are written:** the JSON Schemas up to 0.7.7 are authored in forge-cli, and the one of 0.8 here. The conformance corpus lives here, so that conformance can be checked by someone who has neither the engine nor an account with the maintainers. forge-cli is implementation #1 under test — never the referee.
 - Anything the specification does not decide is written down as an open question rather than settled by implementation behaviour (see "Known ambiguities" in [tests/README.md](https://github.com/open-data-protocol/fluid/blob/main/tests/README.md)).
 
 Read [GOVERNANCE.md](https://github.com/open-data-protocol/fluid/blob/main/GOVERNANCE.md) for the full model, including vendor neutrality and trademarks.

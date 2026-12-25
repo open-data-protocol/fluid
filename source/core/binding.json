@@ -1,0 +1,729 @@
+{
+  "$comment": "Where an output is stored or served, and the settings of that place.",
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "format",
+        "location"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": [
+            "gcp",
+            "aws",
+            "azure",
+            "snowflake",
+            "databricks",
+            "kafka",
+            "confluent",
+            "local",
+            "kubernetes",
+            "postgres",
+            "pgvector",
+            "other"
+          ],
+          "description": "Target platform. NEW in v0.7.5: 'pgvector' for the vector/embeddings output port (pgvector-on-PostgreSQL RAG target — emits the embeddings table + ANN index DDL for the ai-embeddable columns). NEW in v0.7.5: 'confluent' for the Confluent Cloud Tableflow managed Kafka→Iceberg emitter. NEW in v0.7.4: 'postgres' for the MCP output-port PostgreSQL driver (AWS Athena uses platform 'aws')."
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "bigquery_table",
+            "snowflake_table",
+            "snowflake_view",
+            "gcs_file",
+            "s3_file",
+            "http_api",
+            "grpc_api",
+            "pubsub_topic",
+            "kafka_topic",
+            "delta_table",
+            "iceberg",
+            "parquet",
+            "csv",
+            "json",
+            "redshift_table",
+            "redshift_serverless",
+            "redshift_external_schema",
+            "postgres_table",
+            "athena_table",
+            "glue_table",
+            "pgvector_table",
+            "other"
+          ],
+          "description": "Binding format. NEW in v0.7.5: 'pgvector_table' — a pgvector embeddings table target for the vector output port. NEW in v0.7.4: 'postgres_table' (PostgreSQL driver), 'athena_table' / 'glue_table' (AWS Athena driver) for the MCP output port."
+        },
+        "icebergConfig": {
+          "type": "object",
+          "description": "Apache Iceberg table format configuration",
+          "additionalProperties": false,
+          "properties": {
+            "writeVersion": {
+              "type": "integer",
+              "enum": [
+                1,
+                2
+              ],
+              "description": "Iceberg table format version"
+            },
+            "fileFormat": {
+              "type": "string",
+              "enum": [
+                "parquet",
+                "orc",
+                "avro"
+              ],
+              "description": "Underlying file format for data files"
+            },
+            "partitionSpec": {
+              "type": "array",
+              "description": "Partition transformation specifications",
+              "items": {
+                "type": "object",
+                "required": [
+                  "sourceColumn",
+                  "transform"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Partition field name"
+                  },
+                  "sourceColumn": {
+                    "type": "string",
+                    "description": "Source column for partitioning"
+                  },
+                  "transform": {
+                    "type": "string",
+                    "enum": [
+                      "identity",
+                      "year",
+                      "month",
+                      "day",
+                      "hour",
+                      "bucket",
+                      "truncate"
+                    ],
+                    "description": "Partition transform function"
+                  },
+                  "numBuckets": {
+                    "type": "integer",
+                    "description": "Number of buckets (for bucket transform)"
+                  },
+                  "width": {
+                    "type": "integer",
+                    "description": "Truncate width (for truncate transform)"
+                  }
+                }
+              }
+            },
+            "sortOrder": {
+              "type": "array",
+              "description": "Sort order specifications for data files",
+              "items": {
+                "type": "object",
+                "required": [
+                  "column"
+                ],
+                "properties": {
+                  "column": {
+                    "type": "string",
+                    "description": "Column to sort by"
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "description": "Sort direction"
+                  },
+                  "nullOrder": {
+                    "type": "string",
+                    "enum": [
+                      "nulls-first",
+                      "nulls-last"
+                    ],
+                    "description": "NULL value ordering"
+                  }
+                }
+              }
+            },
+            "properties": {
+              "type": "object",
+              "description": "Iceberg table properties",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "vectorConfig": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "NEW in v0.7.5: vector / embeddings output-port configuration (platform 'pgvector', format 'pgvector_table'). Consumed by fluid_build.output_ports.vector to emit the pgvector embeddings-table + ANN-index DDL and a RAG provenance manifest for the schema's ai-embeddable columns.",
+          "required": [
+            "dimensions"
+          ],
+          "properties": {
+            "dimensions": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16000,
+              "description": "Embedding vector width (e.g. 1536 for OpenAI text-embedding-3-small, 1024 for Cohere embed-english-light). Maps to the pgvector column type vector(<dimensions>)."
+            },
+            "embeddingModel": {
+              "type": "string",
+              "description": "Provenance: the embedding model that produces the vectors (e.g. 'text-embedding-3-small'). Recorded in the RAG manifest and the embeddings-table's embedding_model column so a retriever can verify model parity."
+            },
+            "vectorType": {
+              "type": "string",
+              "enum": [
+                "vector",
+                "halfvec"
+              ],
+              "default": "vector",
+              "description": "pgvector column type: 'vector' (float32, up to 2000 dims) or 'halfvec' (float16, half the storage, up to 4000 dims)."
+            },
+            "indexType": {
+              "type": "string",
+              "enum": [
+                "hnsw",
+                "ivfflat",
+                "none"
+              ],
+              "default": "hnsw",
+              "description": "ANN index built on the embedding column. 'hnsw' (higher recall / lower query latency, buildable before data lands), 'ivfflat' (lower build cost, needs data first), or 'none' (no index — exact search only)."
+            },
+            "distanceMetric": {
+              "type": "string",
+              "enum": [
+                "cosine",
+                "l2",
+                "inner_product",
+                "l1"
+              ],
+              "default": "cosine",
+              "description": "Distance function the index optimises for → pgvector operator class: cosine→vector_cosine_ops, l2→vector_l2_ops, inner_product→vector_ip_ops, l1→vector_l1_ops."
+            },
+            "table": {
+              "type": "string",
+              "description": "Target embeddings table name. Defaults to '<exposeId>_embeddings' when omitted."
+            },
+            "sourceKeyColumn": {
+              "type": "string",
+              "description": "Provenance: the source primary-key column that ties each embedding row back to its origin row (written to the embeddings-table's source_key column). Enables update/delete propagation from the source product to the vector store."
+            },
+            "hnsw": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "HNSW index tuning (used when indexType is 'hnsw').",
+              "properties": {
+                "m": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Max bi-directional links per node (pgvector default 16)."
+                },
+                "efConstruction": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Build-time dynamic candidate-list size (pgvector default 64)."
+                }
+              }
+            },
+            "ivfflat": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "IVFFlat index tuning (used when indexType is 'ivfflat').",
+              "properties": {
+                "lists": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Number of inverted lists (pgvector guidance: rows/1000 for < 1M rows)."
+                }
+              }
+            }
+          }
+        },
+        "location": {
+          "$ref": "#/$defs/bindingLocation"
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Binding configuration tags for infrastructure."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Binding configuration labels for automation."
+        },
+        "properties": {
+          "type": "object",
+          "description": "Provider-specific binding properties (e.g., cluster_by, comment for Snowflake).",
+          "additionalProperties": true
+        },
+        "governance": {
+          "$ref": "#/$defs/bindingGovernance",
+          "description": "Per-resource governance: registerLocation, principal grants, tag associations, row/column filters. Account-wide governance (admins, tag definitions) lives at the contract top-level governance block."
+        },
+        "packaging": {
+          "$ref": "#/$defs/packaging",
+          "description": "NEW in v0.7.6: Per-exposure packaging override — key-wise precedence over the contract-wide top-level `packaging` block (binding.packaging > packaging > absent-legacy)."
+        },
+        "encryption": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "NEW in v0.7.6: Encryption at rest for an AWS S3 binding or a GCP BigQuery binding. Absent: nothing is emitted, and the cloud's default applies: SSE-S3 for new S3 objects, Google-managed keys for BigQuery.",
+          "properties": {
+            "kms": {
+              "type": "string",
+              "default": "product",
+              "anyOf": [
+                {
+                  "enum": [
+                    "product",
+                    "none"
+                  ]
+                },
+                {
+                  "pattern": "^alias/[A-Za-z0-9/_-]{1,250}$"
+                },
+                {
+                  "pattern": "^arn:aws[a-z-]*:kms:[a-z0-9-]+:[0-9]{12}:(key|alias)/[A-Za-z0-9/_-]{1,250}$"
+                },
+                {
+                  "pattern": "^projects/[a-z0-9.:-]{1,100}/locations/[a-z0-9-]{1,63}/keyRings/[A-Za-z0-9_-]{1,63}/cryptoKeys/[A-Za-z0-9_-]{1,63}$"
+                }
+              ],
+              "description": "NEW in v0.7.6: The KMS key the bucket's objects are encrypted with (SSE-KMS with an S3 Bucket Key). 'product' (the default): `fluid apply` creates a customer managed key for each bucket this product owns (aws_kms_key, rotation on, alias alias/fluid/<contract id>/<bucket>) and makes it the bucket's default encryption (aws_s3_bucket_server_side_encryption_configuration). Its key policy lets the account's IAM policies decide who may use it (the KMS default statement for the account root) and, when the binding carries governance.lakeFormation, lets the Lake Formation service-linked role AWSServiceRoleForLakeFormationDataAccess encrypt and decrypt, matched by aws:PrincipalArn so the role need not exist yet. A principal querying through Athena with credentials Lake Formation vends then needs no KMS permission of its own; a grantee in another account that the bucket policy lets read the objects directly (governance.lakeFormation.bucketPolicy) is also allowed kms:Decrypt, through S3 only. The writer (the identity the build runs as) needs kms:GenerateDataKey and kms:Decrypt from IAM. `tofu destroy` deletes the alias and schedules the key for deletion after 7 days, the minimum KMS allows; kms:CancelKeyDeletion recovers it until then. Dropping the block, or naming another key, removes the product key while the bucket keeps the objects encrypted under it, which become unreadable once the deletion window ends unless they are rewritten or the deletion is cancelled; `fluid apply` refuses that plan without --allow-data-loss. On a shared (pool) bucket the bucket's default encryption is the pool owner's, so 'product' is refused there. 'alias/<name>' or a key or alias ARN: an existing key, looked up at plan time (data aws_kms_key, so the identity running `fluid apply` needs kms:DescribeKey on it) and made the default encryption of a bucket this product owns by its key ARN, since S3 resolves an alias in the account of whoever writes; the plan fails unless the key is Enabled and a symmetric encryption key (SYMMETRIC_DEFAULT). On a pool bucket it is only checked. Its key policy is its owner's, and must let the Lake Formation role use it when the location is registered: an AWS managed key cannot be used with that role, so alias/aws/s3 is refused with registerLocation, and the plan fails for any key that is not customer managed. 'none': nothing is emitted. `fluid verify` checks that the key is Enabled and that the objects under the binding's prefix are SSE-KMS with it. On a gcp binding (fluid-schema 0.7.6, BigQuery tables): 'product' creates a Cloud KMS key ring and crypto key for each dataset this product writes (google_kms_key_ring fluid-<contract id>-<dataset> and google_kms_crypto_key 'bigquery', in the dataset's location, EU and US mapping to the europe and us key locations, rotated every 90 days), grants the project's BigQuery service agent roles/cloudkms.cryptoKeyEncrypterDecrypter on it, and makes it the dataset's default_encryption_configuration and the table's encryption_configuration. The project must have the Cloud KMS API (cloudkms.googleapis.com) enabled. A key ring and key cannot be deleted on GCP: `tofu destroy` removes them from state and schedules the key's versions for destruction (30 days by default), and a later apply adopts the same names. 'projects/<p>/locations/<l>/keyRings/<r>/cryptoKeys/<k>': an existing key in the dataset's location, used as given; its owner grants the BigQuery service agent. 'none': Google-managed keys. An alias/... or arn:... value is refused on a gcp binding, and a Cloud KMS name on an aws binding. Adding a key to a table that exists replaces the table (BigQuery cannot re-key it in place), so `fluid apply` refuses that plan without --allow-data-loss; the next build lands the data again. `fluid verify` checks kmsKeyName on the dataset and the table."
+            }
+          }
+        },
+        "principals": {
+          "type": "object",
+          "description": "NEW in v0.7.6: Maps the contract's LOGICAL principals (accessPolicy.grants[].principal and exposes[].policy.authz.columnRestrictions[].principal, keyed exactly as the contract writes them) to the identities they stand for on this binding's platform, so the base contract stays cloud-neutral and each environment's overlay binds it. On gcp an identity is an IAM member (user:, group:, serviceAccount: or domain:); on aws an IAM principal ARN. A value is one identity or a list; [] says the principal has no identity on this cloud, and nothing is granted to it there. When the block is present, every principal the contract names for this expose must be a key: an unmapped one is refused, never emitted as written. Without the block the principals are used as written, except that a GCP principal in a reserved top-level domain (.example, .test, .invalid, .localhost) is refused as a placeholder. Modelled on ODCS v3's roles[] bound per server (servers[].roles) and on dbt grants resolved per target.",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            ]
+          }
+        },
+        "serialization": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "NEW in v0.7.6: How message VALUES (and keys) are serialized on the wire. A Kafka binding today declares only `format: kafka_topic`, which tells a consumer nothing about whether the values are Avro or JSON — the one thing it has to know to read the topic at all. The first four values are the message formats ODCS v3.1.0 documents for its own Kafka server `format` field; the two `-confluent` values name those same wire formats carried through a Confluent schema registry, spelled as Apache Flink spells them.",
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": [
+                "json",
+                "avro",
+                "protobuf",
+                "xml",
+                "avro-confluent",
+                "json-confluent"
+              ],
+              "description": "How message values are serialized."
+            },
+            "key": {
+              "type": "string",
+              "enum": [
+                "json",
+                "avro",
+                "protobuf",
+                "xml",
+                "avro-confluent",
+                "json-confluent"
+              ],
+              "description": "How message keys are serialized, for a topic whose keys are not opaque bytes."
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "platform": {
+                "const": "gcp"
+              }
+            },
+            "required": [
+              "platform"
+            ]
+          },
+          "then": {
+            "properties": {
+              "encryption": {
+                "properties": {
+                  "kms": {
+                    "not": {
+                      "pattern": "^(alias/|arn:)"
+                    }
+                  }
+                }
+              },
+              "principals": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(user|group|serviceAccount|domain):.+$"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^(user|group|serviceAccount|domain):.+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "platform": {
+                "const": "aws"
+              }
+            },
+            "required": [
+              "platform"
+            ]
+          },
+          "then": {
+            "properties": {
+              "encryption": {
+                "properties": {
+                  "kms": {
+                    "not": {
+                      "pattern": "^projects/"
+                    }
+                  }
+                }
+              },
+              "principals": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^arn:aws[a-z0-9-]*:iam::"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^arn:aws[a-z0-9-]*:iam::"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bindingLocation": {
+      "type": "object",
+      "description": "Provider-native addressing with tightened structure for better interop.",
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "type": "string",
+          "description": "Cloud account ID"
+        },
+        "project": {
+          "type": "string",
+          "description": "GCP project ID"
+        },
+        "dataset": {
+          "type": "string",
+          "description": "BigQuery dataset or database name"
+        },
+        "database": {
+          "type": "string",
+          "description": "Database name"
+        },
+        "schema": {
+          "type": "string",
+          "description": "Schema name"
+        },
+        "table": {
+          "type": "string",
+          "description": "Table name"
+        },
+        "bucket": {
+          "type": "string",
+          "description": "Storage bucket name"
+        },
+        "path": {
+          "type": "string",
+          "description": "File or object path"
+        },
+        "gateway": {
+          "type": "string",
+          "description": "API gateway endpoint"
+        },
+        "host": {
+          "type": "string",
+          "description": "NEW in v0.7.6: Host or endpoint; for a Kafka binding, the bootstrap servers. The ODCS server mapper already reads `host` and falls back to `account`, so until now the only valid way to set the bootstrap servers was a field named for something else — and with neither set, the exported ODCS server is the placeholder `${KAFKA_BOOTSTRAP_SERVERS}`. Usually set per environment in an overlay rather than in the base contract."
+        },
+        "baseUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Base URL for API endpoints"
+        },
+        "topic": {
+          "type": "string",
+          "description": "Pub/Sub or Kafka topic name"
+        },
+        "subscription": {
+          "type": "string",
+          "description": "Pub/Sub subscription name"
+        },
+        "region": {
+          "type": "string",
+          "description": "Cloud region"
+        },
+        "zone": {
+          "type": "string",
+          "description": "Cloud zone"
+        },
+        "environment_id": {
+          "type": "string",
+          "description": "NEW in v0.7.5: Confluent Cloud environment id (env-xxxxx) for the Tableflow emitter."
+        },
+        "kafka_cluster_id": {
+          "type": "string",
+          "description": "NEW in v0.7.5: Confluent Cloud Kafka cluster id (lkc-xxxxx) the Tableflow topic belongs to."
+        },
+        "stream": {
+          "type": "string",
+          "description": "NEW in v0.7.5: AWS Kinesis Data Stream name — maps to aws_kinesis_stream in the streaming IaC emitter."
+        },
+        "namespace": {
+          "type": "string",
+          "description": "NEW in v0.7.5: Amazon Redshift Serverless namespace name — maps to aws_redshiftserverless_namespace."
+        },
+        "workgroup": {
+          "type": "string",
+          "description": "NEW in v0.7.5: Amazon Redshift Serverless workgroup name — maps to aws_redshiftserverless_workgroup."
+        },
+        "iam_role_arn": {
+          "type": "string",
+          "description": "NEW in v0.7.5: ARN of the IAM role attached to the Redshift Serverless namespace / used by the redshift-data CREATE EXTERNAL SCHEMA bridge."
+        },
+        "external_schema": {
+          "type": "string",
+          "description": "NEW in v0.7.5: Redshift external (Spectrum) schema name created over a Glue database via the redshift-data CREATE EXTERNAL SCHEMA bridge."
+        },
+        "glue_database": {
+          "type": "string",
+          "description": "NEW in v0.7.5: Glue Data Catalog database that backs the Redshift external schema."
+        },
+        "confluent_role_arn": {
+          "type": "string",
+          "description": "NEW in v0.7.5: ARN of the pre-created AWS IAM role Confluent Tableflow assumes (byob_aws). Its trust policy is updated post-apply with the provider integration's external_id (two-phase IAM)."
+        },
+        "catalog": {
+          "type": "string",
+          "description": "NEW in v0.7.5: The Iceberg catalog that owns this table: glue, rest, lakekeeper, polaris, unity, nessie, bigquery, hive, jdbc, hadoop, dynamodb or snowflake-managed. Spellings fold case and '-'/'_', so iceberg_rest == rest and snowflake == snowflake-managed; fluid validate refuses any other value on an Iceberg expose. When absent: glue on platform aws, snowflake-managed on snowflake, rest elsewhere. The REST catalogs (rest, lakekeeper, polaris, unity) need location.uri plus location.warehouse as the catalog's warehouse NAME, not an object-store URI; Lakekeeper serves its Iceberg REST API under <host>/catalog (uri: http://lakekeeper:8181/catalog). On platform aws, a kind other than glue gets no Glue table and no Glue grant: that catalog creates and governs the table. Every emitter (streaming sinks, dbt catalogs.yml, the IaC, policy compile) reads one table, providers/_iceberg_catalog.py."
+        },
+        "warehouse": {
+          "type": "string",
+          "description": "NEW in v0.7.5: Iceberg warehouse — the canonical Iceberg REST 'warehouse' property (maps to iceberg.catalog.warehouse): an object-store URI (s3://|gs://|abfss://) for object-store catalogs, or the catalog/warehouse name for a REST catalog."
+        },
+        "uri": {
+          "type": "string",
+          "description": "NEW in v0.7.5: REST Iceberg catalog endpoint URL — the canonical Iceberg REST 'uri' property (maps to iceberg.catalog.uri)."
+        },
+        "partitionBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "NEW in v0.7.5: Iceberg partition columns — a FLUID abstraction over the Iceberg PARTITIONED BY / PartitionSpec (maps to iceberg.tables.default-partition-by). On a gcp BigQuery table with exposes[].lifecycle.expire: true (fluid-schema 0.7.6), one DATE, TIMESTAMP or DATETIME column to partition by (time_partitioning.field); without it the table is partitioned by ingestion time. With a column, retention counts from the date in that column, not from landing: BigQuery deletes a partition `retention` after its date, so a backfill of older rows is deleted at once. Leave it out for the S3 rule's semantics (age since written)."
+        }
+      }
+    },
+    "bindingGovernance": {
+      "type": "object",
+      "description": "Per-resource (per-exposure) governance. Currently scoped to AWS Lake Formation; future cloud-specific blocks may sit alongside (e.g. gcpIamPolicy, snowflakeMaskingPolicy).",
+      "additionalProperties": false,
+      "properties": {
+        "lakeFormation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Per-resource LF settings: location registration, principal grants, LF-tag associations, row/column filters. Applies only to formats backed by S3 + Glue catalog (iceberg/parquet/csv/json/avro/orc/delta).",
+          "properties": {
+            "registerLocation": {
+              "type": "boolean",
+              "default": false,
+              "description": "When true, emit aws_lakeformation_resource that registers the binding's S3 path with Lake Formation. Required before LF can manage access to objects under that path."
+            },
+            "bucketPolicy": {
+              "type": "string",
+              "enum": [
+                "cross-account",
+                "none",
+                "all-grantees"
+              ],
+              "default": "cross-account",
+              "description": "NEW in v0.7.6: Which grants[] principals get a statement in the aws_s3_bucket_policy emitted beside the grants (s3:ListBucket and s3:GetBucketLocation on the bucket, s3:GetObject under location.path). A statement lets its principal read the objects straight from S3, which skips Lake Formation's column, row and cell filters and its revocations. 'cross-account' (the default): only principals whose ARN names an AWS account other than the one running the apply, decided at plan time against the caller identity; same-account grantees get no statement, since on a registered location Lake Formation vends them credentials. 'none': no bucket policy at all; the tightest setting when the location is registered (registerLocation) and every reader, cross-account ones included, queries through a Lake Formation integrated engine, or when the bucket policy is managed elsewhere. 'all-grantees': every grantee, same-account included, which is the output before this field existed and reopens the direct S3 read path. An emitted aws_s3_bucket_policy is authoritative: it replaces every other statement on the bucket. When no grantee is left none is emitted."
+            },
+            "grants": {
+              "type": "array",
+              "description": "Principal-based LF grants on this exposure's database/table. Each entry maps a principal to a permission set (and optional column projection). Emitted as aws_lakeformation_permissions resources. Field idiom adapted from ODCS v3 roles[] (principal + access-type), bound to IAM ARNs since LF is cloud-specific.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "principal",
+                  "permissions"
+                ],
+                "properties": {
+                  "principal": {
+                    "type": "string",
+                    "description": "IAM principal ARN (role or user) receiving the grant.",
+                    "pattern": "^arn:aws[a-z0-9-]*:iam::"
+                  },
+                  "permissions": {
+                    "type": "array",
+                    "description": "LF permissions granted. Valid values per the hashicorp/aws aws_lakeformation_permissions resource.",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "ALL",
+                        "SELECT",
+                        "ALTER",
+                        "DROP",
+                        "DELETE",
+                        "INSERT",
+                        "DESCRIBE",
+                        "CREATE_TABLE",
+                        "CREATE_DATABASE",
+                        "DATA_LOCATION_ACCESS"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "minItems": 1
+                  },
+                  "permissionsWithGrantOption": {
+                    "type": "array",
+                    "description": "Subset of permissions the principal can re-grant. Maps to aws_lakeformation_permissions.permissions_with_grant_option.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
+                  "columns": {
+                    "type": "array",
+                    "description": "Optional column-level restriction. When set, the grant is emitted against aws_lakeformation_permissions.table_with_columns instead of .table, allowing the principal to read only the listed columns.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
+                  "excludedColumns": {
+                    "type": "array",
+                    "description": "Opposite of columns: every column EXCEPT these is granted. Maps to table_with_columns.excluded_column_names. Mutually exclusive with columns.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  }
+                }
+              }
+            },
+            "tags": {
+              "type": "object",
+              "description": "LF-tag (TBAC) associations applied to this table, as tag key to value. Emitted as aws_lakeformation_resource_lf_tags; a key whose value is empty is not associated. A key defined in the contract's top-level governance.lakeFormation.tagDefinitions is a tag this contract creates: the association waits for it, and the value must be one of the tag's values. A key the contract does not define is a tag owned outside the contract, such as a platform's central LF-tag ontology: it must already exist in the account, the principal that runs the apply needs the Lake Formation ASSOCIATE permission on it, and only Lake Formation checks its key and value, at apply. A key the contract defines must not also be created elsewhere. Refused when the binding names no Glue table (location.database and location.table).",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "rowFilter": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Row-level (and optionally column-level) filter applied to all reads of this table via LF. Emitted as aws_lakeformation_data_cells_filter. The filter must then be granted to principals via grants[].permissions including SELECT — LF enforces both layers.",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Filter name (must be unique per table)."
+                },
+                "rowExpression": {
+                  "type": "string",
+                  "description": "PartiQL-flavoured row predicate. ``ALL`` lets every row through (use when only column filtering is intended)."
+                },
+                "columnNames": {
+                  "type": "array",
+                  "description": "Columns visible through the filter. Mutually exclusive with allColumns / excludedColumnNames.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "excludedColumnNames": {
+                  "type": "array",
+                  "description": "Columns hidden through the filter (everything else is visible).",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "allColumns": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Convenience for the LF column-wildcard form (every column visible). When true, columnNames / excludedColumnNames must be omitted."
+                }
+              },
+              "required": [
+                "name",
+                "rowExpression"
+              ]
+            },
+            "maskedViews": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "definer",
+                "validationConnection"
+              ],
+              "description": "Where the protected Glue Data Catalog views of the expose's masked columns come from (NEW in v0.7.6). Lake Formation cannot mask, so a principal an access: mask column restriction names reads a protected, SECURITY DEFINER multi-dialect view, <table>_masked, that returns the columns masked by the restriction's rule and applies its row filter; its grant on the table excludes the columns. The definer is granted SELECT with grant option on the table and DESCRIBE on the database; the principal SELECT and DESCRIBE on the view.",
+              "properties": {
+                "definer": {
+                  "type": "string",
+                  "description": "ARN of the IAM role the views are defined as: Glue and Lake Formation must be allowed to assume it (sts:AssumeRole, sts:SetContext), and the applying principal to pass it (iam:PassRole)."
+                },
+                "validationConnection": {
+                  "type": "string",
+                  "description": "The Glue connection of type VIEW_VALIDATION_ATHENA (WORKGROUP_NAME) Glue validates each view's SQL through; the applying principal and the definer need glue:PassConnection on it."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

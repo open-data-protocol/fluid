@@ -56,7 +56,7 @@ def check(name: str, condition: bool, detail: str = "") -> None:
 def sandbox() -> Path:
     """A disposable copy of everything the gates read."""
     tmp = Path(tempfile.mkdtemp(prefix="fluid-meta-"))
-    for sub in ("schema", "tests", "conformance", "scripts"):
+    for sub in ("schema", "source", "tests", "conformance", "scripts"):
         src = REPO / sub
         if src.is_dir():
             shutil.copytree(
@@ -804,6 +804,239 @@ def versions_are_read_or_refused() -> None:
         f"exit={r.returncode}",
     )
     shutil.rmtree(release, ignore_errors=True)
+    shutil.rmtree(root, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
+# the source of the version in work
+# --------------------------------------------------------------------------
+
+
+def _source_edit(name: str, mutate: Callable[[Any], Any]) -> Callable[[Path], None]:
+    """An edit of one source file, given its parsed contents."""
+    return lambda source: edit_json(source / name, lambda doc: mutate(doc) or doc)
+
+
+def _source_text(name: str, old: str, new: str) -> Callable[[Path], None]:
+    """An edit of one source file as text, for what a parser would not keep."""
+
+    def apply(source: Path) -> None:
+        text = (source / name).read_text()
+        assert old in text, f"{name} has no {old!r}"
+        (source / name).write_text(text.replace(old, new, 1))
+
+    return apply
+
+
+def _definitions(extra: Dict[str, Any]) -> Callable[[Path], None]:
+    return _source_edit("common.json", lambda d: d["$defs"].update(extra))
+
+
+def _source_mistakes() -> List[Tuple[str, Callable[[Path], None], List[str]]]:
+    """(name, edit of source/core, words the message must hold)."""
+    table: List[Tuple[str, Callable[[Path], None], List[str]]] = [
+        ("a file that is not JSON", lambda s: (s / "common.json").write_text("{"), ["common.json", "JSON"]),
+        ("NaN", _source_text("contract.json", '"examples": [', '"examples": [NaN, '), ["contract.json", "NaN is not JSON"]),
+        ("Infinity", _source_text("contract.json", '"examples": [', '"examples": [-Infinity, '), ["contract.json", "-Infinity is not JSON"]),
+        ("a key twice", _source_text("common.json", "{", '{"$comment": "once more",'), ["common.json", "$comment", "twice"]),
+        ("no contract.json", lambda s: (s / "contract.json").unlink(), ["contract.json", "not found"]),
+        ("a contract that is no object", lambda s: (s / "contract.json").write_text("[]"), ["contract.json", "object"]),
+        ("$defs in the contract", _source_edit("contract.json", lambda d: d.update({"$defs": {}})), ["contract.json", "$defs"]),
+        ("another address", _source_edit("contract.json", lambda d: d.update({"$id": "https://example.com/fluid-schema-0.8.0.json"})), ["contract.json", "$id"]),
+        ("an address with another ending", _source_edit("contract.json", lambda d: d.update({"$id": d["$id"].replace(".json", ".yaml")})), ["contract.json", "$id"]),
+        ("an address with no version", _source_edit("contract.json", lambda d: d.update({"$id": d["$id"].replace("0.8.0", "0.8")})), ["contract.json", "$id"]),
+        ("a third key", _source_edit("common.json", lambda d: d.update({"title": "x"})), ["common.json", "exactly two keys"]),
+        ("no $comment", _source_edit("common.json", lambda d: d.pop("$comment") and None), ["common.json", "exactly two keys"]),
+        ("a $comment that is no text", _source_edit("common.json", lambda d: d.update({"$comment": 1})), ["common.json", "exactly two keys"]),
+        ("$defs that is empty", _source_edit("common.json", lambda d: d.update({"$defs": {}})), ["common.json", "exactly two keys"]),
+        (
+            "one definition in two files",
+            lambda s: _source_edit("packaging.json", lambda d: d["$defs"].update(json.loads((s / "common.json").read_text())["$defs"]))(s),
+            ["common.json", "packaging.json", "is also in"],
+        ),
+        ("a $ref of another form", _source_edit("contract.json", lambda d: d["properties"].update({"x": {"$ref": "common.json#/$defs/labels"}})), ["contract.json", "/properties/x", "$ref must be written"]),
+        ("a $ref into a definition", _definitions({"labels": {"$ref": "#/$defs/labels/type"}}), ["common.json", "'labels'", "$ref must be written"]),
+        ("a $ref to nothing in the contract", _source_edit("contract.json", lambda d: d["properties"].update({"x": {"$ref": "#/$defs/noSuch"}})), ["contract.json", "noSuch"]),
+        ("a $ref to nothing in a definition", _definitions({"labels": {"items": {"$ref": "#/$defs/noSuch"}}}), ["common.json", "'labels'", "noSuch"]),
+        ("a definition that nothing uses", _definitions({"orphan": {}}), ["does not reach", "common.json", "orphan"]),
+        (
+            "two definitions that only use each other",
+            _definitions({"orphan": {"$ref": "#/$defs/other"}, "other": {"$ref": "#/$defs/orphan"}}),
+            ["does not reach", "common.json", "'orphan'", "'other'"],
+        ),
+    ]
+    for keyword in ("$id", "$schema", "$anchor", "$dynamicAnchor", "$dynamicRef", "$defs"):
+        table.append((
+            f"{keyword} in a definition",
+            _definitions({"labels": {keyword: {} if keyword == "$defs" else "x"}}),
+            ["common.json", "'labels'", f"{keyword} is only allowed"],
+        ))
+        table.append((
+            f"{keyword} below the top of the contract",
+            _source_edit("contract.json", lambda d, k=keyword: d["properties"].update({"x": {"allOf": [{k: {} if k == "$defs" else "x"}]}})),
+            ["contract.json", "/properties/x/allOf/0", f"{keyword} is only allowed"],
+        ))
+    return table
+
+
+def source_gate_is_load_bearing() -> None:
+    print("\nsource of the version in work:")
+
+    root = sandbox()
+    source = root / "source" / "core"
+    pristine = {p.name: p.read_bytes() for p in source.glob("*.json")}
+
+    def restore() -> None:
+        for path in source.glob("*.json"):
+            path.unlink()
+        for name, data in pristine.items():
+            (source / name).write_bytes(data)
+
+    def build(*args: str) -> subprocess.CompletedProcess:
+        return run(root, "scripts/build_schema.py", *args)
+
+    def refused(name: str, edit: Callable[[Path], None], words: List[str]) -> None:
+        edit(source)
+        r = build()
+        check(
+            f"refuses {name}",
+            r.returncode == 1 and "Traceback" not in r.stderr and all(w in r.stderr for w in words),
+            f"exit={r.returncode} {r.stderr[-300:]}",
+        )
+        restore()
+
+    baseline = build()
+    check("builds the source as shipped", baseline.returncode == 0, f"exit={baseline.returncode} {baseline.stderr[-300:]}")
+    work = baseline.stdout.split(":")[0]
+
+    for name, edit, words in _source_mistakes():
+        refused(name, edit, words)
+
+    refused(
+        "an example that is not valid",
+        _source_edit("contract.json", lambda d: d["examples"][0].pop("id") and None),
+        ["contract.json", "example 0"],
+    )
+    refused(
+        "a definition that refers to itself without end",
+        _source_edit("exposes.json", lambda d: d["$defs"]["expose"].update({"allOf": [{"$ref": "#/$defs/expose"}]})),
+        ["contract.json", "example 0", "without end"],
+    )
+    refused("a schema that is no JSON Schema", _definitions({"labels": {"type": "strng"}}), ["common.json", "labels", "not a valid JSON Schema"])
+
+    # what is data or a name is not read as a keyword
+    odd = {"$ref": "nowhere", "$id": "x"}
+    _source_edit(
+        "contract.json",
+        lambda d: d["properties"].update({
+            "x": {"enum": [odd], "const": odd, "default": odd, "examples": [odd]},
+            "y": {"properties": {"$id": {}, "$defs": {}, "enum": {"$ref": "#/$defs/labels"}}},
+            "z": {"patternProperties": {"$anchor": {}}, "dependentSchemas": {"$schema": {}}, "dependentRequired": {"$ref": ["a"]}},
+        }),
+    )(source)
+    r = build()
+    check("does not read data or the name of a property as a keyword", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
+    restore()
+
+    r = build("--out", "out")
+    written = root / "out" / f"fluid-schema-{work}.json"
+    made = _load_script("build_schema", root / "scripts").build()
+    check(
+        "--out writes the file of the version, with what build() returns",
+        r.returncode == 0 and written.is_file() and written.read_text() == json.dumps(made, indent=2, ensure_ascii=False) + "\n",
+        f"exit={r.returncode} {r.stderr[-300:]}",
+    )
+    contract = json.loads((source / "contract.json").read_text())
+    check(
+        "the result is the contract, then the definitions sorted by name",
+        list(made) == list(contract) + ["$defs"] and list(made["$defs"]) == sorted(made["$defs"]),
+    )
+    before = written.read_bytes() if written.is_file() else b""
+    moved: Dict[str, Any] = {}
+    _source_edit("common.json", lambda d: moved.update(dict([d["$defs"].popitem()])))(source)
+    _source_edit("packaging.json", lambda d: d["$defs"].update(moved))(source)
+    r = build("--out", "out")
+    check(
+        "a definition can move to another file without a change to the result",
+        r.returncode == 0 and written.is_file() and written.read_bytes() == before,
+        f"exit={r.returncode} {r.stderr[-300:]}",
+    )
+    restore()
+    check("exits 2 on a usage error", build("--nope").returncode == 2)
+
+    # the checks use what the source makes
+    wrong = root / "tests" / work / "version.json"
+    saved = wrong.read_text()
+    edit_json(wrong, lambda d: {**d, "cases": d["cases"] + [{"description": "META wrong", "contract": {}, "valid": True}]})
+    r = run(root, "conformance/run.py", "--version", work)
+    check(f"a wrong case for {work} fails the run", r.returncode == 1 and "META wrong" in r.stdout, f"exit={r.returncode} {r.stderr[-300:]}")
+    wrong.write_text(saved)
+
+    def ends_with_2(name: str, script: str, args: List[str], words: str) -> None:
+        r = run(root, script, *args)
+        check(
+            name,
+            r.returncode == 2 and words in r.stderr and len(r.stderr.strip().splitlines()) == 1,
+            f"exit={r.returncode} {r.stderr[-400:]}",
+        )
+
+    corpus = root / "tests" / work
+    corpus.rename(root / "away")
+    ends_with_2(f"the run needs a corpus for {work}", "conformance/run.py", ["-q"], f"no corpus for {work}")
+    (root / "away").rename(corpus)
+
+    (root / "tests" / "0.9.9").mkdir()
+    ends_with_2("the run refuses a corpus folder with no schema", "conformance/run.py", ["-q"], "tests/0.9.9")
+    (root / "tests" / "0.9.9").rmdir()
+
+    ends_with_2("mutation coverage refuses an unknown version", "conformance/mutation_coverage.py", ["--version", "0.9.9"], "0.9.9")
+
+    for label, edit, words in (
+        ("a source that is not JSON", lambda s: (s / "common.json").write_text("{"), "common.json"),
+        ("a source that is no JSON Schema", _definitions({"labels": {"type": "strng"}}), "strng"),
+    ):
+        edit(source)
+        ends_with_2(f"the run ends with exit 2 for {label}", "conformance/run.py", ["--version", work, "-q"], words)
+        ends_with_2(f"mutation coverage ends with exit 2 for {label}", "conformance/mutation_coverage.py", ["--version", work], words)
+        ends_with_2(f"check-compat ends with exit 2 for {label}", "scripts/check-compat.py", [], words)
+        restore()
+    (source / "contract.json").write_text("{")
+    ends_with_2("the run ends with exit 2 when the version cannot be read", "conformance/run.py", ["-q"], "contract.json")
+    ends_with_2("mutation coverage does the same", "conformance/mutation_coverage.py", [], "contract.json")
+    ends_with_2("check-compat does the same", "scripts/check-compat.py", [], "contract.json")
+    restore()
+
+    r = run(root, "scripts/check-compat.py")
+    check(
+        f"the default compatibility run compares {work} with 0.7.6",
+        r.returncode == 0 and f"0.7.6->{work}: compatible" in r.stdout,
+        f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
+    )
+    _source_edit("contract.json", lambda d: d["required"].append("domain"))(source)
+    r = run(root, "scripts/check-compat.py", "--from", "0.7.6", "--to", work)
+    check(
+        "a stricter rule in the source breaks the promise, and the report says where",
+        r.returncode == 1 and "<root>" in r.stdout and "domain" in r.stdout,
+        f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
+    )
+    restore()
+
+    # once a version is published, its source does not change
+    builder = _load_script("build_schema", root / "scripts")
+    unpublished = builder.version_in_work()
+    (root / "schema" / written.name).write_text(json.dumps(made))
+    check(
+        "a version is in work until schema/ has its file",
+        unpublished == work and builder.version_in_work() is None,
+        f"before={unpublished} after={builder.version_in_work()}",
+    )
+    r = build()
+    check("accepts a source that equals its published schema", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
+    refused(
+        "a change to the source of a published version",
+        _source_edit("contract.json", lambda d: d.update({"title": "changed"})),
+        ["does not change", "new version"],
+    )
     shutil.rmtree(root, ignore_errors=True)
 
 
@@ -1562,6 +1795,7 @@ if __name__ == "__main__":
         small_narrowings_are_reported()
         opened_lists_are_judged_by_value()
         versions_are_read_or_refused()
+        source_gate_is_load_bearing()
         compat_gate_is_sound()
         drift_gate_is_load_bearing()
         drift_pin_is_load_bearing()

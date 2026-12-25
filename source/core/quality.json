@@ -1,0 +1,403 @@
+{
+  "$comment": "Quality rules, service levels, and what is measured.",
+  "$defs": {
+    "dqSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dqRule"
+          }
+        },
+        "monitoring": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "window": {
+              "$ref": "#/$defs/isoDuration"
+            },
+            "owner": {
+              "type": "string"
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Data quality specification tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Data quality specification labels."
+        }
+      }
+    },
+    "dqRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "severity"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "freshness",
+            "completeness",
+            "uniqueness",
+            "valid_values",
+            "accuracy",
+            "schema",
+            "anomaly_detection",
+            "drift_detection"
+          ]
+        },
+        "selector": {
+          "type": "string"
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            ">=",
+            ">",
+            "<=",
+            "<",
+            "==",
+            "!="
+          ]
+        },
+        "window": {
+          "$ref": "#/$defs/isoDuration"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "info",
+            "warn",
+            "error",
+            "critical"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "DQ rule tags for categorization and automation."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "DQ rule labels for metadata and routing."
+        }
+      }
+    },
+    "exposeQoS": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "$ref": "#/$defs/availabilityPct"
+        },
+        "freshnessSLO": {
+          "$ref": "#/$defs/isoDuration"
+        },
+        "dataLossSLO": {
+          "type": "string",
+          "description": "e.g., '0 rows'"
+        },
+        "latencyP95": {
+          "$ref": "#/$defs/isoDuration"
+        },
+        "completenessTarget": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Target completeness ratio (0.0 to 1.0)."
+        },
+        "errorBudget": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Acceptable error rate (0.0 to 1.0)."
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "QoS-level tags for SLA management."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "QoS-level labels for automation and reporting."
+        }
+      }
+    },
+    "availabilityPct": {
+      "type": "string",
+      "pattern": "^(100(\\.0+)?|\\d{2}(\\.\\d+)?|\\d{1}\\d(\\.\\d+)?)%$",
+      "description": "Availability percentage (e.g., 99.9%)."
+    },
+    "observability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "source"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "sli": {
+                "type": "string",
+                "description": "Human/machine-readable SLI check description"
+              }
+            }
+          }
+        },
+        "onBreach": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "slack",
+                  "email",
+                  "webhook",
+                  "pagerduty",
+                  "custom"
+                ]
+              },
+              "channel": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "info",
+                  "warning",
+                  "critical"
+                ]
+              },
+              "tags": {
+                "$ref": "#/$defs/tags",
+                "description": "Alert configuration tags."
+              },
+              "labels": {
+                "$ref": "#/$defs/labels",
+                "description": "Alert configuration labels."
+              }
+            }
+          }
+        },
+        "defaultSLIs": {
+          "$ref": "#/$defs/defaultSLIs",
+          "description": "Default SLI trio (freshness, completeness, latency) by kind."
+        },
+        "alert": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Alert dispatcher config consumed by the acquisition Alerter (DLQ overflow, schema-fingerprint changes, anomaly signals).",
+          "properties": {
+            "channels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "log",
+                      "file",
+                      "webhook"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "For kind=file: NDJSON sink path (env-vars expanded)."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "For kind=webhook: Slack-compatible incoming webhook URL. Validated against the SSRF guard at construction time."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Observability configuration tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Observability configuration labels."
+        }
+      }
+    },
+    "defaultSLIs": {
+      "type": "object",
+      "description": "Default SLI trio that CLI can auto-generate based on expose kind.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable auto-generation of default SLIs."
+        },
+        "freshness": {
+          "type": "object",
+          "description": "Default freshness SLI configuration.",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "threshold": {
+              "$ref": "#/$defs/isoDuration",
+              "description": "Freshness threshold (auto-set by kind: table=PT6H, stream=PT1M, api=PT1S)"
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "info",
+                "warning",
+                "critical"
+              ],
+              "default": "warning"
+            },
+            "tags": {
+              "$ref": "#/$defs/tags",
+              "description": "Freshness SLI tags."
+            },
+            "labels": {
+              "$ref": "#/$defs/labels",
+              "description": "Freshness SLI labels."
+            }
+          }
+        },
+        "completeness": {
+          "type": "object",
+          "description": "Default completeness SLI configuration.",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "threshold": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.95,
+              "description": "Completeness threshold (auto-set by kind: table=0.95, stream=0.99)"
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "info",
+                "warning",
+                "critical"
+              ],
+              "default": "warning"
+            },
+            "tags": {
+              "$ref": "#/$defs/tags",
+              "description": "Completeness SLI tags."
+            },
+            "labels": {
+              "$ref": "#/$defs/labels",
+              "description": "Completeness SLI labels."
+            }
+          }
+        },
+        "latency": {
+          "type": "object",
+          "description": "Default latency SLI configuration.",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "threshold": {
+              "$ref": "#/$defs/isoDuration",
+              "description": "P95 latency threshold (auto-set by kind: api=PT200MS, table=PT5S, stream=PT100MS)"
+            },
+            "percentile": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 95,
+              "description": "Latency percentile to measure."
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "info",
+                "warning",
+                "critical"
+              ],
+              "default": "warning"
+            },
+            "tags": {
+              "$ref": "#/$defs/tags",
+              "description": "Latency SLI tags."
+            },
+            "labels": {
+              "$ref": "#/$defs/labels",
+              "description": "Latency SLI labels."
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Default SLI configuration tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Default SLI configuration labels."
+        }
+      }
+    }
+  }
+}

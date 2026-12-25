@@ -43,6 +43,8 @@ path = [
     "scripts/requirements-docs.lock",
     "scripts/requirements-docs.txt",
     "scripts/schema-versions.json",
+    "source/**.json",
+    "source/README.md",
     "tests/**.json",
     "tests/README.md",
     "why-fluid.pdf",

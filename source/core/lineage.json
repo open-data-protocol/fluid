@@ -1,0 +1,154 @@
+{
+  "$comment": "Where the data comes from and where it goes.",
+  "$defs": {
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "granularity": {
+          "type": "string",
+          "enum": [
+            "table_level",
+            "field_level"
+          ],
+          "default": "table_level",
+          "description": "Level of lineage tracking granularity."
+        },
+        "upstream": {
+          "type": "array",
+          "description": "Upstream dependencies and their field mappings.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "productId",
+              "exposeId"
+            ],
+            "properties": {
+              "productId": {
+                "$ref": "#/$defs/identifier",
+                "description": "Upstream data product ID."
+              },
+              "exposeId": {
+                "$ref": "#/$defs/identifier",
+                "description": "Upstream expose ID being consumed."
+              },
+              "fieldMappings": {
+                "type": "array",
+                "description": "Field-level lineage mappings (optional).",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "sourceField",
+                    "targetField"
+                  ],
+                  "properties": {
+                    "sourceField": {
+                      "type": "string"
+                    },
+                    "targetField": {
+                      "type": "string"
+                    },
+                    "transformation": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "direct_mapping",
+                            "aggregation",
+                            "calculation",
+                            "lookup"
+                          ]
+                        },
+                        "expression": {
+                          "type": "string",
+                          "description": "Transformation logic or SQL expression."
+                        },
+                        "tags": {
+                          "$ref": "#/$defs/tags",
+                          "description": "Transformation tags."
+                        },
+                        "labels": {
+                          "$ref": "#/$defs/labels",
+                          "description": "Transformation labels."
+                        }
+                      }
+                    },
+                    "tags": {
+                      "$ref": "#/$defs/tags",
+                      "description": "Field mapping tags."
+                    },
+                    "labels": {
+                      "$ref": "#/$defs/labels",
+                      "description": "Field mapping labels."
+                    }
+                  }
+                }
+              },
+              "relationship": {
+                "type": "string",
+                "enum": [
+                  "direct_consumption",
+                  "lookup_enrichment",
+                  "aggregation"
+                ],
+                "description": "Type of data relationship."
+              },
+              "tags": {
+                "$ref": "#/$defs/tags",
+                "description": "Upstream relationship tags."
+              },
+              "labels": {
+                "$ref": "#/$defs/labels",
+                "description": "Upstream relationship labels."
+              }
+            }
+          }
+        },
+        "downstream": {
+          "type": "array",
+          "description": "Known downstream consumers (optional).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "consumer": {
+                "$ref": "#/$defs/identifier",
+                "description": "Downstream data product ID."
+              },
+              "impact": {
+                "type": "string",
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low"
+                ],
+                "description": "Impact level if this data product changes."
+              },
+              "tags": {
+                "$ref": "#/$defs/tags",
+                "description": "Downstream relationship tags."
+              },
+              "labels": {
+                "$ref": "#/$defs/labels",
+                "description": "Downstream relationship labels."
+              }
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Lineage configuration tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Lineage configuration labels."
+        }
+      }
+    }
+  }
+}
