@@ -666,7 +666,7 @@
         ]
       },
       "valid": false,
-      "errors": [{ "pointer": "/exposes/0/qos/freshnessSLO", "keyword": "pattern" }]
+      "errors": [{ "pointer": "/exposes/0/qos/freshnessSLO", "keyword": "minLength" }]
     },
     {
       "description": "lifecycle retention lists a day component before the year component",

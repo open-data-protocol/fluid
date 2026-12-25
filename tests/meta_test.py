@@ -1029,6 +1029,21 @@ def _source_mistakes() -> List[Tuple[str, Callable[[Path], None], List[str]]]:
             ["does not reach", "common.json", "'orphan'", "'other'"],
         ),
     ]
+    line = {"$ref": "#/$defs/oneLine"}
+    for what, pattern in (
+        ("a look-ahead", "^(?=a)a"), ("a group without a number", "(?:a|b)"), ("a flag", "(?i)a"), ("a short name for digits", r"^\d"),
+        ("a dot", "^a."), ("a repeated group", "^(a+)+"), ("a second repetition", "^a++"),
+    ):
+        table.append((f"a pattern with {what}", _definitions({"identifier": {**line, "pattern": pattern}}), ["common.json", "identifier", repr(pattern), "every language"]))
+    table += [
+        ("patterns for names", _definitions({"labels": {"patternProperties": {"^a$": {}}}}), ["common.json", "labels", "patternProperties"]),
+        ("a pattern with an end and no rule for line breaks", _definitions({"identifier": {"type": "string", "pattern": "^a$"}}), ["common.json", "identifier", "oneLine"]),
+        ("the same behind a class with a bracket", _definitions({"identifier": {"type": "string", "pattern": r"^[a\]]$"}}), ["common.json", "identifier", "oneLine"]),
+        ("a keyword that does not exist", _definitions({"labels": {"requird": ["a"]}}), ["common.json", "labels", "requird"]),
+        ("a condition that does not require what it tests", _definitions({"labels": {"if": {"properties": {"a": {"const": 1}}}, "then": {"required": ["b"]}}}), ["common.json", "labels", "'a'", "does not require"]),
+        ("a condition that refers to a definition", _definitions({"labels": {"if": {"allOf": [{"$ref": "#/$defs/tags"}]}, "then": False}}), ["common.json", "labels", "if/allOf/0 refers to"]),
+        ("the same in a branch of a condition", _definitions({"labels": {"if": {"anyOf": [{"required": ["a"]}, {"properties": {"b": {"const": 1}}}]}, "then": False}}), ["common.json", "labels", "'b'", "does not require"]),
+    ]
     for keyword in ("$id", "$schema", "$anchor", "$dynamicAnchor", "$dynamicRef", "$defs"):
         table.append((
             f"{keyword} in a definition",
@@ -1105,7 +1120,7 @@ def source_gate_is_load_bearing() -> None:
         lambda d: d["properties"].update({
             "x": {"enum": [odd], "const": odd, "default": odd, "examples": [odd]},
             "y": {"properties": {"$id": {}, "$defs": {}, "enum": {"$ref": "#/$defs/labels"}}},
-            "z": {"patternProperties": {"$anchor": {}}, "dependentSchemas": {"$schema": {}}, "dependentRequired": {"$ref": ["a"]}},
+            "z": {"dependentSchemas": {"$anchor": {}, "$schema": {}}, "dependentRequired": {"$ref": ["a"]}},
         }),
     )(source)
     r = build()

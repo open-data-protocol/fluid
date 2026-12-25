@@ -281,7 +281,7 @@
             },
             "secretRef": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_+.-]*://.+",
+              "pattern": "^[a-z][a-z0-9_+.-]*://[^\n\r]",
               "description": "Reference to a secret in the configured backend (vault://, aws://, gcp://, azure://, env://)."
             },
             "user": {
@@ -422,18 +422,18 @@
               "description": "oauth2: OAuth2 client credentials against oauth2ServerUri. bearer: a static bearer token."
             },
             "credentialEnv": {
-              "type": "string",
-              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?![\\s\\S])",
+              "$ref": "#/$defs/oneLine",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
               "not": {
-                "pattern": "(?:^|_)(?=[A-Za-z]*[0-9])[A-Za-z0-9]{20,}(?:_|$)"
+                "$ref": "#/$defs/likeASecret"
               },
               "description": "type oauth2: the NAME of the environment variable holding client_id:client_secret (Iceberg splits it on the first ':'). Emitted as credential=env:<NAME>. A value shaped like a token (a run of 20 or more letters and digits, with a digit, between underscores) is refused."
             },
             "oauth2ServerUri": {
-              "type": "string",
-              "pattern": "^https?://[^\\s/?#@]+(?:[/?#]\\S*)?$",
+              "$ref": "#/$defs/oneLine",
+              "pattern": "^https?://[^ \t\n\r/?#@]+([/?#][^ \t\n\r]*)?$",
               "not": {
-                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^\\s*env:"
+                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^[ \t\n\r]*env:"
               },
               "description": "type oauth2: absolute URL starting with a lowercase http:// or https:// of the identity provider's token endpoint, with no user:password@ part (the client id and secret go in credentialEnv's variable), e.g. a Keycloak realm's <keycloak>/realms/<realm>/protocol/openid-connect/token. Emitted as oauth2-server-uri; without it Iceberg would send the credential to the catalog's own v1/oauth/tokens."
             },
@@ -441,7 +441,7 @@
               "type": "string",
               "minLength": 1,
               "not": {
-                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^\\s*env:"
+                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^[ \t\n\r]*env:"
               },
               "description": "type oauth2: the OAuth2 scope to request (Iceberg's default, catalog, is not one most identity providers know). Emitted as scope."
             },
@@ -449,7 +449,7 @@
               "type": "string",
               "minLength": 1,
               "not": {
-                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^\\s*env:"
+                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^[ \t\n\r]*env:"
               },
               "description": "type oauth2, optional: sent as the audience parameter on the token request."
             },
@@ -457,15 +457,15 @@
               "type": "string",
               "minLength": 1,
               "not": {
-                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^\\s*env:"
+                "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^[ \t\n\r]*env:"
               },
               "description": "type oauth2, optional: sent as the resource parameter on the token request."
             },
             "tokenEnv": {
-              "type": "string",
-              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?![\\s\\S])",
+              "$ref": "#/$defs/oneLine",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
               "not": {
-                "pattern": "(?:^|_)(?=[A-Za-z]*[0-9])[A-Za-z0-9]{20,}(?:_|$)"
+                "$ref": "#/$defs/likeASecret"
               },
               "description": "type bearer: the NAME of the environment variable holding the bearer token. Emitted as token=env:<NAME>. A value shaped like a token (a run of 20 or more letters and digits, with a digit, between underscores, such as a dapi... personal access token) is refused."
             }
@@ -1045,6 +1045,11 @@
           }
         }
       }
+    },
+    "likeASecret": {
+      "$ref": "#/$defs/oneLine",
+      "pattern": "(^|_)([0-9][A-Za-z0-9]{19,}|[A-Za-z][0-9][A-Za-z0-9]{18,}|[A-Za-z]{2}[0-9][A-Za-z0-9]{17,}|[A-Za-z]{3}[0-9][A-Za-z0-9]{16,}|[A-Za-z]{4}[0-9][A-Za-z0-9]{15,}|[A-Za-z]{5}[0-9][A-Za-z0-9]{14,}|[A-Za-z]{6}[0-9][A-Za-z0-9]{13,}|[A-Za-z]{7}[0-9][A-Za-z0-9]{12,}|[A-Za-z]{8}[0-9][A-Za-z0-9]{11,}|[A-Za-z]{9}[0-9][A-Za-z0-9]{10,}|[A-Za-z]{10}[0-9][A-Za-z0-9]{9,}|[A-Za-z]{11}[0-9][A-Za-z0-9]{8,}|[A-Za-z]{12}[0-9][A-Za-z0-9]{7,}|[A-Za-z]{13}[0-9][A-Za-z0-9]{6,}|[A-Za-z]{14}[0-9][A-Za-z0-9]{5,}|[A-Za-z]{15}[0-9][A-Za-z0-9]{4,}|[A-Za-z]{16}[0-9][A-Za-z0-9]{3,}|[A-Za-z]{17}[0-9][A-Za-z0-9]{2,}|[A-Za-z]{18}[0-9][A-Za-z0-9]{1,}|[A-Za-z]{19,}[0-9][A-Za-z0-9]*)(_|$)",
+      "description": "A text with a part of 20 or more letters and digits, at least one of them a digit, between underscores. It looks like a secret and not like the name of a variable. The pattern lists how many letters come before the first digit, because not every language can look ahead in a pattern."
     }
   }
 }

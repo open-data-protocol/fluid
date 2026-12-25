@@ -1,0 +1,9 @@
+{
+  "name": "fluid-conformance",
+  "private": true,
+  "description": "What conformance/run.mjs needs.",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "ajv": "8.20.0"
+  }
+}

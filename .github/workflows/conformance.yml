@@ -3,7 +3,7 @@
 
 # The gate that makes FLUID a standard rather than a schema with a docs site.
 #
-# Ten jobs, deliberately separate so a red build says WHICH promise broke:
+# Eleven jobs, deliberately separate so a red build says WHICH promise broke:
 #
 #   meta         proves the gates below can fail. Runs first: a green
 #                conformance run means nothing if the runner cannot go red.
@@ -13,6 +13,8 @@
 #                version in work, and again against the reference
 #                implementation (forge-cli) so the corpus and the engine cannot
 #                drift apart unnoticed.
+#   javascript   the cases of the version in work, with a validator in
+#                JavaScript. Both languages must give the same result.
 #   compat       enforces the backward-compatibility promise the README and
 #                every release note make.
 #   interop      the example for ODPS and ODCS is current, valid and linked, and
@@ -105,8 +107,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: meta
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       # The [format] extra is the same as in the other jobs, so that a local run
@@ -176,6 +178,27 @@ jobs:
         with:
           name: conformance-report
           path: conformance-report.xml
+
+  javascript:
+    name: corpus in JavaScript
+    runs-on: ubuntu-latest
+    needs: meta
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+      - run: pip install "jsonschema[format]>=4.22"
+      # Exactly the versions in conformance/package-lock.json, and no install scripts.
+      - run: npm ci --prefix conformance --ignore-scripts
+      - run: python3 scripts/build_schema.py --out /tmp/fluid
+      - name: the runner notices mistakes
+        run: node conformance/run.mjs /tmp/fluid --self-test
+      - name: every case has the same result in JavaScript
+        run: node conformance/run.mjs /tmp/fluid
 
   compat:
     name: backward compatibility

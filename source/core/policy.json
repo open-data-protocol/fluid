@@ -140,7 +140,7 @@
                     "description": "Logical principal the filter applies to, written as in accessPolicy; binding.principals maps it per cloud."
                   },
                   "name": {
-                    "type": "string",
+                    "$ref": "#/$defs/oneLine",
                     "pattern": "^[a-z][a-z0-9_]{0,62}$",
                     "description": "The filter's name on the platform (the row access policy or data cells filter); derived from the principal when omitted."
                   },
@@ -192,13 +192,13 @@
                     "description": "Strategy parameters. The runner accepts exactly these keys and refuses any other, including a literal salt or key: secrets come only from the environment, never the contract, which is published with the plan, the bundle and the Glue table's fluid_contract parameter. Contracts on 0.7.5 and earlier may use the same keys; their schemas leave params untyped, and the runner checks them at build time.",
                     "properties": {
                       "saltEnv": {
-                        "type": "string",
+                        "$ref": "#/$defs/oneLine",
                         "pattern": "^[A-Z_][A-Z0-9_]{0,127}$",
                         "default": "FLUID_PII_HASH_SECRET",
                         "description": "NEW in v0.7.6: hash only. The environment variable holding the salt, at least 16 bytes. Unset or empty, the build is refused: an unsalted SHA-256 of a phone number is reversed by enumerating the numbering plan."
                       },
                       "keyEnv": {
-                        "type": "string",
+                        "$ref": "#/$defs/oneLine",
                         "pattern": "^[A-Z_][A-Z0-9_]{0,127}$",
                         "description": "NEW in v0.7.6: tokenize and encrypt. The environment variable holding the key. tokenize defaults to FLUID_PII_TOKENIZATION_KEY and needs at least 32 bytes; encrypt defaults to FLUID_PII_ENCRYPTION_SECRET_KEY and needs the base64 of a 16, 24 or 32-byte AES key (openssl rand -base64 32). Unset or empty, the build is refused."
                       },
@@ -292,8 +292,8 @@
           "type": "array",
           "description": "Whitelist of AI models permitted to consume this data. Examples: ['gpt-4', 'claude-3-opus', 'gemini-pro']. Empty array = no AI access.",
           "items": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9-_.]*[a-z0-9]$|^[a-z0-9]$",
+            "$ref": "#/$defs/oneLine",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*[a-z0-9]$|^[a-z0-9]$",
             "examples": [
               "gpt-4",
               "claude-3-opus",

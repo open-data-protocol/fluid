@@ -65,11 +65,8 @@
           "properties": {
             "writeVersion": {
               "type": "integer",
-              "enum": [
-                1,
-                2
-              ],
-              "description": "Iceberg table format version"
+              "description": "Iceberg table format version",
+              "minimum": 1
             },
             "fileFormat": {
               "type": "string",
@@ -290,12 +287,15 @@
                   ]
                 },
                 {
+                  "$ref": "#/$defs/oneLine",
                   "pattern": "^alias/[A-Za-z0-9/_-]{1,250}$"
                 },
                 {
+                  "$ref": "#/$defs/oneLine",
                   "pattern": "^arn:aws[a-z-]*:kms:[a-z0-9-]+:[0-9]{12}:(key|alias)/[A-Za-z0-9/_-]{1,250}$"
                 },
                 {
+                  "$ref": "#/$defs/oneLine",
                   "pattern": "^projects/[a-z0-9.:-]{1,100}/locations/[a-z0-9-]{1,63}/keyRings/[A-Za-z0-9_-]{1,63}/cryptoKeys/[A-Za-z0-9_-]{1,63}$"
                 }
               ],
@@ -385,14 +385,14 @@
                 "additionalProperties": {
                   "anyOf": [
                     {
-                      "type": "string",
-                      "pattern": "^(user|group|serviceAccount|domain):.+$"
+                      "$ref": "#/$defs/oneLine",
+                      "pattern": "^(user|group|serviceAccount|domain):[^\n\r]"
                     },
                     {
                       "type": "array",
                       "items": {
-                        "type": "string",
-                        "pattern": "^(user|group|serviceAccount|domain):.+$"
+                        "$ref": "#/$defs/oneLine",
+                        "pattern": "^(user|group|serviceAccount|domain):[^\n\r]"
                       }
                     }
                   ]

@@ -121,6 +121,15 @@ that `scripts/schema-versions.json` names as `latestStable` or `preview`.
 `conformance/mutation_coverage.py` likewise exits 2 instead of giving a
 percentage of nothing.
 
+The cases of 0.8.0 also run in JavaScript, with the validator Ajv. Both languages
+must give the same verdict and the same declared errors:
+
+```bash
+npm ci --prefix conformance
+python3 scripts/build_schema.py --out /tmp/fluid
+node conformance/run.mjs /tmp/fluid
+```
+
 Against the reference implementation, which is implementation #1 under test and
 never the referee:
 
@@ -219,7 +228,8 @@ when its member is absent, so a task that omits `operator` (or `type`) matches
 every rule's `if`, and its `params` must then satisfy all three `then` clauses.
 Observed: `{taskId, type: "bash", params: {bash_command}}` is rejected (it lacks
 `contract_path`), while the same task with `operator: "BashOperator"` added, or
-without `params`, is accepted. Whether that is intended is not specified.
+without `params`, is accepted. Whether that is intended is not specified. In 0.8.0,
+which is in work, each condition also requires the member it tests.
 
 ### An inline regex flag in `$defs/column`
 

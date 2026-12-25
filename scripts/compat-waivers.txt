@@ -285,3 +285,12 @@
 # 0.7.6 -> 0.7.7: REAL BREAK. The corpus case with the vault reference that has
 # no #field, see secretRef above.
 0.7.6->0.7.7 acquisition/streaming CDC acquisition reaching every sub-block: source, sink, delivery, schema evolution, quality gates and anomalies, cost budget, catalog, concurrency lock, lineage, kafka-connect (schema registry + streaming sink + managed deployment), and debezium previously-valid-contract-now-rejected
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.8.0  --  FALSE ALARM. A build with "properties" must name its
+# "pattern". Without the name it was never valid as 0.7.6: all four conditions of
+# $defs/build applied to it at once, hybrid-reference requires "model" and is
+# closed, and embedded-logic requires "sql" and is closed. Checked with no pattern:
+# without properties, VALID under both. With {}, {"sql": "x"}, {"model": "m"},
+# {"model": "m", "sql": "x"}, "str", [] or 5, rejected by 0.7.6 already.
+0.7.6->0.8.0 /$defs/build/dependentRequired/properties dependentRequired-members-added

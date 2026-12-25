@@ -556,7 +556,7 @@
       ]
     },
     {
-      "description": "icebergConfig.writeVersion is outside the {1,2} enum",
+      "description": "icebergConfig.writeVersion is a version that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -594,13 +594,7 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/binding/icebergConfig/writeVersion",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "icebergConfig.fileFormat names a format outside its enum",

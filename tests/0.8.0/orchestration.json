@@ -2577,7 +2577,7 @@
       ]
     },
     {
-      "description": "orchestration.airflow is present but omits dagId",
+      "description": "orchestration.airflow can leave out dagId",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -2752,14 +2752,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/orchestration/airflow",
-          "keyword": "required",
-          "detail": "dagId"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "orchestration.airflow.dagId contains characters the identifier pattern forbids",

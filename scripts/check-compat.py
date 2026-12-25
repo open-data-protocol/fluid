@@ -94,12 +94,13 @@ PER_VALUE = frozenset(
 ABOUT_TEXTS = ("pattern added", "pattern changed", "minLength tightened", "maxLength tightened")
 
 # These never decide whether a document is valid, so a change to them is not
-# looked at. The specification says that `format` is an annotation. `$schema` is
-# not in the list: another dialect reads the same keywords differently.
+# looked at. The specification says that `format` is an annotation. `errorMessage`
+# is no keyword of JSON Schema. One validator takes the text of a message from it.
+# `$schema` is not in the list: another dialect reads the same keywords differently.
 ANNOTATIONS = frozenset(
     (
         "title", "description", "$comment", "examples", "default", "deprecated",
-        "readOnly", "writeOnly", "$id", "format",
+        "readOnly", "writeOnly", "$id", "format", "errorMessage",
     )
 )
 

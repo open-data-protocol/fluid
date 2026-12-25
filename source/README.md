@@ -38,6 +38,27 @@ A change that decides which contracts are valid starts with an
    python3 scripts/check-compat.py               # what is valid as 0.7.6 is valid as 0.8
    ```
 
+## What the script asks for
+
+Validators in every language must give the same result. So the script stops at:
+
+- **a pattern with an unusual part.** Characters, classes such as `[a-z]`, groups,
+  `|`, `^`, `$` and repetition are enough. JSON Schema
+  [recommends](https://json-schema.org/draft/2020-12/json-schema-core#section-6.4)
+  the same. A group is not repeated, because that can make a pattern very slow.
+- **a pattern with `$` and without a reference to `oneLine`.** In some languages,
+  `$` also matches before a line break at the end of a text.
+- **`patternProperties`.** It has the same difficulty with `$`. `propertyNames` and
+  `additionalProperties` say the same.
+- **a condition that tests a member but does not require it.** Such a condition
+  also holds when the member is not there. A condition does not refer to a
+  definition either, so that the script can see what it tests.
+- **a keyword that JSON Schema does not have.** Validators ignore it, so a typing
+  error would go unnoticed.
+- **an example or a default value that breaks its own rule.**
+
+## Using the result
+
 To use the schema with another tool, write it to a file with
 `python3 scripts/build_schema.py --out <folder>`. Do not commit that file. The
 schema is published with the first release candidate, and a published file never

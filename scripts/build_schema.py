@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Set, Tuple
@@ -40,6 +41,22 @@ ONLY_AT_THE_TOP = ("$id", "$schema", "$anchor", "$dynamicAnchor", "$dynamicRef",
 DATA = ("enum", "const", "default", "examples")
 # The keys below these are names, not keywords.
 NAMED = ("properties", "patternProperties", "dependentSchemas", "dependentRequired", "$defs")
+
+
+ONE_LINE = REF_HEAD + "oneLine"
+# JSON Schema asks authors to use only simple parts in a pattern, because not every
+# language has the others or reads them the same way (2020-12 Core, section 6.4).
+# These are characters, classes, groups, "|", "^", "$" and repetition. A group can be
+# optional but not repeated: one repetition inside another can take forever.
+SIMPLE = re.compile(
+    r"""(?: (?: [^\\^$.|?*+()\[\]{}]
+              | \\[\^$\\.*+?()\[\]{}|/]
+              | \[\^?(?: [^\\\[\]^] | \\[\^$\\.*+?()\[\]{}|/-] | \\x[0-9a-f]{2} )+\]
+            )(?: [*+?] | \{[0-9]+(?:,[0-9]*)?\} )?(?![*+?{])
+          | [\^$|] | \((?!\?) | \)\??(?![*+?{])
+        )*""",
+    re.VERBOSE,
+)
 
 
 class SourceError(ValueError):
@@ -166,6 +183,37 @@ def _assemble() -> Tuple[Dict[str, Any], Dict[str, str]]:
     return {**contract, "$defs": {n: definitions[n] for n in sorted(definitions)}}, files
 
 
+def _keywords() -> Set[str]:
+    """Every keyword of JSON Schema 2020-12, as its own schemas list them."""
+    from jsonschema_specifications import REGISTRY
+
+    parts = ("core", "applicator", "unevaluated", "validation", "meta-data", "format-annotation", "content")
+    return {k for p in parts for k in REGISTRY.contents(f"https://json-schema.org/draft/2020-12/meta/{p}")["properties"]}
+
+
+def _doubt(rule: Dict[str, Any], known: Set[str]) -> str:
+    """What validators could read differently in this rule, or an empty text."""
+    unknown = sorted(set(rule) - known)
+    if unknown:
+        return f"{unknown[0]} is no keyword of JSON Schema, so validators ignore it"
+    if "patternProperties" in rule:
+        # A pattern for a name cannot refer to oneLine.
+        return "patternProperties is not used here; propertyNames and additionalProperties say the same"
+    pattern = rule.get("pattern", "")
+    if not SIMPLE.fullmatch(pattern):
+        return f"the pattern {pattern!r} has a part that not every language reads the same way"
+    ends = "$" in re.sub(r"\\.|\[(?:\\.|[^\]])*\]", "", pattern)
+    if ends and rule.get("$ref") != ONE_LINE:
+        return f"the pattern {pattern!r} has an end, so {{\"$ref\": \"{ONE_LINE}\"}} belongs beside it"
+    for place, tested in _rules(rule.get("if", {}), "if"):
+        if "$ref" in tested:
+            return f"{place} refers to {tested['$ref']}, and this script does not look into it"
+        loose = sorted(set(tested.get("properties", {})) - set(tested.get("required", [])))
+        if loose:
+            return f"{place} tests {loose[0]!r} but does not require it, so it holds where there is none"
+    return ""
+
+
 def _published(version: str) -> Path:
     return REPO / "schema" / f"fluid-schema-{version}.json"
 
@@ -192,6 +240,12 @@ def build() -> Dict[str, Any]:
     except SchemaError as exc:
         place = "".join(f"/{part}" for part in exc.absolute_path)
         raise SourceError(f"{file_of(place)}: not a valid JSON Schema at {place}: {exc.message}") from exc
+
+    known = _keywords()
+    for place, rule in _rules(schema, ""):
+        doubt = _doubt(rule, known)
+        if doubt:
+            raise SourceError(f"{file_of(place)}: at {place or '/'}: {doubt}")
 
     # An example and a default value must be valid where they stand.
     validator = Draft202012Validator(schema)

@@ -128,7 +128,10 @@
               "pattern": {
                 "const": "hybrid-reference"
               }
-            }
+            },
+            "required": [
+              "pattern"
+            ]
           },
           "then": {
             "properties": {
@@ -144,7 +147,10 @@
               "pattern": {
                 "const": "embedded-logic"
               }
-            }
+            },
+            "required": [
+              "pattern"
+            ]
           },
           "then": {
             "properties": {
@@ -160,7 +166,10 @@
               "pattern": {
                 "const": "multi-stage"
               }
-            }
+            },
+            "required": [
+              "pattern"
+            ]
           },
           "then": {
             "properties": {
@@ -176,7 +185,10 @@
               "pattern": {
                 "const": "acquisition"
               }
-            }
+            },
+            "required": [
+              "pattern"
+            ]
           },
           "then": {
             "properties": {
@@ -186,7 +198,12 @@
             }
           }
         }
-      ]
+      ],
+      "dependentRequired": {
+        "properties": [
+          "pattern"
+        ]
+      }
     },
     "buildProperties": {
       "type": "object",

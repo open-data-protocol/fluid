@@ -83,9 +83,9 @@
           "description": "Cross-mesh only. Id of the federated workspace that owns this upstream, as declared in federation/upstreams.yaml. Set it when the upstream lives in another mesh rather than this workspace; omit it for a local upstream, which is resolved by walking the workspace."
         },
         "upstreamDigest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$",
-          "description": "Cross-mesh only. The contract digest this product was composed against, as sha256:<64 hex>. `fluid apply` re-fetches the upstream's live digest and compares: a mismatch means the upstream changed since composition. Required whenever upstreamWorkspace is set."
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^(sha256:[0-9a-f]{64}|sha384:[0-9a-f]{96}|sha512:[0-9a-f]{128})$",
+          "description": "Only for an input from another mesh, and required when upstreamWorkspace is set. The digest of the contract that this product was built against: the algorithm, a colon and the hash in small hexadecimal letters. A tool compares it with the digest of the contract today. When they differ, the input has changed since."
         }
       },
       "dependentRequired": {

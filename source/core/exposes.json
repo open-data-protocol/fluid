@@ -223,9 +223,9 @@
           "minLength": 1
         },
         "schemaSignature": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-fA-F]{64}$",
-          "description": "Hash of canonical schema/OpenAPI. Used by contract-tests gates."
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^(sha256:[0-9a-fA-F]{64}|sha384:[0-9a-fA-F]{96}|sha512:[0-9a-fA-F]{128})$",
+          "description": "A hash of the schema or the OpenAPI document in canonical form: the algorithm, a colon and the hash in hexadecimal letters. A test of the contract can compare it."
         },
         "schemaPolicy": {
           "type": "string",
@@ -424,7 +424,7 @@
             "minProperties": 1,
             "properties": {
               "id": {
-                "type": "string",
+                "$ref": "#/$defs/oneLine",
                 "pattern": "^[A-Za-z0-9_-]+$",
                 "description": "Stable rule identifier, unique within this column's rules. The pattern is ODCS `$defs.StableId`. Rules forge derives itself are named `<column>-<metric>`."
               },

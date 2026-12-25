@@ -65,8 +65,8 @@
       "description": "Vendor / plugin-namespaced configuration. Each plugin claims a single sub-key (e.g. customScaffold, customCatalog) and validates its own schema there via the fluid_build.extension_validators entry-point."
     },
     "fluidVersion": {
-      "type": "string",
-      "pattern": "^0\\.(7\\.[3-6]|8\\.(0|[1-9][0-9]*))(?![\\s\\S])",
+      "$ref": "#/$defs/oneLine",
+      "pattern": "^0\\.(7\\.[3-6]|8\\.(0|[1-9][0-9]*))$",
       "description": "The version of FLUID the contract is written for. The third number of 0.8 is only for corrections, so this schema accepts every 0.8.x. It also accepts 0.7.3 to 0.7.6, because every contract that is valid as 0.7.6 is valid as 0.8.",
       "examples": [
         "0.8.0"

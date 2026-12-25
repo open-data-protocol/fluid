@@ -45,13 +45,10 @@
     },
     "airflowOrchestration": {
       "type": "object",
-      "required": [
-        "dagId"
-      ],
       "properties": {
         "dagId": {
-          "type": "string",
-          "pattern": "^[a-z0-9_][a-z0-9_.-]*[a-z0-9_]$|^[a-z0-9_]$"
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^[A-Za-z0-9_.-]+$"
         },
         "dagConfig": {
           "type": "object",
@@ -264,8 +261,8 @@
       ],
       "properties": {
         "taskId": {
-          "type": "string",
-          "pattern": "^[a-z0-9_][a-z0-9_.-]*[a-z0-9_]$|^[a-z0-9_]$"
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^[A-Za-z0-9_.-]+$"
         },
         "type": {
           "type": "string",
@@ -312,7 +309,7 @@
           ]
         },
         "action": {
-          "type": "string",
+          "$ref": "#/$defs/oneLine",
           "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$",
           "description": "NEW in v0.7.0: Provider action when type=provider_action. Format: service.operation (e.g., s3.ensure_bucket, table.ensure, kinesis.create_stream).",
           "examples": [
@@ -578,8 +575,7 @@
               "provider",
               "action",
               "params"
-            ],
-            "errorMessage": "Tasks with type=provider_action must specify provider, action, and params"
+            ]
           }
         },
         {
@@ -591,14 +587,20 @@
                   "type": {
                     "const": "fluid_execute"
                   }
-                }
+                },
+                "required": [
+                  "type"
+                ]
               },
               {
                 "properties": {
                   "operator": {
                     "pattern": "FluidExecute"
                   }
-                }
+                },
+                "required": [
+                  "operator"
+                ]
               }
             ]
           },
@@ -630,14 +632,20 @@
                   "type": {
                     "const": "bash"
                   }
-                }
+                },
+                "required": [
+                  "type"
+                ]
               },
               {
                 "properties": {
                   "operator": {
                     "pattern": "Bash"
                   }
-                }
+                },
+                "required": [
+                  "operator"
+                ]
               }
             ]
           },
@@ -669,14 +677,20 @@
                   "type": {
                     "const": "python"
                   }
-                }
+                },
+                "required": [
+                  "type"
+                ]
               },
               {
                 "properties": {
                   "operator": {
                     "pattern": "Python"
                   }
-                }
+                },
+                "required": [
+                  "operator"
+                ]
               }
             ]
           },
