@@ -3,13 +3,18 @@
 Thanks for helping build FLUID. Read the first section before opening a pull
 request — it is the rule that most often surprises people.
 
-## The schemas are not authored here
+## Where the schema is written
 
-`schema/fluid-schema-*.json` is **vendored**. The FLUID JSON Schemas are
+| Version | Written in | To change it |
+|---|---|---|
+| From 0.8 on (in work) | [`source/`](source/), in this repository | Open a pull request here. [source/README.md](source/README.md) has the steps |
+| Up to 0.7.7 | [`forge-cli`](https://github.com/Agenticstiger/forge-cli), the reference implementation | Propose the change there. The rest of this section says why |
+
+`schema/fluid-schema-*.json` is **vendored**. The JSON Schemas up to 0.7.7 are
 authored in [`forge-cli`](https://github.com/Agenticstiger/forge-cli), the
-reference implementation, and copied here byte for byte. This repository is
-the public distribution point: the schemas from 0.5.7 on declare an `$id`
-under this site, and the site serves the copy in `schema/`.
+reference implementation. Those from 0.7.2 on are copied here byte for byte. This
+repository is the public distribution point: the schemas from 0.5.7 on declare an
+`$id` under this site, and the site serves the copy in `schema/`.
 
 Nothing copies them here automatically. They are **checked by** the `drift`
 job in [`.github/workflows/conformance.yml`](.github/workflows/conformance.yml),
@@ -26,8 +31,8 @@ which runs on every pull request and fails when:
 job**, not because the change is wrong but because the published schema must be
 the one the reference implementation ships. The job fails that pull request's
 checks; whether a failing check also blocks the merge is a branch-protection
-setting, not something this file promises. Propose schema changes upstream in
-forge-cli.
+setting, not something this file promises. Propose a change to one of these
+versions in forge-cli.
 
 The comparison is with the pinned release, not with whatever forge-cli
 released last, so a new forge-cli release does not turn unrelated pull requests
@@ -105,6 +110,7 @@ When the drift check fails, or forge-cli releases a new schema version
 ```bash
 pip install "jsonschema[format]>=4.22" "pyyaml>=6,<7"
 
+python3 scripts/build_schema.py                     # the source of 0.8 must make one valid schema
 python3 conformance/run.py                          # the corpus must be green
 python3 conformance/mutation_coverage.py --min-coverage 40   # and still worth something
 python3 tests/meta_test.py                          # the gates must be able to fail

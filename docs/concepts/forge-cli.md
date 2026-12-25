@@ -21,7 +21,7 @@ fluid --version
 
 ## Which FLUID versions it supports
 
-The JSON Schemas are authored in forge-cli and published here (see [CONTRIBUTING.md](https://github.com/open-data-protocol/fluid/blob/main/CONTRIBUTING.md#the-schemas-are-not-authored-here)). As of data-product-forge 0.27.0:
+The JSON Schemas up to 0.7.7 are authored in forge-cli and published here. The schema of 0.8, which is in work, is written here (see [CONTRIBUTING.md](https://github.com/open-data-protocol/fluid/blob/main/CONTRIBUTING.md#where-the-schema-is-written)). As of data-product-forge 0.27.0:
 
 - It **bundles** the schemas for 0.7.1 to 0.7.7 and validates a contract against the schema of the `fluidVersion` it declares (`fluid validate --list-versions` lists them).
 - **0.7.6 is its default** — the newest stable version, and the one the contracts it builds declare. (`fluid init --quickstart` still writes its static customer-360 example at `fluidVersion: 0.7.5`.)

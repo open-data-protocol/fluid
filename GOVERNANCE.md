@@ -13,15 +13,15 @@ there is not yet a constituency to hold one.
 
 ## Where things are decided
 
-FLUID has two homes, on purpose, and the split matters for anyone proposing a
-change:
+Where a thing is written matters for anyone proposing a change:
 
 | Artefact | Authored in | Why |
 |---|---|---|
-| The JSON Schemas | [`forge-cli`](https://github.com/Agenticstiger/forge-cli) | It is the only place with an exercised test suite over them, and it is the engine that enforces them. |
+| The JSON Schemas up to 0.7.7 | [`forge-cli`](https://github.com/Agenticstiger/forge-cli) | They began there, beside the engine that enforces them. A check compares the copies of 0.7.2 to 0.7.7 here with a release, byte for byte. |
+| The JSON Schema from 0.8 on | **here**, in [`source/`](source/) | A change to the standard is proposed and decided in one open place. The reference implementation copies a release, like any other tool. |
 | The conformance corpus | **here** | Conformance must be checkable by someone who has neither the engine nor an account with us. |
 
-That second row is the load-bearing one. A standard whose only definition is
+The last row is the load-bearing one. A standard whose only definition is
 "whatever the reference implementation accepts" is a vendor format with a
 specification-shaped document attached. The corpus in [`tests/`](tests/) is what
 makes "FLUID-conformant" mean something independent, and forge-cli is

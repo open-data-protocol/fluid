@@ -26,13 +26,21 @@ tests/
   meta_test.py          # proves the gates can fail
 ```
 
-Each published schema version that has a directory here is run by
-`conformance/run.py`; versions without one are not part of the corpus. Today
-that is 0.7.5, 0.7.6, the latest stable version, and 0.7.7, a preview (see
-`scripts/schema-versions.json`). The 0.7.6 directory carries every 0.7.5 group,
-ported unchanged apart from the version strings, plus groups for what 0.7.6
-adds; the 0.7.7 directory carries every 0.7.6 group the same way, plus groups
-for what 0.7.7 adds.
+Each schema version that has a directory here is run by `conformance/run.py`;
+versions without one are not part of the corpus. Today these are:
+
+- 0.7.5
+- 0.7.6, the latest stable version
+- 0.7.7, a preview (see `scripts/schema-versions.json`)
+- 0.8.0, which is in work. Its schema is not published. The runner makes it from
+  [`source/`](../source/README.md)
+
+The 0.7.6 directory carries every 0.7.5 group, ported unchanged apart from the
+version strings, plus groups for what 0.7.6 adds. The 0.7.7 directory carries
+every 0.7.6 group the same way, plus groups for what 0.7.7 adds. The 0.8.0
+directory also starts from the 0.7.6 groups, because 0.8 builds on the latest
+stable version and not on the preview. When 0.8 changes a rule, the case about it
+changes in the same pull request.
 
 The core/optional split follows
 [JSON-Schema-Test-Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite).
@@ -98,7 +106,7 @@ Two further rules make cases meaningful rather than merely present:
 # date-time checker, and the optional tier passes vacuously
 pip install "jsonschema[format]>=4.22"
 
-python3 conformance/run.py                     # every published version
+python3 conformance/run.py                     # every version with a directory
 python3 conformance/run.py --version 0.7.5     # one version
 python3 conformance/run.py --group agentpolicy # one group
 python3 conformance/run.py --junit report.xml  # for CI
@@ -107,10 +115,11 @@ python3 conformance/run.py --list              # print test ids
 
 The runner exits 0 when every case behaves as the corpus says, 1 when one does
 not, and 2 when it could not judge: a malformed corpus, a run that selects no
-case (a `--group` that matches nothing, for example), or, without `--version`,
-no corpus for the versions `scripts/schema-versions.json` names as
-`latestStable` and `preview`. `conformance/mutation_coverage.py` likewise exits
-2 instead of giving a percentage of nothing.
+case (a `--group` that matches nothing, for example), a source that does not make
+a schema, or, without `--version`, no corpus for the version in work or for one
+that `scripts/schema-versions.json` names as `latestStable` or `preview`.
+`conformance/mutation_coverage.py` likewise exits 2 instead of giving a
+percentage of nothing.
 
 Against the reference implementation, which is implementation #1 under test and
 never the referee:
@@ -248,6 +257,10 @@ wrong-typed value for every property in the schema; `--format json` lists the
 unpinned enums, required members, closed objects and bounds.
 
 ## Adding a version
+
+This is how the versions up to 0.7.7 came here. The schema of 0.8 is written in
+[`source/`](../source/README.md) instead of step 1, and step 5 follows when it is
+published.
 
 1. Vendor `schema/fluid-schema-<version>.json` byte for byte from a forge-cli
    release and record it in `scripts/schema-versions.json` (`synced`, and

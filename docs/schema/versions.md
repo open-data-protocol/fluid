@@ -38,7 +38,7 @@ For what changed between any two versions, see the [**Changelog**](/fluid/schema
 ### What "preview" means for you
 
 - **A contract opts in explicitly**, by declaring `fluidVersion: "0.7.7"`. Nothing else selects a preview.
-- **Expect to re-validate.** The compatibility gate compares two *versions*. It cannot compare one revision of the 0.7.6 file with an earlier revision of the same file, so a contract written against an earlier revision of 0.7.7 may need changes after a later one. The schemas are authored in the reference implementation, [forge-cli](https://github.com/Agenticstiger/forge-cli), where `fluid_build/schemas/fluid-schema-0.7.7.json` can change while 0.7.7 is a preview; its history is the record of those changes.
+- **Expect to re-validate.** The compatibility gate compares two *versions*. It cannot compare one revision of the 0.7.6 file with an earlier revision of the same file, so a contract written against an earlier revision of 0.7.7 may need changes after a later one. The schemas up to 0.7.7 are authored in the reference implementation, [forge-cli](https://github.com/Agenticstiger/forge-cli), where `fluid_build/schemas/fluid-schema-0.7.7.json` can change while 0.7.7 is a preview; its history is the record of those changes.
 - **Promotion** makes a preview the latest stable version and is announced in its release notes. 0.7.5 went through the same path: it was an opt-in preview in forge-cli from 0.9.0 and was promoted to stable in forge-cli 0.12.0, when 0.7.6 opened as the next preview. 0.7.6 followed: promoted in forge-cli 0.26.0, when 0.7.7 opened as the next preview.
 
 ### How the reference implementation treats a preview (non-normative)
@@ -77,7 +77,7 @@ The 0.7.1 file published here and the 0.7.1 file the reference implementation bu
 - The reference implementation's copy accepts fields the published file rejects — for example top-level `orchestration`, `binding.icebergConfig` and `exposes[].contract.quality`.
 - It also rejects documents the published file accepts — for example an extra member on a `notifications[]` entry, or a column `type` outside its list of type names.
 
-This repository does not re-synchronise 0.7.1 (see [CONTRIBUTING.md](https://github.com/open-data-protocol/fluid/blob/main/CONTRIBUTING.md#the-schemas-are-not-authored-here)), so the file above is the 0.7.1 that this site documents. If a 0.7.1 result has to be reproducible across tools, validate against this file, or move the contract to 0.7.2 or later, where the published files and the reference implementation's copies agree on which documents are valid.
+This repository does not re-synchronise 0.7.1 (see [CONTRIBUTING.md](https://github.com/open-data-protocol/fluid/blob/main/CONTRIBUTING.md#where-the-schema-is-written)), so the file above is the 0.7.1 that this site documents. If a 0.7.1 result has to be reproducible across tools, validate against this file, or move the contract to 0.7.2 or later, where the published files and the reference implementation's copies agree on which documents are valid.
 
 ## 0.4.0 and earlier: `$id`s that do not resolve
 
