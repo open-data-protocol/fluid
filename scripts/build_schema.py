@@ -25,7 +25,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
 from schema_versions import VERSION_RE
 
@@ -39,7 +39,7 @@ ONLY_AT_THE_TOP = ("$id", "$schema", "$anchor", "$dynamicAnchor", "$dynamicRef",
 # The values of these are data, not schemas.
 DATA = ("enum", "const", "default", "examples")
 # The keys below these are names, not keywords.
-NAMED = ("properties", "patternProperties", "dependentSchemas", "dependentRequired")
+NAMED = ("properties", "patternProperties", "dependentSchemas", "dependentRequired", "$defs")
 
 
 class SourceError(ValueError):
@@ -85,28 +85,33 @@ def _contract() -> Tuple[Dict[str, Any], str]:
     raise SourceError(f"contract.json: $id must be {ADDRESS}, not {address!r}")
 
 
-def _references(node: Any, where: str, top: bool, out: Set[str]) -> None:
-    """Add to `out` the names that `node` refers to, and refuse what it may not hold."""
+def _rules(node: Any, where: str) -> Iterator[Tuple[str, Dict[str, Any]]]:
+    """Each object below `node` whose keys are keywords, with its place."""
     if isinstance(node, list):
         for i, value in enumerate(node):
-            _references(value, f"{where}/{i}", False, out)
-    if not isinstance(node, dict):
-        return
-    for key, value in node.items():
-        if key in ONLY_AT_THE_TOP and not top:
-            raise SourceError(f"{where}: {key} is only allowed at the top of the schema")
-        if key == "$ref":
+            yield from _rules(value, f"{where}/{i}")
+    elif isinstance(node, dict):
+        yield where, node
+        for key, value in node.items():
+            if key in NAMED and isinstance(value, dict):
+                for name, below in value.items():
+                    yield from _rules(below, f"{where}/{key}/{name}")
+            elif key not in DATA:
+                yield from _rules(value, f"{where}/{key}")
+
+
+def _references(node: Any, where: str, top: bool, out: Set[str]) -> None:
+    """Add to `out` the names that `node` refers to, and refuse what it may not hold."""
+    for place, rule in _rules(node, where):
+        for key in ONLY_AT_THE_TOP:
+            if key in rule and not (top and rule is node):
+                raise SourceError(f"{place}: {key} is only allowed at the top of the schema")
+        if "$ref" in rule:
+            value = rule["$ref"]
             name = value[len(REF_HEAD):] if isinstance(value, str) and value.startswith(REF_HEAD) else ""
             if not name or "/" in name:
-                raise SourceError(f"{where}: $ref must be written {REF_HEAD}<name>, not {value!r}")
+                raise SourceError(f"{place}: $ref must be written {REF_HEAD}<name>, not {value!r}")
             out.add(name)
-        elif key in DATA:
-            continue
-        elif key in NAMED and isinstance(value, dict):
-            for name, below in value.items():
-                _references(below, f"{where}/{key}/{name}", False, out)
-        else:
-            _references(value, f"{where}/{key}", False, out)
 
 
 def _assemble() -> Tuple[Dict[str, Any], Dict[str, str]]:
@@ -177,22 +182,31 @@ def build() -> Dict[str, Any]:
     from jsonschema.exceptions import SchemaError
 
     schema, files = _assemble()
+
+    def file_of(place: str) -> str:
+        parts = place.split("/")
+        return files.get(parts[2], "contract.json") if parts[1:2] == ["$defs"] and len(parts) > 2 else "contract.json"
+
     try:
         Draft202012Validator.check_schema(schema)
     except SchemaError as exc:
-        path = [str(part) for part in exc.absolute_path]
-        name = files.get(path[1], "contract.json") if path[:1] == ["$defs"] and len(path) > 1 else "contract.json"
-        raise SourceError(f"{name}: not a valid JSON Schema at /{'/'.join(path)}: {exc.message}") from exc
+        place = "".join(f"/{part}" for part in exc.absolute_path)
+        raise SourceError(f"{file_of(place)}: not a valid JSON Schema at {place}: {exc.message}") from exc
 
+    # An example and a default value must be valid where they stand.
     validator = Draft202012Validator(schema)
-    for i, example in enumerate(schema.get("examples", [])):
-        try:
-            error = next(validator.iter_errors(example), None)
-        except RecursionError as exc:
-            raise SourceError(f"contract.json: example {i} leads to a definition that refers to itself without end") from exc
-        if error:
-            where = "/".join(str(part) for part in error.absolute_path)
-            raise SourceError(f"contract.json: example {i} is not valid at /{where}: {error.message}")
+    for place, rule in _rules(schema, ""):
+        shown = [("example", value) for value in rule.get("examples", [])]
+        if "default" in rule:
+            shown.append(("default", rule["default"]))
+        for what, value in shown:
+            try:
+                error = next(validator.evolve(schema=rule).iter_errors(value), None)
+            except RecursionError as exc:
+                raise SourceError(f"{file_of(place)}: the {what} at {place or '/'} leads to a definition that refers to itself without end") from exc
+            if error:
+                where = "".join(f"/{part}" for part in error.absolute_path)
+                raise SourceError(f"{file_of(place)}: the {what} at {place or '/'} is not valid{where and ' at ' + where}: {error.message}")
 
     published = _published(_contract()[1])
     if published.is_file():

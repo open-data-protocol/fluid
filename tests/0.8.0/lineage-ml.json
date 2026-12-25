@@ -1110,7 +1110,7 @@
       ]
     },
     {
-      "description": "machineLearning framework outside the enum",
+      "description": "machineLearning framework is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -1148,13 +1148,7 @@
           "framework": "tensorflow_serving"
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/machineLearning/framework",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "model entry omits name",

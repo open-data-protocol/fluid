@@ -26,8 +26,10 @@
         },
         "containers": {
           "type": "object",
-          "additionalProperties": false,
-          "description": "NEW in v0.7.6: Per-container-kind ownership overrides — each key wins over `mode` for that kind, yielding hybrid tiers. Kind↔platform mapping: bucket → aws_s3_bucket / google_storage_bucket; database → snowflake_database AND aws_glue_catalog_database; dataset → google_bigquery_dataset; schema → snowflake_schema; warehouse → snowflake_warehouse; cluster → Confluent environment/cluster (v1: shared only).",
+          "additionalProperties": {
+            "$ref": "#/$defs/packagingContainerMode"
+          },
+          "description": "Who owns each kind of container. An entry wins over mode for its kind. The kinds below are in use today: a bucket is an object store bucket, a database is a Snowflake or AWS Glue database, a dataset is a BigQuery dataset, a schema and a warehouse belong to Snowflake, and a cluster is a Confluent environment with its cluster. Another kind can have a name of its own.",
           "properties": {
             "bucket": {
               "$ref": "#/$defs/packagingContainerMode",
@@ -53,6 +55,9 @@
               "$ref": "#/$defs/packagingContainerMode",
               "description": "NEW in v0.7.6: Ownership of the Confluent environment/cluster. v1 accepts 'shared' only — dedicated-cluster provisioning is not yet supported (the resolver rejects 'isolated')."
             }
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/openName"
           }
         }
       }

@@ -10,8 +10,9 @@
           "default": false
         },
         "framework": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The framework that manages the models.",
+          "examples": [
             "mlflow",
             "kubeflow",
             "sagemaker",

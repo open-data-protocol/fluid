@@ -11,8 +11,9 @@
       ],
       "properties": {
         "platform": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The platform that stores or serves the output. A service of a cloud provider goes under the name of the provider, so Amazon Athena is aws.",
+          "examples": [
             "gcp",
             "aws",
             "azure",
@@ -24,13 +25,15 @@
             "kubernetes",
             "postgres",
             "pgvector",
-            "other"
-          ],
-          "description": "Target platform. NEW in v0.7.5: 'pgvector' for the vector/embeddings output port (pgvector-on-PostgreSQL RAG target — emits the embeddings table + ANN index DDL for the ai-embeddable columns). NEW in v0.7.5: 'confluent' for the Confluent Cloud Tableflow managed Kafka→Iceberg emitter. NEW in v0.7.4: 'postgres' for the MCP output-port PostgreSQL driver (AWS Athena uses platform 'aws')."
+            "other",
+            "fabric",
+            "palantir-foundry"
+          ]
         },
         "format": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The form in which the platform holds or serves the output.",
+          "examples": [
             "bigquery_table",
             "snowflake_table",
             "snowflake_view",
@@ -53,8 +56,7 @@
             "glue_table",
             "pgvector_table",
             "other"
-          ],
-          "description": "Binding format. NEW in v0.7.5: 'pgvector_table' — a pgvector embeddings table target for the vector output port. NEW in v0.7.4: 'postgres_table' (PostgreSQL driver), 'athena_table' / 'glue_table' (AWS Athena driver) for the MCP output port."
+          ]
         },
         "icebergConfig": {
           "type": "object",
@@ -330,28 +332,28 @@
           "description": "NEW in v0.7.6: How message VALUES (and keys) are serialized on the wire. A Kafka binding today declares only `format: kafka_topic`, which tells a consumer nothing about whether the values are Avro or JSON — the one thing it has to know to read the topic at all. The first four values are the message formats ODCS v3.1.0 documents for its own Kafka server `format` field; the two `-confluent` values name those same wire formats carried through a Confluent schema registry, spelled as Apache Flink spells them.",
           "properties": {
             "value": {
-              "type": "string",
-              "enum": [
+              "$ref": "#/$defs/openName",
+              "description": "How message values are serialized.",
+              "examples": [
                 "json",
                 "avro",
                 "protobuf",
                 "xml",
                 "avro-confluent",
                 "json-confluent"
-              ],
-              "description": "How message values are serialized."
+              ]
             },
             "key": {
-              "type": "string",
-              "enum": [
+              "$ref": "#/$defs/openName",
+              "description": "How message keys are serialized, for a topic whose keys are not opaque bytes.",
+              "examples": [
                 "json",
                 "avro",
                 "protobuf",
                 "xml",
                 "avro-confluent",
                 "json-confluent"
-              ],
-              "description": "How message keys are serialized, for a topic whose keys are not opaque bytes."
+              ]
             }
           }
         }

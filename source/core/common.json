@@ -141,6 +141,19 @@
           "description": "Documentation labels for automation."
         }
       }
+    },
+    "oneLine": {
+      "type": "string",
+      "not": {
+        "type": "string",
+        "pattern": "[\n\r]"
+      },
+      "description": "A text without a line break. In some languages the end of a pattern, '$', also matches before a line break at the end of the text. A rule with such a pattern refers to this definition, so that every validator gives the same result."
+    },
+    "openName": {
+      "$ref": "#/$defs/oneLine",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "description": "The name of something that this specification does not define, such as a platform or a format. It begins with a letter or a digit and goes on with letters, digits, '.', '_' and '-'. The examples at each place are names in use today. Another name is valid too."
     }
   }
 }

@@ -346,8 +346,9 @@
           "additionalProperties": true,
           "properties": {
             "format": {
-              "type": "string",
-              "enum": [
+              "$ref": "#/$defs/openName",
+              "description": "The format of the files that are read.",
+              "examples": [
                 "csv",
                 "parquet",
                 "json",
@@ -370,8 +371,9 @@
       "additionalProperties": false,
       "properties": {
         "format": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The form in which the data lands.",
+          "examples": [
             "iceberg",
             "delta",
             "parquet",
@@ -384,8 +386,9 @@
           ]
         },
         "catalog": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The catalog that holds the table.",
+          "examples": [
             "rest",
             "glue",
             "nessie",
@@ -588,8 +591,9 @@
               "additionalProperties": false,
               "properties": {
                 "format": {
-                  "type": "string",
-                  "enum": [
+                  "$ref": "#/$defs/openName",
+                  "description": "The format of the records that could not be delivered.",
+                  "examples": [
                     "parquet",
                     "json",
                     "ndjson"
@@ -854,8 +858,9 @@
         "register": {
           "type": "array",
           "items": {
-            "type": "string",
-            "enum": [
+            "$ref": "#/$defs/openName",
+            "description": "A catalog that lists the output.",
+            "examples": [
               "datahub",
               "openmetadata",
               "datamesh_manager",
@@ -973,8 +978,9 @@
           ],
           "properties": {
             "target": {
-              "type": "string",
-              "enum": [
+              "$ref": "#/$defs/openName",
+              "description": "What the engine is deployed with.",
+              "examples": [
                 "docker",
                 "kubernetes",
                 "terraform",

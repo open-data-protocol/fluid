@@ -185,8 +185,9 @@
             ],
             "properties": {
               "type": {
-                "type": "string",
-                "enum": [
+                "$ref": "#/$defs/openName",
+                "description": "The channel that the message goes to.",
+                "examples": [
                   "slack",
                   "email",
                   "webhook",
@@ -242,8 +243,9 @@
                 ],
                 "properties": {
                   "kind": {
-                    "type": "string",
-                    "enum": [
+                    "$ref": "#/$defs/openName",
+                    "description": "The channel that the message goes to.",
+                    "examples": [
                       "log",
                       "file",
                       "webhook"

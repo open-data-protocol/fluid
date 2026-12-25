@@ -427,6 +427,8 @@ _IF_HAS_P = {**_IF_P, "required": ["p"]}
 _NEEDS_Q = {"required": ["q"]}
 
 # (name, old schema, new schema, a document valid under old only)
+_CLOSED: Dict[str, Any] = {"properties": {"a": {}, "b": {}}, "additionalProperties": False}
+
 SMALL_NARROWINGS: List[Tuple[str, Any, Any, Any]] = [
     ("a new allOf branch", {}, {"allOf": [{"type": "string"}]}, 1),
     ("a new if/then", {}, {"if": {"type": "string"}, "then": {"maxLength": 1}}, "ab"),
@@ -443,6 +445,8 @@ SMALL_NARROWINGS: List[Tuple[str, Any, Any, Any]] = [
     ("a new not", {}, {"not": {"type": "null"}}, None),
     ("new items", {"type": "array"}, {"type": "array", "items": {"type": "string"}}, [1]),
     ("a new dependentRequired", {}, {"dependentRequired": {"a": ["b"]}}, {"a": 1}),
+    ("a new rule for names that a closed object breaks", _CLOSED, {**_CLOSED, "propertyNames": {"pattern": "^a"}}, {"b": 1}),
+    ("a new rule for names on an open object", {}, {"propertyNames": {"pattern": "^a"}}, {"b": 1}),
     ("a $ref that points elsewhere", {**_REFS, "$ref": "#/$defs/any"}, {**_REFS, "$ref": "#/$defs/short"}, "ab"),
     ("a new property on an open object", {"type": "object"}, {"type": "object", "properties": {"a": {"type": "string"}}}, {"a": 1}),
     ("additionalProperties going from true to a schema", {"additionalProperties": True}, {"additionalProperties": {"type": "string"}}, {"a": 1}),
@@ -507,6 +511,11 @@ def small_narrowings_are_reported() -> None:
             "a narrower condition with a then that the rest already demands",
             {**both, "if": _IF_P, "then": _NEEDS_Q},
             {**both, "if": _IF_HAS_P, "then": both},
+        ),
+        (
+            "a closed object that opens for more names, when its own names fit",
+            _CLOSED,
+            {"properties": _CLOSED["properties"], "propertyNames": {"type": "string", "pattern": "^[a-z]"}},
         ),
         (
             "a new member whose definition refers to itself twice and accepts everything",
@@ -1070,12 +1079,22 @@ def source_gate_is_load_bearing() -> None:
     refused(
         "an example that is not valid",
         _source_edit("contract.json", lambda d: d["examples"][0].pop("id") and None),
-        ["contract.json", "example 0"],
+        ["contract.json", "the example at /", "'id'"],
+    )
+    refused(
+        "an example that breaks the rule it stands at",
+        _source_edit("binding.json", lambda d: d["$defs"]["binding"]["properties"]["platform"]["examples"].append("two words")),
+        ["binding.json", "the example at /$defs/binding/properties/platform", "two words"],
+    )
+    refused(
+        "a default that breaks the rule it stands at",
+        _source_edit("builds.json", lambda d: d["$defs"]["build"]["properties"]["engine"].update({"default": 5})),
+        ["builds.json", "the default at /$defs/build/properties/engine"],
     )
     refused(
         "a definition that refers to itself without end",
         _source_edit("exposes.json", lambda d: d["$defs"]["expose"].update({"allOf": [{"$ref": "#/$defs/expose"}]})),
-        ["contract.json", "example 0", "without end"],
+        ["contract.json", "the example at /", "without end"],
     )
     refused("a schema that is no JSON Schema", _definitions({"labels": {"type": "strng"}}), ["common.json", "labels", "not a valid JSON Schema"])
 

@@ -498,8 +498,12 @@
                   "type": "string"
                 },
                 "examples": [
-                  "$.exposes[?(@.exposeId=='customer_table')]",
-                  "$.exposes[?(@.kind=='table')]"
+                  [
+                    "$.exposes[?(@.exposeId=='customer_table')]"
+                  ],
+                  [
+                    "$.exposes[?(@.kind=='table')]"
+                  ]
                 ]
               },
               "conditions": {

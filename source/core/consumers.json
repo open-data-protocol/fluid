@@ -25,7 +25,9 @@
             "notebook",
             "analysis",
             "ml",
-            "application"
+            "application",
+            "agent",
+            "other"
           ],
           "description": "What kind of artifact consumes this product."
         },

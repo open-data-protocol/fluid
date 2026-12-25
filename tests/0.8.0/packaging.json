@@ -289,7 +289,7 @@
       ]
     },
     {
-      "description": "packaging.containers names a container kind outside its closed set",
+      "description": "packaging.containers names a container kind that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -330,14 +330,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/packaging/containers",
-          "keyword": "additionalProperties",
-          "detail": "topic"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "a packaging.containers entry names a mode outside its enum",

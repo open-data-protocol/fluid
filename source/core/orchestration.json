@@ -8,8 +8,9 @@
       ],
       "properties": {
         "engine": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The orchestrator that runs the product.",
+          "examples": [
             "airflow",
             "dagster",
             "prefect",

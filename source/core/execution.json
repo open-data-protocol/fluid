@@ -28,8 +28,9 @@
           ],
           "properties": {
             "engine": {
-              "type": "string",
-              "enum": [
+              "$ref": "#/$defs/openName",
+              "description": "The orchestrator that runs the build.",
+              "examples": [
                 "airflow",
                 "dagster",
                 "prefect",
@@ -232,8 +233,9 @@
           }
         },
         "platform": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The platform that the build runs on.",
+          "examples": [
             "gcp",
             "aws",
             "azure",
@@ -245,7 +247,9 @@
             "snowflake",
             "athena",
             "glue",
-            "redshift"
+            "redshift",
+            "fabric",
+            "palantir-foundry"
           ]
         },
         "executor": {
@@ -295,8 +299,9 @@
       "additionalProperties": false,
       "properties": {
         "type": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The channel that the message goes to.",
+          "examples": [
             "email",
             "slack",
             "webhook",

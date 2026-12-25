@@ -223,11 +223,12 @@ without `params`, is accepted. Whether that is intended is not specified.
 
 ### An inline regex flag in `$defs/column`
 
-From 0.7.2 on, the second `anyOf` branch of `$defs/column/properties/type`
+From 0.7.2 to 0.7.7, the second `anyOf` branch of `$defs/column/properties/type`
 begins with `(?i)`. ECMA-262, the regular-expression dialect JSON Schema names
 for `pattern`, has no inline flags, so whether an implementation treats the
 pattern as case-insensitive, rejects it, or matches it literally is
-implementation-defined. 0.7.1 does not use the flag.
+implementation-defined. 0.7.1 does not use the flag, and 0.8.0, which is in work,
+does not have the pattern.
 
 ## Measuring what the corpus is worth
 

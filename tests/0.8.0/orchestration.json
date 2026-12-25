@@ -930,7 +930,7 @@
       ]
     },
     {
-      "description": "build.execution.orchestration.engine names an engine outside the enum",
+      "description": "build.execution.orchestration.engine is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -1106,13 +1106,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/build/execution/orchestration/engine",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "build.execution.orchestration.mode names a mode outside the enum",
@@ -2219,7 +2213,7 @@
       ]
     },
     {
-      "description": "the top-level orchestration.engine names an engine outside the enum",
+      "description": "the top-level orchestration.engine is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -2395,13 +2389,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/orchestration/engine",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "the top-level orchestration.mode names a mode outside the enum",

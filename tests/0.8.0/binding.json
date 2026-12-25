@@ -396,7 +396,7 @@
       ]
     },
     {
-      "description": "platform names a cloud provider outside the enum",
+      "description": "platform is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -429,16 +429,10 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/binding/platform",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
-      "description": "format names a file type outside the enum",
+      "description": "format is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -471,13 +465,7 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/binding/format",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "bindingLocation carries an undocumented addressing property",
