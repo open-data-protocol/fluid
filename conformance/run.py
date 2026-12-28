@@ -67,6 +67,7 @@ VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
 sys.path.insert(0, str(REPO / "scripts"))  # the scripts import schema_versions from there
 
 from build_schema import SourceError, build, version_in_work  # noqa: E402
+from schema_versions import corpus_folder, version_key, versions_in  # noqa: E402
 
 SCHEMA_URI_TEMPLATE = (
     "https://open-data-protocol.github.io/fluid/schema/fluid-schema-{version}.json"
@@ -90,15 +91,22 @@ def _in_work() -> Optional[str]:
 
 
 def discover_versions() -> List[str]:
-    """Corpus directories. Each must have a schema, published or in work."""
+    """The version of each corpus directory. Each must have a schema, published or in work.
+
+    All numbered previews of X.Y.Z share the directory tests/X.Y.Z. Its cases are for
+    the version in work, or else for the newest one that is published.
+    """
     work = _in_work()
+    newest = {corpus_folder(v): v for v in versions_in([p.name for p in SCHEMA_DIR.glob("*.json")], "schema/")}
+    if work:
+        newest[corpus_folder(work)] = work
     versions = []
     for child in sorted(TESTS_DIR.iterdir()):
         if not child.is_dir() or child.name in ("optional", "__pycache__"):
             continue
-        if child.name != work and not (SCHEMA_DIR / f"fluid-schema-{child.name}.json").is_file():
+        if child.name not in newest:
             raise CorpusError(f"no schema for the corpus folder tests/{child.name}")
-        versions.append(child.name)
+        versions.append(newest[child.name])
     return versions
 
 
@@ -108,7 +116,9 @@ def required_versions() -> List[str]:
     try:
         record = json.loads(VERSIONS_FILE.read_text())
         named = {record["latestStable"], *record.get("preview", [])}
-        return sorted(named | ({work} if work else set()))
+        # The folder of a numbered preview holds the cases of the newest one only.
+        newest = {corpus_folder(v): v for v in sorted(named | ({work} if work else set()), key=version_key)}
+        return sorted(newest.values(), key=version_key)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise CorpusError(f"cannot read {VERSIONS_FILE.name}: {exc!r}") from exc
 
@@ -139,9 +149,9 @@ def _corpus_files(
 ) -> List[Tuple[Path, bool]]:
     pattern = f"{group}.json" if group else "*.json"
     files: List[Tuple[Path, bool]] = [
-        (p, False) for p in sorted((TESTS_DIR / version).glob(pattern))
+        (p, False) for p in sorted((TESTS_DIR / corpus_folder(version)).glob(pattern))
     ]
-    optional_dir = TESTS_DIR / "optional" / version
+    optional_dir = TESTS_DIR / "optional" / corpus_folder(version)
     if include_optional and optional_dir.is_dir():
         files += [(p, True) for p in sorted(optional_dir.glob(pattern))]
     return files

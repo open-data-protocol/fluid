@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "semantic-model",
   "description": "The expose-level semantic model block (expose.semantics): its own closed object type, and the entities/measures/dimensions/metrics arrays -- their required members, closed property sets, and the type/agg enums, including the nested nonAdditiveDimension and typeParams sub-objects.",
   "cases": [
     {
       "description": "semantic model on a table expose carries entities, measures (with a non-additive dimension), dimensions (with typeParams), and metrics",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -90,7 +90,7 @@
     {
       "description": "semantic model block carries an unrecognized top-level property",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -181,7 +181,7 @@
     {
       "description": "entity omits its name",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -270,7 +270,7 @@
     {
       "description": "entity omits its type",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -359,7 +359,7 @@
     {
       "description": "entity carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -450,7 +450,7 @@
     {
       "description": "entity type value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -539,7 +539,7 @@
     {
       "description": "measure omits its name",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -628,7 +628,7 @@
     {
       "description": "measure omits its aggregation function",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -717,7 +717,7 @@
     {
       "description": "measure carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -808,7 +808,7 @@
     {
       "description": "measure aggregation function outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -897,7 +897,7 @@
     {
       "description": "measure's non-additive dimension carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -988,7 +988,7 @@
     {
       "description": "non-additive dimension windowChoice value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1077,7 +1077,7 @@
     {
       "description": "dimension omits its name",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1166,7 +1166,7 @@
     {
       "description": "dimension omits its type",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1255,7 +1255,7 @@
     {
       "description": "dimension carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1346,7 +1346,7 @@
     {
       "description": "dimension type value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1435,7 +1435,7 @@
     {
       "description": "dimension typeParams carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1526,7 +1526,7 @@
     {
       "description": "dimension typeParams timeGranularity value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1615,7 +1615,7 @@
     {
       "description": "metric omits its name",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1704,7 +1704,7 @@
     {
       "description": "metric omits its type",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1793,7 +1793,7 @@
     {
       "description": "metric carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1884,7 +1884,7 @@
     {
       "description": "metric type value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

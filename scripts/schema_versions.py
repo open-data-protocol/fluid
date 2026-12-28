@@ -27,6 +27,11 @@ def version_key(version: str) -> Tuple[int, ...]:
     return (int(major), int(minor), int(patch), 0 if number else 1, int(number or 0))
 
 
+def corpus_folder(version: str) -> str:
+    """The folder under tests/ with the cases of this version. All previews of X.Y.Z share the one of X.Y.Z."""
+    return version.split("-preview.")[0]
+
+
 def versions_in(names: Sequence[str], where: str) -> List[str]:
     """The versions of the schema files among these names, oldest first.
 

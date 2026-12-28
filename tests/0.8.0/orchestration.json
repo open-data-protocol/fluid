@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "orchestration",
   "description": "The scheduling and workflow-engine surface: the top-level orchestration block and build.execution's inline orchestration twin (engine/mode), build.execution's trigger (type, dataset references, datasetsOperator), and the Airflow-specific shapes reached through orchestration.airflow -- airflowOrchestration's dagId/dagConfig/taskDefaults/errorHandling/tasks/taskGroups, airflowTask's identifier and type-taxonomy fields plus its five conditional allOf branches (provider_action, fluid_execute, bash, python), and airflowSensor. A conformant implementation reproduces every verdict below.",
   "cases": [
     {
       "description": "orchestration block reaches every mounted definition -- root orchestration, build.execution's trigger and inline orchestration, airflowOrchestration's dagConfig/taskDefaults/errorHandling, every airflowTask type variant (provider_action, fluid_execute, bash, python, custom), a sensor, and a task group -- with legal values throughout",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -186,7 +186,7 @@
     {
       "description": "a custom-typed task carries a legacy 'operator' alias and a params object that satisfies none of provider_action/fluid_execute/bash/python's type-specific requirements -- valid because its type/operator match none of those allOf branches",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -373,7 +373,7 @@
     {
       "description": "a bash task additionally carries the deprecated operator alias alongside type=bash, and its params satisfy the bash param shape but neither the fluid_execute nor python shapes",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -560,7 +560,7 @@
     {
       "description": "build.execution carries a top-level member the schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -747,7 +747,7 @@
     {
       "description": "build.execution.orchestration is present but omits engine",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -932,7 +932,7 @@
     {
       "description": "build.execution.orchestration.engine names an engine outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1117,7 +1117,7 @@
     {
       "description": "build.execution.orchestration.mode names a mode outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1302,7 +1302,7 @@
     {
       "description": "build.execution.trigger.type names a trigger type outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1487,7 +1487,7 @@
     {
       "description": "a trigger dataset given as a data-product reference omits productId",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1669,7 +1669,7 @@
     {
       "description": "a trigger dataset given as a data-product reference omits exposeId",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1851,7 +1851,7 @@
     {
       "description": "trigger.datasetsOperator names a value outside its any/all enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2036,7 +2036,7 @@
     {
       "description": "the top-level orchestration block omits engine",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2221,7 +2221,7 @@
     {
       "description": "the top-level orchestration.engine names an engine outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2406,7 +2406,7 @@
     {
       "description": "the top-level orchestration.mode names a mode outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2591,7 +2591,7 @@
     {
       "description": "orchestration.airflow is present but omits dagId",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2776,7 +2776,7 @@
     {
       "description": "orchestration.airflow.dagId contains characters the identifier pattern forbids",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2961,7 +2961,7 @@
     {
       "description": "dagConfig.maxActiveRuns is set below its minimum of 1",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -3146,7 +3146,7 @@
     {
       "description": "taskDefaults.retries is set below its minimum of 0",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -3331,7 +3331,7 @@
     {
       "description": "taskDefaults.triggerRule names a rule outside Airflow's trigger-rule enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -3516,7 +3516,7 @@
     {
       "description": "taskDefaults.errorHandling.strategy names a strategy outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -3701,7 +3701,7 @@
     {
       "description": "an onError entry's action names a value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -3886,7 +3886,7 @@
     {
       "description": "an onError entry's severity names a value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -4071,7 +4071,7 @@
     {
       "description": "an onError entry's when names a value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -4256,7 +4256,7 @@
     {
       "description": "orchestration.airflow.tasks is present but empty",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -4376,7 +4376,7 @@
     {
       "description": "a taskGroups entry omits groupId",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -4555,7 +4555,7 @@
     {
       "description": "a task omits taskId",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -4740,7 +4740,7 @@
     {
       "description": "a task's taskId contains characters the identifier pattern forbids",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -4925,7 +4925,7 @@
     {
       "description": "a task's type names a value outside the task-type taxonomy",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -5110,7 +5110,7 @@
     {
       "description": "a provider_action task names a provider outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -5295,7 +5295,7 @@
     {
       "description": "a provider_action task's action omits the required service.operation dot",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -5480,7 +5480,7 @@
     {
       "description": "a task's produces entry omits exposeId",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -5665,7 +5665,7 @@
     {
       "description": "a task's produces entry names an updateStrategy outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -5850,7 +5850,7 @@
     {
       "description": "a task's dataProductDependencies entry omits productId",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -6035,7 +6035,7 @@
     {
       "description": "a task's dataProductDependencies entry omits exposeId",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -6220,7 +6220,7 @@
     {
       "description": "a task's xcom push entry names a serializer outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -6405,7 +6405,7 @@
     {
       "description": "a provider_action task omits provider while action and params remain",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -6590,7 +6590,7 @@
     {
       "description": "a provider_action task omits action while provider and params remain",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -6775,7 +6775,7 @@
     {
       "description": "a provider_action task omits params while provider and action remain",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -6958,7 +6958,7 @@
     {
       "description": "a fluid_execute task's params omit contract_path",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -7142,7 +7142,7 @@
     {
       "description": "a bash task's params supply neither bash_command nor command",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -7325,7 +7325,7 @@
     {
       "description": "a python task's params supply neither python_callable nor callable",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -7508,7 +7508,7 @@
     {
       "description": "a sensor omits taskId",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -7693,7 +7693,7 @@
     {
       "description": "a sensor omits sensorType",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -7878,7 +7878,7 @@
     {
       "description": "a sensor's sensorType names a value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -8063,7 +8063,7 @@
     {
       "description": "a sensor's pokInterval is set below its minimum of 1",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -8248,7 +8248,7 @@
     {
       "description": "a sensor's timeout is set below its minimum of 1",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -8433,7 +8433,7 @@
     {
       "description": "a sensor's mode names a value outside the poke/reschedule enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

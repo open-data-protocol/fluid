@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "lifecycle-observability",
   "description": "The lifecycle, docs, observability, defaultSLIs and exposeQoS definitions: the unified lifecycleState vocabulary, each of these objects' closed property sets, their nested enums (onBreach type/severity, alert channel kind, default SLI severity), the isoDuration and availability-percentage grammars, and the 0..1 / 0..100 numeric bounds on SLI thresholds and QoS ratios.",
   "cases": [
     {
       "description": "top-level lifecycle in preview carries tags and labels for automation",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -35,7 +35,7 @@
     {
       "description": "top-level lifecycle in deprecated state carries a full deprecation policy and retention",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -69,7 +69,7 @@
     {
       "description": "top-level docs links every reference surface alongside a retired lifecycle",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -101,7 +101,7 @@
     {
       "description": "an expose declares an active lifecycle, a full observability configuration, and boundary-value QoS targets",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -171,7 +171,7 @@
     {
       "description": "lifecycle state uses a value outside the unified vocabulary",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -196,7 +196,7 @@
     {
       "description": "lifecycle carries an owner field the closed schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -221,7 +221,7 @@
     {
       "description": "lifecycle retention is expressed in prose instead of an ISO-8601 duration",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -246,7 +246,7 @@
     {
       "description": "deprecation policy carries an slaHours field the closed schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -276,7 +276,7 @@
     {
       "description": "docs carries a wiki field the closed schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -304,7 +304,7 @@
     {
       "description": "expose observability carries a dashboards field the closed schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -331,7 +331,7 @@
     {
       "description": "an observability metric entry omits its name",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -358,7 +358,7 @@
     {
       "description": "an observability metric entry omits its source",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -385,7 +385,7 @@
     {
       "description": "an onBreach notification entry omits its type",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -412,7 +412,7 @@
     {
       "description": "an onBreach notification declares a delivery type outside the supported set",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -439,7 +439,7 @@
     {
       "description": "an onBreach notification declares a severity outside the supported set",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -466,7 +466,7 @@
     {
       "description": "an alert dispatcher channel omits its kind",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -499,7 +499,7 @@
     {
       "description": "an alert dispatcher channel declares a kind outside the supported set",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -528,7 +528,7 @@
     {
       "description": "the default SLI trio carries a throughput field the closed schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -561,7 +561,7 @@
     {
       "description": "the default freshness SLI carries a window field the closed schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -594,7 +594,7 @@
     {
       "description": "the default freshness SLI declares a severity outside the supported set",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -626,7 +626,7 @@
     {
       "description": "the default completeness SLI threshold is negative",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -658,7 +658,7 @@
     {
       "description": "the default completeness SLI threshold exceeds a full ratio",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -690,7 +690,7 @@
     {
       "description": "the default latency SLI percentile exceeds 100",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -722,7 +722,7 @@
     {
       "description": "expose qos carries an sla field the closed schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -747,7 +747,7 @@
     {
       "description": "expose qos availability exceeds the percentage grammar",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -772,7 +772,7 @@
     {
       "description": "expose qos completeness target exceeds a full ratio",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -797,7 +797,7 @@
     {
       "description": "expose qos error budget is negative",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -822,7 +822,7 @@
     {
       "description": "expose qos error budget exceeds a full ratio",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -847,7 +847,7 @@
     {
       "description": "expose qos completeness target is negative",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -872,7 +872,7 @@
     {
       "description": "expose qos p95 latency target is expressed in prose instead of an ISO-8601 duration",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -897,7 +897,7 @@
     {
       "description": "deprecation policy notice period is expressed in prose instead of an ISO-8601 duration",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -925,7 +925,7 @@
     {
       "description": "the default freshness SLI threshold is expressed in prose instead of an ISO-8601 duration",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -957,7 +957,7 @@
     {
       "description": "the default latency SLI threshold is expressed in prose instead of an ISO-8601 duration",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -989,7 +989,7 @@
     {
       "description": "the default latency SLI percentile is negative",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1021,7 +1021,7 @@
     {
       "description": "an observability metric entry carries a unit field the closed schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1056,7 +1056,7 @@
     {
       "description": "an onBreach notification entry carries a retries field the closed schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1089,7 +1089,7 @@
     {
       "description": "the alert dispatcher config carries an enabled field the closed schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1118,7 +1118,7 @@
     {
       "description": "an alert dispatcher channel carries a retryPolicy field the closed schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "binding-security",
   "description": "Binding encryption and principal mapping (0.7.6): encryption's closed property set; kms as 'product', 'none', an AWS alias or key/alias ARN, or a Cloud KMS crypto-key name; the platform-conditional refusals (a gcp binding refuses AWS key forms, an aws binding refuses Cloud KMS names); principals' non-empty keys, one-identity-or-unique-list values, and the platform-conditional identity forms (IAM members on gcp, IAM ARNs on aws). Also documents that platforms other than gcp and aws carry no principal-form constraint.",
   "cases": [
     {
       "description": "a gcp binding uses a Cloud KMS key and maps logical principals to IAM members",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -56,7 +56,7 @@
     {
       "description": "an aws binding uses a KMS key ARN and maps logical principals to IAM ARNs",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -99,7 +99,7 @@
     {
       "description": "an aws binding names its key by alias",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -139,7 +139,7 @@
     {
       "description": "kms 'product' and 'none' are accepted on any platform",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -180,7 +180,7 @@
     {
       "description": "a platform other than gcp or aws maps principals to any non-empty identity",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -221,7 +221,7 @@
     {
       "description": "encryption carries a property outside its closed set",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -270,7 +270,7 @@
     {
       "description": "kms is neither a keyword nor a recognised key name",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -317,7 +317,7 @@
     {
       "description": "a gcp binding names an AWS KMS alias",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -364,7 +364,7 @@
     {
       "description": "an aws binding names a Cloud KMS crypto key",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -410,7 +410,7 @@
     {
       "description": "a gcp principal maps to an identity that is not an IAM member",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -457,7 +457,7 @@
     {
       "description": "an aws principal maps to an identity that is not an IAM ARN",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -503,7 +503,7 @@
     {
       "description": "a principal maps to a list that repeats an identity",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -553,7 +553,7 @@
     {
       "description": "a principal maps to an empty identity string",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -600,7 +600,7 @@
     {
       "description": "principals is a list instead of a map",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
