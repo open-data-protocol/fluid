@@ -112,8 +112,8 @@ python3 generate-schema-diffs.py --check   # exit 1 if schema-diffs/ is stale
 ```
 
 It compares each version in `schema/` with the last stable one before it, key by
-key, and writes `diff-<old>-to-<new>.md` plus `README.md`. A preview or a release
-candidate is never the older one. Long values are truncated in the output, so a
+key, and writes `diff-<old>-to-<new>.md` plus `README.md`. A preview, numbered
+or not, is never the older one. Long values are truncated in the output, so a
 diff file is a map of where to look, not a substitute for the schema. A
 hand-written summary between `<!-- HUMAN-NOTE:START -->` and
 `<!-- HUMAN-NOTE:END -->` in a diff file survives regeneration. The index marks

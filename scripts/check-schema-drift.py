@@ -36,12 +36,12 @@ What the default run checks, against scripts/schema-versions.json:
      is missing from "synced" -- so a new schema cannot ship unpublished;
   3. the release's preview set (PREVIEW_VERSIONS in schema_manager.py) equals
      "preview", and "latestStable" is the release's highest non-preview
-     version, release candidates not counted -- so a promotion to stable is not
+     version, numbered previews not counted -- so a promotion to stable is not
      missed.
 
 Exit 0 when everything matches; 1 on drift (with --latest: when a newer
 release exists); 2 when the release cannot be read, the pin is malformed, or a
-file named fluid-schema-*.json has no readable version (X.Y.Z or X.Y.Z-rc.N).
+file named fluid-schema-*.json has no readable version (X.Y.Z or X.Y.Z-preview.N).
 The output says how to re-vendor.
 
 Set GITHUB_TOKEN to avoid the unauthenticated API rate limit; it is sent only
