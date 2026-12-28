@@ -83,6 +83,24 @@ PINNED: Dict[str, Tuple[str, str]] = {
 }
 MAX_BYTES = 5 * 1024 * 1024
 
+# Where a document holds a word of its format (a type, a unit, a reference) or a sentence of this
+# script. Every other value says something about the product, so it needs a mark.
+ODPS_WORDS = """
+    /schema /version /product/dataAccess/*/contract/$ref
+    /product/contract/*/scope /product/contract/*/type /product/contract/*/hashType
+    /product/SLA/declarative/*/description/* /product/SLA/declarative/*/dimensions/*/dimension
+    /product/SLA/declarative/*/dimensions/*/unit /product/SLA/declarative/*/dimensions/*/description
+    /product/dataQuality/declarative/*/description/* /product/dataQuality/declarative/*/dimensions/*/dimension
+    /product/dataQuality/declarative/*/dimensions/*/unit
+    /product/dataQuality/declarative/*/dimensions/*/description
+""".split()
+ODCS_WORDS = """
+    /apiVersion /kind /schema/*/logicalType
+    /schema/*/properties/*/quality/*/metric /schema/*/properties/*/quality/*/unit
+    /schema/*/properties/*/quality/*/dimension
+    /slaProperties/*/property /slaProperties/*/unit /slaProperties/*/element /slaProperties/*/description
+""".split()
+
 
 class NoRule(ValueError):
     """The mapping has no rule for this part of the source."""
@@ -119,15 +137,26 @@ def leaves(value: Any, at: str = "") -> Iterator[str]:
         yield at
 
 
+def covers(place: str, at: str) -> bool:
+    """``at`` is ``place`` or lies below it. ``place`` can hold "*" for any one step."""
+    return all(a in ("*", b) for a, b in zip_longest(place.split("/"), at.split("/")[: place.count("/") + 1]))
+
+
 class Published:
-    def __init__(self) -> None:
+    def __init__(self, words: Sequence[str]) -> None:
+        self.words = words
         self.document: Dict[str, Any] = {}
         self.values: List[Dict[str, str]] = []
         self.left_out: List[Dict[str, str]] = []
         self.read: List[str] = []
 
     def word(self, at: str, value: Any) -> None:
-        """A word the format needs, such as a type, a unit or a reference. No statement."""
+        """A word the format needs, such as a type or a unit, or a sentence of this script. No statement."""
+        if not any(place.count("/") == at.count("/") and covers(place, at) for place in self.words):
+            raise NoRule(f"{at}: is neither marked nor a word of the format")
+        self._put(at, value)
+
+    def _put(self, at: str, value: Any) -> None:
         keys = at.split("/")[1:]
         target: Any = self.document
         for position, key in enumerate(keys):
@@ -145,14 +174,14 @@ class Published:
 
         ``also`` names further places of the contract that the value or its text was read from.
         """
-        self.word(at, value)
+        self._put(at, value)
         self.read += [source, *also]
         entry = {"at": at, "mark": "declared", "from": source}
         self.values.append({**entry, "close": close} if close else entry)
 
     def supplied(self, at: str, value: Any) -> None:
         """The contract does not say it. The publisher does."""
-        self.word(at, value)
+        self._put(at, value)
         self.values.append({"at": at, "mark": "supplied"})
 
     def leave_out(self, source: str, why: str) -> None:
@@ -161,13 +190,6 @@ class Published:
 
     def account_for(self, fluid: Dict[str, Any]) -> "Published":
         """Stop unless every value of the contract is published or listed as left out."""
-
-        def covers(place: str, leaf: str) -> bool:
-            return all(
-                a in ("*", b)
-                for a, b in zip_longest(place.split("/"), leaf.split("/")[: place.count("/") + 1])
-            )
-
         everything = list(leaves(fluid))
         # Only what this contract has: a rule of the mapping can name a part that is absent here.
         self.left_out = [e for e in self.left_out if any(covers(e["from"], leaf) for leaf in everything)]
@@ -282,7 +304,9 @@ def check_publisher(fluid: Dict[str, Any], publisher: Any) -> None:
         raise NoRule('an output cannot be called "default": ODPS uses that name for the product')
     only(f"{PUBLISHER} odcs", publisher["odcs"], " ".join(names))
     for name, odcs in publisher["odcs"].items():
-        only(f"{PUBLISHER} odcs {name}", odcs, "url status", needed="url status")
+        only(f"{PUBLISHER} odcs {name}", odcs, "url version status", needed="url version status")
+        if odcs["version"] != "3.1.0":
+            raise NoRule(f"{PUBLISHER} odcs {name}: this mapping writes ODCS 3.1.0")
         if not PurePosixPath(odcs["url"]).name.endswith(".odcs.yaml"):
             raise NoRule(f"{PUBLISHER} odcs {name}: the url does not end in .odcs.yaml")
     files = [PurePosixPath(odcs["url"]).name for odcs in publisher["odcs"].values()]
@@ -324,11 +348,12 @@ NOT_IN_ODPS = {
 
 
 def to_odps(fluid: Dict[str, Any], publisher: Dict[str, Any], archive: bytes) -> Published:
-    out, found, lang = Published(), outputs(fluid), publisher["language"]
+    out, found, lang = Published(ODPS_WORDS), outputs(fluid), publisher["language"]
     out.word("/schema", "https://opendataproducts.org/v4.3/schema/odps.yaml")
     out.word("/version", "4.3")
 
     details = f"/product/details/{lang}"
+    out.supplied(details, {})  # the language of the texts, for which FLUID has no field
     out.declared(f"{details}/name", fluid["name"], "/name")
     out.declared(f"{details}/productID", fluid["id"], "/id")
     if "description" in fluid:
@@ -350,7 +375,10 @@ def to_odps(fluid: Dict[str, Any], publisher: Dict[str, Any], archive: bytes) ->
         profile = f"/product/contract/{expose['exposeId']}"
         out.word(f"{profile}/scope", "data")
         out.word(f"{profile}/type", "ODCS" if odcs else "FLUID")
-        out.word(f"{profile}/version", "3.1.0" if odcs else fluid["fluidVersion"])
+        if odcs:
+            out.supplied(f"{profile}/version", odcs["version"])
+        else:
+            out.declared(f"{profile}/version", fluid["fluidVersion"], "/fluidVersion")
         source, *also = id_sources(at, expose)
         out.declared(f"{profile}/id", contract_id(fluid, expose), source, also=[*also, f"{at}/exposeId"])
         out.supplied(f"{profile}/url", (odcs or publisher["contract"])["url"])
@@ -438,9 +466,9 @@ NOT_THE_DATA = "It is about the product or its build, not about the data of this
 
 
 def to_odcs(fluid: Dict[str, Any], publisher: Dict[str, Any], output: str) -> Published:
-    out, found = Published(), outputs(fluid)
+    out, found = Published(ODCS_WORDS), outputs(fluid)
     at, expose = next((a, e) for a, e in found if e["exposeId"] == output)
-    out.word("/apiVersion", "v3.1.0")
+    out.word("/apiVersion", f"v{publisher['odcs'][output]['version']}")
     out.word("/kind", "DataContract")
     source, *also = id_sources(at, expose)
     out.declared("/id", contract_id(fluid, expose), source, also=also)
@@ -706,6 +734,13 @@ def self_test(source: Dict[str, Any], committed: Dict[str, str], schemas: Dict[s
     def rules(fluid: Dict[str, Any]) -> List[Dict[str, Any]]:
         return fluid["exposes"][0]["contract"]["dq"]["rules"]
 
+    def unmarked(at: str) -> bool:
+        try:
+            Published(ODPS_WORDS).word(at, "3.1.0")
+        except NoRule:
+            return True
+        return False
+
     first, qos = "/exposes/0/contract/dq/rules/0", "/exposes/0/qos/freshnessSLO"
     no_qos = changed(lambda f: f["exposes"][0].pop("qos", None))
     no_threshold = changed(lambda f: [rules(f)[0].pop(key, None) for key in ("threshold", "operator")])
@@ -766,6 +801,12 @@ def self_test(source: Dict[str, Any], committed: Dict[str, str], schemas: Dict[s
             lambda f: f["exposes"][0]["contract"]["schema"][0].update(type="geometry")
         ),
         "a part nobody accounts for stops the script": stops(lambda f: f.update(tags=["mobility"])),
+        "a statement without a mark stops the script": unmarked("/product/contract/trips/version"),
+        "the language of the texts has a mark": {"at": "/product/details/en", "mark": "supplied"}
+        in odps(source["fluid"]).values,
+        "another version of ODCS stops the script": stops(
+            lambda p: p["odcs"]["trips"].update(version="3.2.0"), "publisher"
+        ),
         "a publisher file that names no output stops the script": stops(
             lambda p: p.update(defaultOutput="rides"), "publisher"
         ),
