@@ -19,6 +19,7 @@ path = [
     "CONTRIBUTING.md",
     "GENERATOR_DOCS.md",
     "GOVERNANCE.md",
+    "MAINTAINERS.md",
     "README.md",
     "SECURITY.md",
     "conformance/known-failures.txt",

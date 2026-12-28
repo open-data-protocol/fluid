@@ -1,7 +1,7 @@
 # Review routing for the paths that decide what this repository publishes and
 # what its checks mean: the workflows, the check scripts, the schemas and their
 # source, and the HTML rendered from them. A pull request that changes one of
-# them is sent to the owner below.
+# them is sent to the owners below. The approval of one of them is enough.
 #
 # The file only routes requests. A merge waits for the owner once "Require
 # review from Code Owners" is on for main, which is a branch protection
@@ -10,9 +10,9 @@
 # Patterns start with a slash so that they match at the repository root only:
 # docs/schema/ is a documentation section, not the schema directory.
 
-/.github/   @fas89
-/scripts/   @fas89
-/schema/    @fas89
-/source/    @fas89
-/specs/     @fas89
-/interop/   @fas89
+/.github/   @fas89 @doochman
+/scripts/   @fas89 @doochman
+/schema/    @fas89 @doochman
+/source/    @fas89 @doochman
+/specs/     @fas89 @doochman
+/interop/   @fas89 @doochman
