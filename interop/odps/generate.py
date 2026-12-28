@@ -353,6 +353,7 @@ def to_odps(fluid: Dict[str, Any], publisher: Dict[str, Any], archive: bytes) ->
     out.word("/version", "4.3")
 
     details = f"/product/details/{lang}"
+    out.supplied(details, {})  # the language of the texts, for which FLUID has no field
     out.declared(f"{details}/name", fluid["name"], "/name")
     out.declared(f"{details}/productID", fluid["id"], "/id")
     if "description" in fluid:
@@ -801,6 +802,8 @@ def self_test(source: Dict[str, Any], committed: Dict[str, str], schemas: Dict[s
         ),
         "a part nobody accounts for stops the script": stops(lambda f: f.update(tags=["mobility"])),
         "a statement without a mark stops the script": unmarked("/product/contract/trips/version"),
+        "the language of the texts has a mark": {"at": "/product/details/en", "mark": "supplied"}
+        in odps(source["fluid"]).values,
         "another version of ODCS stops the script": stops(
             lambda p: p["odcs"]["trips"].update(version="3.2.0"), "publisher"
         ),

@@ -61,7 +61,7 @@ references that lead nowhere. Each has the result a reader must find. [`follow.p
    | observed | Measured on the real data or service |
    | supplied | The contract does not say it; the publisher gives it |
 
-   Words the format needs, such as a type, a unit or a reference, carry no mark. Neither do the sentences a tool writes around a value.
+   Words the format needs, such as a type, a unit or a reference, carry no mark. Neither do the sentences a tool writes around a value. The mark at `details.<language>` is for the language of the texts, not for what stands below it.
 
 2. **A promise is declared in the contract, or supplied by the publisher as a commitment of their own.** A tool never creates one, and a measurement is not one.
 3. **A build schedule is not a service level.** It says when a build is planned.

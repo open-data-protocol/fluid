@@ -1,6 +1,8 @@
 # Written by interop/odps/generate.py. Do not edit; change the source and run the script.
 bike-trips.odps.yaml:
   values:
+  - at: /product/details/en
+    mark: supplied
   - at: /product/details/en/name
     mark: declared
     from: /name
