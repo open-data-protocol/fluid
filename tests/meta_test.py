@@ -1052,6 +1052,49 @@ def source_gate_is_load_bearing() -> None:
     )
     restore()
 
+    # 0.7.7 is not the last stable version, and still each settled part of it has to stay
+    pair = ("--from", "0.7.7", "--to", work)
+    _source_edit("exposes.json", lambda d: d["$defs"]["expose"]["properties"].pop("producer") and None)(source)
+    r = run(root, "scripts/check-compat.py")
+    check(
+        f"{work} may not drop a part of 0.7.7 that is not experimental",
+        r.returncode == 1 and f"0.7.7->{work}: BREAKS" in r.stdout and "producer" in r.stdout,
+        f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
+    )
+    restore()
+
+    listed = root / "scripts" / "experimental-parts.json"
+    whole = listed.read_text()
+
+    def with_parts(mutate: Callable[[List[Any]], Any]) -> subprocess.CompletedProcess:
+        doc = json.loads(whole)
+        mutate(doc["0.7.7"]["parts"])
+        listed.write_text(json.dumps(doc))
+        r = run(root, "scripts/check-compat.py", *pair)
+        listed.write_text(whole)
+        return r
+
+    r = with_parts(lambda parts: parts.clear())
+    check("without the list of experimental parts, the same pair breaks", r.returncode == 1 and "alerts" in r.stdout, f"exit={r.returncode}")
+    # These two are members of objects that accept any member, so such a contract stays valid in any case.
+    untyped = {"Airflow scheduling", "Compute classes"}
+    for part in json.loads(whole)["0.7.7"]["parts"]:
+        r = with_parts(lambda parts, name=part["name"]: parts.remove(next(p for p in parts if p["name"] == name)))
+        needed = part["name"] not in untyped
+        check(
+            f"the pair {'breaks' if needed else 'still passes'} without the entry {part['name']!r}",
+            r.returncode == int(needed),
+            f"exit={r.returncode} {r.stderr[-200:]}",
+        )
+    for label, bad in (
+        ("that leads nowhere", {"members": ["/$defs/expose/properties/nothing"]}),
+        ("that is no member", {"members": ["/$defs/alerts"]}),
+        ("inside a condition", {"members": ["/$defs/dqRule/allOf/0/if/properties/type"]}),
+        ("to all values of a list", {"values": {"/$defs/exposeProfileWindow/properties/mode": ["tumbling", "snapshot"]}}),
+    ):
+        r = with_parts(lambda parts, bad=bad: parts.append({"name": "x", **bad}))
+        check(f"refuses an experimental part with a pointer {label}", r.returncode == 2 and len(r.stderr.strip().splitlines()) == 1, f"exit={r.returncode} {r.stderr[-200:]}")
+
     # once a version is published, its source does not change
     builder = _load_script("build_schema", root / "scripts")
     unpublished = builder.version_in_work()
@@ -1077,6 +1120,8 @@ def source_gate_is_load_bearing() -> None:
     edit_json(version_cases, lambda d: {**d, "cases": [c for c in d["cases"] if "the next preview" not in c["description"]]})
     r = run(root, "conformance/run.py")
     check("two previews share one corpus folder, which is for the newest", r.returncode == 0, f"exit={r.returncode} {r.stdout[-400:]} {r.stderr[-300:]}")
+    r = run(root, "scripts/check-compat.py", "--from", "0.7.6", "--to", following)
+    check("the next preview is compared too", r.returncode == 1 and "dagId" in r.stdout, f"exit={r.returncode} {r.stderr[-300:]}")
     shutil.rmtree(root, ignore_errors=True)
 
 

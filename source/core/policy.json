@@ -49,7 +49,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "Columns of this expose's schema."
+                    "description": "Columns of this expose's schema. A restriction names its columns here or selects them with tag, never both."
                   },
                   "access": {
                     "type": "string",
@@ -76,6 +76,11 @@
                       "nullify"
                     ],
                     "description": "The masking rule an access: mask restriction applies, required with it and refused without it. last_four: 'XXXXX' and the value's last four characters; first_four: its first four characters and 'XXXXX' (a value of four characters or fewer is hashed instead, by each platform); nullify: NULL. GCP BigQuery: a data policy (DATA_MASKING_POLICY, LAST_FOUR_CHARACTERS, FIRST_FOUR_CHARACTERS or ALWAYS_NULL) on the columns' policy tag, and roles/bigquerydatapolicy.maskedReader for the masked principals, who read the same column masked. AWS Glue: Lake Formation cannot mask, so the masked principals' grant on the table excludes the columns and they read a protected Glue Data Catalog view (SECURITY DEFINER, binding.governance.lakeFormation.maskedViews) that returns them masked by the same rule (NEW in v0.7.6)."
+                  },
+                  "tag": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$",
+                    "description": "Selects the columns instead of listing them: every column of this expose's schema whose tags hold this word, such as pii. A tag that no column carries protects nothing, so a tool says so."
                   }
                 },
                 "allOf": [
@@ -113,7 +118,16 @@
                       ]
                     }
                   }
-                ]
+                ],
+                "dependentSchemas": {
+                  "tag": {
+                    "not": {
+                      "required": [
+                        "columns"
+                      ]
+                    }
+                  }
+                }
               }
             },
             "tags": {

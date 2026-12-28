@@ -44,13 +44,11 @@
     },
     "airflowOrchestration": {
       "type": "object",
-      "required": [
-        "dagId"
-      ],
       "properties": {
         "dagId": {
           "type": "string",
-          "pattern": "^[a-z0-9_][a-z0-9_.-]*[a-z0-9_]$|^[a-z0-9_]$"
+          "description": "The id of the Airflow DAG: letters, digits, underscore, dot and dash. Airflow itself takes at most 250 characters.",
+          "pattern": "^[A-Za-z0-9_.-]+(?![\\s\\S])"
         },
         "dagConfig": {
           "type": "object",
@@ -264,7 +262,8 @@
       "properties": {
         "taskId": {
           "type": "string",
-          "pattern": "^[a-z0-9_][a-z0-9_.-]*[a-z0-9_]$|^[a-z0-9_]$"
+          "description": "The id of the Airflow task: letters, digits, underscore, dot and dash. Airflow itself takes at most 250 characters.",
+          "pattern": "^[A-Za-z0-9_.-]+(?![\\s\\S])"
         },
         "type": {
           "type": "string",

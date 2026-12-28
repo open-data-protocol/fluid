@@ -1,0 +1,133 @@
+{
+  "$comment": [
+    "The parts of a schema version that are marked as experimental: they work, and the compatibility promise in GOVERNANCE.md does not cover them.",
+    "The list is here and not in the schema, because the schemas up to 0.7.7 are copied from the reference implementation byte for byte.",
+    "Read by scripts/check-compat.py: when one of these versions is the older one of a pair, a contract that uses a part of this list is left out of the promise. Every other contract must stay valid.",
+    "members are JSON Pointers (RFC 6901) to a member in the schema: a contract that has the member uses the part. values are pointers to an enum, with the values that belong to the part.",
+    "The rule for sorting: a part is experimental when it describes how one tool works, or when its meaning is not settled. When in doubt it is experimental. It can move into the core later, but nothing can leave the core."
+  ],
+  "0.7.7": {
+    "status": "proposed: 0.7.7 is a preview, and the maintainers decide this list when it becomes stable",
+    "parts": [
+      {
+        "name": "Spark builds",
+        "why": "How the reference implementation runs Spark.",
+        "members": [
+          "/$defs/embeddedLogicPattern/properties/package",
+          "/$defs/embeddedLogicPattern/properties/parameters/properties/spark"
+        ]
+      },
+      {
+        "name": "Streams and mappings",
+        "why": "How the reference implementation reads Kafka and writes the rows.",
+        "members": [
+          "/$defs/embeddedLogicPattern/properties/stream",
+          "/$defs/embeddedLogicPattern/properties/mapping"
+        ]
+      },
+      {
+        "name": "Kafka topics and registries",
+        "why": "How the reference implementation creates a topic, registers its schema and numbers its Protobuf fields.",
+        "members": [
+          "/$defs/binding/properties/properties/properties/topic",
+          "/$defs/binding/properties/properties/properties/registry",
+          "/$defs/column/properties/protobuf"
+        ]
+      },
+      {
+        "name": "Changes in an acquisition sink",
+        "why": "What one connector does with a change event.",
+        "members": [
+          "/$defs/acquisitionSink/properties/changes"
+        ]
+      },
+      {
+        "name": "Upkeep of Iceberg tables",
+        "why": "Jobs that the reference implementation schedules.",
+        "members": [
+          "/$defs/expose/properties/iceberg/properties/maintenance"
+        ]
+      },
+      {
+        "name": "Airflow scheduling",
+        "why": "Settings of one scheduler.",
+        "members": [
+          "/$defs/airflowOrchestration/properties/poolPerOutputTable",
+          "/$defs/airflowOrchestration/properties/taskRunner"
+        ]
+      },
+      {
+        "name": "Compute classes",
+        "why": "A name from a file that only the reference implementation reads.",
+        "members": [
+          "/$defs/runtime/properties/resources/properties/computeClass"
+        ]
+      },
+      {
+        "name": "Alerts",
+        "why": "Alerts from the schedules that the reference implementation writes.",
+        "members": [
+          "/properties/alerts"
+        ]
+      },
+      {
+        "name": "Rules about valid data",
+        "why": "They need FLUID SQL/1, an expression language that this specification does not define yet.",
+        "members": [
+          "/$defs/exposeContract/properties/invariants",
+          "/$defs/dqRule/properties/check",
+          "/$defs/dqRule/properties/when",
+          "/$defs/dqRule/properties/group"
+        ],
+        "values": {
+          "/$defs/dqRule/properties/type": [
+            "condition"
+          ]
+        }
+      },
+      {
+        "name": "Lifecycle of an entity",
+        "why": "New, and only read together with the rules about valid data.",
+        "members": [
+          "/$defs/semanticModel/properties/entities/items/properties/lifecycle"
+        ]
+      },
+      {
+        "name": "Data profiles",
+        "why": "New, with one implementation.",
+        "members": [
+          "/$defs/expose/properties/profile"
+        ],
+        "values": {
+          "/$defs/expose/properties/kind": [
+            "data_profile"
+          ]
+        }
+      },
+      {
+        "name": "Privacy of releases",
+        "why": "New, with one implementation. The numbers and names are those of the reference implementation.",
+        "members": [
+          "/properties/privacy",
+          "/$defs/exposePolicy/properties/privacy/properties/contributorKey",
+          "/$defs/exposePolicy/properties/privacy/properties/sensitiveSums",
+          "/$defs/exposePolicy/properties/privacy/properties/perturbation",
+          "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/family",
+          "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/minPercent",
+          "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/maxPercent",
+          "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/minDays",
+          "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/maxDays",
+          "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/secretEnv",
+          "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/secretKeyring"
+        ],
+        "values": {
+          "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/strategy": [
+            "scale",
+            "shift",
+            "permute"
+          ]
+        }
+      }
+    ]
+  }
+}

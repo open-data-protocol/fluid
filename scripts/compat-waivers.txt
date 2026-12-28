@@ -371,3 +371,63 @@
 # 0.7.6 -> 0.7.7: REAL BREAK. The corpus case that names PII_KEY and PII_SALT, see
 # keyEnv above.
 0.7.6->0.7.7 masking-aggparams/masking params name the salt and key environment variables and keep a prefix and suffix previously-valid-contract-now-rejected
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.8.0-preview.1: FALSE ALARM by the rules of JSON Schema. dagId may
+# have capital letters, and a dot or dash at either end. Every id that the old
+# pattern accepts uses only characters that the new one accepts. The length has
+# no limit, as in 0.7.6. In Python alone, "abc\n" was VALID under 0.7.6, because
+# its $ also matches before a last line break, and is REJECTED here. An ECMA-262
+# validator never accepted it. docs/design/0.8.md says so under Compatibility.
+0.7.6->0.8.0-preview.1 /$defs/airflowOrchestration/properties/dagId pattern-changed
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.8.0-preview.1: taskId, the same change and evidence as dagId above.
+0.7.6->0.8.0-preview.1 /$defs/airflowTask/properties/taskId pattern-changed
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.8.0-preview.1: FALSE ALARM. The rule applies only to a column
+# restriction with a tag, and the closed object of 0.7.6 refuses that member.
+0.7.6->0.8.0-preview.1 /$defs/exposePolicy/properties/authz/properties/columnRestrictions/items/dependentSchemas/tag dependentSchemas-added
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0-preview.1: FALSE ALARM. The rule accepts every reference that
+# begins with a scheme, :// and at least one more character. Each of the seven
+# patterns of $defs/secretRef in 0.7.7 begins that way and allows no line break.
+0.7.7->0.8.0-preview.1 /$defs/acquisitionSource/properties/connection/properties/secretRef pattern-added
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0-preview.1: FALSE ALARM. 0.7.7 requires sql unless the build has a
+# stream or a package. Both are experimental, so a contract that has one is
+# outside the promise, and every other one has sql already.
+0.7.7->0.8.0-preview.1 /$defs/embeddedLogicPattern required-members-added
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0-preview.1: FALSE ALARM. 0.7.7 requires contract unless the kind is
+# data_profile, which is experimental.
+0.7.7->0.8.0-preview.1 /$defs/expose required-members-added
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0-preview.1: FALSE ALARM. 0.7.7 refuses a column restriction with
+# columns and a tag already (oneOf).
+0.7.7->0.8.0-preview.1 /$defs/exposePolicy/properties/authz/properties/columnRestrictions/items/dependentSchemas/tag dependentSchemas-added
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0-preview.1: FALSE ALARM, a widening. A name that starts with
+# FLUID_PII_ and has 1 to 118 more characters of the same set also fits
+# ^[A-Z_][A-Z0-9_]{0,127}$: it has at most 128 characters.
+0.7.7->0.8.0-preview.1 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/keyEnv pattern-changed
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0-preview.1: saltEnv, the same change and evidence as keyEnv above.
+0.7.7->0.8.0-preview.1 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/saltEnv pattern-changed
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0-preview.1: FALSE ALARM. No reference to $defs/secretRef is left.
+# The three places that had one accept any text, or the pattern above.
+0.7.7->0.8.0-preview.1 /$defs/secretRef definition-removed
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0-preview.1: REAL BREAK, INTENTIONAL: the version gate. 0.7.7 is a
+# preview with its own schema. The member is expected to move with the version.
+0.7.7->0.8.0-preview.1 /properties/fluidVersion enum-values-removed

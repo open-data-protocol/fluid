@@ -67,6 +67,24 @@
             "$ref": "#/$defs/identifier"
           },
           "description": "Which output ports this consumer reads. Absent = all exposes."
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "internal",
+            "external"
+          ],
+          "description": "Whether the consumer belongs to the organisation that owns the data. Absent means internal."
+        },
+        "clearance": {
+          "type": "string",
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ],
+          "description": "The highest classification the consumer is cleared to read, in lower case. Absent means that the contract states no limit."
         }
       }
     }

@@ -52,6 +52,30 @@
             "cluster": {
               "$ref": "#/$defs/packagingContainerMode",
               "description": "NEW in v0.7.6: Ownership of the Confluent environment/cluster. v1 accepts 'shared' only — dedicated-cluster provisioning is not yet supported (the resolver rejects 'isolated')."
+            },
+            "lfTagVocabulary": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "Ownership of the Lake Formation tag vocabulary (aws_lakeformation_lf_tag). Shared: the domain defines the tag keys and values and the product only associates them."
+            },
+            "emrApplication": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "Ownership of the EMR Serverless application (aws_emrserverless_application) a Spark build runs on."
+            },
+            "schemaRegistry": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "Ownership of the Glue schema registry (aws_glue_registry) that holds produced subjects."
+            },
+            "athenaWorkgroup": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "Ownership of the Athena workgroup (aws_athena_workgroup) the product's queries and dbt builds run in."
+            },
+            "kmsKey": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "Ownership of the KMS key (aws_kms_key) that encrypts the product's data, checkpoints and logs."
+            },
+            "mwaaEnvironment": {
+              "const": "shared",
+              "description": "The MWAA environment (aws_mwaa_environment) is the platform team's, so shared is the only value: a product ships its DAG files into the environment's bucket and never creates or changes the environment."
             }
           }
         }

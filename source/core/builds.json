@@ -42,7 +42,8 @@
                 "dlt",
                 "kafka-connect",
                 "debezium",
-                "flink"
+                "flink",
+                "lakeflow"
               ]
             },
             {

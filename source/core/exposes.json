@@ -210,6 +210,32 @@
         "mcp": {
           "$ref": "#/$defs/exposeMcp",
           "description": "NEW in v0.7.4: Declares this expose as agent-consumable over MCP, with per-expose overrides for the consumer-side output-port server (`fluid mcp output-port serve`). Its presence opts the expose into the Fluid MCP gateway, where `policy.agentPolicy.allowedModels` / `allowedUseCases` are enforced at every read."
+        },
+        "producer": {
+          "type": "object",
+          "description": "Says that something outside the product writes the records of this output, such as a source system, a change-data-capture connector or a simulator. A tool then leaves the records of this output to their producer. It says who writes the records, not who creates the table or topic.",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "external"
+              ],
+              "description": "external: a producer outside the product writes the records."
+            },
+            "system": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The producing system, for readers and catalog exports (for example a connector or application name)."
+            },
+            "description": {
+              "type": "string",
+              "description": "How the records are produced, in a sentence."
+            }
+          }
         }
       }
     },
@@ -352,97 +378,7 @@
           "minLength": 1
         },
         "type": {
-          "description": "Column data type. Accepts a canonical FLUID/SQL type name (case-insensitive) or a parameterized form such as decimal(18,4) or varchar(255). The enum lists the canonical bare types; the pattern additionally permits case variants and parameter suffixes. Intentionally generous — it rejects obvious garbage (e.g. MYSTERY_TYPE) while admitting the cross-dialect superset.",
-          "anyOf": [
-            {
-              "type": "string",
-              "enum": [
-                "string",
-                "text",
-                "varchar",
-                "varchar2",
-                "nvarchar",
-                "char",
-                "nchar",
-                "character",
-                "clob",
-                "int",
-                "integer",
-                "int2",
-                "int4",
-                "int8",
-                "int16",
-                "int32",
-                "int64",
-                "tinyint",
-                "smallint",
-                "mediumint",
-                "bigint",
-                "long",
-                "longint",
-                "serial",
-                "bigserial",
-                "float",
-                "float4",
-                "float8",
-                "float32",
-                "float64",
-                "double",
-                "real",
-                "decimal",
-                "dec",
-                "numeric",
-                "number",
-                "bignumeric",
-                "money",
-                "boolean",
-                "bool",
-                "bit",
-                "date",
-                "time",
-                "datetime",
-                "datetime2",
-                "smalldatetime",
-                "timestamp",
-                "timestamptz",
-                "timestamp_tz",
-                "timestamp_ntz",
-                "timestamp_ltz",
-                "timestampntz",
-                "interval",
-                "year",
-                "variant",
-                "object",
-                "array",
-                "struct",
-                "map",
-                "record",
-                "row",
-                "json",
-                "jsonb",
-                "super",
-                "binary",
-                "varbinary",
-                "bytes",
-                "blob",
-                "bytea",
-                "raw",
-                "geography",
-                "geometry",
-                "geom",
-                "point",
-                "uuid",
-                "uniqueidentifier",
-                "guid",
-                "enum",
-                "hll"
-              ]
-            },
-            {
-              "type": "string",
-              "pattern": "(?i)^\\s*(string|text|varchar|varchar2|nvarchar|char|nchar|character|clob|int|integer|int2|int4|int8|int16|int32|int64|tinyint|smallint|mediumint|bigint|long|longint|serial|bigserial|float|float4|float8|float32|float64|double|real|double\\s+precision|decimal|dec|numeric|number|bignumeric|money|boolean|bool|bit|date|time|datetime|datetime2|smalldatetime|timestamp|timestamptz|timestamp_tz|timestamp_ntz|timestamp_ltz|timestampntz|timestamp\\s+with(out)?\\s+time\\s+zone|interval|year|variant|object|array|struct|map|record|row|json|jsonb|super|binary|varbinary|bytes|blob|bytea|raw|geography|geometry|geom|point|uuid|uniqueidentifier|guid|enum|hll)\\s*(\\(\\s*[0-9A-Za-z_,\\s'\\\"-]*\\s*\\))?\\s*$"
-            }
-          ]
+          "$ref": "#/$defs/columnType"
         },
         "required": {
           "type": "boolean"
@@ -573,6 +509,152 @@
         "labels": {
           "$ref": "#/$defs/labels",
           "description": "Field-level labels for metadata and automation."
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          },
+          "description": "Typed child columns of a struct/row/record."
+        },
+        "element": {
+          "$ref": "#/$defs/nestedType"
+        },
+        "key": {
+          "$ref": "#/$defs/nestedType"
+        },
+        "value": {
+          "$ref": "#/$defs/nestedType"
+        },
+        "identifierFormat": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The identifier formats of this string column, a list of alternatives. A value has the format when it is one of an alternative's prefixes followed by a string its mask matches. Alternatives must not overlap, a foreign-key column repeats its target column's format or declares none, and placeholders are exempt. Consumers match one anchored regex compiled from it; uniqueness comes from the column's key, not from the format.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mask"
+            ],
+            "properties": {
+              "prefixes": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[ -~]*$"
+                },
+                "description": "Literal prefixes, printable ASCII. One empty prefix when left out."
+              },
+              "mask": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "COBOL PICTURE style: 9 is a digit, A an upper-case ASCII letter, X an upper-case ASCII letter or a digit; a backslash makes the next character literal (\\A), and every other printable ASCII character stands for itself. At least one symbol; no repeat counts (write 99999, not 9(5))."
+              }
+            }
+          },
+          "examples": [
+            [
+              {
+                "prefixes": [
+                  "MSC",
+                  "TWR"
+                ],
+                "mask": "99999"
+              },
+              {
+                "prefixes": [
+                  "LEGACY-"
+                ],
+                "mask": "A9-99AA"
+              }
+            ]
+          ]
+        },
+        "placeholders": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Placeholder values of this string column: stand-ins for a real value that is not known yet, such as TBD_0042. A value is a placeholder when it equals one of values or starts with one of prefixes, case-sensitively; NULL never is. A placeholder is exempt from the column's own value checks (identifierFormat, validationRules, its enum) and an ordinary value everywhere else. One mustBe* operator with unit bounds the placeholder rows; without one they are declared and reported, never failed. A sentinel that stands for no value (UNKNOWN for NULL) is a quality[] missingValues rule instead.",
+          "properties": {
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Whole values that are placeholders."
+            },
+            "prefixes": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "A value that starts with one of these is a placeholder."
+            },
+            "mustBe": {
+              "$ref": "#/$defs/violationBound",
+              "description": "Exactly this many placeholder rows."
+            },
+            "mustBeLessThan": {
+              "$ref": "#/$defs/violationBound",
+              "description": "Fewer placeholder rows than this."
+            },
+            "mustBeLessOrEqualTo": {
+              "$ref": "#/$defs/violationBound",
+              "description": "At most this many placeholder rows."
+            },
+            "mustBeGreaterThan": {
+              "$ref": "#/$defs/violationBound",
+              "description": "More placeholder rows than this."
+            },
+            "mustBeGreaterOrEqualTo": {
+              "$ref": "#/$defs/violationBound",
+              "description": "At least this many placeholder rows."
+            },
+            "mustBeBetween": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "#/$defs/violationBound"
+              },
+              "description": "From lo to hi placeholder rows, both included, with lo below hi."
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "rows",
+                "percent"
+              ],
+              "default": "rows",
+              "description": "rows counts placeholder rows; percent counts them per 100 rows of the expose."
+            }
+          },
+          "examples": [
+            {
+              "values": [
+                "XXXXX"
+              ],
+              "prefixes": [
+                "TBD_"
+              ],
+              "mustBeLessOrEqualTo": 1,
+              "unit": "percent"
+            }
+          ]
+        },
+        "sharedAttribute": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.]*$",
+          "description": "The attribute this column carries with every other column of the contract that names the same one. The owner is the member that every other member reaches through relationships, following to, on exactly one path; on every row whose path reaches an owner row, a member IS NOT DISTINCT FROM the owner. Never inferred from column names, and not semanticType, which stays a kind of value such as email."
         }
       }
     },
@@ -609,6 +691,139 @@
           }
         }
       }
+    },
+    "nestedType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/columnType"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        },
+        "element": {
+          "$ref": "#/$defs/nestedType"
+        },
+        "key": {
+          "$ref": "#/$defs/nestedType"
+        },
+        "value": {
+          "$ref": "#/$defs/nestedType"
+        }
+      }
+    },
+    "violationBound": {
+      "type": "number",
+      "minimum": 0,
+      "description": "A number of rows, or a percentage (unit), read as an exact decimal from its text: at most 15 significant digits, so the text survives a round trip through a double."
+    },
+    "columnType": {
+      "description": "Column data type. Accepts a canonical FLUID/SQL type name (case-insensitive) or a parameterized form such as decimal(18,4) or varchar(255). The enum lists the canonical bare types; the pattern additionally permits case variants and parameter suffixes. Intentionally generous — it rejects obvious garbage (e.g. MYSTERY_TYPE) while admitting the cross-dialect superset.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "string",
+            "text",
+            "varchar",
+            "varchar2",
+            "nvarchar",
+            "char",
+            "nchar",
+            "character",
+            "clob",
+            "int",
+            "integer",
+            "int2",
+            "int4",
+            "int8",
+            "int16",
+            "int32",
+            "int64",
+            "tinyint",
+            "smallint",
+            "mediumint",
+            "bigint",
+            "long",
+            "longint",
+            "serial",
+            "bigserial",
+            "float",
+            "float4",
+            "float8",
+            "float32",
+            "float64",
+            "double",
+            "real",
+            "decimal",
+            "dec",
+            "numeric",
+            "number",
+            "bignumeric",
+            "money",
+            "boolean",
+            "bool",
+            "bit",
+            "date",
+            "time",
+            "datetime",
+            "datetime2",
+            "smalldatetime",
+            "timestamp",
+            "timestamptz",
+            "timestamp_tz",
+            "timestamp_ntz",
+            "timestamp_ltz",
+            "timestampntz",
+            "interval",
+            "year",
+            "variant",
+            "object",
+            "array",
+            "struct",
+            "map",
+            "record",
+            "row",
+            "json",
+            "jsonb",
+            "super",
+            "binary",
+            "varbinary",
+            "bytes",
+            "blob",
+            "bytea",
+            "raw",
+            "geography",
+            "geometry",
+            "geom",
+            "point",
+            "uuid",
+            "uniqueidentifier",
+            "guid",
+            "enum",
+            "hll"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "(?i)^\\s*(string|text|varchar|varchar2|nvarchar|char|nchar|character|clob|int|integer|int2|int4|int8|int16|int32|int64|tinyint|smallint|mediumint|bigint|long|longint|serial|bigserial|float|float4|float8|float32|float64|double|real|double\\s+precision|decimal|dec|numeric|number|bignumeric|money|boolean|bool|bit|date|time|datetime|datetime2|smalldatetime|timestamp|timestamptz|timestamp_tz|timestamp_ntz|timestamp_ltz|timestampntz|timestamp\\s+with(out)?\\s+time\\s+zone|interval|year|variant|object|array|struct|map|record|row|json|jsonb|super|binary|varbinary|bytes|blob|bytea|raw|geography|geometry|geom|point|uuid|uniqueidentifier|guid|enum|hll)\\s*(\\(\\s*[0-9A-Za-z_,\\s'\\\"-]*\\s*\\))?\\s*$"
+        },
+        {
+          "type": "string",
+          "pattern": "(?i)^\\s*(?:enum\\s*\\(\\s*(?:(?:'(?:[^'\\x00-\\x1f\\x7f-\\x9f]|'')*'|\"(?:[^\"\\x00-\\x1f\\x7f-\\x9f]|\"\")*\"|[0-9A-Za-z_-]+(?:\\s+[0-9A-Za-z_-]+)*)\\s*(?:,\\s*(?:'(?:[^'\\x00-\\x1f\\x7f-\\x9f]|'')*'|\"(?:[^\"\\x00-\\x1f\\x7f-\\x9f]|\"\")*\"|[0-9A-Za-z_-]+(?:\\s+[0-9A-Za-z_-]+)*)\\s*)*)?\\)|(?!enum\\s*\\()(string|text|varchar|varchar2|nvarchar|char|nchar|character|clob|int|integer|int2|int4|int8|int16|int32|int64|tinyint|smallint|mediumint|bigint|long|longint|serial|bigserial|float|float4|float8|float32|float64|double|real|double\\s+precision|decimal|dec|numeric|number|bignumeric|money|boolean|bool|bit|date|time|datetime|datetime2|smalldatetime|timestamp|timestamptz|timestamp_tz|timestamp_ntz|timestamp_ltz|timestampntz|timestamp\\s+with(out)?\\s+time\\s+zone|interval|year|variant|object|array|struct|map|record|row|json|jsonb|super|binary|varbinary|bytes|blob|bytea|raw|geography|geometry|geom|point|uuid|uniqueidentifier|guid|enum|hll)(\\s*\\([0-9A-Za-z_,\\s'\\\"-]*\\))?)\\s*$"
+        }
+      ]
     }
   }
 }

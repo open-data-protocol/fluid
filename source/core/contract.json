@@ -334,6 +334,10 @@
     "packaging": {
       "$ref": "#/$defs/packaging",
       "description": "NEW in v0.7.6: Contract-wide packaging default — declarative container ownership (isolated = this product creates and owns its infrastructure containers; shared = containers are pre-existing, platform-owned pools the product writes into but does not own). Overridable per exposure via binding.packaging. An ABSENT block means legacy behavior: the IaC emit is byte-identical to pre-packaging releases."
+    },
+    "version": {
+      "$ref": "#/$defs/semver",
+      "description": "The version of the contract as a whole, a semantic version. Each expose keeps its own version. Optional: a contract that states none has none."
     }
   }
 }

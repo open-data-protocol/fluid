@@ -183,6 +183,36 @@
                       "minute"
                     ],
                     "description": "Default time granularity for this dimension."
+                  },
+                  "validityParams": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "Marks this time dimension as one bound of the validity window of a type II slowly changing dimension, field for field dbt's validity_params. A model with a window has exactly two such dimensions, one with isStart and one with isEnd, and one natural entity: the key whose versions the window separates.",
+                    "properties": {
+                      "isStart": {
+                        "type": "boolean",
+                        "description": "This dimension holds the time each version starts to apply."
+                      },
+                      "isEnd": {
+                        "type": "boolean",
+                        "description": "This dimension holds the time each version stops applying."
+                      },
+                      "openEnd": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The end an open version holds: null, or a literal of the end column's type. Only on the isEnd dimension."
+                      },
+                      "chain": {
+                        "enum": [
+                          "nextStart",
+                          "dayBefore",
+                          "none"
+                        ],
+                        "description": "How a closed version's end meets the same entity's next start. Only on the isEnd dimension."
+                      }
+                    }
                   }
                 }
               }
@@ -258,6 +288,13 @@
         "labels": {
           "$ref": "#/$defs/labels",
           "description": "Semantic model labels for automation and metadata."
+        },
+        "relationships": {
+          "type": "array",
+          "description": "Named joins from this expose to an expose of the same contract, declared on the many side. Entities join by entity name only; a relationship names its target expose and the ordered key columns on both sides, so a composite key is one relationship. Names are unique within the expose.",
+          "items": {
+            "$ref": "#/$defs/semanticRelationship"
+          }
         }
       },
       "examples": [
@@ -325,6 +362,109 @@
               "filter": "status = 'completed'"
             }
           ]
+        }
+      ]
+    },
+    "semanticRelationship": {
+      "type": "object",
+      "description": "One foreign key, from the expose that declares it (the many side) to an expose of the same contract (the one side). fromColumns and toColumns are ordered and pair up by position, so they have the same length, and each names a column of its own expose's contract.schema. The shape is Apache Ossie's Relationship (from_columns, to_columns) plus the cardinality and join type Ossie leaves out.",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "to",
+        "fromColumns",
+        "toColumns",
+        "cardinality"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Relationship name, unique within the expose (e.g., 'orders_to_customers')."
+        },
+        "to": {
+          "$ref": "#/$defs/identifier",
+          "description": "exposeId of the target expose, in the same contract. It may be the declaring expose itself, for a self-join such as employees to their managers."
+        },
+        "fromColumns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Foreign-key columns of the declaring expose, in key order."
+        },
+        "toColumns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Key columns of the target expose, in the order of fromColumns."
+        },
+        "cardinality": {
+          "type": "string",
+          "enum": [
+            "many_to_one",
+            "one_to_one"
+          ],
+          "description": "many_to_one: many rows of the declaring expose can match one target row (an ordinary foreign key). one_to_one: each target row matches at most one row of the declaring expose. Against a target with a validity window (a slowly changing dimension), the one target row is the version valid at the declaring row's point in time."
+        },
+        "joinType": {
+          "type": "string",
+          "enum": [
+            "left",
+            "inner"
+          ],
+          "default": "left",
+          "description": "How a consumer joins the target: left keeps the declaring expose's rows that have no match, inner drops them. Defaults to left."
+        },
+        "sharedColumns": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Columns copied through this relationship. Each is in the schemas of both exposes under one name and of one type, and holds the same value as in the target row that the relationship reaches. The key columns of the relationship are not listed: they agree by definition."
+        },
+        "asOf": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A DATE or TIMESTAMP column of this expose; the relationship reaches the version valid on it."
+        },
+        "minChildren": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "The least number of rows of the declaring expose (the many side) that each row of the target expose has. 0 (the default) allows a target row with none, 1 says every target row has at least one (every parent has a child). Against a target with a validity window the count is over the declaring rows linked to the entity. A one_to_one relationship takes at most 1."
+        }
+      },
+      "examples": [
+        {
+          "name": "orders_to_customers",
+          "to": "customer_profiles",
+          "fromColumns": [
+            "customer_id"
+          ],
+          "toColumns": [
+            "id"
+          ],
+          "cardinality": "many_to_one",
+          "joinType": "left"
+        },
+        {
+          "name": "order_lines_to_orders",
+          "to": "orders",
+          "fromColumns": [
+            "order_id",
+            "region"
+          ],
+          "toColumns": [
+            "order_id",
+            "region"
+          ],
+          "cardinality": "many_to_one"
         }
       ]
     }

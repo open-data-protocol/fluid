@@ -112,7 +112,7 @@ jobs:
       # The [format] extra is the same as in the other jobs, so that a local run
       # and a CI run mean the same thing.
       - run: pip install "jsonschema[format]>=4.22"
-      # The schema that this makes is not committed before the release candidate.
+      # The schema that this makes is not committed before the preview is published.
       - name: the files in source/ make one valid schema
         run: python3 scripts/build_schema.py
 

@@ -5,7 +5,7 @@
 
 The promise, from GOVERNANCE.md: a contract valid under one version stays
 valid under its successor. A version is compared with the last stable version
-before it: a preview or a release candidate is never the base. The version in
+before it: a preview is never the base. The version in
 work, which is written in ``source/`` and not published yet, is compared too.
 This script checks the promise two independent ways:
 
@@ -23,6 +23,11 @@ This script checks the promise two independent ways:
            This is the promise stated literally, and it only reports on
            behaviour the corpus actually covers -- which is why the static
            pass exists alongside it.
+
+A part that scripts/experimental-parts.json lists for a version is outside the
+promise. When that version is the older one, both ways look only at contracts
+that do not use such a part. 0.8.0 and its previews are also compared with each
+version that docs/design/0.8.md promises to accept, 0.7.7 included.
 
 Usage:
     python3 scripts/check-compat.py                     # every version after 0.7.1, with its base
@@ -51,6 +56,7 @@ No code was copied.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import re
 import sys
@@ -59,7 +65,7 @@ from urllib.parse import unquote
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from build_schema import SourceError, build, version_in_work
-from schema_versions import VERSION_RE, pairs_to_compare, preview_versions, version_key, versions_in
+from schema_versions import VERSION_RE, corpus_folder, pairs_to_compare, preview_versions, version_key, versions_in
 
 REPO = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = REPO / "schema"
@@ -71,6 +77,12 @@ WAIVERS = Path(__file__).resolve().parent / "compat-waivers.txt"
 # operations, security and slo removed), so a default run starting at 0.0.1
 # would exit 1 on history no one can change. --all-history still reports it.
 PROMISE_FLOOR = "0.7.1"
+
+# The versions whose contracts 0.8.0 and its previews must accept, whichever of them
+# is the last stable one: docs/design/0.8.md, "Compatibility", item 1.
+MUST_ACCEPT = {"0.8.0": ("0.7.6", "0.7.7")}
+
+EXPERIMENTAL = Path(__file__).resolve().parent / "experimental-parts.json"
 
 # Bounds on a number or a size. A size that is not stated is at least zero.
 LOWER_BOUNDS = ("minimum", "exclusiveMinimum", "minItems", "minLength", "minProperties")
@@ -217,6 +229,68 @@ def load(version: str) -> Dict[str, Any]:
         return build()
     except (SourceError, ImportError) as exc:
         die(str(exc))
+
+
+# --------------------------------------------------------------------------
+# experimental parts
+# --------------------------------------------------------------------------
+
+
+def experimental_parts(version: str) -> List[Dict[str, Any]]:
+    """The parts of `version` that the promise does not cover."""
+    try:
+        return json.loads(EXPERIMENTAL.read_text()).get(version, {}).get("parts", [])
+    except (OSError, ValueError, AttributeError) as exc:
+        die(f"cannot read {EXPERIMENTAL.name}: {exc!r}")
+
+
+def without_parts(schema: Dict[str, Any], parts: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """The schema that accepts what `schema` accepts, except contracts that use one of `parts`.
+
+    A listed member becomes the schema ``false``, which no value fits, and a listed
+    value leaves its enum. So the result only refuses more, and never by more than
+    the parts. A pointer that leads nowhere is an error: the list would then leave
+    out less than it says.
+    """
+    out = copy.deepcopy(schema)
+
+    def find(pointer: str) -> Tuple[Any, str]:
+        steps = [s.replace("~1", "/").replace("~0", "~") for s in pointer.split("/")[1:]]
+        node = out
+        for step in steps[:-1]:
+            node = node.get(step) if isinstance(node, dict) else None
+        if not steps or not isinstance(node, dict) or steps[-1] not in node:
+            die(f"{EXPERIMENTAL.name}: there is nothing at {pointer!r}")
+        return node, steps[-1]
+
+    for part in parts:
+        for pointer in [*part.get("members", []), *part.get("values", {})]:
+            if {"not", "if", "oneOf"} & set(pointer.split("/")):
+                die(f"{EXPERIMENTAL.name}: {pointer!r} is inside a condition, where refusing more can accept more")
+        for pointer in part.get("members", []):
+            if pointer.split("/")[-2] != "properties":
+                die(f"{EXPERIMENTAL.name}: {pointer!r} is not a member of an object")
+            node, name = find(pointer)
+            node[name] = False
+        for pointer, values in part.get("values", {}).items():
+            node, name = find(pointer)
+            allowed = node[name].get("enum") if isinstance(node[name], dict) else None
+            if not allowed or not set(values) < set(allowed):
+                die(f"{EXPERIMENTAL.name}: {pointer!r} is no enum with {', '.join(values)} and other values")
+            node[name]["enum"] = [v for v in allowed if v not in values]
+
+    # A definition that only the parts used is no longer used by anything.
+    used: Set[str] = set()
+    todo = [{k: v for k, v in out.items() if k != "$defs"}]
+    while todo:
+        for ref in _refs(todo.pop()):
+            name = (_steps(ref) + ["", ""])[1] if ref.startswith("#/$defs/") else ""
+            if name in out.get("$defs", {}) and name not in used:
+                used.add(name)
+                todo.append(out["$defs"][name])
+    if "$defs" in out:
+        out["$defs"] = {k: v for k, v in out["$defs"].items() if k in used}
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -1144,9 +1218,9 @@ def compare(old: Any, new: Any, pointer: str, out: List[Finding]) -> None:
 # --------------------------------------------------------------------------
 
 
-def empirical(old_version: str, new_version: str) -> List[Finding]:
-    """Every case the OLD corpus calls valid must still validate under NEW."""
-    corpus_dir = TESTS_DIR / old_version
+def empirical(old_version: str, new_version: str, parts: Sequence[Dict[str, Any]] = ()) -> List[Finding]:
+    """Every case the OLD corpus calls valid, and that uses none of `parts`, must still validate under NEW."""
+    corpus_dir = TESTS_DIR / corpus_folder(old_version)
     if not corpus_dir.is_dir():
         return []
     try:
@@ -1155,11 +1229,14 @@ def empirical(old_version: str, new_version: str) -> List[Finding]:
         die("jsonschema is not installed, so the empirical pass cannot run")
 
     validator = Draft202012Validator(load(new_version), format_checker=FormatChecker())
+    settled = Draft202012Validator(without_parts(load(old_version), parts)) if parts else None
     findings: List[Finding] = []
     for path in sorted(corpus_dir.glob("*.json")):
         doc = json.loads(path.read_text())
         for case in doc.get("cases", []):
             if not case.get("valid"):
+                continue
+            if settled and not settled.is_valid(case["contract"]):
                 continue
             contract = dict(case["contract"])
             # The version member is expected to move with the release; pinning
@@ -1239,7 +1316,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         pairs = [(args.old, args.new)]
     else:
         work = in_work()
-        pairs = version_pairs(sorted(versions + [work], key=version_key) if work else versions)
+        everything = sorted(versions + [work], key=version_key) if work else versions
+        pairs = version_pairs(everything)
+        for new in everything:
+            wanted = [(old, new) for old in MUST_ACCEPT.get(corpus_folder(new), ()) if old in versions]
+            pairs += [pair for pair in wanted if pair not in pairs]
     if not pairs:
         print("check-compat: fewer than two schemas; nothing to compare")
         return 0
@@ -1251,8 +1332,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     for old_v, new_v in pairs:
         findings: List[Finding] = []
-        compare(load(old_v), load(new_v), "", findings)
-        findings += empirical(old_v, new_v)
+        parts = experimental_parts(old_v)
+        compare(without_parts(load(old_v), parts) if parts else load(old_v), load(new_v), "", findings)
+        findings += empirical(old_v, new_v, parts)
 
         key = f"{old_v}->{new_v}"
         allow = waived.get(key, set())
@@ -1275,6 +1357,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if waived_here and not breaking:
                 verdict = "compatible except for what is waived"
             print(f"\n{key}: {verdict}")
+            if parts:
+                print(f"  outside the promise: {len(parts)} experimental parts of {old_v}, see {EXPERIMENTAL.name}")
             print(
                 f"  {len(breaking)} breaking, {len(waived_here)} waived, "
                 f"{len(additive)} additive"
