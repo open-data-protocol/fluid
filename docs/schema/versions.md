@@ -4,7 +4,7 @@ Every published version of the FLUID JSON Schema. Point your validator at a vers
 
 - **Latest stable: 0.7.6.** Use it for new contracts.
 - **Preview: 0.7.7.** Published so that it can be read and validated against. It can still change before it is promoted. See [Stable and preview versions](#stable-and-preview-versions).
-- **Next: 0.8.** A [design draft](/fluid/design/0.8) is open for comments. Nothing in it is released.
+- **Next.** The plan is that 0.7.7 becomes stable on the day when the first preview of 0.8.0 appears. There is no date yet. The parts of 0.7.7 that describe how one tool works will be marked as experimental: they keep working, and they can change or move later. A [design draft for 0.8](/fluid/design/0.8) is open for comments. Nothing in it is released.
 
 | Version | Status | JSON Schema | HTML Reference |
 |---|---|---|---|
@@ -31,8 +31,8 @@ For what changed between any two versions, see the [**Changelog**](/fluid/schema
 
 | Status | Meaning |
 |---|---|
-| **Stable** | Published and settled. Each stable version is checked on every pull request by [`scripts/check-compat.py`](https://github.com/open-data-protocol/fluid/blob/main/scripts/check-compat.py): a document valid under one version must stay valid under the next (see [GOVERNANCE.md](https://github.com/open-data-protocol/fluid/blob/main/GOVERNANCE.md#versioning-and-compatibility)). |
-| **Preview** | Published so that its `$id` resolves and a document that declares it can be validated by any JSON Schema validator. It is **not settled**: until it is promoted to stable, its fields and their meaning can still change, and the file at its URL is replaced when they do. |
+| **Stable** | Published and settled. Each stable version is checked on every pull request by [`scripts/check-compat.py`](https://github.com/open-data-protocol/fluid/blob/main/scripts/check-compat.py): a document valid under one version must stay valid under the next (see [GOVERNANCE.md](https://github.com/open-data-protocol/fluid/blob/main/GOVERNANCE.md#versioning-and-compatibility)). A part that is marked as experimental is outside this rule. No stable version has one yet. |
+| **Preview** | Published so that its `$id` resolves and a document that declares it can be validated by any JSON Schema validator. It is **not settled**: until it is promoted to stable, its fields and their meaning can still change, and the file at its URL is replaced when they do. This is about 0.7.7. From 0.8.0 on, previews are numbered, and a published one never changes. |
 | **Historical** | 0.5.7 and earlier. These predate the compatibility promise, which the gate enforces from 0.7.1 on. Several of those transitions removed or narrowed fields; the [Changelog](/fluid/schema/changelog) marks which. |
 
 ### What "preview" means for you
@@ -59,7 +59,7 @@ A document is validated against the schema whose version matches its `fluidVersi
 
 A contract that keeps its `fluidVersion` is not affected by anything here: it is always checked against the version it declares.
 
-The stable versions were released as additive. The compatibility check later found these exceptions, most of them when it became stricter. A published schema does not change, so they stay:
+The stable versions were released as additive. The compatibility check later found these exceptions, most of them when it became stricter. 0.7.7 is stricter than 0.7.6 in a few places too. When it becomes stable, its release notes name each one with the reason. A published schema does not change, so these exceptions stay:
 
 - **0.5.7 to 0.7.1.** Nine members of a build's `execution` took any value and now have a type: `platform`, `image`, `executor` and `serviceAccount` under `runtime`, and `cron`, `timezone`, `datasets`, `datasetsOperator` and `timetable` under `trigger`. `platform`, `executor` and `datasetsOperator` take only the listed values. This step is older than the [compatibility promise](https://github.com/open-data-protocol/fluid/blob/main/GOVERNANCE.md#versioning-and-compatibility).
 - **0.7.1 to 0.7.2.** An entry of `notifications[]` no longer takes extra members. A column `type` must be one of the type names the schema lists, with or without simple parameters in round brackets, such as `varchar(255)`. 0.7.1 took any text, so `array<string>`, `bigint unsigned` or `map(string, array(int))` is refused. See the [release note](/fluid/releases/0.7.2#backward-compatibility-with-0-7-1-two-narrowing-changes).
