@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "title": "FLUID 0.8.0",
+  "description": "A FLUID contract describes a data product: its outputs, the rules for using them, and how they are built.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fluidVersion",
+    "kind",
+    "id",
+    "name",
+    "metadata",
+    "exposes"
+  ],
+  "examples": [
+    {
+      "fluidVersion": "0.8.0",
+      "kind": "DataProduct",
+      "id": "mobility.bike_trips",
+      "name": "City bike trips",
+      "description": "Trips of a city bike scheme.",
+      "domain": "mobility",
+      "metadata": {
+        "owner": {
+          "team": "bike-data"
+        }
+      },
+      "exposes": [
+        {
+          "exposeId": "trips",
+          "kind": "table",
+          "title": "Trips",
+          "contract": {
+            "schema": [
+              {
+                "name": "trip_id",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "started_at",
+                "type": "timestamp",
+                "required": true
+              }
+            ]
+          },
+          "binding": {
+            "platform": "postgres",
+            "format": "postgres_table",
+            "location": {
+              "database": "mobility",
+              "schema": "public",
+              "table": "trips"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Vendor / plugin-namespaced configuration. Each plugin claims a single sub-key (e.g. customScaffold, customCatalog) and validates its own schema there via the fluid_build.extension_validators entry-point."
+    },
+    "fluidVersion": {
+      "type": "string",
+      "pattern": "^0\\.(7\\.[3-6]|8\\.(0|[1-9][0-9]*))(?![\\s\\S])",
+      "description": "The version of FLUID the contract is written for. The third number of 0.8 is only for corrections, so this schema accepts every 0.8.x. It also accepts 0.7.3 to 0.7.6, because every contract that is valid as 0.7.6 is valid as 0.8.",
+      "examples": [
+        "0.8.0"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "DataProduct",
+        "MLPipeline"
+      ],
+      "description": "Kind of contract. 'MLPipeline' added for basic ML support."
+    },
+    "id": {
+      "$ref": "#/$defs/identifier",
+      "description": "Stable product identifier, e.g. 'gold.hr.employee_360_v1'."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "description": "NEW in v0.7.6: Either a plain string — unchanged meaning, it becomes `purpose` on export — or the structured object. While this was a string, an export of a valid contract could only ever carry `description.purpose`: `usage` and `limitations` had no home a contract could declare, so every ODCS and ODPS export left them empty. `fluid odps import` restores the object to the root `description` when the schema version the imported contract declares accepts an object, and also keeps a verbatim copy in `extensions.odps.metadata.description` so the ODPS leg stays an exact fixed point. All three fields therefore survive a FLUID → ODPS → FLUID cycle and reach both the ODCS and the ODPS export afterwards. Importing against a version whose root `description` is a string still roots `purpose` alone, with the object recoverable from that bucket.",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Prose description. Exported as `description.purpose`."
+        },
+        {
+          "$ref": "#/$defs/descriptionObject"
+        }
+      ]
+    },
+    "domain": {
+      "type": "string",
+      "description": "Business domain/mesh domain (e.g., 'HR', 'Finance')."
+    },
+    "tags": {
+      "$ref": "#/$defs/tags",
+      "description": "Product-level tags for categorization and discovery."
+    },
+    "labels": {
+      "$ref": "#/$defs/labels",
+      "description": "Product-level labels for metadata and automation."
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner"
+      ],
+      "properties": {
+        "provenance": {
+          "type": "object",
+          "description": "Generation envelope injected by `fluid forge` / `fluid init` — records how, when and by which tool/command the contract was generated. Machine-written (not user-authored); additive metadata that does not affect the data product's semantic contract.",
+          "properties": {
+            "schema_version": {
+              "type": "integer",
+              "description": "Envelope schema version."
+            },
+            "kind": {
+              "type": "string",
+              "description": "Envelope discriminator, e.g. 'ContractMetadata'."
+            },
+            "generated_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "ISO 8601 UTC timestamp of generation."
+            },
+            "generated_by": {
+              "type": "object",
+              "description": "Tool, version and command that generated the contract.",
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "command": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "layer": {
+          "type": "string",
+          "description": "Data layer label (e.g., Bronze/Silver/Gold). Free-form. When set together with `productType`, the two MUST be consistent under the canonical mapping (Bronze↔SDP, Silver↔ADP, Gold↔CDP)."
+        },
+        "productType": {
+          "type": "string",
+          "enum": [
+            "SDP",
+            "ADP",
+            "CDP"
+          ],
+          "description": "NEW in v0.7.3: Data Mesh data-product type. SDP = Source-Aligned Data Product (raw ingestion from external systems; corresponds to Bronze). ADP = Aggregated Data Product (cross-source joined / domain-modelled; corresponds to Silver). CDP = Consumption-Aligned Data Product (analytics- or product-shaped; corresponds to Gold). Either `metadata.layer` or `metadata.productType` is sufficient — the validator infers the missing one. When both are present they MUST agree."
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ],
+          "description": "NEW in v0.7.3: Data classification label propagated to catalog + access policy enforcement."
+        },
+        "experimental": {
+          "type": "array",
+          "description": "NEW in v0.7.3: Feature gates the contract opts into (e.g., 'acquisition' while Bronze acquisition is in beta).",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "owner": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "team": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "slack": {
+              "type": "string"
+            },
+            "oncall": {
+              "type": "string",
+              "description": "Oncall rotation or contact for operational issues."
+            }
+          }
+        },
+        "team": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "NEW in v0.7.6: The team behind this product, as a roster rather than a single contact. `metadata.owner` holds one team name and one mailbox and carries no role, so a product with a data owner, a steward and two engineers had nowhere to say so and the exported ODCS/ODPS team block came out empty. The field names are Bitol's, so an imported team round-trips without a translation. Optional: a contract without it exports exactly as it does today.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Team name, e.g. 'Sales Analytics'."
+            },
+            "members": {
+              "type": "array",
+              "description": "The people on the team, each with the role they hold on this product.",
+              "items": {
+                "$ref": "#/$defs/teamMember"
+              }
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "businessContext": {
+          "type": "object",
+          "description": "Business alignment information for data mesh organization.",
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "type": "string",
+              "description": "Business domain this product belongs to."
+            },
+            "subdomain": {
+              "type": "string",
+              "description": "Business subdomain for more granular organization."
+            },
+            "businessCapability": {
+              "type": "string",
+              "description": "Business capability this product supports."
+            },
+            "valueStream": {
+              "type": "string",
+              "description": "Value stream this product participates in."
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Product-level tags on metadata for discovery and categorization."
+        }
+      }
+    },
+    "exposes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/expose"
+      }
+    },
+    "consumes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/consumeRef"
+      }
+    },
+    "builds": {
+      "type": "array",
+      "description": "NEW in v0.5.5: Multiple build configurations for multi-modal data products (e.g., batch + streaming, SQL + ML).",
+      "items": {
+        "$ref": "#/$defs/build"
+      }
+    },
+    "build": {
+      "$ref": "#/$defs/build",
+      "description": "Single build configuration (legacy). Use 'builds' array for multi-modal."
+    },
+    "lineage": {
+      "$ref": "#/$defs/lineage",
+      "description": "Optional lineage tracking for better data governance."
+    },
+    "schemaEvolution": {
+      "$ref": "#/$defs/schemaEvolution",
+      "description": "Optional schema evolution strategy for managing changes."
+    },
+    "machineLearning": {
+      "$ref": "#/$defs/machineLearning",
+      "description": "Optional ML model specifications for MLPipeline kind."
+    },
+    "environments": {
+      "type": "object",
+      "description": "Optional environment-specific overrides (dev, staging, prod).",
+      "additionalProperties": {
+        "$ref": "#/$defs/environmentConfig"
+      }
+    },
+    "lifecycle": {
+      "$ref": "#/$defs/lifecycle"
+    },
+    "docs": {
+      "$ref": "#/$defs/docs"
+    },
+    "sovereignty": {
+      "$ref": "#/$defs/sovereignty",
+      "description": "NEW in v0.7.1: Jurisdiction and data residency requirements for compliance enforcement."
+    },
+    "accessPolicy": {
+      "$ref": "#/$defs/accessPolicy",
+      "description": "Root-level access policy for automated IAM binding generation. Defines principals, permissions, and resources for data product access control."
+    },
+    "orchestration": {
+      "$ref": "#/$defs/orchestration",
+      "description": "Top-level orchestration configuration for scheduling and workflow engines."
+    },
+    "retention": {
+      "$ref": "#/$defs/retention",
+      "description": "NEW in v0.7.3: Retention durations for run state, run logs, lineage events, and DLQ records. Honored by the retention sweeper invoked from policy-apply."
+    },
+    "consumers": {
+      "type": "array",
+      "description": "NEW in v0.7.6: Declared downstream consumers of this data product — the business artifacts built on it (dashboards, notebooks, analyses, ML apps). Shape follows dbt exposures so existing dbt exposure definitions map field-for-field. Purely declarative and additive: consumers never affect plan/apply. RESERVED, not yet consumed — no code reads this key today; it is carried verbatim into plan.json and the contract COMMENT so it survives round-trip, and is intended to feed lineage terminal nodes and impact statements ('Affects: Revenue dashboard') in a later release.",
+      "items": {
+        "$ref": "#/$defs/consumerRef"
+      }
+    },
+    "governance": {
+      "$ref": "#/$defs/governance",
+      "description": "Contract-level governance: account/project-wide settings (e.g. AWS Lake Formation admins and LF-tag definitions). Per-resource grants and tag associations live under binding.governance."
+    },
+    "packaging": {
+      "$ref": "#/$defs/packaging",
+      "description": "NEW in v0.7.6: Contract-wide packaging default — declarative container ownership (isolated = this product creates and owns its infrastructure containers; shared = containers are pre-existing, platform-owned pools the product writes into but does not own). Overridable per exposure via binding.packaging. An ABSENT block means legacy behavior: the IaC emit is byte-identical to pre-packaging releases."
+    }
+  }
+}

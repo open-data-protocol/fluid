@@ -5,8 +5,9 @@
 
 The promise, from GOVERNANCE.md: a contract valid under one version stays
 valid under its successor. A version is compared with the last stable version
-before it: a preview or a release candidate is never the base. This script
-checks the promise two independent ways:
+before it: a preview or a release candidate is never the base. The version in
+work, which is written in ``source/`` and not published yet, is compared too.
+This script checks the promise two independent ways:
 
   STATIC   walk both schemas together and classify every difference as
            additive (safe) or breaking. The goal is soundness: when nothing is
@@ -57,6 +58,7 @@ from pathlib import Path
 from urllib.parse import unquote
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
+from build_schema import SourceError, build, version_in_work
 from schema_versions import VERSION_RE, pairs_to_compare, preview_versions, version_key, versions_in
 
 REPO = Path(__file__).resolve().parent.parent
@@ -191,6 +193,13 @@ def published_versions() -> List[str]:
         die(str(exc))
 
 
+def in_work() -> Optional[str]:
+    try:
+        return version_in_work()
+    except SourceError as exc:
+        die(str(exc))
+
+
 def version_pairs(versions: Sequence[str]) -> List[Tuple[str, str]]:
     try:
         return pairs_to_compare(versions, preview_versions())
@@ -200,9 +209,14 @@ def version_pairs(versions: Sequence[str]) -> List[Tuple[str, str]]:
 
 def load(version: str) -> Dict[str, Any]:
     path = SCHEMA_DIR / f"fluid-schema-{version}.json"
-    if not path.is_file():
+    if path.is_file():
+        return json.loads(path.read_text())
+    if version != in_work():
         die(f"no such schema: {path}")
-    return json.loads(path.read_text())
+    try:
+        return build()
+    except (SourceError, ImportError) as exc:
+        die(str(exc))
 
 
 # --------------------------------------------------------------------------
@@ -1221,9 +1235,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not args.all_history:
         floor = version_key(PROMISE_FLOOR)
         versions = [v for v in versions if version_key(v) >= floor]
-    pairs = [(args.old, args.new)] if args.old else version_pairs(versions)
+    if args.old:
+        pairs = [(args.old, args.new)]
+    else:
+        work = in_work()
+        pairs = version_pairs(sorted(versions + [work], key=version_key) if work else versions)
     if not pairs:
-        print("check-compat: fewer than two published schemas; nothing to compare")
+        print("check-compat: fewer than two schemas; nothing to compare")
         return 0
 
     waived = load_waivers()

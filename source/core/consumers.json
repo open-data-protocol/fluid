@@ -1,0 +1,74 @@
+{
+  "$comment": "What is built on the product, such as a dashboard.",
+  "$defs": {
+    "consumerRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ],
+      "$comment": "dbt-exposures-shaped (name/label/type/owner/url/maturity/description); exposeIds is the FLUID-native refinement tying a consumer to specific output ports.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/identifier",
+          "description": "Stable identifier for this consumer (unique within the contract)."
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-facing display name, e.g. \"Weekly Revenue Dashboard\"."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "dashboard",
+            "notebook",
+            "analysis",
+            "ml",
+            "application"
+          ],
+          "description": "What kind of artifact consumes this product."
+        },
+        "owner": {
+          "type": "object",
+          "additionalProperties": false,
+          "$comment": "Mirrors metadata.owner's vocabulary so 'owner' means one thing across the standard: team is the routable identity, email the contact. A dbt exposure's owner.name maps to team on import.",
+          "properties": {
+            "team": {
+              "type": "string",
+              "description": "Owning team for this consumer (routable identity, as in metadata.owner)."
+            },
+            "email": {
+              "type": "string",
+              "format": "email",
+              "description": "Contact address for the consumer's owner."
+            }
+          }
+        },
+        "url": {
+          "type": "string",
+          "description": "Link to the live artifact (dashboard URL, notebook, app)."
+        },
+        "maturity": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "description": "How production-hardened the consumer is (dbt exposures semantics)."
+        },
+        "description": {
+          "type": "string"
+        },
+        "exposeIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "description": "Which output ports this consumer reads. Absent = all exposes."
+        }
+      }
+    }
+  }
+}

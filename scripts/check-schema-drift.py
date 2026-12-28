@@ -11,8 +11,8 @@
                                                            # (and, optionally,
                                                            # schema_manager.py)
 
-The FLUID schemas are authored in forge-cli and vendored into schema/ byte for
-byte. This script is the check that they still match; it lands nothing. It
+The FLUID schemas up to 0.7.7 are authored in forge-cli and vendored into schema/
+byte for byte. This script is the check that they still match; it lands nothing. It
 compares against a RELEASE, not forge-cli's main branch: a release is what
 `pip install data-product-forge` gives people, while main carries unreleased
 schema edits that would turn this check red before anyone could validate a

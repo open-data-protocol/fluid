@@ -3,15 +3,20 @@
 
 # The gate that makes FLUID a standard rather than a schema with a docs site.
 #
-# Eight jobs, deliberately separate so a red build says WHICH promise broke:
+# Ten jobs, deliberately separate so a red build says WHICH promise broke:
 #
 #   meta         proves the gates below can fail. Runs first: a green
 #                conformance run means nothing if the runner cannot go red.
-#   conformance  runs the vector corpus against the published schemas, and
-#                again against the reference implementation (forge-cli) so
-#                the corpus and the engine cannot drift apart unnoticed.
+#   source       the files in source/ make one valid schema, the one of the
+#                version in work.
+#   conformance  runs the vector corpus against the published schemas and the
+#                version in work, and again against the reference
+#                implementation (forge-cli) so the corpus and the engine cannot
+#                drift apart unnoticed.
 #   compat       enforces the backward-compatibility promise the README and
 #                every release note make.
+#   interop      the example for ODPS and ODCS is current, valid and linked, and
+#                the consumer cases beside it are as expected.
 #   drift        the vendored schemas are byte-identical to the ones in the
 #                forge-cli release PINNED in scripts/schema-versions.json
 #                (upstream.ref and upstream.commit). Pinned, so a new upstream
@@ -44,6 +49,7 @@ on:
     branches: [main]
     paths:
       - "schema/**"
+      - "source/**"
       - "tests/**"
       - "conformance/**"
       - "scripts/**"
@@ -94,6 +100,22 @@ jobs:
       - name: prove the conformance runner and compat gate can go red
         run: python3 tests/meta_test.py
 
+  source:
+    name: source of the next version
+    runs-on: ubuntu-latest
+    needs: meta
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      # The [format] extra is the same as in the other jobs, so that a local run
+      # and a CI run mean the same thing.
+      - run: pip install "jsonschema[format]>=4.22"
+      # The schema that this makes is not committed before the release candidate.
+      - name: the files in source/ make one valid schema
+        run: python3 scripts/build_schema.py
+
   conformance:
     name: corpus
     runs-on: ubuntu-latest
@@ -110,7 +132,7 @@ jobs:
       # is what makes a local run and a CI run mean the same thing.
       - run: pip install "jsonschema[format]>=4.22"
 
-      - name: run the corpus against the published schemas
+      - name: run the corpus against the published schemas and the version in work
         run: python3 conformance/run.py --junit conformance-report.xml
 
       # What the corpus is WORTH, not just whether it is green.
@@ -172,9 +194,10 @@ jobs:
       - run: pip install "jsonschema[format]>=4.22"
 
       # The default run compares every published schema after 0.7.1, the first
-      # version the compatibility promise covers, with the last stable version
-      # before it, so a newly vendored version is covered without editing this
-      # file. Earlier pairs predate the promise (`--all-history` shows them).
+      # version the compatibility promise covers, and the version in work, with
+      # the last stable version before it. So a newly vendored version is covered
+      # without editing this file. Earlier pairs predate the promise
+      # (`--all-history` shows them).
       - name: every release keeps its backward-compatibility promise
         run: python3 scripts/check-compat.py
 
