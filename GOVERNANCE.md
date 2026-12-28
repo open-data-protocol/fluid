@@ -2,8 +2,9 @@
 
 ## Current model: steward-maintainer
 
-FLUID is pre-1.0. The specification is stewarded by its originating maintainers
-in the [open-data-protocol](https://github.com/open-data-protocol) organization.
+FLUID is pre-1.0. The specification is stewarded by its
+[maintainers](MAINTAINERS.md) in the
+[open-data-protocol](https://github.com/open-data-protocol) organization.
 Decisions on spec changes are made by the maintainers, in the open, through
 issues and pull requests on this repository.
 
@@ -38,7 +39,8 @@ rather than promissory:
   FLUID and demonstrate conformance without permission, tooling, or a
   relationship with us.
 - **No CLA.** Contributions are accepted under the repository licence via the
-  [DCO](https://developercertificate.org/). There is no mechanism by which
+  [DCO](https://developercertificate.org/), and each commit is
+  [signed off](CONTRIBUTING.md#licence-and-provenance). There is no mechanism by which
   contributed work could be relicensed out from under contributors.
 - Compatibility is **enforced by CI**, not asserted in prose, so a change that
   would strand existing contracts is visible to everyone at review time rather
@@ -59,11 +61,14 @@ version must stay valid under its successor. A version is compared with the last
 stable version before it. `scripts/check-compat.py` enforces this on every pull
 request, and deliberate exceptions are recorded in
 [`scripts/compat-waivers.txt`](scripts/compat-waivers.txt) with the evidence that
-justified them. Where a new stable version is stricter on purpose, for example to
-protect secrets, its release notes name the place and the reason.
+justified them.
+
+A stable version accepts every contract that the last stable version accepted.
+There is one exception: a rule that protects secrets or access may become stricter.
+Each case appears in a preview first and is listed in the release notes.
 
 Two things are outside this promise: a preview, and a part of a stable version that
-is marked as experimental.
+is listed as [experimental](#experimental-parts).
 
 Three stable transitions broke this rule in narrow places: 0.7.1 to 0.7.2, 0.7.4
 to 0.7.5 and 0.7.5 to 0.7.6. The gate found them after the fact, the last two when
@@ -97,15 +102,21 @@ pull request as the re-vendor.
 ### Experimental parts
 
 A stable version can have parts that describe how one tool works and are not
-settled. They are marked as experimental, in the schema and in a list that tools can
-read. They work, but a later version can change or move them. No stable version has
-such parts yet. The plan is that 0.7.7 is the first.
+settled. They are experimental. They work, but a later version can change or move
+them. [`scripts/experimental-parts.json`](scripts/experimental-parts.json) lists them
+for people and for tools, and the compatibility check reads it. No stable version has
+such parts yet. The plan is that 0.7.7 is the first, and its list is a proposal until
+then.
+
+When in doubt, a part is experimental. It can move into the core later, but nothing
+can leave the core.
 
 ### When 0.8.0 becomes stable
 
 0.8.0 has no date. It becomes stable when
 
-1. the reference implementation and the two other tools of the maintainers read it,
+1. the reference implementation and at least one tool that the maintainers did not
+   write can read and check a 0.8 contract,
 2. people outside this project have reviewed it, and
 3. two previews in a row have broken no contract.
 
