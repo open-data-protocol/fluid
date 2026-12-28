@@ -318,3 +318,11 @@ case pinned them, so the cases are in the new `tests/0.7.7/alerts.json`,
 the other verdict under the previous copy of the schema. One existing case,
 "orchestration.airflow is present but omits dagId", is now valid and was
 renamed. Coverage rose from 41.4% to 46.1%.
+
+0.7.7 was re-vendored again from forge-cli v0.55.0, with data profiles, privacy
+rules, conditions, entity lifecycles, a version for the contract, and settings
+for Kafka topics and Airflow task runners. Without new cases coverage fell to
+40.2%, just above the CI floor. The 148 cases are in the new
+`tests/0.7.7/data-profile.json`, `privacy.json`, `conditions.json`,
+`contract-facts.json`, `relationships.json` and `engine-settings.json`, and
+coverage is 46.7%.

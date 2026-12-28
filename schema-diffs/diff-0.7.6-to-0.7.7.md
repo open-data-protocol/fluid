@@ -1,9 +1,9 @@
 # Schema Changes: 0.7.6 → 0.7.7
 
-**Total changes:** 85
-- ✅ Added: 64
+**Total changes:** 141
+- ✅ Added: 105
 - ❌ Removed: 6
-- 📝 Modified: 15
+- 📝 Modified: 30
 
 ---
 
@@ -26,6 +26,15 @@
 ### `$defs.acquisitionPattern.properties.kafka-connect.properties.schema_registry.properties.auth.properties.secretRef.$ref`
 ```json
 "#/$defs/secretRef"
+```
+
+### `$defs.acquisitionSink.properties.changes`
+```json
+{
+  type: "string"
+  enum: ["append", "apply"]
+  description: "NEW in v0.7.7: what a change-data-capture build's Iceberg sink does with each change event. append: ..."
+}
 ```
 
 ### `$defs.acquisitionSource.properties.connection.properties.password`
@@ -63,6 +72,38 @@
   type: "boolean"
   default: false
   description: "NEW in v0.7.7: When true, the generated DAG puts each task that writes an output table in a one-slot..."
+}
+```
+
+### `$defs.airflowOrchestration.properties.taskRunner`
+```json
+{
+  type: "object"
+  description: "NEW in v0.7.7 (preview): Where this build's scheduled `fluid apply` task runs when `fluid generate s..."
+  additionalProperties: false
+  properties: {
+    kind: {
+      type: "string"
+      enum: ["bash", "container", "kubernetes"]
+      default: "bash"
+    }
+    image: {
+      type: "string"
+      maxLength: 255
+      pattern: "^(?:[a-z0-9]+(?:[._-][a-z0-9]+)*(?::[0-9]{1,5})?/)?[a-z0-9]+(?:[._-][a-z0-9]+)*(?:/[a-z0-9]+(?:[._-]..."
+      description: "The image, by digest: name@sha256:<64 lowercase hex>. The operator's allowlist matches the registry ..."
+    }
+    release: {
+      type: "string"
+      maxLength: 512
+      pattern: "^/[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*/?(?![\\s\\S])"
+      description: "NEW in v0.7.7 (preview): The sealed release folder inside the image, an absolute path whose segments..."
+    }
+  }
+  if: {
+    anyOf: [{"required": ["image"]}, {"required": ["release"]}]
+  }
+  ... (1 more)
 }
 ```
 
@@ -159,6 +200,46 @@
 ### `$defs.binding.properties.properties.properties`
 ```json
 {
+  topic: {
+    type: "object"
+    description: "NEW in v0.7.7 (preview): The Kafka topic this expose is, on a Kafka binding (platform: kafka, format..."
+    required: ["partitions"]
+    additionalProperties: false
+    properties: {
+      partitions: {
+        type: "integer"
+        minimum: 1
+        description: "Number of partitions. Raising it updates the topic in place; lowering it replaces the topic, which t..."
+      }
+      replicationFactor: {
+        type: "integer"
+        anyOf: [{"const": -1}, {"minimum": 1}]
+        description: "Replicas per partition, or -1 for the broker's default (Kafka 2.4 and later). Unset is -1."
+      }
+      cleanupPolicy: {
+        type: "string"
+        enum: ["delete", "compact", "compact,delete"]
+        description: "cleanup.policy: delete for facts, compact for a change stream keyed by its entity. Unset leaves the ..."
+      }
+      key: {
+        type: "array"
+        minItems: 1
+        uniqueItems: true
+        items: {
+          type: "string"
+          minLength: 1
+        }
+        description: "The record key's columns, names from contract.schema. Checked against the schema; a key subject is n..."
+      }
+      config: {
+        type: "object"
+        additionalProperties: {
+          type: "string"
+        }
+        description: "Further topic settings, name to string value (min.insync.replicas, segment.ms). Not partitions, repl..."
+      }
+    }
+  }
   registry: {
     $ref: "#/$defs/schemaRegistry"
     description: "NEW in v0.7.7 (preview): The registry a produced topic's subject is registered in, on a Kafka bindin..."
@@ -308,6 +389,163 @@
 }
 ```
 
+### `$defs.columnValue`
+```json
+{
+  type: "object"
+  additionalProperties: false
+  required: ["column", "value"]
+  description: "NEW in v0.7.7 (preview): A column of the expose and a literal of its type."
+  properties: {
+    column: {
+      type: "string"
+      minLength: 1
+    }
+    value: {
+      type: ["string", "number", "boolean"]
+    }
+  }
+}
+```
+
+### `$defs.consumerRef.properties.audience`
+```json
+{
+  type: "string"
+  enum: ["internal", "external"]
+  description: "NEW in v0.7.7 (preview): Who the consumer is relative to the organisation that owns the data. An ext..."
+}
+```
+
+### `$defs.consumerRef.properties.clearance`
+```json
+{
+  type: "string"
+  enum: [...4 items...]
+  description: "NEW in v0.7.7 (preview): The highest classification the consumer is cleared to read (lower case, as ..."
+}
+```
+
+### `$defs.dqGroup`
+```json
+{
+  type: "object"
+  additionalProperties: false
+  required: ["by", "summaries"]
+  description: "NEW in v0.7.7 (preview): The groups a condition reads (RFC-data-rules.md section 1.7). The member ro..."
+  properties: {
+    by: {
+      type: "array"
+      minItems: 1
+      maxItems: 6
+      uniqueItems: true
+      items: {
+        type: "string"
+        minLength: 1
+      }
+      ... (1 more)
+    }
+    orderBy: {
+      type: "array"
+      minItems: 0
+      maxItems: 6
+      uniqueItems: true
+      items: {
+        type: "string"
+        minLength: 1
+      }
+      ... (1 more)
+    }
+    summaries: {
+      type: "object"
+      minProperties: 1
+      maxProperties: 8
+      propertyNames: {
+        pattern: "^[A-Za-z][A-Za-z0-9_]{0,62}$"
+      }
+      additionalProperties: {
+        $ref: "#/$defs/dqSummary"
+      }
+      ... (1 more)
+    }
+  }
+}
+```
+
+### `$defs.dqRule.allOf`
+```json
+[{"if": {"required": ["type"], "properties": {"type": {"const": "condition"}}}, "then": {"required": ["check"], "properties": {"id": {"pattern": "^[A-Za-z][A-Za-z0-9_]*$", "maxLength": 128, "description": "A condition id is a letter, then at most 127 letters, digits and underscores: reports, dbt tests and ODCS rules are keyed by it."}, "threshold": {"minimum": 0, "maximum": 1}, "operator": {"enum": [">=", ">", "<=", "<", "=="]}}, "allOf": [{"not": {"required": ["selector"]}, "description": "A condition names its columns in check, when and group, so selector is not allowed on it."}, {"not": {"required": ["window"]}, "description": "A condition has no time window, so window is not allowed on it."}]}, "else": {"allOf": [{"not": {"required": ["check"]}, "description": "check is a field of type condition only."}, {"not": {"required": ["when"]}, "description": "when is a field of type condition only."}, {"not": {"required": ["group"]}, "description": "group is a field of type condition only."}]}}]
+```
+
+### `$defs.dqRule.examples`
+```json
+[{"id": "bookings_do_not_overlap", "type": "condition", "severity": "error", "group": {"by": ["room_id"], "orderBy": ["booked_from", "booked_to"], "summaries": {"earlier_end": {"function": "max", "column": "booked_to", "rows": "before"}}}, "check": "earlier_end IS NULL OR booked_from >= earlier_end"}, {"id": "at_most_one_current_approved_version", "type": "condition", "severity": "error", "group": {"by": ["doc_key"], "summaries": {"approved_current": {"function": "count", "filter": "status = 'APPROVED' AND is_current"}}}, "when": "status = 'APPROVED' AND is_current", "check": "approved_current <= 1"}, {"id": "refund_within_booking", "type": "condition", "severity": "warn", "check": "refunded_minutes <= booked_minutes AND (refund_class <> 'NONE' OR refunded_minutes = 0)", "threshold": 0.995}]
+```
+
+### `$defs.dqRule.properties.check`
+```json
+{
+  $ref: "#/$defs/fluidSqlText"
+  description: "NEW in v0.7.7 (preview): Only on type condition, and required there. A FLUID SQL/1 predicate over th..."
+}
+```
+
+### `$defs.dqRule.properties.group`
+```json
+{
+  $ref: "#/$defs/dqGroup"
+}
+```
+
+### `$defs.dqRule.properties.threshold.description`
+```json
+"The bound the rule measures against. For a condition: the share of covered rows that satisfy check, ..."
+```
+
+### `$defs.dqRule.properties.type.description`
+```json
+"The kind of rule. NEW in v0.7.7 (preview): condition, a FLUID SQL/1 predicate (check) that each cove..."
+```
+
+### `$defs.dqRule.properties.when`
+```json
+{
+  $ref: "#/$defs/fluidSqlText"
+  description: "NEW in v0.7.7 (preview): Only on type condition. A FLUID SQL/1 predicate over the row (no summary na..."
+}
+```
+
+### `$defs.dqSummary`
+```json
+{
+  type: "object"
+  additionalProperties: false
+  required: ["function"]
+  description: "NEW in v0.7.7 (preview): One value over the rows of a group: SQL's aggregate, with SQL's null rules,..."
+  properties: {
+    function: {
+      type: "string"
+      enum: [...4 items...]
+    }
+    column: {
+      type: "string"
+      minLength: 1
+      description: "NEW in v0.7.7 (preview): The column summarized: none for count, a number of bounded scale for sum, a..."
+    }
+    filter: {
+      $ref: "#/$defs/fluidSqlText"
+      description: "NEW in v0.7.7 (preview): A FLUID SQL/1 predicate over the group row (no summary name): only rows for..."
+    }
+    rows: {
+      type: "string"
+      enum: ["all", "before"]
+      default: "all"
+      description: "NEW in v0.7.7 (preview): all reads the whole group, the row itself included. before reads the rows t..."
+    }
+  }
+}
+```
+
 ### `$defs.embeddedLogicPattern.allOf`
 ```json
 [{"if": {"required": ["package"]}, "then": {"required": ["parameters"], "properties": {"language": {"const": "pyspark"}, "parameters": {"required": ["spark"], "properties": {"spark": {"properties": {"mode": {"const": "batch"}}}}}}, "not": {"anyOf": [{"required": ["sql"]}, {"required": ["mapping"]}, {"required": ["stream"]}]}, "description": "a package runs PySpark in a batch Spark build (parameters.spark), in place of sql, mapping and stream"}}]
@@ -370,11 +608,50 @@
 }
 ```
 
+### `$defs.expose.allOf`
+```json
+[{"if": {"properties": {"kind": {"const": "data_profile"}}, "required": ["kind"]}, "then": {"required": ["profile", "version"]}, "else": {"required": ["contract"]}}]
+```
+
 ### `$defs.expose.properties.iceberg.properties.maintenance`
 ```json
 {
   $ref: "#/$defs/icebergMaintenance"
   description: "NEW in v0.7.7: The table's maintenance: compaction, manifests, snapshot expiry, orphan files and a p..."
+}
+```
+
+### `$defs.expose.properties.producer`
+```json
+{
+  type: "object"
+  description: "Says that records are written into this expose by something outside forge-cli, such as a source syst..."
+  required: ["kind"]
+  additionalProperties: false
+  properties: {
+    kind: {
+      type: "string"
+      enum: ["external"]
+      description: "external: a producer outside forge-cli writes the records."
+    }
+    system: {
+      type: "string"
+      minLength: 1
+      description: "The producing system, for readers and catalog exports (for example a connector or application name)."
+    }
+    description: {
+      type: "string"
+      description: "How the records are produced, in a sentence."
+    }
+  }
+}
+```
+
+### `$defs.expose.properties.profile`
+```json
+{
+  $ref: "#/$defs/exposeProfile"
+  description: "NEW in v0.7.7 (preview): what a kind data_profile expose publishes about another expose of this cont..."
 }
 ```
 
@@ -386,6 +663,337 @@
   items: {
     $ref: "#/$defs/invariant"
   }
+}
+```
+
+### `$defs.exposePolicy.properties.authz.properties.columnRestrictions.items.oneOf`
+```json
+[{"required": ["columns"]}, {"required": ["tag"]}]
+```
+
+### `$defs.exposePolicy.properties.authz.properties.columnRestrictions.items.properties.tag`
+```json
+{
+  type: "string"
+  pattern: "^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$"
+  description: "Selects the columns instead of listing them: every column of this expose's schema whose tags hold th..."
+}
+```
+
+### `$defs.exposePolicy.properties.privacy.allOf`
+```json
+[{"if": {"required": ["perturbation"]}, "then": {"required": ["sensitiveSums"], "properties": {"sensitiveSums": {"const": "perturb"}}}}, {"if": {"required": ["sensitiveSums"], "properties": {"sensitiveSums": {"const": "perturb"}}}, "then": {"required": ["perturbation"]}}]
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.contributorKey`
+```json
+{
+  type: "array"
+  minItems: 1
+  maxItems: 8
+  uniqueItems: true
+  description: "Columns of this expose that name the party a record belongs to. A scale rule draws one factor per co..."
+  ... (1 more)
+}
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.params.properties.family`
+```json
+{
+  type: "string"
+  pattern: "^[A-Za-z][A-Za-z0-9_]{0,62}$"
+  description: "scale, shift and permute only. A name that gives the columns carrying it one parameter, where no rul..."
+}
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.params.properties.maxDays`
+```json
+{
+  type: "integer"
+  minimum: 60
+  maximum: 3650
+  default: 60
+  description: "shift only. The most days a date moves. The band may widen and never narrow: this is at least 60, an..."
+}
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.params.properties.maxPercent`
+```json
+{
+  type: "number"
+  minimum: 15
+  exclusiveMaximum: 100
+  default: 15
+  description: "scale only. The most a value moves, in percent. The band may widen and never narrow: this is at leas..."
+}
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.params.properties.minDays`
+```json
+{
+  type: "integer"
+  minimum: 3
+  maximum: 3649
+  default: 3
+  description: "shift only. The fewest days a date moves. The band may widen and never narrow: this is at least 3, m..."
+}
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.params.properties.minPercent`
+```json
+{
+  type: "number"
+  minimum: 5
+  maximum: 99
+  default: 5
+  description: "scale only. The least a value moves, in percent. The band may widen and never narrow: this is at lea..."
+}
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.params.properties.secretEnv`
+```json
+{
+  type: "string"
+  pattern: "^FLUID_DISTORTION_[A-Z0-9_]{1,100}$"
+  default: "FLUID_DISTORTION_SECRET"
+  description: "scale, shift and permute only. The environment variable holding the secret, at least 32 bytes. The n..."
+}
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.params.properties.secretKeyring`
+```json
+{
+  type: "string"
+  pattern: "^distortion\\.[A-Za-z0-9_.:-]{1,117}$"
+  description: "scale, shift and permute only. The name of an entry of the fluid-cli OS keyring service that holds t..."
+}
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.perturbation`
+```json
+{
+  type: "object"
+  additionalProperties: false
+  description: "Only with sensitiveSums: perturb. The grouping of a cell perturbation, its noise and the secret that..."
+  required: ["groupBy"]
+  properties: {
+    groupBy: {
+      type: "array"
+      minItems: 1
+      maxItems: 8
+      uniqueItems: true
+      items: {
+        type: "string"
+        minLength: 1
+      }
+      ... (1 more)
+    }
+    basePercent: {
+      type: "number"
+      minimum: 10
+      maximum: 100
+      default: 10
+      description: "The share of the largest contributor every cell moves by at most, in percent. It may widen and never..."
+    }
+    secretEnv: {
+      type: "string"
+      pattern: "^FLUID_DISTORTION_[A-Z0-9_]{1,100}$"
+      default: "FLUID_DISTORTION_SECRET"
+      description: "The environment variable holding the secret, at least 32 bytes. The name must start with FLUID_DISTO..."
+    }
+    secretKeyring: {
+      type: "string"
+      pattern: "^distortion\\.[A-Za-z0-9_.:-]{1,117}$"
+      description: "The name of an entry of the fluid-cli OS keyring service that holds the secret. The name must start ..."
+    }
+  }
+  ... (1 more)
+}
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.sensitiveSums`
+```json
+{
+  type: "string"
+  enum: ["suppress", "perturb"]
+  default: "suppress"
+  description: "How a sum of a sensitive number column (one declared confidential or restricted, or in a table class..."
+}
+```
+
+### `$defs.exposeProfile`
+```json
+{
+  type: "object"
+  additionalProperties: false
+  description: "NEW in v0.7.7 (preview): the declaration of a data profile output port. It names the profiled expose..."
+  required: [...5 items...]
+  properties: {
+    source: {
+      $ref: "#/$defs/identifier"
+      description: "The exposeId of the profiled expose, in this contract. It has a contract.schema and is not itself a ..."
+    }
+    entity: {
+      type: "string"
+      minLength: 1
+      description: "The source column that identifies the person or thing a row is about: the privacy unit. Never publis..."
+    }
+    window: {
+      $ref: "#/$defs/exposeProfileWindow"
+    }
+    columns: {
+      type: "array"
+      minItems: 1
+      items: {
+        $ref: "#/$defs/exposeProfileColumn"
+      }
+      description: "The profiled columns of the source, each once."
+    }
+    families: {
+      type: "array"
+      minItems: 1
+      uniqueItems: true
+      items: {
+        type: "string"
+        enum: [...6 items...]
+      }
+      description: "What a state carries. histogram and distinct: every column; moments and quantiles: every range colum..."
+    }
+    ... (6 more)
+  }
+}
+```
+
+### `$defs.exposeProfileColumn`
+```json
+{
+  type: "object"
+  additionalProperties: false
+  required: ["name", "domain"]
+  description: "A profiled column. range: a numeric column bucketed on edges; a value outside the first and last edg..."
+  properties: {
+    name: {
+      type: "string"
+      minLength: 1
+    }
+    domain: {
+      type: "string"
+      enum: ["range", "category"]
+    }
+    edges: {
+      type: "array"
+      minItems: 2
+      items: {
+        type: "string"
+        pattern: "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+      }
+      description: "Strictly increasing bucket edges, as decimal strings, each a multiple of resolution. Buckets are hal..."
+    }
+    resolution: {
+      type: "string"
+      pattern: "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+      description: "The step, above 0, values are rounded to for sums, as a decimal string. Required with the moments fa..."
+    }
+  }
+  ... (1 more)
+}
+```
+
+### `$defs.exposeProfileDisclosure`
+```json
+{
+  type: "object"
+  additionalProperties: false
+  required: ["minCellSize"]
+  description: "What a state may not reveal. Every count from 1 to minCellSize - 1 is suppressed, with everything co..."
+  properties: {
+    minCellSize: {
+      type: "integer"
+      minimum: 5
+      description: "The smallest count, of distinct entities when entity is set and of rows otherwise, that a state publ..."
+    }
+    maxDominance: {
+      type: "number"
+      exclusiveMinimum: 0
+      exclusiveMaximum: 1
+      default: 0.8
+      description: "The largest share of a sum that its two largest contributions may make up."
+    }
+    differencing: {
+      type: "string"
+      const: "accepted"
+      description: "Accepts that states which count the same rows again can be subtracted, for a snapshot window or a re..."
+    }
+    noise: {
+      type: "object"
+      additionalProperties: false
+      required: ["mechanism", "epsilon", "budget"]
+      description: "Calibrated noise added before suppression, with the edges as clipping bounds."
+      properties: {
+        mechanism: {
+          type: "string"
+          enum: ["laplace", "gaussian"]
+        }
+        epsilon: {
+          type: "string"
+          pattern: "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          description: "The privacy loss each state spends, above 0, as a decimal string."
+        }
+        delta: {
+          type: "string"
+          pattern: "^0\\.[0-9]*[1-9]$"
+          description: "Required with gaussian, refused with laplace."
+        }
+        budget: {
+          type: "object"
+          additionalProperties: false
+          required: ["epsilon", "period"]
+          properties: {
+            epsilon: {
+              type: "string"
+              pattern: "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+              description: "The privacy loss all states of one period may spend together, at least the per-state epsilon."
+            }
+            period: {
+              $ref: "#/$defs/isoDuration"
+            }
+          }
+        }
+        maxRowsPerEntity: {
+          type: "integer"
+          minimum: 1
+          description: "Bounds each entity's contribution. Required when entity is set."
+        }
+      }
+      ... (1 more)
+    }
+  }
+}
+```
+
+### `$defs.exposeProfileWindow`
+```json
+{
+  type: "object"
+  additionalProperties: false
+  required: ["mode"]
+  description: "Which rows a state covers. tumbling: consecutive windows of length on column, each published once wh..."
+  properties: {
+    mode: {
+      type: "string"
+      enum: ["tumbling", "snapshot"]
+    }
+    column: {
+      type: "string"
+      minLength: 1
+      description: "The source's time column the windows cut."
+    }
+    length: {
+      $ref: "#/$defs/isoDuration"
+      description: "The window length. A qos.freshnessSLO on the profile must be longer."
+    }
+  }
+  ... (1 more)
 }
 ```
 
@@ -688,6 +1296,80 @@
 }
 ```
 
+### `$defs.privacyColumn`
+```json
+{
+  type: "object"
+  additionalProperties: false
+  required: ["expose", "column"]
+  properties: {
+    expose: {
+      $ref: "#/$defs/identifier"
+      description: "The exposeId of the expose that holds the column."
+    }
+    column: {
+      type: "string"
+      minLength: 1
+      description: "A column the expose's contract.schema declares."
+    }
+  }
+}
+```
+
+### `$defs.privacyPolicy`
+```json
+{
+  type: "object"
+  additionalProperties: false
+  minProperties: 1
+  description: "NEW in v0.7.7 (preview): The owner's privacy rules for releases of this product's records. Each memb..."
+  properties: {
+    unit: {
+      type: "object"
+      additionalProperties: false
+      required: ["expose"]
+      description: "NEW in v0.7.7 (preview): The privacy unit, the entity whose presence a release hides. One row of `ex..."
+      properties: {
+        expose: {
+          $ref: "#/$defs/identifier"
+          description: "The exposeId of the expose whose one row is one entity."
+        }
+        key: {
+          type: "string"
+          minLength: 1
+          description: "A column of `expose` that identifies the entity, when one entity spans several rows."
+        }
+      }
+    }
+    maxRho: {
+      type: "number"
+      exclusiveMinimum: 0
+      maximum: 1
+      description: "NEW in v0.7.7 (preview): The most total privacy loss, zero-concentrated (rho), that one release may ..."
+    }
+    formalDpRequired: {
+      type: "boolean"
+      default: true
+      description: "NEW in v0.7.7 (preview): Whether every release must hold a formal differential privacy guarantee. Tr..."
+    }
+    minimumCell: {
+      type: "integer"
+      minimum: 10
+      default: 10
+      description: "NEW in v0.7.7 (preview): The fewest records a cell of an output-checked release may hold and still b..."
+    }
+    sensitiveColumns: {
+      type: "array"
+      minItems: 1
+      items: {
+        $ref: "#/$defs/privacyColumn"
+      }
+      description: "NEW in v0.7.7 (preview): Columns that leave only under the formal guarantee: an output-checked relea..."
+    }
+  }
+}
+```
+
 ### `$defs.recordExplode`
 ```json
 {
@@ -765,6 +1447,18 @@
 }
 ```
 
+### `$defs.runtime.properties.resources.properties.computeClass`
+```json
+{
+  type: "string"
+  pattern: "^[A-Za-z][A-Za-z0-9_-]{0,62}$"
+  not: {
+    pattern: "\\n"
+  }
+  description: "Snowflake builds: the compute class the build runs in, a name defined in fluid.compute.yaml at the w..."
+}
+```
+
 ### `$defs.schemaRegistry`
 ```json
 {
@@ -828,6 +1522,64 @@
       type: "boolean"
       description: "This dimension holds the time each version stops applying."
     }
+    openEnd: {
+      type: ["string", "null"]
+      description: "The end an open version holds: null, or a literal of the end column's type. Only on the isEnd dimens..."
+    }
+    chain: {
+      enum: ["nextStart", "dayBefore", "none"]
+      description: "How a closed version's end meets the same entity's next start. Only on the isEnd dimension."
+    }
+  }
+}
+```
+
+### `$defs.semanticModel.properties.entities.items.properties.lifecycle`
+```json
+{
+  type: "object"
+  additionalProperties: false
+  minProperties: 1
+  description: "NEW in v0.7.7 (preview): How the versions of this natural entity begin and end. Only on the natural ..."
+  properties: {
+    activation: {
+      type: "string"
+      minLength: 1
+      description: "A column of the expose, of the window's type, that holds the same value on every version of an entit..."
+    }
+    endMarker: {
+      $ref: "#/$defs/columnValue"
+      description: "The entity ends with a final version that holds value in column; that version's start is the entity'..."
+    }
+    currentFlag: {
+      $ref: "#/$defs/columnValue"
+      description: "The column holds value on exactly one version of each entity: its last one (a current-row indicator)..."
+    }
+    transitions: {
+      type: "array"
+      minItems: 1
+      description: "NEW in v0.7.7 (preview): The moves a tracked categorical column may make from one version of an enti..."
+      items: {
+        type: "object"
+        additionalProperties: false
+        required: ["column", "from", "to"]
+        properties: {
+          column: {
+            type: "string"
+            minLength: 1
+            description: "A column of the expose that declares an enum."
+          }
+          from: {
+            type: "string"
+            description: "A value of the column's enum: the level it holds on a version."
+          }
+          to: {
+            type: "string"
+            description: "A value of the column's enum: the level it may hold on the next version."
+          }
+        }
+      }
+    }
   }
 }
 ```
@@ -880,10 +1632,15 @@
       enum: ["many_to_one", "one_to_one"]
       description: "many_to_one: many rows of the declaring expose can match one target row (an ordinary foreign key). o..."
     }
-    ... (2 more)
+    ... (4 more)
   }
   ... (1 more)
 }
+```
+
+### `$defs.semver.maxLength`
+```json
+256
 ```
 
 ### `$defs.sparkPackage`
@@ -1134,6 +1891,22 @@
 }
 ```
 
+### `properties.privacy`
+```json
+{
+  $ref: "#/$defs/privacyPolicy"
+  description: "NEW in v0.7.7 (preview): The owner's rules for any release of this product's records: the privacy un..."
+}
+```
+
+### `properties.version`
+```json
+{
+  $ref: "#/$defs/semver"
+  description: "NEW in v0.7.7: The version of the contract as a whole, a semantic version. Each expose keeps its own..."
+}
+```
+
 ## ❌ Removed Properties
 
 ### `$defs.acquisitionDeployment.properties.auth.properties.secretRef.type`
@@ -1167,6 +1940,18 @@
 ```
 
 ## 📝 Modified Properties
+
+### `$defs.accessPolicy.properties.grants.items.properties.resources.description`
+
+**Before:**
+```json
+"Resources this grant applies to. JSONPath expressions referencing exposes[] items. If omitted, appli..."
+```
+
+**After:**
+```json
+"Resources this grant applies to. JSONPath expressions referencing exposes[] items. If omitted, appli..."
+```
 
 ### `$defs.acquisitionSource.properties.connection.properties.secretRef.description`
 
@@ -1264,6 +2049,162 @@
 "Column data type. Accepts a canonical FLUID/SQL type name (case-insensitive) or a parameterized form..."
 ```
 
+### `$defs.consumerRef.properties.exposeIds.description`
+
+**Before:**
+```json
+"Which output ports this consumer reads. Absent = all exposes."
+```
+
+**After:**
+```json
+"Which output ports this consumer reads. Absent = all exposes. When the consumer states an audience o..."
+```
+
+### `$defs.dqRule.properties.type.enum`
+
+**Before:**
+```json
+[...8 items...]
+```
+
+**After:**
+```json
+[...9 items...]
+```
+
+### `$defs.expose.properties.kind.enum`
+
+**Before:**
+```json
+[...12 items...]
+```
+
+**After:**
+```json
+[...13 items...]
+```
+
+### `$defs.expose.required`
+
+**Before:**
+```json
+[...4 items...]
+```
+
+**After:**
+```json
+["exposeId", "kind", "binding"]
+```
+
+### `$defs.exposePolicy.properties.authz.properties.columnRestrictions.description`
+
+**Before:**
+```json
+"Column-level access control. A column named in any restriction is restricted. 'deny': the principal ..."
+```
+
+**After:**
+```json
+"Column-level access control. A column named in any restriction is restricted; a restriction names it..."
+```
+
+### `$defs.exposePolicy.properties.authz.properties.columnRestrictions.items.properties.columns.description`
+
+**Before:**
+```json
+"Columns of this expose's schema."
+```
+
+**After:**
+```json
+"Columns of this expose's schema. A restriction names its columns here or selects them with tag, neve..."
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.description`
+
+**Before:**
+```json
+"Columns to treat before they land. The DuckDB acquisition runner rewrites each named column inside t..."
+```
+
+**After:**
+```json
+"Columns to treat before they land. The DuckDB acquisition runner rewrites each named column inside t..."
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.params.properties.keyEnv.description`
+
+**Before:**
+```json
+"NEW in v0.7.6: tokenize and encrypt. The environment variable holding the key. tokenize defaults to ..."
+```
+
+**After:**
+```json
+"NEW in v0.7.6: tokenize and encrypt. The environment variable holding the key. From 0.7.7 the name m..."
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.params.properties.keyEnv.pattern`
+
+**Before:**
+```json
+"^[A-Z_][A-Z0-9_]{0,127}$"
+```
+
+**After:**
+```json
+"^FLUID_PII_[A-Z0-9_]{1,118}$"
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.params.properties.saltEnv.description`
+
+**Before:**
+```json
+"NEW in v0.7.6: hash only. The environment variable holding the salt, at least 16 bytes. Unset or emp..."
+```
+
+**After:**
+```json
+"NEW in v0.7.6: hash only. The environment variable holding the salt, at least 16 bytes. From 0.7.7 t..."
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.params.properties.saltEnv.pattern`
+
+**Before:**
+```json
+"^[A-Z_][A-Z0-9_]{0,127}$"
+```
+
+**After:**
+```json
+"^FLUID_PII_[A-Z0-9_]{1,118}$"
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.strategy.description`
+
+**Before:**
+```json
+"hash: lowercase hex SHA-256 of salt || value, deterministic so joins work (64 hex characters). mask:..."
+```
+
+**After:**
+```json
+"hash: lowercase hex SHA-256 of salt || value, deterministic so joins work (64 hex characters). mask:..."
+```
+
+### `$defs.exposePolicy.properties.privacy.properties.masking.items.properties.strategy.enum`
+
+**Before:**
+```json
+[...5 items...]
+```
+
+**After:**
+```json
+[...8 items...]
+```
+
 ### `$defs.packaging.properties.containers.description`
 
 **Before:**
@@ -1310,6 +2251,18 @@
 **After:**
 ```json
 "Opt-in preview. Adds recursive struct fields, array elements and map key/value types, the lakeflow b..."
+```
+
+### `properties.consumers.description`
+
+**Before:**
+```json
+"NEW in v0.7.6: Declared downstream consumers of this data product — the business artifacts built on ..."
+```
+
+**After:**
+```json
+"NEW in v0.7.6: Declared downstream consumers of this data product: the business artifacts built on i..."
 ```
 
 ### `properties.fluidVersion.description`

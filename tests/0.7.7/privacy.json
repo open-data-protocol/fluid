@@ -1,0 +1,2778 @@
+{
+  "corpusVersion": "0.7.7",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.7.json",
+  "group": "privacy",
+  "description": "Privacy (0.7.7 preview): the owner's rules for releases of the product's records, the scale, shift and permute treatments of a column, and sums released with noise.",
+  "cases": [
+    {
+      "description": "privacy rules with every member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {
+          "unit": {
+            "expose": "trips",
+            "key": "trip_id"
+          },
+          "maxRho": 0.5,
+          "formalDpRequired": true,
+          "minimumCell": 20,
+          "sensitiveColumns": [
+            {
+              "expose": "trips",
+              "column": "station_id"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "privacy rules that say nothing",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {}
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/privacy",
+          "keyword": "minProperties"
+        }
+      ]
+    },
+    {
+      "description": "privacy rules with an unknown member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {
+          "unit": {
+            "expose": "trips",
+            "key": "trip_id"
+          },
+          "maxRho": 0.5,
+          "formalDpRequired": true,
+          "minimumCell": 20,
+          "sensitiveColumns": [
+            {
+              "expose": "trips",
+              "column": "station_id"
+            }
+          ],
+          "epsilon": 1
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/privacy",
+          "keyword": "additionalProperties",
+          "detail": "epsilon"
+        }
+      ]
+    },
+    {
+      "description": "a privacy unit without an output",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {
+          "unit": {
+            "key": "trip_id"
+          },
+          "maxRho": 0.5,
+          "formalDpRequired": true,
+          "minimumCell": 20,
+          "sensitiveColumns": [
+            {
+              "expose": "trips",
+              "column": "station_id"
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/privacy/unit",
+          "keyword": "required",
+          "detail": "expose"
+        }
+      ]
+    },
+    {
+      "description": "a privacy unit with an unknown member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {
+          "unit": {
+            "expose": "trips",
+            "key": "trip_id",
+            "rows": 1
+          },
+          "maxRho": 0.5,
+          "formalDpRequired": true,
+          "minimumCell": 20,
+          "sensitiveColumns": [
+            {
+              "expose": "trips",
+              "column": "station_id"
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/privacy/unit",
+          "keyword": "additionalProperties",
+          "detail": "rows"
+        }
+      ]
+    },
+    {
+      "description": "a privacy loss of 0",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {
+          "unit": {
+            "expose": "trips",
+            "key": "trip_id"
+          },
+          "maxRho": 0,
+          "formalDpRequired": true,
+          "minimumCell": 20,
+          "sensitiveColumns": [
+            {
+              "expose": "trips",
+              "column": "station_id"
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/privacy/maxRho",
+          "keyword": "exclusiveMinimum"
+        }
+      ]
+    },
+    {
+      "description": "a privacy loss above 1",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {
+          "unit": {
+            "expose": "trips",
+            "key": "trip_id"
+          },
+          "maxRho": 1.1,
+          "formalDpRequired": true,
+          "minimumCell": 20,
+          "sensitiveColumns": [
+            {
+              "expose": "trips",
+              "column": "station_id"
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/privacy/maxRho",
+          "keyword": "maximum"
+        }
+      ]
+    },
+    {
+      "description": "a guarantee written as a text",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {
+          "unit": {
+            "expose": "trips",
+            "key": "trip_id"
+          },
+          "maxRho": 0.5,
+          "formalDpRequired": "yes",
+          "minimumCell": 20,
+          "sensitiveColumns": [
+            {
+              "expose": "trips",
+              "column": "station_id"
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/privacy/formalDpRequired",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "a smallest cell of 9",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {
+          "unit": {
+            "expose": "trips",
+            "key": "trip_id"
+          },
+          "maxRho": 0.5,
+          "formalDpRequired": true,
+          "minimumCell": 9,
+          "sensitiveColumns": [
+            {
+              "expose": "trips",
+              "column": "station_id"
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/privacy/minimumCell",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "no sensitive column",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {
+          "unit": {
+            "expose": "trips",
+            "key": "trip_id"
+          },
+          "maxRho": 0.5,
+          "formalDpRequired": true,
+          "minimumCell": 20,
+          "sensitiveColumns": []
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/privacy/sensitiveColumns",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "a sensitive column without its output",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {
+          "unit": {
+            "expose": "trips",
+            "key": "trip_id"
+          },
+          "maxRho": 0.5,
+          "formalDpRequired": true,
+          "minimumCell": 20,
+          "sensitiveColumns": [
+            {
+              "column": "station_id"
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/privacy/sensitiveColumns/0",
+          "keyword": "required",
+          "detail": "expose"
+        }
+      ]
+    },
+    {
+      "description": "a sensitive column with an unknown member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "privacy": {
+          "unit": {
+            "expose": "trips",
+            "key": "trip_id"
+          },
+          "maxRho": 0.5,
+          "formalDpRequired": true,
+          "minimumCell": 20,
+          "sensitiveColumns": [
+            {
+              "expose": "trips",
+              "column": "station_id",
+              "why": "x"
+            }
+          ]
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/privacy/sensitiveColumns/0",
+          "keyword": "additionalProperties",
+          "detail": "why"
+        }
+      ]
+    },
+    {
+      "description": "scale, shift, permute and a sum with noise",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "noise without sensitiveSums",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy",
+          "keyword": "required",
+          "detail": "sensitiveSums"
+        }
+      ]
+    },
+    {
+      "description": "noise with sums that are suppressed",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "suppress",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/sensitiveSums",
+          "keyword": "const"
+        }
+      ]
+    },
+    {
+      "description": "sums with noise and no word on the noise",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy",
+          "keyword": "required",
+          "detail": "perturbation"
+        }
+      ]
+    },
+    {
+      "description": "noise without its grouping",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/perturbation",
+          "keyword": "required",
+          "detail": "groupBy"
+        }
+      ]
+    },
+    {
+      "description": "noise with two places for the secret",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS",
+                  "secretKeyring": "distortion.trips"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/perturbation",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "noise of 5 percent",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 5,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/perturbation/basePercent",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "noise with an unknown member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS",
+                  "seed": 1
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/perturbation",
+          "keyword": "additionalProperties",
+          "detail": "seed"
+        }
+      ]
+    },
+    {
+      "description": "no contributor key",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/contributorKey",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "sums treated in a way outside the list",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "round",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/sensitiveSums",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "scale by at most 10 percent",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 10,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/maxPercent",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "scale by at most 100 percent",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 100,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/maxPercent",
+          "keyword": "exclusiveMaximum"
+        }
+      ]
+    },
+    {
+      "description": "scale by at least 1 percent",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 1,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/minPercent",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "shift by at most 7 days",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 7,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/1/params/maxDays",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "shift by at least 1 day",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 1,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/1/params/minDays",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "a family with a dash",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "a-b"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/2/params/family",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a secret in a variable of another name",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "AWS_SECRET_ACCESS_KEY"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/secretEnv",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a secret in a keyring entry of another name",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "github.token"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/1/params/secretKeyring",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a key in a variable of another name",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS",
+                      "keyEnv": "PII_KEY"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/keyEnv",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a salt in a variable of another name",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "contributorKey": [
+                  "station_id"
+                ],
+                "sensitiveSums": "perturb",
+                "perturbation": {
+                  "groupBy": [
+                    "station_id"
+                  ],
+                  "basePercent": 20,
+                  "secretEnv": "FLUID_DISTORTION_TRIPS"
+                },
+                "masking": [
+                  {
+                    "column": "minutes",
+                    "strategy": "scale",
+                    "params": {
+                      "minPercent": 5,
+                      "maxPercent": 20,
+                      "family": "duration",
+                      "secretEnv": "FLUID_DISTORTION_TRIPS",
+                      "saltEnv": "PII_SALT"
+                    }
+                  },
+                  {
+                    "column": "started_at",
+                    "strategy": "shift",
+                    "params": {
+                      "minDays": 3,
+                      "maxDays": 90,
+                      "secretKeyring": "distortion.trips"
+                    }
+                  },
+                  {
+                    "column": "station_id",
+                    "strategy": "permute",
+                    "params": {
+                      "family": "station"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/saltEnv",
+          "keyword": "pattern"
+        }
+      ]
+    }
+  ]
+}

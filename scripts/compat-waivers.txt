@@ -224,6 +224,12 @@
 0.7.6->0.7.7 /$defs/airflowOrchestration/properties/poolPerOutputTable property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. taskRunner was a member an open
+# object took with any value. orchestration.airflow.taskRunner "kubernetes" is
+# VALID under 0.7.6 and REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/airflowOrchestration/properties/taskRunner property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: taskId, the same change and evidence as dagId above.
 0.7.6->0.7.7 /$defs/airflowTask/properties/taskId maxLength-tightened
 0.7.6->0.7.7 /$defs/airflowTask/properties/taskId minLength-tightened
@@ -234,6 +240,12 @@
 # object took with any value. binding.properties.registry "none" is VALID
 # under 0.7.6 and REJECTED by 0.7.7 (type).
 0.7.6->0.7.7 /$defs/binding/properties/properties/properties/registry property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. topic was a member an open object
+# took with any value. binding.properties.topic "orders" is VALID under 0.7.6
+# and REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/binding/properties/properties/properties/topic property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: REAL BREAK, DELIBERATE, in a PREVIEW. A widening with a
@@ -283,6 +295,12 @@
 0.7.6->0.7.7 /$defs/column/properties/type/anyOf/1 pattern-changed
 
 # ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: FALSE ALARM. The new branch is about the rule type condition.
+# Its `then` needs that type, which is not in the 0.7.6 list. Its `else` refuses
+# check, when and group, which the closed 0.7.6 rule refused already.
+0.7.6->0.7.7 /$defs/dqRule/allOf/0 allOf-branch-added
+
+# ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. spark was a member an open object
 # took with any value. parameters.spark "cluster-1" is VALID under 0.7.6 and
 # REJECTED by 0.7.7 (type).
@@ -295,6 +313,61 @@
 0.7.6->0.7.7 /$defs/expose/properties/iceberg/properties/maintenance property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. A column restriction must now have
+# columns or a tag. {"principal": "group:a", "access": "deny"} is VALID under
+# 0.7.6 and REJECTED by 0.7.7 (oneOf). It restricts nothing.
+0.7.6->0.7.7 /$defs/exposePolicy/properties/authz/properties/columnRestrictions/items/oneOf cannot-judge-oneOf
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. Seven masking parameters were members
+# an open object took with any value. Each of these is VALID under 0.7.6 and
+# REJECTED by 0.7.7: family 5 (type), maxDays 7, maxPercent 5, minDays 1 and
+# minPercent 1 (minimum), secretEnv "S" and secretKeyring "s" (pattern).
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/family property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. The environment variables that hold a
+# key or a salt must now start with FLUID_PII_. keyEnv "PII_KEY" and saltEnv
+# "PII_SALT" are VALID under 0.7.6 and REJECTED by 0.7.7 (pattern). The reason:
+# the environment also holds other credentials, and a contract could name one.
+#
+# Re-examine when 0.7.7 is promoted: a stable version may not narrow.
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/keyEnv pattern-changed
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: maxDays, maxPercent, minDays and minPercent, see family above.
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/maxDays property-added-to-an-open-object
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/maxPercent property-added-to-an-open-object
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/minDays property-added-to-an-open-object
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/minPercent property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: saltEnv, the same change and evidence as keyEnv above.
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/saltEnv pattern-changed
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: secretEnv and secretKeyring, see family above.
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/secretEnv property-added-to-an-open-object
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/secretKeyring property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. computeClass was a member an open
+# object took with any value. execution.runtime.resources.computeClass 5 is
+# VALID under 0.7.6 and REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/runtime/properties/resources/properties/computeClass property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. A version has at most 256 characters.
+# "1.0.0-" followed by 260 times "a" is VALID under 0.7.6 and REJECTED by 0.7.7
+# (maxLength).
+0.7.6->0.7.7 /$defs/semver maxLength-tightened
+
+# ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: REAL BREAK. The corpus case with the vault reference that has
 # no #field, see secretRef above.
 0.7.6->0.7.7 acquisition/streaming CDC acquisition reaching every sub-block: source, sink, delivery, schema evolution, quality gates and anomalies, cost budget, catalog, concurrency lock, lineage, kafka-connect (schema registry + streaming sink + managed deployment), and debezium previously-valid-contract-now-rejected
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK. The corpus case that names PII_KEY and PII_SALT, see
+# keyEnv above.
+0.7.6->0.7.7 masking-aggparams/masking params name the salt and key environment variables and keep a prefix and suffix previously-valid-contract-now-rejected

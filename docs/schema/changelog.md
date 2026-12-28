@@ -8,7 +8,7 @@ Human-readable summaries of what changed between consecutive versions of the FLU
 
 [Full diff →](https://github.com/open-data-protocol/fluid/blob/main/schema-diffs/diff-0.7.6-to-0.7.7.md) · [Release note →](/fluid/releases/0.7.7)
 
-Narrowings in secret references, at the edge of the `enum` column type and in the length of an Airflow DAG or task id (see **Changed**). Six members that took any value have a type now: `deployment.auth.token`, `connection.password`, `poolPerOutputTable`, `binding.properties.registry`, `parameters.spark` and `iceberg.maintenance`. Everything else is additive. **Preview:** the 0.7.7 schema can still change before it is promoted. The file published here was re-vendored from forge-cli v0.39.0; it was first published from v0.27.0, and the items under "Added since the v0.27.0 copy" came after that.
+Narrowings in secret references, at the edge of the `enum` column type and in the length of an Airflow DAG or task id (see **Changed**). Sixteen members that took any value have a type now: `deployment.auth.token`, `connection.password`, `poolPerOutputTable`, `taskRunner`, `binding.properties.registry`, `binding.properties.topic`, `parameters.spark`, `iceberg.maintenance`, `resources.computeClass` and seven parameters of `masking[].params` (`family`, `minPercent`, `maxPercent`, `minDays`, `maxDays`, `secretEnv`, `secretKeyring`). `keyEnv` and `saltEnv` must start with `FLUID_PII_`, a column restriction needs `columns` or a `tag`, and a version has at most 256 characters. Everything else is additive. **Preview:** the 0.7.7 schema can still change before it is promoted. The file published here was re-vendored from forge-cli v0.55.0; it was first published from v0.27.0, and the items under "Added since the v0.27.0 copy" came after that.
 
 **Added**
 
@@ -31,6 +31,12 @@ Narrowings in secret references, at the edge of the `enum` column type and in th
   - Streams: `stream.maxOffsetsPerTrigger` and `stream.deadLetter` (`enabled`, `sink` `table` | `topic`, `table`, `topic`, `maxRecordsBeforeAbort`, `alertOn`).
   - `orchestration.airflow.poolPerOutputTable`.
   - Iceberg maintenance on a runtime of its own: `icebergMaintenance.runtime`, a new closed `sparkRuntime` definition, in place of `build` for a table no forge build writes. `runtime` is `emr-serverless`, `emr-ec2`, `emr-eks` or `local` (not `glue`), with `executionRoleArn` required for an EMR runtime and `applicationId`, `clusterId` or `virtualClusterId` required for `emr-serverless`, `emr-ec2` or `emr-eks`; `releaseLabel` and `sparkConf` are optional. A maintenance names `build` or `runtime`, never both.
+  - A data profile as an output: `exposes[].kind` value `data_profile` with `exposes[].profile`, the new `exposeProfile`, `exposeProfileWindow`, `exposeProfileColumn` and `exposeProfileDisclosure` definitions. Such an output needs `profile` and `version`; every other kind still needs `contract`.
+  - Privacy: the top-level `privacy` (`privacyPolicy`, `privacyColumn`), the masking strategies `scale`, `shift` and `permute` with their parameters, and `policy.privacy.contributorKey`, `sensitiveSums` and `perturbation`.
+  - Quality rules of type `condition`: `check`, `when` and `group` on a rule of `contract.dq.rules`, with the new `dqGroup` and `dqSummary` definitions.
+  - Semantic model: `relationships[].asOf` and `minChildren`, `validityParams.openEnd` and `chain`, and `entities[].lifecycle` with the new `columnValue` definition.
+  - A `version` of the contract as a whole, `exposes[].producer` for an output that something else writes, `consumers[].audience` and `clearance`, and a `tag` that selects the columns of a column restriction.
+  - `binding.properties.topic`, `orchestration.airflow.taskRunner`, `sink.changes` of an acquisition build, and `execution.runtime.resources.computeClass`.
   - Quoted levels in an `enum` column type, such as `enum('Dr.', '>10000', 'O''Brien', 'a, b')`: a level is a word list or a quoted string that may hold any character but a control character, with its own quote doubled as SQL writes it. The `type` of a nested `element`, `key` and `value` is the same definition, so it accepts them too.
 
 **Changed:**
