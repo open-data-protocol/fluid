@@ -5,6 +5,7 @@ The maintainers decide on changes to the FLUID specification, in the open, as
 
 - [@fas89](https://github.com/fas89)
 - [@doochman](https://github.com/doochman)
+- [@jeffwatson-ai](https://github.com/jeffwatson-ai)
 
 ## Becoming a maintainer
 

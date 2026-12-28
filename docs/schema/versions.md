@@ -4,7 +4,7 @@ Every published version of the FLUID JSON Schema. Point your validator at a vers
 
 - **Latest stable: 0.7.6.** Use it for new contracts.
 - **Preview: 0.7.7.** Published so that it can be read and validated against. It can still change before it is promoted. See [Stable and preview versions](#stable-and-preview-versions).
-- **Next.** The plan is that 0.7.7 becomes stable on the day when the first preview of 0.8.0 appears. There is no date yet. The parts of 0.7.7 that describe how one tool works will be marked as experimental: they keep working, and they can change or move later. A [design draft for 0.8](/fluid/design/0.8) is open for comments. Nothing in it is released.
+- **Next.** The plan is that 0.7.7 becomes stable on the day when the first preview of 0.8.0 appears. There is no date yet. The parts of 0.7.7 that describe how one tool works, or that are not settled, will be marked as experimental: they keep working, and they can change or move later. A [design draft for 0.8](/fluid/design/0.8) is open for comments. Nothing in it is released.
 
 | Version | Status | JSON Schema | HTML Reference |
 |---|---|---|---|
@@ -59,12 +59,14 @@ A document is validated against the schema whose version matches its `fluidVersi
 
 A contract that keeps its `fluidVersion` is not affected by anything here: it is always checked against the version it declares.
 
-The stable versions were released as additive. The compatibility check later found these exceptions, most of them when it became stricter. 0.7.7 is stricter than 0.7.6 in a few places too. When it becomes stable, its release notes name each one with the reason. A published schema does not change, so these exceptions stay:
+The stable versions were released as additive. The compatibility check later found these exceptions, most of them when it became stricter. A published schema does not change, so these exceptions stay:
 
 - **0.5.7 to 0.7.1.** Nine members of a build's `execution` took any value and now have a type: `platform`, `image`, `executor` and `serviceAccount` under `runtime`, and `cron`, `timezone`, `datasets`, `datasetsOperator` and `timetable` under `trigger`. `platform`, `executor` and `datasetsOperator` take only the listed values. This step is older than the [compatibility promise](https://github.com/open-data-protocol/fluid/blob/main/GOVERNANCE.md#versioning-and-compatibility).
 - **0.7.1 to 0.7.2.** An entry of `notifications[]` no longer takes extra members. A column `type` must be one of the type names the schema lists, with or without simple parameters in round brackets, such as `varchar(255)`. 0.7.1 took any text, so `array<string>`, `bigint unsigned` or `map(string, array(int))` is refused. See the [release note](/fluid/releases/0.7.2#backward-compatibility-with-0-7-1-two-narrowing-changes).
 - **0.7.4 to 0.7.5.** On an acquisition build, four members of `kafka-connect` took any value and now have a type. `sink_topics` is a list of texts, `iceberg_sink_enabled` is true or false, `iceberg_catalog_overrides` is an object whose values are texts, and `streamingSink` is an object with a fixed set of members.
 - **0.7.5 to 0.7.6.** In `exposes[].policy.privacy.masking[].params`, four members took any value and now have a type. `keepFirst` and `keepLast` are whole numbers from 0 to 64. `keyEnv` and `saltEnv` are names of environment variables in upper case, with at most 128 characters.
+
+0.7.7 is stricter than 0.7.6 in more places. The plan is that three of its rules become wider again before it is stable: the length of Airflow ids, the levels of an `enum` column and the length of a version. What is stricter after that protects secrets or access, or belongs to an experimental part. The release notes will name each place with its reason.
 
 [`scripts/compat-waivers.txt`](https://github.com/open-data-protocol/fluid/blob/main/scripts/compat-waivers.txt) records each one from 0.7.1 on, with a value that shows it. It also records what the 0.7.7 preview narrows.
 

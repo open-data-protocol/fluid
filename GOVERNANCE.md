@@ -101,11 +101,11 @@ pull request as the re-vendor.
 
 ### Experimental parts
 
-A stable version can have parts that describe how one tool works and are not
+A stable version can have parts that describe how one tool works, or that are not
 settled. They are marked as experimental, in the schema and in a list that tools can
 read. They work, but a later version can change or move them. No stable version has
-such parts yet. The plan is that 0.7.7 is the first, and its list is a proposal until
-then.
+such parts yet. The plan is that 0.7.7 is the first. The
+[design draft of 0.8](docs/design/0.8.md) names them, as a proposal until then.
 
 When in doubt, a part is experimental. It can move into the core later, but nothing
 can leave the core.
