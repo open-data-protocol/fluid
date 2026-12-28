@@ -1,0 +1,4892 @@
+{
+  "corpusVersion": "0.7.7",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.7.json",
+  "group": "data-profile",
+  "description": "An output of kind data_profile (0.7.7 preview): aggregate statistics about another output, with its window, columns and limits on what it may reveal. It has a profile and no contract.",
+  "cases": [
+    {
+      "description": "a data profile with every member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a snapshot window needs no column and no length",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "snapshot"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 5,
+                "differencing": "accepted"
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a data profile without a profile",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1",
+          "keyword": "required",
+          "detail": "profile"
+        }
+      ]
+    },
+    {
+      "description": "a data profile without a version",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1",
+          "keyword": "required",
+          "detail": "version"
+        }
+      ]
+    },
+    {
+      "description": "an output of another kind without a contract",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0",
+          "keyword": "required",
+          "detail": "contract"
+        }
+      ]
+    },
+    {
+      "description": "a profile without a source",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile",
+          "keyword": "required",
+          "detail": "source"
+        }
+      ]
+    },
+    {
+      "description": "a profile with an unknown member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary",
+              "rows": 5
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile",
+          "keyword": "additionalProperties",
+          "detail": "rows"
+        }
+      ]
+    },
+    {
+      "description": "a tumbling window without a length",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/window",
+          "keyword": "required",
+          "detail": "length"
+        }
+      ]
+    },
+    {
+      "description": "a window with a mode outside the list",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "sliding",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/window/mode",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "a window with an unknown member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D",
+                "offset": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/window",
+          "keyword": "additionalProperties",
+          "detail": "offset"
+        }
+      ]
+    },
+    {
+      "description": "a range column without edges",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/columns/0",
+          "keyword": "required",
+          "detail": "edges"
+        }
+      ]
+    },
+    {
+      "description": "a range column with a single edge",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/columns/0/edges",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "an edge written as a number",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    0,
+                    10
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/columns/0/edges/0",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an edge that is no decimal",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "1e3"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/columns/0/edges/1",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a column with a domain outside the list",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "text"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/columns/1/domain",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "a column with an unknown member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category",
+                  "labels": []
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/columns/1",
+          "keyword": "additionalProperties",
+          "detail": "labels"
+        }
+      ]
+    },
+    {
+      "description": "no columns",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/columns",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "no families",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/families",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "a family outside the list",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "median"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/families/0",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "a family named twice",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "moments",
+                "moments"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/families",
+          "keyword": "uniqueItems"
+        }
+      ]
+    },
+    {
+      "description": "a quantile of 1",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "1"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/quantiles/0",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a pair of three columns",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/pairs/0",
+          "keyword": "maxItems"
+        }
+      ]
+    },
+    {
+      "description": "a pair of one column",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "a"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/pairs/0",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "three grouping columns",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "a",
+                "b",
+                "c"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/groupBy",
+          "keyword": "maxItems"
+        }
+      ]
+    },
+    {
+      "description": "a sequence without its time",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/sequence",
+          "keyword": "required",
+          "detail": "time"
+        }
+      ]
+    },
+    {
+      "description": "a sequence with an unknown member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ],
+                "case": "x"
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/sequence",
+          "keyword": "additionalProperties",
+          "detail": "case"
+        }
+      ]
+    },
+    {
+      "description": "no smallest cell",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/disclosure",
+          "keyword": "required",
+          "detail": "minCellSize"
+        }
+      ]
+    },
+    {
+      "description": "a smallest cell of 4",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 4,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/disclosure/minCellSize",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "a dominance of 1",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 1,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/disclosure/maxDominance",
+          "keyword": "exclusiveMaximum"
+        }
+      ]
+    },
+    {
+      "description": "a dominance of 0",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/disclosure/maxDominance",
+          "keyword": "exclusiveMinimum"
+        }
+      ]
+    },
+    {
+      "description": "differencing that is not accepted",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                },
+                "differencing": "refused"
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/disclosure/differencing",
+          "keyword": "const"
+        }
+      ]
+    },
+    {
+      "description": "a disclosure with an unknown member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                },
+                "rounding": 3
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/disclosure",
+          "keyword": "additionalProperties",
+          "detail": "rounding"
+        }
+      ]
+    },
+    {
+      "description": "gaussian noise without a delta",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/disclosure/noise",
+          "keyword": "required",
+          "detail": "delta"
+        }
+      ]
+    },
+    {
+      "description": "noise without a budget",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/disclosure/noise",
+          "keyword": "required",
+          "detail": "budget"
+        }
+      ]
+    },
+    {
+      "description": "noise with a mechanism outside the list",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "uniform",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/disclosure/noise/mechanism",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "a budget without a period",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/disclosure/noise/budget",
+          "keyword": "required",
+          "detail": "period"
+        }
+      ]
+    },
+    {
+      "description": "no rows for an entity",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 0
+                }
+              },
+              "announce": "summary"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/disclosure/noise/maxRowsPerEntity",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "an announcement outside the list",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "trips_profile",
+            "kind": "data_profile",
+            "version": "1.0.0",
+            "profile": {
+              "source": "trips",
+              "entity": "trip_id",
+              "window": {
+                "mode": "tumbling",
+                "column": "started_at",
+                "length": "P1D"
+              },
+              "columns": [
+                {
+                  "name": "minutes",
+                  "domain": "range",
+                  "edges": [
+                    "0",
+                    "10",
+                    "60"
+                  ],
+                  "resolution": "1"
+                },
+                {
+                  "name": "station_id",
+                  "domain": "category"
+                }
+              ],
+              "families": [
+                "histogram",
+                "moments",
+                "quantiles"
+              ],
+              "quantiles": [
+                "0.5",
+                "0.95"
+              ],
+              "pairs": [
+                [
+                  "minutes",
+                  "station_id"
+                ]
+              ],
+              "groupBy": [
+                "station_id"
+              ],
+              "sequence": {
+                "activity": "station_id",
+                "time": "started_at",
+                "dwellEdges": [
+                  "PT1M",
+                  "PT10M"
+                ]
+              },
+              "disclosure": {
+                "minCellSize": 10,
+                "maxDominance": 0.8,
+                "noise": {
+                  "mechanism": "gaussian",
+                  "epsilon": "1",
+                  "delta": "0.000001",
+                  "budget": {
+                    "epsilon": "4",
+                    "period": "P1M"
+                  },
+                  "maxRowsPerEntity": 3
+                }
+              },
+              "announce": "rows"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips_profile"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/profile/announce",
+          "keyword": "enum"
+        }
+      ]
+    }
+  ]
+}

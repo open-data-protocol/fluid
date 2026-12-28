@@ -1,0 +1,1948 @@
+{
+  "corpusVersion": "0.7.7",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.7.json",
+  "group": "conditions",
+  "description": "Quality rules of type condition (0.7.7 preview): a predicate over a row, and over summaries of a group of rows. The other types of rule do not take their members.",
+  "cases": [
+    {
+      "description": "a condition with a group, a when and a threshold",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a condition over the row alone",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "minutes_are_positive",
+                    "type": "condition",
+                    "severity": "warn",
+                    "check": "minutes >= 0"
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a condition without a check",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0",
+          "keyword": "required",
+          "detail": "check"
+        }
+      ]
+    },
+    {
+      "description": "an empty check",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/check",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "a condition with a selector",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    },
+                    "selector": "minutes"
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "a condition with a window",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    },
+                    "window": "P1D"
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "a check on a rule of another type",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "r",
+                    "type": "completeness",
+                    "severity": "warn",
+                    "check": "minutes >= 0"
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "a when on a rule of another type",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "r",
+                    "type": "completeness",
+                    "severity": "warn",
+                    "when": "minutes >= 0"
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "a group on a rule of another type",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "r",
+                    "type": "completeness",
+                    "severity": "warn",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "a condition id with a dash",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "no-overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/id",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a condition id of 129 characters",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/id",
+          "keyword": "maxLength"
+        }
+      ]
+    },
+    {
+      "description": "a condition with a threshold above 1",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/threshold",
+          "keyword": "maximum"
+        }
+      ]
+    },
+    {
+      "description": "a condition with a threshold below 0",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": -1,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/threshold",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "a condition with the operator !=",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": "!=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/operator",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "a group without its columns",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/group",
+          "keyword": "required",
+          "detail": "by"
+        }
+      ]
+    },
+    {
+      "description": "a group without summaries",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/group",
+          "keyword": "required",
+          "detail": "summaries"
+        }
+      ]
+    },
+    {
+      "description": "a group with no summary",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {}
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/group/summaries",
+          "keyword": "minProperties"
+        }
+      ]
+    },
+    {
+      "description": "a group with an unknown member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      },
+                      "having": "x"
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/group",
+          "keyword": "additionalProperties",
+          "detail": "having"
+        }
+      ]
+    },
+    {
+      "description": "a group by seven columns",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "a",
+                        "b",
+                        "c",
+                        "d",
+                        "e",
+                        "f",
+                        "g"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/group/by",
+          "keyword": "maxItems"
+        }
+      ]
+    },
+    {
+      "description": "a group that names a column twice",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "a",
+                        "a"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/group/by",
+          "keyword": "uniqueItems"
+        }
+      ]
+    },
+    {
+      "description": "a summary without a function",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/group/summaries/earlier_end",
+          "keyword": "required",
+          "detail": "function"
+        }
+      ]
+    },
+    {
+      "description": "a summary with a function outside the list",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "avg",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/group/summaries/earlier_end/function",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "a summary over rows outside the list",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "after"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/group/summaries/earlier_end/rows",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "a summary with an unknown member",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "trips_do_not_overlap",
+                    "type": "condition",
+                    "severity": "error",
+                    "when": "minutes > 0",
+                    "check": "earlier_end IS NULL OR started_at >= earlier_end",
+                    "threshold": 0.99,
+                    "operator": ">=",
+                    "group": {
+                      "by": [
+                        "station_id"
+                      ],
+                      "orderBy": [
+                        "started_at"
+                      ],
+                      "summaries": {
+                        "earlier_end": {
+                          "function": "max",
+                          "column": "started_at",
+                          "filter": "minutes > 0",
+                          "rows": "before",
+                          "distinct": true
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0/group/summaries/earlier_end",
+          "keyword": "additionalProperties",
+          "detail": "distinct"
+        }
+      ]
+    }
+  ]
+}
