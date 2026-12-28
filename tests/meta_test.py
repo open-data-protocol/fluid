@@ -1309,6 +1309,57 @@ def source_gate_is_load_bearing() -> None:
     marks = {compat.mark(at, {"$defs": {"a": {"properties": {"x": {"$ref": "#/$defs/b"}}}, "b": {"if": {"required": [n]}, "then": {"required": ["z"]}}}}) for n in ("p", "q")}
     check("the mark of a waiver sees a condition behind a new reference", len(marks) == 2, f"{marks}")
 
+    # a contract moves by naming the new version, so only the old number itself may go
+    r = run(root, "scripts/check-compat.py", "--from", "0.7.1", "--to", "0.7.2")
+    check("the number of the old version is no break", r.returncode == 0 and "fluidVersion" not in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
+    _source_edit("contract.json", lambda d: d["properties"]["fluidVersion"].update({"pattern": d["properties"]["fluidVersion"]["pattern"].replace("[3-6]", "[4-6]")}))(source)
+    r = run(root, *pair)
+    check("another number that goes away is a break", r.returncode == 1 and "/properties/fluidVersion" in r.stdout and "0.7.3" in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
+    restore()
+
+    # 0.7.7 is not the last stable version, and still each settled part of it has to stay
+    pair = ("--from", "0.7.7", "--to", work)
+    _source_edit("exposes.json", lambda d: d["$defs"]["expose"]["properties"].pop("producer") and None)(source)
+    r = run(root, "scripts/check-compat.py")
+    check(
+        f"{work} may not drop a part of 0.7.7 that is not experimental",
+        r.returncode == 1 and f"0.7.7->{work}: BREAKS" in r.stdout and "producer" in r.stdout,
+        f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
+    )
+    restore()
+
+    listed = root / "scripts" / "experimental-parts.json"
+    whole = listed.read_text()
+
+    def with_parts(mutate: Callable[[List[Any]], Any]) -> subprocess.CompletedProcess:
+        doc = json.loads(whole)
+        mutate(doc["0.7.7"]["parts"])
+        listed.write_text(json.dumps(doc))
+        r = run(root, "scripts/check-compat.py", *pair)
+        listed.write_text(whole)
+        return r
+
+    r = with_parts(lambda parts: parts.clear())
+    check("without the list of experimental parts, the same pair breaks", r.returncode == 1 and "alerts" in r.stdout, f"exit={r.returncode}")
+    # These two are members of objects that accept any member, so such a contract stays valid in any case.
+    untyped = {"Airflow scheduling", "Compute classes"}
+    for part in json.loads(whole)["0.7.7"]["parts"]:
+        r = with_parts(lambda parts, name=part["name"]: parts.remove(next(p for p in parts if p["name"] == name)))
+        needed = part["name"] not in untyped
+        check(
+            f"the pair {'breaks' if needed else 'still passes'} without the entry {part['name']!r}",
+            r.returncode == int(needed),
+            f"exit={r.returncode} {r.stderr[-200:]}",
+        )
+    for label, bad in (
+        ("that leads nowhere", {"members": ["/$defs/expose/properties/nothing"]}),
+        ("that is no member", {"members": ["/$defs/alerts"]}),
+        ("inside a condition", {"members": ["/$defs/dqRule/allOf/0/if/properties/type"]}),
+        ("to all values of a list", {"values": {"/$defs/exposeProfileWindow/properties/mode": ["tumbling", "snapshot"]}}),
+    ):
+        r = with_parts(lambda parts, bad=bad: parts.append({"name": "x", **bad}))
+        check(f"refuses an experimental part with a pointer {label}", r.returncode == 2 and len(r.stderr.strip().splitlines()) == 1, f"exit={r.returncode} {r.stderr[-200:]}")
+
     # once a version is published, its source does not change
     builder = _load_script("build_schema", root / "scripts")
     unpublished = builder.version_in_work()
@@ -1691,6 +1742,8 @@ def register_keeps_the_names_of_076() -> None:
         # 0.7.6 had a closed set of members where 0.8 has names for them.
         keys = place.split("/")[1:]
         keys = keys[:-1] if keys[-1] == "propertyNames" else keys
+        # ... and the rule for a type stood at the column itself.
+        keys = ["$defs", "column", "properties", "type"] if place == "/$defs/columnType" else keys
         for key in keys:
             node = node.get(key, {})
         names = [n for part in [node, *node.get("anyOf", [])] for n in part.get("enum", [])]

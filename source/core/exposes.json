@@ -210,6 +210,32 @@
           "$ref": "#/$defs/exposeMcp",
           "description": "Declares that AI agents can consume this expose over the Model Context Protocol (MCP), with settings for this expose. Without this block, or with an empty one, the expose is not served over MCP. `policy.agentPolicy.allowedModels` and `allowedUseCases` are enforced at every read over MCP."
         },
+        "producer": {
+          "type": "object",
+          "description": "Says that something outside the product writes the records of this output, such as a source system, a change-data-capture connector or a simulator. A tool then leaves the records of this output to their producer. It says who writes the records, not who creates the table or topic.",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "external"
+              ],
+              "description": "external: a producer outside the product writes the records."
+            },
+            "system": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The producing system, for readers and catalog exports (for example a connector or application name)."
+            },
+            "description": {
+              "type": "string",
+              "description": "How the records are produced, in a sentence."
+            }
+          }
+        },
         "extensions": {
           "$ref": "#/$defs/extensions"
         }
@@ -371,25 +397,7 @@
           "minLength": 1
         },
         "type": {
-          "type": "string",
-          "pattern": "[^ \t\n\r]",
-          "not": {
-            "pattern": "[\\x00-\\x08\\x0e-\\x1b\\x7f]"
-          },
-          "description": "The type of the column, as the platform writes it. Any text that is not blank and has no control character is valid. So the text can hold anything, also a part of a statement. A tool that writes it into a statement first reads it as a type of the platform, and refuses what is not one.",
-          "examples": [
-            "string",
-            "integer",
-            "bigint",
-            "decimal(18,4)",
-            "double",
-            "boolean",
-            "date",
-            "timestamp",
-            "json",
-            "array<string>",
-            "vector(768)"
-          ]
+          "$ref": "#/$defs/columnType"
         },
         "required": {
           "type": "boolean"
@@ -521,6 +529,152 @@
           "$ref": "#/$defs/labels",
           "description": "Field-level labels for metadata and automation."
         },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          },
+          "description": "Typed child columns of a struct/row/record."
+        },
+        "element": {
+          "$ref": "#/$defs/nestedType"
+        },
+        "key": {
+          "$ref": "#/$defs/nestedType"
+        },
+        "value": {
+          "$ref": "#/$defs/nestedType"
+        },
+        "identifierFormat": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The identifier formats of this string column, a list of alternatives. A value has the format when it is one of an alternative's prefixes followed by a string its mask matches. Alternatives must not overlap, a foreign-key column repeats its target column's format or declares none, and placeholders are exempt. Consumers match one anchored regex compiled from it; uniqueness comes from the column's key, not from the format.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mask"
+            ],
+            "properties": {
+              "prefixes": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/oneLine",
+                  "pattern": "^[ -~]*$"
+                },
+                "description": "Literal prefixes, printable ASCII. One empty prefix when left out."
+              },
+              "mask": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "COBOL PICTURE style: 9 is a digit, A an upper-case ASCII letter, X an upper-case ASCII letter or a digit; a backslash makes the next character literal (\\A), and every other printable ASCII character stands for itself. At least one symbol; no repeat counts (write 99999, not 9(5))."
+              }
+            }
+          },
+          "examples": [
+            [
+              {
+                "prefixes": [
+                  "MSC",
+                  "TWR"
+                ],
+                "mask": "99999"
+              },
+              {
+                "prefixes": [
+                  "LEGACY-"
+                ],
+                "mask": "A9-99AA"
+              }
+            ]
+          ]
+        },
+        "placeholders": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Placeholder values of this string column: stand-ins for a real value that is not known yet, such as TBD_0042. A value is a placeholder when it equals one of values or starts with one of prefixes, case-sensitively; NULL never is. A placeholder is exempt from the column's own value checks (identifierFormat, validationRules, its enum) and an ordinary value everywhere else. One mustBe* operator with unit bounds the placeholder rows; without one they are declared and reported, never failed. A sentinel that stands for no value (UNKNOWN for NULL) is a quality[] missingValues rule instead.",
+          "properties": {
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Whole values that are placeholders."
+            },
+            "prefixes": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "A value that starts with one of these is a placeholder."
+            },
+            "mustBe": {
+              "$ref": "#/$defs/violationBound",
+              "description": "Exactly this many placeholder rows."
+            },
+            "mustBeLessThan": {
+              "$ref": "#/$defs/violationBound",
+              "description": "Fewer placeholder rows than this."
+            },
+            "mustBeLessOrEqualTo": {
+              "$ref": "#/$defs/violationBound",
+              "description": "At most this many placeholder rows."
+            },
+            "mustBeGreaterThan": {
+              "$ref": "#/$defs/violationBound",
+              "description": "More placeholder rows than this."
+            },
+            "mustBeGreaterOrEqualTo": {
+              "$ref": "#/$defs/violationBound",
+              "description": "At least this many placeholder rows."
+            },
+            "mustBeBetween": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "#/$defs/violationBound"
+              },
+              "description": "From lo to hi placeholder rows, both included, with lo below hi."
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "rows",
+                "percent"
+              ],
+              "default": "rows",
+              "description": "rows counts placeholder rows; percent counts them per 100 rows of the expose."
+            }
+          },
+          "examples": [
+            {
+              "values": [
+                "XXXXX"
+              ],
+              "prefixes": [
+                "TBD_"
+              ],
+              "mustBeLessOrEqualTo": 1,
+              "unit": "percent"
+            }
+          ]
+        },
+        "sharedAttribute": {
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.]*$",
+          "description": "The attribute this column carries with every other column of the contract that names the same one. The owner is the member that every other member reaches through relationships, following to, on exactly one path; on every row whose path reaches an owner row, a member IS NOT DISTINCT FROM the owner. Never inferred from column names, and not semanticType, which stays a kind of value such as email."
+        },
         "extensions": {
           "$ref": "#/$defs/extensions"
         }
@@ -559,6 +713,63 @@
           }
         }
       }
+    },
+    "nestedType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/columnType"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        },
+        "element": {
+          "$ref": "#/$defs/nestedType"
+        },
+        "key": {
+          "$ref": "#/$defs/nestedType"
+        },
+        "value": {
+          "$ref": "#/$defs/nestedType"
+        }
+      }
+    },
+    "violationBound": {
+      "type": "number",
+      "minimum": 0,
+      "description": "A number of rows, or a percentage (unit), read as an exact decimal from its text: at most 15 significant digits, so the text survives a round trip through a double."
+    },
+    "columnType": {
+      "type": "string",
+      "pattern": "[^ \t\n\r]",
+      "not": {
+        "pattern": "[\\x00-\\x08\\x0e-\\x1b\\x7f]"
+      },
+      "description": "The type of the column, as the platform writes it. Any text that is not blank and has no control character is valid. So the text can hold anything, also a part of a statement. A tool that writes it into a statement first reads it as a type of the platform, and refuses what is not one.",
+      "examples": [
+        "string",
+        "integer",
+        "bigint",
+        "decimal(18,4)",
+        "double",
+        "boolean",
+        "date",
+        "timestamp",
+        "json",
+        "array<string>",
+        "vector(768)"
+      ]
     }
   }
 }

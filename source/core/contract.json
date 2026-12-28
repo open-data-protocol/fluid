@@ -348,6 +348,10 @@
     "packaging": {
       "$ref": "#/$defs/packaging",
       "description": "Packaging default for the whole contract: who owns the containers. isolated: this product creates and owns them. shared: they already exist as pools of the platform that the product writes into but does not own. `binding.packaging` overrides it for one expose. When the block is absent, the contract does not say who owns them."
+    },
+    "version": {
+      "$ref": "#/$defs/semver",
+      "description": "The version of the contract as a whole, a semantic version. Each expose keeps its own version. Optional: a contract that states none has none."
     }
   },
   "$comment": "An output without a contract, and an embedded-logic build whose properties have no sql, are complete only with an extension. So the contract must say which extensions a tool has to know.",

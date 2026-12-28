@@ -49,7 +49,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "Columns of this expose's schema."
+                    "description": "Columns of this expose's schema. A restriction names its columns here or selects them with tag, never both."
                   },
                   "access": {
                     "type": "string",
@@ -76,6 +76,11 @@
                       "nullify"
                     ],
                     "description": "The masking rule of a restriction with `access: mask`. It is required with that access and refused without it. last_four: 'XXXXX' and the last four characters of the value. first_four: its first four characters and 'XXXXX'. With either of these, a value of four characters or fewer is hashed instead, in the way of each platform. nullify: NULL. On AWS, Lake Formation cannot mask: the masked principals read a protected view instead (see binding.governance.lakeFormation.maskedViews)."
+                  },
+                  "tag": {
+                    "$ref": "#/$defs/oneLine",
+                    "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$",
+                    "description": "Selects the columns instead of listing them: every column of this expose's schema whose tags hold this word, such as pii. A tag that no column carries protects nothing, so a tool says so."
                   }
                 },
                 "allOf": [
@@ -113,7 +118,16 @@
                       ]
                     }
                   }
-                ]
+                ],
+                "dependentSchemas": {
+                  "tag": {
+                    "not": {
+                      "required": [
+                        "columns"
+                      ]
+                    }
+                  }
+                }
               }
             },
             "tags": {

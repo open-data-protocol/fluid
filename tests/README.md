@@ -42,8 +42,9 @@ The 0.7.6 directory carries every 0.7.5 group, ported unchanged apart from the
 version strings, plus groups for what 0.7.6 adds. The 0.7.7 directory carries
 every 0.7.6 group the same way, plus groups for what 0.7.7 adds. The 0.8.0
 directory also starts from the 0.7.6 groups, because 0.8 builds on the latest
-stable version and not on the preview. When 0.8 changes a rule, the case about it
-changes in the same pull request.
+stable version. It has groups for what 0.8 takes from the 0.7.7 preview, and
+`experimental-parts.json` for what it does not take. When 0.8 changes a rule, the
+case about it changes in the same pull request.
 
 The core/optional split follows
 [JSON-Schema-Test-Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite).

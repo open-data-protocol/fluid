@@ -54,13 +54,6 @@
 0.7.1->0.7.2 /$defs/notification object-closed
 
 # ---------------------------------------------------------------------------
-# 0.7.1 -> 0.7.2  --  REAL BREAK, INTENTIONAL: the version gate. fluidVersion
-# went from const "0.7.1" to const "0.7.2", so a document that says "0.7.1" is
-# VALID under 0.7.1 and REJECTED by 0.7.2. The member is expected to move with
-# the release, and the empirical pass rewrites it for the same reason.
-0.7.1->0.7.2 /properties/fluidVersion enum-values-removed
-
-# ---------------------------------------------------------------------------
 # 0.7.2 -> 0.7.3  --  FALSE ALARM. $defs/build gained a fourth conditional,
 # if pattern is "acquisition" then properties is an acquisitionPattern. 0.7.2
 # did not allow that value of pattern, so only a build WITHOUT pattern can
@@ -71,12 +64,6 @@
 # without properties, VALID under both; with {}, {"sql": "x"}, {"model": "m"},
 # {"model": "m", "sql": "x"}, "str", [] or 5, rejected by 0.7.2 already.
 0.7.2->0.7.3 /$defs/build/allOf/3 allOf-branch-added
-
-# ---------------------------------------------------------------------------
-# 0.7.2 -> 0.7.3  --  REAL BREAK, INTENTIONAL: the version gate, as for
-# 0.7.1 -> 0.7.2 above. A document that says "0.7.2" is VALID under 0.7.2 and
-# REJECTED by 0.7.3 (const).
-0.7.2->0.7.3 /properties/fluidVersion enum-values-removed
 
 # ---------------------------------------------------------------------------
 # 0.7.4 -> 0.7.5  --  REAL BREAK, SHIPPED. kafka-connect takes any member
@@ -373,9 +360,76 @@
 0.7.6->0.8.0 /$defs/build/if conditional-added sha256:e0eab6f472b9
 
 # ---------------------------------------------------------------------------
+# 0.7.6 -> 0.8.0  --  FALSE ALARM. The rule applies only to a column restriction with
+# a tag, and the closed object of 0.7.6 refuses that member.
+0.7.6->0.8.0 /$defs/exposePolicy/properties/authz/properties/columnRestrictions/items/dependentSchemas/tag dependentSchemas-added sha256:859721f4ec67
+
+# ---------------------------------------------------------------------------
 # 0.7.6 -> 0.8.0  --  FALSE ALARM. A contract with an output that has no
 # "contract", or with an embedded-logic build whose properties have no "sql", must
 # have "requiredExtensions". No such contract was valid as 0.7.6, which required
 # both members, so the condition holds for none of them. The cases of
 # tests/0.7.6 without these members are all refused by 0.7.6.
 0.7.6->0.8.0 /if conditional-added sha256:52c418c5ac35
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. The rule accepts every reference that begins with a
+# scheme, :// and at least one more character. Each of the seven patterns of
+# $defs/secretRef in 0.7.7 begins that way and allows no line break.
+0.7.7->0.8.0 /$defs/acquisitionSource/properties/connection/properties/secretRef pattern-added sha256:4f84b928019a
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. The condition for embedded-logic now also needs the
+# member "pattern". With this pattern, both versions want sql: 0.7.7 does unless the
+# build has a stream or a package, and both are experimental. Without a pattern, see
+# $defs/build/if below.
+0.7.7->0.8.0 /$defs/build/allOf/1/if cannot-judge-if sha256:be37f0c78a3d
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. A build with "properties" must name its "pattern".
+# Without the name it was never valid as 0.7.7: all four conditions of $defs/build
+# applied to it at once, hybrid-reference requires "model", and embedded-logic is closed
+# and has no "model". Checked with no pattern: without properties, VALID under both. With
+# {}, {"sql": "x"}, {"model": "m"}, {"model": "m", "sql": "x"}, "str", [] or 5, rejected
+# by 0.7.7 already.
+0.7.7->0.8.0 /$defs/build/if conditional-added sha256:e0eab6f472b9
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. In 0.8 a type is any text that is not blank and has
+# no control character. 0.7.7 takes a text from its list, or one that fits a pattern.
+# Each of them begins with the name of a type, so it is not blank. No part of the
+# patterns takes a control character that 0.8 refuses: a quoted level takes none at all.
+# Checked with 22,802 random texts that 0.7.7 accepts: 0.8 accepts them all.
+0.7.7->0.8.0 /$defs/column/properties/type pattern-added sha256:c0ca91eca504
+0.7.7->0.8.0 /$defs/column/properties/type type-constraint-added sha256:c0ca91eca504
+0.7.7->0.8.0 /$defs/column/properties/type/not not-added sha256:d87e7c88af5f
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. 0.7.7 requires "contract" too, unless the kind is
+# data_profile, which is experimental.
+0.7.7->0.8.0 /$defs/expose/if conditional-added sha256:d3c23ad04a9b
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. 0.7.7 refuses a column restriction with columns and a
+# tag already (oneOf).
+0.7.7->0.8.0 /$defs/exposePolicy/properties/authz/properties/columnRestrictions/items/dependentSchemas/tag dependentSchemas-added sha256:859721f4ec67
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. The type of a nested column has the same rules as the
+# type of a column above, in both versions.
+0.7.7->0.8.0 /$defs/nestedType/properties/type pattern-added sha256:c0ca91eca504
+0.7.7->0.8.0 /$defs/nestedType/properties/type type-constraint-added sha256:c0ca91eca504
+0.7.7->0.8.0 /$defs/nestedType/properties/type/not not-added sha256:d87e7c88af5f
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. No reference to $defs/secretRef is left. The three
+# places that had one accept any text, or the pattern above.
+0.7.7->0.8.0 /$defs/secretRef definition-removed sha256:af0f9fea2e9f
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. A contract with an output that has no "contract", or
+# with an embedded-logic build whose properties have no "sql", must have
+# "requiredExtensions". Without an experimental part, no such contract is valid as 0.7.7:
+# it requires contract unless the kind is data_profile, and sql unless the build has a
+# stream or a package.
+0.7.7->0.8.0 /if conditional-added sha256:52c418c5ac35

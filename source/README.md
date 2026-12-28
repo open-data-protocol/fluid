@@ -38,6 +38,12 @@ A reference is written `#/$defs/<name>`, also when the definition is in another
 file. The published schema has the same references, so a definition reads the same
 in both places. Each name exists only once.
 
+## What it holds today
+
+All of 0.7.6, and the parts of the 0.7.7 preview that are not experimental.
+[`scripts/experimental-parts.json`](../scripts/experimental-parts.json) lists the
+experimental ones, with the reason for each.
+
 ## Changing it
 
 A change that decides which contracts are valid starts with an
@@ -52,8 +58,8 @@ A change that decides which contracts are valid starts with an
 
    python3 scripts/build_schema.py               # the files make one valid schema
    python3 scripts/build_advice.py               # the register and the advice are in order
-   python3 conformance/run.py --version 0.8.0    # every case gives the expected result
-   python3 scripts/check-compat.py               # what is valid as 0.7.6 is valid as 0.8
+   python3 conformance/run.py                    # every case gives the expected result
+   python3 scripts/check-compat.py               # what 0.7.6 and 0.7.7 accept is valid as 0.8
    ```
 
 ## Registering a name
