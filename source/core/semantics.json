@@ -367,7 +367,7 @@
     },
     "semanticRelationship": {
       "type": "object",
-      "description": "One foreign key, from the expose that declares it (the many side) to an expose of the same contract (the one side). fromColumns and toColumns are ordered and pair up by position, so they have the same length, and each names a column of its own expose's contract.schema. The shape is Apache Ossie's Relationship (from_columns, to_columns) plus the cardinality and join type Ossie leaves out.",
+      "description": "One foreign key, from the expose that declares it (the many side) to an expose of the same contract (the one side). fromColumns and toColumns are ordered and pair up by position, so they have the same length, and each names a column of its own expose's contract.schema. The shape is Apache Ossie's Relationship (from_columns, to_columns). FLUID adds the join type, the shared columns and the point in time.",
       "additionalProperties": false,
       "required": [
         "name",
