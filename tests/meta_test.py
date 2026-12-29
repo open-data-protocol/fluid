@@ -1583,6 +1583,171 @@ def runners_notice_a_wrong_advice() -> None:
 
 
 # --------------------------------------------------------------------------
+# the shared extensions
+# --------------------------------------------------------------------------
+
+
+MADE_UP = "meta-draft1"
+
+
+def _with_made_up_extension(root: Path) -> Path:
+    """Add a small shared extension with its cases to a copy of the repository. Returns the file of its schema."""
+    builder = _load_script("build_schema", root / "scripts")
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$comment": "Owner: the tests.",
+        "title": f"{MADE_UP}, edition 1",
+        "properties": {"exposes": {"items": {"properties": {"extensions": {"properties": {MADE_UP: {"$ref": "#/$defs/ofOutput"}}}}}}},
+        "$defs": {
+            "ofOutput": {"required": ["note"], "properties": {"note": {"$ref": "#/$defs/text"}}},
+            "text": {"$ref": "#/$defs/oneLine", "pattern": "[^ ]", "allOf": [{"not": {"pattern": "[\u202e]"}}]},
+            "oneLine": builder.build()["$defs"]["oneLine"],
+        },
+    }
+    at = f"/exposes/0/extensions/{MADE_UP}"
+    first = json.loads((root / "tests" / "0.7.6" / "envelope.json").read_text())["cases"][0]["contract"]
+    cases = []
+    for name, extension, error in (
+        ("a note", {"note": "x"}, None),
+        ("no note", {}, {"pointer": at, "keyword": "required", "detail": "note"}),
+        ("a blank note", {"note": " "}, {"pointer": f"{at}/note", "keyword": "pattern"}),
+        ("a note that is a number", {"note": 1}, {"pointer": f"{at}/note", "keyword": "type"}),
+        ("a note with a character that nobody sees", {"note": "x\u202e"}, {"pointer": f"{at}/note", "keyword": "not"}),
+    ):
+        contract = copy.deepcopy(first)
+        contract["exposes"][0]["extensions"] = {MADE_UP: extension}
+        cases.append({"description": name, "contract": contract, "valid": error is None, **({"errors": [error]} if error else {})})
+    for folder, content in (
+        ("source", schema),
+        ("tests", {"corpusVersion": builder.version_of_the_source(), "group": MADE_UP, "description": "x", "cases": cases}),
+    ):
+        path = root / folder / "extensions" / f"{MADE_UP}.json"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps(content))
+    _listed("names", MADE_UP, kinds=["extension"])(root / "source")
+    return root / "source" / "extensions" / f"{MADE_UP}.json"
+
+
+def _extension_mistakes(name: str) -> List[Tuple[str, Callable[[Path], None], List[str]]]:
+    """(name, edit of source/extensions, words the message must hold)."""
+    file = f"{name}.json"
+
+    def edit(change: Callable[[Dict[str, Any]], Any]) -> Callable[[Path], None]:
+        return _source_edit(file, change)
+
+    return [
+        ("a file that is no object", lambda s: (s / file).write_text("[]"), [file, "must be an object"]),
+        ("a name that the core does not accept", lambda s: (s / file).rename(s / "two words.json"), ["'two words'", "no name"]),
+        ("a title without an edition", edit(lambda d: d.update({"title": name})), [file, "edition <number>"]),
+        ("a title with another name", edit(lambda d: d.update({"title": "x, edition 1"})), [file, "title must be"]),
+        ("an extension without an owner", edit(lambda d: d.update({"$comment": "See the page."})), [file, "Owner: "]),
+        ("an address", edit(lambda d: d.update({"$id": "https://example.com/x.json"})), [file, "no $id"]),
+        ("definitions that are a list", edit(lambda d: d.update({"$defs": []})), [file, "$defs must be an object"]),
+        ("a definition that nothing uses", edit(lambda d: d["$defs"].update({"orphan": {}})), [file, "'orphan' is not used"]),
+        ("a definition that is missing", edit(lambda d: d["$defs"].pop("oneLine") and None), [file, "'oneLine' is not defined"]),
+        ("another oneLine than the one of the core", edit(lambda d: d["$defs"]["oneLine"].update({"not": {"pattern": "[\n]"}})), [file, "oneLine", "the core"]),
+        ("a pattern with a part that is not simple", edit(lambda d: d["$defs"]["text"].update({"pattern": "\\S"})), [file, "/$defs/text", "every language"]),
+        ("a condition that does not require what it tests", edit(lambda d: d.update({"if": {"properties": {"a": {}}}, "then": {}})), [file, "does not require"]),
+    ]
+
+
+# Parts of a shared extension that no case can miss, because of the core or for later.
+NO_CASE_CAN_NOTICE: Dict[str, set] = {}
+
+
+def _parts_of(rule: Dict[str, Any]) -> List[Tuple[str, Any]]:
+    """Every keyword of a rule, and every entry of a keyword that lists something."""
+    parts: List[Tuple[str, Any]] = []
+    for key, value in rule.items():
+        if key in ("$schema", "$comment", "$defs", "title", "description"):
+            continue
+        parts.append((key, None))
+        if key in ("required", "enum", "type", "dependentRequired") and not isinstance(value, str) and len(value) > 1:
+            parts += [(key, entry) for entry in value]
+    return parts
+
+
+def _without(schema: Dict[str, Any], place: str, key: str, entry: Any) -> Dict[str, Any]:
+    changed = copy.deepcopy(schema)
+    node: Any = changed
+    for step in place.split("/")[1:]:
+        node = node[int(step)] if isinstance(node, list) else node[step]
+    if entry is None:
+        del node[key]
+    elif isinstance(node[key], dict):
+        del node[key][entry]
+    else:
+        node[key].remove(entry)
+    return changed
+
+
+def shared_extensions_are_checked() -> None:
+    print("\nshared extensions:")
+
+    root = sandbox()
+    _with_made_up_extension(root)
+    source, tests = root / "source" / "extensions", root / "tests" / "extensions"
+    names = sorted(path.stem for path in source.glob("*.json"))
+    pristine = {path: path.read_bytes() for folder in (source, tests) for path in folder.glob("*.json")}
+
+    def restore() -> None:
+        for path in [*source.glob("*.json"), *tests.glob("*.json")]:
+            path.unlink()
+        for path, data in pristine.items():
+            path.write_bytes(data)
+
+    r = run(root, "scripts/build_schema.py", "--out", "out")
+    written = sorted(path.name for path in (root / "out").glob("fluid-extension-*.json"))
+    unseen = [path.name for path in (root / "out").glob("*.json") if any(not c.isprintable() and c != "\n" for c in path.read_text())]
+    check("--out writes no character that a person cannot see", not unseen, f"{unseen}")
+    check("--out writes every shared extension", bool(names) and r.returncode == 0 and written == [f"fluid-extension-{n}.json" for n in names], f"exit={r.returncode} {written}")
+    for name, edit, words in _extension_mistakes(MADE_UP):
+        edit(source)
+        r = run(root, "scripts/build_schema.py")
+        check(f"refuses {name}", r.returncode == 1 and "Traceback" not in r.stderr and all(w in r.stderr for w in words), f"exit={r.returncode} {r.stderr[-300:]}")
+        restore()
+
+    (source / "not-registered.json").write_text("{}")
+    r = run(root, "scripts/build_advice.py")
+    check("a shared extension is in the register", r.returncode == 1 and "'not-registered'" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+    restore()
+
+    def corpus() -> subprocess.CompletedProcess:
+        return run(root, "conformance/run.py", "--group", MADE_UP)
+
+    cases = tests / f"{MADE_UP}.json"
+    for label, change, code, words in (
+        ("a wrong verdict", lambda d: d["cases"][0].update({"valid": False, "errors": [{"keyword": "type"}]}), 1, "accepted it"),
+        ("a contract that the core refuses", lambda d: d["cases"][0]["contract"].pop("name"), 1, "the core and not the extension"),
+        ("a contract that is not consistent", lambda d: d["cases"][0]["contract"].update({"requiredExtensions": ["com.example.x"]}), 1, "the core and not the extension"),
+        ("cases for another version", lambda d: d.update({"corpusVersion": "0.7.6"}), 2, "corpusVersion"),
+    ):
+        edit_json(cases, lambda d: change(d) and None or d)
+        r = corpus()
+        check(f"the runner notices {label}", r.returncode == code and words in r.stdout + r.stderr, f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}")
+        restore()
+    cases.unlink()
+    r = corpus()
+    check("the runner needs cases for each shared extension", r.returncode == 2 and "no cases for the shared extension" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+
+    # Take out one part at a time. A case must notice.
+    builder = _load_script("build_schema")
+    runner = _load_script("mutation_coverage", REPO / "conformance")  # it has what run.py offers, and finds its files
+    for name, schema in builder.extensions().items():
+        listed = runner.load_corpus(builder.version_of_the_source(), False, extension=name)
+        tried, missed = 0, set()
+        for place, rule in builder.rules_in(schema, ""):
+            for key, entry in _parts_of(rule) if not place.startswith("/$defs/oneLine") else []:
+                tried += 1
+                own = runner._build_validators(_without(schema, place, key, entry))
+                if all(runner.run_case(case, own)["ok"] for case in listed):
+                    missed.add(f"{place} {key}" + (f" {entry}" if entry is not None else ""))
+        expected = NO_CASE_CAN_NOTICE.get(name, set())
+        check(f"a case notices each part of {name}", tried > 50 and missed == expected, f"{tried} parts, missed {sorted(missed ^ expected)}")
+    shutil.rmtree(root, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
 # the rules of consistency
 # --------------------------------------------------------------------------
 
@@ -2427,6 +2592,7 @@ if __name__ == "__main__":
         register_keeps_the_names_of_076()
         every_advice_rule_has_a_case()
         runners_notice_a_wrong_advice()
+        shared_extensions_are_checked()
         rules_of_consistency_have_cases()
         compat_gate_is_sound()
         drift_gate_is_load_bearing()

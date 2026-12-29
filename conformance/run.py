@@ -16,6 +16,10 @@ From 0.8 on, a valid contract must also be consistent, by the rules in
 ``consistency.py``. A case names the problems of its contract. A valid case that
 names none must have none.
 
+``tests/extensions/`` has the cases for a tool that knows a shared extension. They
+run with the version that ``source/`` is written for. The core must accept every
+contract there, so that only the schema of the extension decides.
+
     python3 conformance/run.py                      # every published version, and the one in work
     python3 conformance/run.py --version 0.7.5      # one version
     python3 conformance/run.py --junit report.xml   # for CI
@@ -71,9 +75,11 @@ KNOWN_FAILURES = Path(__file__).resolve().parent / "known-failures.txt"
 VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
 sys.path.insert(0, str(REPO / "scripts"))  # the scripts import schema_versions from there
 
-from build_schema import SourceError, build, version_in_work  # noqa: E402
+from build_schema import SourceError, build, extensions, version_in_work, version_of_the_source  # noqa: E402
 from consistency import RULES, SINCE, problems  # noqa: E402
 from schema_versions import version_key  # noqa: E402
+
+EXTENSIONS = "extensions"  # the folder in tests/ with the cases for shared extensions
 
 SCHEMA_URI_TEMPLATE = (
     "https://open-data-protocol.github.io/fluid/schema/fluid-schema-{version}.json"
@@ -101,7 +107,7 @@ def discover_versions() -> List[str]:
     work = _in_work()
     versions = []
     for child in sorted(TESTS_DIR.iterdir()):
-        if not child.is_dir() or child.name in ("optional", "__pycache__"):
+        if not child.is_dir() or child.name in ("optional", EXTENSIONS, "__pycache__"):
             continue
         if child.name != work and not (SCHEMA_DIR / f"fluid-schema-{child.name}.json").is_file():
             raise CorpusError(f"no schema for the corpus folder tests/{child.name}")
@@ -154,10 +160,23 @@ def _corpus_files(
     return files
 
 
+def load_extensions(version: str) -> Dict[str, Dict[str, Any]]:
+    """The schemas of the shared extensions, when their cases run with this version."""
+    try:
+        shared = extensions() if version == version_of_the_source() else {}
+    except (SourceError, ImportError) as exc:
+        raise CorpusError(str(exc)) from exc
+    files = {path.stem for path in (TESTS_DIR / EXTENSIONS).glob("*.json")} if shared else set()
+    for name in sorted(files ^ set(shared)):
+        what = "no cases for the shared extension" if name in shared else "no shared extension for the cases of"
+        raise CorpusError(f"{what} {name}: tests/{EXTENSIONS}/ and source/extensions/ must have the same names")
+    return shared
+
+
 def load_corpus(
-    version: str, include_optional: bool, group: Optional[str] = None
+    version: str, include_optional: bool, group: Optional[str] = None, extension: Optional[str] = None
 ) -> List[Dict[str, Any]]:
-    """Flatten every case for ``version`` into a list carrying its own id.
+    """Flatten every case for ``version``, or for a shared extension, into a list carrying its own id.
 
     A case id is ``<group>/<description>``. Descriptions are required to be
     unique inside a group so ids stay stable when cases are inserted -- an
@@ -165,11 +184,14 @@ def load_corpus(
     silently repoint every known-failure entry.
     """
     cases: List[Dict[str, Any]] = []
-    for path, optional in _corpus_files(version, include_optional, group):
+    files = [(TESTS_DIR / EXTENSIONS / f"{extension}.json", False)] if extension else _corpus_files(version, include_optional, group)
+    for path, optional in files:
         doc = json.loads(path.read_text())
         # Deliberately not rebinding `group`: it is the file filter for the whole
         # loop, and a per-file label would clobber it on the second iteration.
         label = doc.get("group") or path.stem
+        if extension and (label, doc.get("corpusVersion")) != (extension, version):
+            raise CorpusError(f"{path}: group must be {extension!r} and corpusVersion {version!r}")
         raw_cases = doc.get("cases")
         if not isinstance(raw_cases, list) or not raw_cases:
             raise CorpusError(f"{path}: 'cases' must be a non-empty array")
@@ -206,6 +228,7 @@ def load_corpus(
                     "id": f"{label}/{desc}",
                     "group": label,
                     "optional": optional,
+                    "extension": extension,
                     "source": str(path.relative_to(REPO)),
                     **case,
                 }
@@ -401,6 +424,14 @@ def run_case(case: Dict[str, Any], validators: Dict[bool, Any], rules: bool = Fa
     return {"ok": True}
 
 
+def run_extension_case(case: Dict[str, Any], core: Dict[bool, Any], own: Dict[bool, Any], rules: bool, advisor: Any = None) -> Dict[str, Any]:
+    """The core accepts the contract and has nothing else to say. Then the schema of the extension gives the verdict."""
+    outcome = run_case({**case, "valid": True}, core, rules, advisor)
+    if not outcome["ok"]:
+        return {**outcome, "reason": f"the core and not the extension: {outcome['reason']}"}
+    return run_case(case, own)
+
+
 # --------------------------------------------------------------------------
 # known failures
 # --------------------------------------------------------------------------
@@ -513,6 +544,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 group=args.group,
             )
             validators = _build_validators(load_schema(version))
+            own: Dict[str, Dict[bool, Any]] = {}
+            for name, schema in load_extensions(version).items():
+                if args.group in (None, name):
+                    own[name] = _build_validators(schema)
+                    cases += load_corpus(version, include_optional=False, extension=name)
             advisor = load_advice(version) if any("advice" in c for c in cases) else None
         except CorpusError as exc:
             print(f"conformance: {exc}", file=sys.stderr)
@@ -529,7 +565,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if args.list:
                 print(test_id)
                 continue
-            outcome = run_case(case, validators, has_rules(version), advisor)
+            if case["extension"]:
+                outcome = run_extension_case(case, validators, own[case["extension"]], has_rules(version), advisor)
+            else:
+                outcome = run_case(case, validators, has_rules(version), advisor)
             expected_fail = test_id in known
             if outcome["ok"]:
                 status = "unexpectedpass" if expected_fail else "pass"

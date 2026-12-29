@@ -15,6 +15,9 @@
 // keyword. A valid case can also name the problems of its contract and the advice
 // for it, and both runners compare these too. It starts with 0.8, because Ajv cannot
 // load the earlier schemas. The optional cases are left out.
+//
+// The cases of a shared extension, in tests/extensions/, run with its own schema. The
+// core must accept every contract there, so that only the extension decides.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -33,16 +36,33 @@ function read(file) {
   return JSON.parse(readFileSync(file, 'utf8'))
 }
 
+const jsonFiles = (folder) => readdirSync(folder).filter((name) => name.endsWith('.json')).sort()
+
+const casesIn = (group, version) => group.cases.map((c) => ({ ...c, id: `${version}/${group.group}/${c.description}` }))
+
 function casesOf(version) {
   const folder = join(TESTS, version)
   if (!existsSync(folder)) stop(`no cases for ${version}`)
-  return readdirSync(folder)
-    .filter((name) => name.endsWith('.json'))
-    .sort()
-    .flatMap((name) => {
-      const group = read(join(folder, name))
-      return group.cases.map((c) => ({ ...c, id: `${version}/${group.group}/${c.description}` }))
-    })
+  return jsonFiles(folder).flatMap((name) => casesIn(read(join(folder, name)), version))
+}
+
+// The cases for the shared extensions, each with the validator of its extension.
+function extensionCasesOf(version, schemas) {
+  const folder = join(TESTS, 'extensions')
+  if (!existsSync(folder)) return []
+  return jsonFiles(folder).flatMap((name) => {
+    const group = read(join(folder, name))
+    if (group.corpusVersion !== version) return []
+    const file = join(schemas, `fluid-extension-${name}`)
+    if (!existsSync(file)) stop(`there are cases for ${group.group}, and there is no fluid-extension-${name} in ${schemas}`)
+    const own = validator(read(file))
+    return casesIn(group, version).map((c) => ({ ...c, own }))
+  })
+}
+
+// Ajv stops at a keyword it does not know. `format` is an annotation in FLUID.
+function validator(schema, more = {}) {
+  return new Ajv({ allErrors: true, strict: false, strictSchema: true, validateFormats: false, ...more }).compile(schema)
 }
 
 // The errors in the words of the corpus. Ajv names each member that is not allowed
@@ -87,11 +107,16 @@ function beyondTheSchema(advise, c) {
 
 // Why a case does not come out as the corpus says, or an empty text.
 function problem(validate, advise, c) {
-  const errors = errorsOf(validate, c.contract)
-  if (c.valid) {
-    if (errors.length) return `valid in the corpus, refused here: ${JSON.stringify(errors.slice(0, 3))}`
-    return beyondTheSchema(advise, c)
+  if (c.own) {
+    const core = problem(validate, advise, { ...c, own: undefined, valid: true })
+    return core ? `the core and not the extension: ${core}` : wrongVerdict(c.own, c)
   }
+  return wrongVerdict(validate, c) || (c.valid ? beyondTheSchema(advise, c) : '')
+}
+
+function wrongVerdict(validate, c) {
+  const errors = errorsOf(validate, c.contract)
+  if (c.valid) return errors.length ? `valid in the corpus, refused here: ${JSON.stringify(errors.slice(0, 3))}` : ''
   if (!errors.length) return 'refused in the corpus, valid here'
   const missing = c.errors.filter((want) => !errors.some((e) => Object.entries(want).every(([k, v]) => e[k] === v)))
   return missing.length ? `declared but not found: ${JSON.stringify(missing)}, found: ${JSON.stringify(errors.slice(0, 3))}` : ''
@@ -116,6 +141,11 @@ function selfTest(validate, advise, cases) {
     broken['advice that the case does not name'] = { ...advised, advice: advised.advice.slice(1) }
     broken['advice that nobody gives'] = { ...advised, advice: [...advised.advice, { pointer: '/nowhere', keyword: 'enum' }] }
   }
+  const extended = cases.find((c) => c.own && !c.valid)
+  if (extended) {
+    broken['a contract that the extension refuses, called valid'] = { ...extended, valid: true }
+    broken['a contract of an extension that the core refuses'] = { ...extended, contract: bad.contract }
+  }
   for (const [name, c] of Object.entries(broken)) {
     if (!problem(validate, advise, c)) stop(`the runner does not notice: ${name}`)
   }
@@ -130,17 +160,16 @@ if (!schemas.length) stop(`no fluid-schema-<version>.json in ${folder}`)
 let failed = 0
 for (const name of schemas) {
   const version = name.slice('fluid-schema-'.length, -'.json'.length)
-  // Ajv stops at a keyword it does not know. `format` is an annotation in FLUID.
-  const ajv = new Ajv({ allErrors: true, strict: false, strictSchema: true, validateFormats: false })
-  const validate = ajv.compile(read(join(folder, name)))
+  const validate = validator(read(join(folder, name)))
   const cases = casesOf(version)
   if (!cases.length) stop(`no cases for ${version}`)
+  cases.push(...extensionCasesOf(version, folder))
   let advise
   if (cases.some((c) => c.advice)) {
     const file = join(folder, `fluid-advice-${version}.json`)
     if (!existsSync(file)) stop(`cases of ${version} declare advice, and there is no fluid-advice-${version}.json in ${folder}`)
     // verbose gives each error the rule it comes from, with its description.
-    advise = new Ajv({ allErrors: true, strict: false, strictSchema: true, validateFormats: false, verbose: true }).compile(read(file))
+    advise = validator(read(file), { verbose: true })
   }
   if (flag) {
     selfTest(validate, advise, cases)

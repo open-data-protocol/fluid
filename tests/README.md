@@ -23,6 +23,8 @@ tests/
     ...
   optional/<version>/   # behaviour an implementation may legitimately not have
     metadata.json
+  extensions/           # for a tool that knows a shared extension
+    <name>.json
   meta_test.py          # proves the gates can fail
 ```
 
@@ -129,6 +131,22 @@ The list is complete: every advice that the contract gets is in it, and an empty
 list says that it gets none. A case without `advice` says nothing about it. Each
 object has exactly `pointer` and `keyword`. A failed rule counts only when the
 rule has a `description`. The same pointer and keyword count once.
+
+### Shared extensions
+
+`extensions/<name>.json` has the cases for the shared extension of that name. A tool
+that does not know the extension leaves them out. The file has the same format, with two
+differences:
+
+- `group` is the name of the extension. There is no `schema`, because a shared extension
+  has no address yet. Its schema is in [`source/extensions/`](../source/README.md).
+- The core accepts every contract in this file, and the contract is consistent. So
+  `valid` and `errors` are about the schema of the extension alone.
+
+`corpusVersion` is the version that `source/` is written for. The cases run with it.
+`meta_test.py` takes out each part of the schema once, and a case must notice.
+
+### Assertions
 
 Three rules make the assertions portable and durable:
 

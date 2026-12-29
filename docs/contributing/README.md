@@ -20,7 +20,7 @@ What you can change here:
 
 | Area | What it is |
 |---|---|
-| `source/**` | The JSON Schema of 0.8, in files by topic. See [source/README.md](https://github.com/open-data-protocol/fluid/blob/main/source/README.md). |
+| `source/**` | The JSON Schema of 0.8, in files by topic, the register, the advice and the shared extensions. See [source/README.md](https://github.com/open-data-protocol/fluid/blob/main/source/README.md). |
 | `tests/**` | The **conformance corpus** — where "FLUID-conformant" is defined. See [tests/README.md](https://github.com/open-data-protocol/fluid/blob/main/tests/README.md). |
 | `conformance/**` | The corpus runner, the reference-implementation check, and the mutation-coverage tool. |
 | `scripts/check-compat.py`, `scripts/compat-waivers.txt` | The backward-compatibility gate and its decision record. |

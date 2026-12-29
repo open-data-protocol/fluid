@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
-from build_schema import NAMED, ONE_LINE, REF_HEAD, REPO, SourceError, build, doubt_about, keywords, read_json, rules_in, version_in_work
+from build_schema import EXTENSIONS, NAMED, ONE_LINE, REF_HEAD, REPO, SourceError, as_text, build, doubt_about, keywords, read_json, rules_in, version_in_work
 
 REGISTER = REPO / "source" / "register.json"
 ADVICE = REPO / "source" / "advice.json"
@@ -106,6 +106,9 @@ def register(core: Dict[str, Any]) -> Dict[str, Any]:
                 titles[entry["title"].lower()] = name
             if part == "names" and not re.fullmatch(r"https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(/[!-~]*)?", str(entry["link"])):
                 raise SourceError(f"{where}: link must be an address that begins with https:// and a plain host name")
+    for path in sorted(EXTENSIONS.glob("*.json")):
+        if "extension" not in doc["names"].get(path.stem, {}).get("kinds", []):
+            raise SourceError(f"{file}: the shared extension {path.stem!r} is no entry of the kind 'extension'")
     return doc
 
 
@@ -362,7 +365,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         try:
             args.out.mkdir(parents=True, exist_ok=True)
             for name, content in ((f"fluid-advice-{version}.json", advice), ("fluid-register.json", doc)):
-                (args.out / name).write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                (args.out / name).write_text(as_text(content), encoding="utf-8")
         except OSError as exc:
             print(f"build-advice: cannot write to {args.out}: {exc}", file=sys.stderr)
             return 2

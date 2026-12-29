@@ -29,6 +29,10 @@ A tool checks a contract against the core first, and then against the advice. It
 shows the `description` of a rule that fails. It does not show the message of the
 validator, because that message can repeat a secret.
 
+`extensions/` holds the **shared extensions**, one file for each. An extension is an
+optional part of a contract, with a schema of its own.
+[Adding a shared extension](#adding-a-shared-extension) says what such a file needs.
+
 A reference is written `#/$defs/<name>`, also when the definition is in another
 file. The published schema has the same references, so a definition reads the same
 in both places. Each name exists only once.
@@ -97,6 +101,28 @@ python3 scripts/build_advice.py               # the register and the advice are 
 python3 conformance/run.py --version 0.8.0    # every case gives the expected result
 ```
 
+## Adding a shared extension
+
+A shared extension has a plain name and is kept here, for every tool to use. A private
+one has a name that begins with a domain name, such as `com.example.costs`. It needs
+nothing from this repository. The [design draft](../docs/design/0.8.md#extensions) has
+the rules for both.
+
+1. **Describe it** on a page under `docs/design/`: the problem, what others do, each
+   field, and what a tool does with it.
+2. **Write its schema** as `extensions/<name>.json`. It is one JSON Schema for a whole
+   contract that the core accepts, and it also refuses the extension in every place
+   where it does not belong. The file has
+   - a `title` with the name and the edition, such as `example-draft1, edition 1`,
+   - a `$comment` that begins with `Owner:` and says who looks after the extension.
+3. **Add cases** as `tests/extensions/<name>.json`.
+   [tests/README.md](../tests/README.md#shared-extensions) has the format.
+4. **Register the name** with the kind `extension`, as above. The link is the page.
+
+Under one name, an extension only adds. A change raises the edition, and a contract that
+was valid stays valid. A change that breaks something takes a new name. So a draft has
+its number in the name.
+
 ## What the script asks for
 
 Validators in every language must give the same result. So the script stops at:
@@ -116,6 +142,9 @@ Validators in every language must give the same result. So the script stops at:
   error would go unnoticed.
 - **an example or a default value that breaks its own rule.**
 
+The same list holds for a shared extension. Its schema can use `oneLine` too, as an
+exact copy of the definition in the core.
+
 A rule in `advice.json` follows the same list, and needs a `description` with the
 text for people. The description stands beside the keyword that fails, and not
 inside `anyOf`, `not` or `if`: some validators report the parts of a choice, and
@@ -125,7 +154,8 @@ report in the same way are used.
 ## Using the result
 
 To use the schema with another tool, write it to a file with
-`python3 scripts/build_schema.py --out <folder>`. `scripts/build_advice.py` has the
-same option for the register and the advice. Do not commit these files. The
+`python3 scripts/build_schema.py --out <folder>`. This also writes the shared
+extensions. `scripts/build_advice.py` has the same option for the register and the
+advice. Do not commit these files. The
 schema is published with the first release candidate, and a published file never
 changes.
