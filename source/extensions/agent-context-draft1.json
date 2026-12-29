@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Owner: the maintainers of this repository. What each part means, and what a tool does with it: https://open-data-protocol.github.io/fluid/design/agent-context",
+  "title": "agent-context-draft1, edition 1",
+  "description": "What a reader has to know to use the data of an output correctly, above all a program that uses a language model. This schema is for a whole contract that the core of FLUID accepts. It refuses the extension in a place where it does not belong.",
+  "properties": {
+    "extensions": {
+      "properties": {
+        "agent-context-draft1": { "$ref": "#/$defs/ofContract" }
+      }
+    },
+    "exposes": {
+      "items": {
+        "properties": {
+          "extensions": {
+            "properties": {
+              "agent-context-draft1": { "$ref": "#/$defs/ofOutput" }
+            }
+          }
+        },
+        "additionalProperties": { "$ref": "#/$defs/elsewhere" },
+        "allOf": [
+          {
+            "$comment": "Facts about columns need columns.",
+            "if": {
+              "required": ["extensions"],
+              "properties": {
+                "extensions": {
+                  "required": ["agent-context-draft1"],
+                  "properties": {
+                    "agent-context-draft1": { "required": ["columns"] }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": ["contract"],
+              "properties": {
+                "contract": {
+                  "required": ["schema"],
+                  "properties": {
+                    "schema": { "minItems": 1 }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "$comment": "Facts about metrics need metrics.",
+            "if": {
+              "required": ["extensions"],
+              "properties": {
+                "extensions": {
+                  "required": ["agent-context-draft1"],
+                  "properties": {
+                    "agent-context-draft1": { "required": ["metrics"] }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": ["semantics"],
+              "properties": {
+                "semantics": {
+                  "required": ["metrics"],
+                  "properties": {
+                    "metrics": { "minItems": 1 }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "environments": {
+      "additionalProperties": {
+        "$comment": "Here only the place is checked. An environment holds only what changes, so a tool checks the contract again after it has applied the changes.",
+        "properties": {
+          "extensions": {},
+          "exposes": {
+            "items": {
+              "properties": {
+                "extensions": {}
+              },
+              "additionalProperties": { "$ref": "#/$defs/elsewhere" }
+            }
+          }
+        },
+        "additionalProperties": { "$ref": "#/$defs/elsewhere" }
+      }
+    }
+  },
+  "additionalProperties": { "$ref": "#/$defs/elsewhere" },
+  "$defs": {
+    "ofContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "What concerns the whole product, in words.",
+      "properties": {
+        "instructions": { "$ref": "#/$defs/instructions" },
+        "constraints": { "$ref": "#/$defs/constraints" },
+        "verifiedStatements": { "$ref": "#/$defs/verifiedStatements" }
+      }
+    },
+    "ofOutput": {
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "What a reader has to know about this output.",
+      "properties": {
+        "grain": {
+          "$ref": "#/$defs/text",
+          "description": "What one row is, such as: One ride of one bike, also when it was cancelled."
+        },
+        "synonyms": { "$ref": "#/$defs/synonyms" },
+        "instructions": { "$ref": "#/$defs/instructions" },
+        "constraints": { "$ref": "#/$defs/constraints" },
+        "verifiedStatements": { "$ref": "#/$defs/verifiedStatements" },
+        "columns": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "minLength": 1 },
+          "additionalProperties": { "$ref": "#/$defs/columnFacts" },
+          "description": "Facts about columns. Each member has the name of a column of this output."
+        },
+        "metrics": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "minLength": 1 },
+          "additionalProperties": { "$ref": "#/$defs/metricFacts" },
+          "description": "Words about metrics. Each member has the name of a metric in the semantic model of this output."
+        }
+      }
+    },
+    "columnFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "not": { "required": ["unit", "unitColumn"] },
+      "description": "Facts about one column. It has unit or unitColumn, not both.",
+      "properties": {
+        "unit": {
+          "$ref": "#/$defs/line",
+          "description": "The unit of every value in the column, such as EUR, % or km."
+        },
+        "unitColumn": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The column that names the unit of each row, such as the currency."
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 1000,
+          "description": "What a special value means. This does not say which values are allowed; the quality rules do.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "meaning"],
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/visible",
+                "type": ["string", "number", "boolean", "null", "array"],
+                "maxItems": 0,
+                "maxLength": 200,
+                "description": "The value as it stands in the data: a text, a number, true or false, null, or an empty list."
+              },
+              "meaning": {
+                "$ref": "#/$defs/text",
+                "description": "What it means, such as: The sensor did not answer."
+              }
+            }
+          }
+        },
+        "aggregations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["sum", "avg", "count", "count_distinct", "min", "max", "median", "percentile"]
+          },
+          "description": "Which totals make sense, in the words of the semantic model. An empty list says: none. Without this member, nothing is said."
+        },
+        "examples": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/visible", "type": ["string", "number", "boolean"], "maxLength": 200 },
+          "description": "Typical values. They can be made up. They never come from protected data, because a contract has more readers than the data."
+        },
+        "synonyms": { "$ref": "#/$defs/synonyms" },
+        "instructions": { "$ref": "#/$defs/instructions" }
+      }
+    },
+    "metricFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Words about one metric.",
+      "properties": {
+        "synonyms": { "$ref": "#/$defs/synonyms" },
+        "instructions": { "$ref": "#/$defs/instructions" }
+      }
+    },
+    "instructions": {
+      "$ref": "#/$defs/text",
+      "description": "How the data is meant. Short, and beside the thing it is about."
+    },
+    "constraints": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "description": "What a reader must not do with the data. This is a request and no protection. What must not happen stands in policy.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "constraint"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "constraint": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "verifiedStatements": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "description": "Questions that readers ask. A question can stand alone, with the query that answers it, or with an explanation in words.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "question"],
+        "dependentRequired": {
+          "answer": ["checkedAt"],
+          "sql": ["checkedAt"]
+        },
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "question": { "$ref": "#/$defs/text" },
+          "answer": {
+            "$ref": "#/$defs/text",
+            "description": "An explanation in words. A figure comes from a query and does not stand here."
+          },
+          "sql": {
+            "$ref": "#/$defs/visible",
+            "type": "string",
+            "pattern": "[^ \t\n\r]",
+            "maxLength": 10000,
+            "description": "One SELECT that answers the question and only reads. It reads outputs of this contract by their exposeId and names no table."
+          },
+          "checkedAt": {
+            "$ref": "#/$defs/oneLine",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+            "description": "The day a person checked the query and the answer, such as \"2026-12-29\". Whoever changes one of them checks it again. In YAML the quotes are needed, because a date without them is not read as a text."
+          }
+        }
+      }
+    },
+    "synonyms": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/line" },
+      "description": "Other names for the same thing, one entry for each name."
+    },
+    "id": {
+      "$ref": "#/$defs/oneLine",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "maxLength": 128,
+      "description": "A name for this entry. It stands only once in the contract, so that the record of a call can name the entry."
+    },
+    "text": {
+      "$ref": "#/$defs/visible",
+      "type": "string",
+      "pattern": "[^ \t\n\r]",
+      "maxLength": 4000,
+      "description": "A text that is not blank. It has at most 4,000 characters, so that a person can read it before an agent does."
+    },
+    "line": {
+      "allOf": [{ "$ref": "#/$defs/text" }, { "$ref": "#/$defs/oneLine" }],
+      "maxLength": 200,
+      "description": "A short text that is not blank, in one line."
+    },
+    "visible": {
+      "not": {
+        "type": "string",
+        "pattern": "[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f\u00ad\u180e\u200b\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]"
+      },
+      "description": "No control character except a tab and a line break, and none of most characters that nobody sees or that turn the order of the others around. A person who checks the contract would miss them, and an agent reads them all the same. The characters from U+E0000 to U+E0FFF are not covered, because some languages cannot load such a pattern. A tool refuses an entry with one of them."
+    },
+    "oneLine": {
+      "type": "string",
+      "not": {
+        "type": "string",
+        "pattern": "[\n\r]"
+      },
+      "description": "A text without a line break. In some languages the end of a pattern, '$', also matches before a line break at the end of the text. A rule with such a pattern refers to this definition, so that every validator gives the same result."
+    },
+    "elsewhere": {
+      "$comment": "Every place that is neither an output nor the contract itself. What stands inside of another extension is not looked at.",
+      "properties": {
+        "extensions": {
+          "properties": {
+            "agent-context-draft1": {
+              "not": {},
+              "description": "This extension belongs to an output, or to the contract itself."
+            }
+          }
+        }
+      },
+      "additionalProperties": { "$ref": "#/$defs/elsewhere" },
+      "items": { "$ref": "#/$defs/elsewhere" }
+    }
+  }
+}

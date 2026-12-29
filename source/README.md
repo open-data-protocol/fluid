@@ -117,12 +117,17 @@ the rules for both.
    field, and what a tool does with it.
 2. **Write its schema** as `extensions/<name>.json`. It is one JSON Schema for a whole
    contract that the core accepts, and it also refuses the extension in every place
-   where it does not belong. The file has
+   where it does not belong. `agent-context-draft1.json` shows how. The file has
    - a `title` with the name and the edition, such as `example-draft1, edition 1`,
    - a `$comment` that begins with `Owner:` and says who looks after the extension.
 3. **Add cases** as `tests/extensions/<name>.json`.
    [tests/README.md](../tests/README.md#shared-extensions) has the format.
 4. **Register the name** with the kind `extension`, as above. The link is the page.
+
+An extension can be in this repository before any version publishes it. Then its entry in
+the register also has `notBefore`, with the first version that gets it, such as
+`"notBefore": "0.8.0-preview.2"`. No published version before that has its schema, or its
+name in the register and in the advice. Its cases still run.
 
 Under one name, an extension only adds. A change raises the edition, and a contract that
 was valid stays valid. A change that breaks something takes a new name. So a draft has
@@ -206,6 +211,10 @@ The next pull request gives the source and the cases the next number:
 ```bash
 python3 scripts/publish.py --next
 ```
+
+It also removes `notBefore` where it names the new version. Then the register and the
+advice get a new edition. A person who sets a version by hand, such as 0.8.0, does both
+by hand.
 
 Two checks on every pull request keep the promises:
 

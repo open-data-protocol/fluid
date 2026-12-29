@@ -1340,6 +1340,8 @@ def a_publication_keeps_its_promises() -> None:
     shutil.copy(REPO / "generate-docs.py", root / "generate-docs.py")
     record = root / "scripts" / "published.json"
     register = root / "source" / "register.json"
+    # Here nothing waits for a later version. The next test is about that.
+    edit_json(register, lambda d: {**d, "names": {name: {key: value for key, value in entry.items() if key != "notBefore"} for name, entry in d["names"].items()}})
     extension = _with_made_up_extension(root)
     advice = root / "source" / "advice.json"
     builder = _load_script("build_schema", root / "scripts")
@@ -1463,6 +1465,70 @@ def a_publication_keeps_its_promises() -> None:
     says("exits 2 for an empty commit", publish("--check", "--since", ""), 2, "cannot read")
     says("exits 2 for a commit that git does not know", publish("--check", "--since", "nowhere"), 2, "nowhere")
     says("exits 2 for --since without --check", publish("--since", "HEAD"), 2)
+    shutil.rmtree(root, ignore_errors=True)
+
+
+def a_shared_extension_can_wait() -> None:
+    print("\na shared extension that waits for a later version:")
+
+    root = sandbox()
+    register = root / "source" / "register.json"
+    first = _load_script("build_schema", root / "scripts").version_of_the_source()
+    base, _, number = first.partition("-preview.")
+    second, third = (f"{base}-preview.{int(number) + more}" for more in (1, 2))
+    _with_made_up_extension(root)
+    _with_made_up_extension(root, WAITS, second)
+    _with_made_up_extension(root, WAITS_LONGER, third)
+    # The mark can stand at any place of an entry.
+    edit_json(register, lambda d: d["names"].update({WAITS: {"notBefore": second, **d["names"][WAITS]}}) or d)
+    pristine = register.read_text()
+
+    for label, name, version, words in (
+        ("for a name without a schema", "meta-draft9", second, "only for a shared extension"),
+        ("for the version in work", WAITS, first, f"a version after {first}"),
+        ("for a text that is no version", WAITS, "next", f"a version after {first}"),
+    ):
+        _listed("names", name, kinds=["extension"], notBefore=version)(root / "source")
+        r = run(root, "scripts/build_advice.py")
+        check(f"refuses notBefore {label}", r.returncode == 1 and f"{name!r}" in r.stderr and words in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+        register.write_text(pristine)
+
+    def published(version: str) -> Dict[str, str]:
+        """The text of each file that this version has published."""
+        record = json.loads((root / "scripts" / "published.json").read_text())["versions"]
+        return {path: (root / path).read_text() for path in record.get(version, {})}
+
+    def step(name: str, *args: str) -> None:
+        r = run(root, "scripts/publish.py", *args)
+        check(name, r.returncode == 0, f"exit={r.returncode} {(r.stdout + r.stderr)[-400:]}")
+
+    step("publishes a version while something waits")
+    files = published(first)
+    names = [name for name, entry in json.loads(pristine)["names"].items() if "notBefore" in entry]
+    check("leaves out the schema of what waits, and its name in every file", {WAITS, WAITS_LONGER} <= set(names) and bool(files) and not any(name in path + text for path, text in files.items() for name in names))
+    check("publishes the others", f"schema/{first}/extensions/{MADE_UP}.json" in files)
+    r = run(root, "conformance/run.py", "--group", WAITS)
+    check("the cases of what waits run all the same", r.returncode == 0 and " 0 failed" in r.stdout, f"exit={r.returncode} {(r.stdout + r.stderr)[-300:]}")
+
+    step("starts the version that it waits for", "--next")
+    step("begins this version with everything in order", "--check")
+    step("publishes this version")
+    before, files = files, published(second)
+    check("has the schema now, and the name in the register and in the advice", all(WAITS in files.get(f"schema/{second}/{path}", "") for path in (f"extensions/{WAITS}.json", "register.json", "advice.json")))
+    check("and leaves out what waits longer", bool(files) and not any(WAITS_LONGER in path + text for path, text in files.items()))
+
+    def editions(made: Dict[str, str], version: str) -> List[str]:
+        """The title of the advice has its own edition and the one of the register."""
+        return re.findall("edition ([0-9]+)", json.loads(made.get(f"schema/{version}/advice.json", '{"title": ""}'))["title"])
+
+    old, new = editions(before, first), editions(files, second)
+    check("the register and the advice have the next edition", bool(old) and new == [str(int(n) + 1) for n in old], f"{old} and {new}")
+
+    step("starts another version", "--next")
+    edit_json(register, lambda d: d["names"][WAITS].update({"notBefore": f"{base}-preview.{int(number) + 9}"}) or {**d, "edition": d["edition"] + 1})
+    r = run(root, "scripts/publish.py", "--check")
+    check("what is published cannot wait again", r.returncode == 1 and f"{WAITS!r} is published" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+    check("the source is written for the third version", _load_script("build_schema", root / "scripts").version_of_the_source() == third)
     shutil.rmtree(root, ignore_errors=True)
 
 
@@ -1788,23 +1854,25 @@ def runners_notice_a_wrong_advice() -> None:
 
 
 MADE_UP = "meta-draft1"
+WAITS = "meta-draft2"
+WAITS_LONGER = "meta-draft3"
 
 
-def _with_made_up_extension(root: Path) -> Path:
+def _with_made_up_extension(root: Path, made_up: str = MADE_UP, not_before: Optional[str] = None) -> Path:
     """Add a small shared extension with its cases to a copy of the repository. Returns the file of its schema."""
     builder = _load_script("build_schema", root / "scripts")
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$comment": "Owner: the tests.",
-        "title": f"{MADE_UP}, edition 1",
-        "properties": {"exposes": {"items": {"properties": {"extensions": {"properties": {MADE_UP: {"$ref": "#/$defs/ofOutput"}}}}}}},
+        "title": f"{made_up}, edition 1",
+        "properties": {"exposes": {"items": {"properties": {"extensions": {"properties": {made_up: {"$ref": "#/$defs/ofOutput"}}}}}}},
         "$defs": {
             "ofOutput": {"required": ["note"], "properties": {"note": {"$ref": "#/$defs/text"}}},
             "text": {"$ref": "#/$defs/oneLine", "pattern": "[^ ]", "allOf": [{"not": {"pattern": "[\u202e]"}}]},
             "oneLine": builder.build()["$defs"]["oneLine"],
         },
     }
-    at = f"/exposes/0/extensions/{MADE_UP}"
+    at = f"/exposes/0/extensions/{made_up}"
     first = json.loads((root / "tests" / "0.7.6" / "envelope.json").read_text())["cases"][0]["contract"]
     cases = []
     for name, extension, error in (
@@ -1815,20 +1883,20 @@ def _with_made_up_extension(root: Path) -> Path:
         ("a note with a character that nobody sees", {"note": "x\u202e"}, {"pointer": f"{at}/note", "keyword": "not"}),
     ):
         contract = copy.deepcopy(first)
-        contract["exposes"][0]["extensions"] = {MADE_UP: extension}
+        contract["exposes"][0]["extensions"] = {made_up: extension}
         cases.append({"description": name, "contract": contract, "valid": error is None, **({"errors": [error]} if error else {})})
     for folder, content in (
         ("source", schema),
-        ("tests", {"corpusVersion": builder.version_of_the_source(), "group": MADE_UP, "description": "x", "cases": cases}),
+        ("tests", {"corpusVersion": builder.version_of_the_source(), "group": made_up, "description": "x", "cases": cases}),
     ):
-        path = root / folder / "extensions" / f"{MADE_UP}.json"
+        path = root / folder / "extensions" / f"{made_up}.json"
         path.parent.mkdir(exist_ok=True)
         path.write_text(json.dumps(content))
-    _listed("names", MADE_UP, kinds=["extension"])(root / "source")
+    _listed("names", made_up, kinds=["extension"], **({"notBefore": not_before} if not_before else {}))(root / "source")
     # Once a preview is published, a new name needs a new edition of the register, and so of the advice.
-    for file in ("register.json", "advice.json"):
+    for file in ("register.json", "advice.json") if not not_before else ():
         edit_json(root / "source" / file, lambda d: {**d, "edition": d["edition"] + 1})
-    return root / "source" / "extensions" / f"{MADE_UP}.json"
+    return root / "source" / "extensions" / f"{made_up}.json"
 
 
 def _extension_mistakes(name: str) -> List[Tuple[str, Callable[[Path], None], List[str]]]:
@@ -1855,14 +1923,30 @@ def _extension_mistakes(name: str) -> List[Tuple[str, Callable[[Path], None], Li
 
 
 # Parts of a shared extension that no case can miss, because of the core or for later.
-NO_CASE_CAN_NOTICE: Dict[str, set] = {}
+NO_CASE_CAN_NOTICE: Dict[str, set] = {
+    "agent-memory-draft1": {
+        "/properties/environments/additionalProperties additionalProperties",
+        "/properties/environments/additionalProperties/additionalProperties $ref",
+    },
+    "agent-access-draft1": {
+        "/properties/environments/additionalProperties additionalProperties",
+        "/properties/environments/additionalProperties/additionalProperties $ref",
+    },
+    "agent-context-draft1": {
+        # The core refuses an output that has neither a contract nor an extension.
+        "/properties/exposes/items/allOf/0/if required",
+        # An environment has no other place for extensions today.
+        "/properties/environments/additionalProperties additionalProperties",
+        "/properties/environments/additionalProperties/additionalProperties $ref",
+    },
+}
 
 
 def _parts_of(rule: Dict[str, Any]) -> List[Tuple[str, Any]]:
     """Every keyword of a rule, and every entry of a keyword that lists something."""
     parts: List[Tuple[str, Any]] = []
     for key, value in rule.items():
-        if key in ("$schema", "$comment", "$defs", "title", "description"):
+        if key in ("$schema", "$comment", "$defs", "title", "description", "examples"):
             continue
         parts.append((key, None))
         if key in ("required", "enum", "type", "dependentRequired") and not isinstance(value, str) and len(value) > 1:
@@ -2792,6 +2876,7 @@ if __name__ == "__main__":
         versions_are_read_or_refused()
         source_gate_is_load_bearing()
         a_publication_keeps_its_promises()
+        a_shared_extension_can_wait()
         advice_source_gate_is_load_bearing()
         register_keeps_the_names_of_076()
         every_advice_rule_has_a_case()

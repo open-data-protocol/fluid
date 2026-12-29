@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Owner: the maintainers of this repository. What each part means, and what a tool does with it: https://open-data-protocol.github.io/fluid/design/agent-access",
+  "title": "agent-access-draft1, edition 1",
+  "description": "How a tool finds out which agent asks for an output and whom it acts for, and what the agent gets at most. This schema is for a whole contract that the core of FLUID accepts. It refuses the extension in a place where it does not belong: an entry at the top of the contract would look like a rule for every output and protect none.",
+  "properties": {
+    "exposes": {
+      "items": {
+        "properties": {
+          "extensions": {
+            "properties": {
+              "agent-access-draft1": { "$ref": "#/$defs/ofOutput" }
+            }
+          }
+        },
+        "additionalProperties": { "$ref": "#/$defs/elsewhere" }
+      }
+    },
+    "environments": {
+      "additionalProperties": {
+        "$comment": "Only the outputs of an environment can have the extension. Here only the place is checked. An environment holds only what changes, so a tool checks the contract again after it has applied the changes.",
+        "properties": {
+          "extensions": { "$ref": "#/$defs/notHere" },
+          "exposes": {
+            "items": {
+              "properties": {
+                "extensions": {}
+              },
+              "additionalProperties": { "$ref": "#/$defs/elsewhere" }
+            }
+          }
+        },
+        "additionalProperties": { "$ref": "#/$defs/elsewhere" }
+      }
+    },
+    "extensions": { "$ref": "#/$defs/notHere" }
+  },
+  "additionalProperties": { "$ref": "#/$defs/elsewhere" },
+  "$defs": {
+    "ofOutput": {
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Access by agents to this output.",
+      "properties": {
+        "issuers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Who may vouch for a caller: the address of an authorization server, written exactly as in its tokens, or a SPIFFE trust domain. Without this member, a tool has only the word of the caller.",
+          "items": {
+            "anyOf": [
+              { "$ref": "#/$defs/address" },
+              { "$ref": "#/$defs/oneLine", "pattern": "^spiffe://[a-z0-9._-]+$" }
+            ]
+          },
+          "examples": [["https://login.example.org", "spiffe://example.org"]]
+        },
+        "onBehalfOf": {
+          "enum": ["required", "optional"],
+          "description": "required: an agent gets access only when it acts for a person or a system, and not for itself or for another agent. This needs an authorization server among the issuers. optional is the same as leaving this member out."
+        },
+        "endpoints": {
+          "type": "array",
+          "minItems": 1,
+          "description": "How an agent reaches the output.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["protocol", "url"],
+            "properties": {
+              "protocol": {
+                "$ref": "#/$defs/oneLine",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+                "description": "The protocol, such as mcp or a2a. Another name is valid too."
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The version of the protocol, where it matters. In YAML a date needs quotes."
+              },
+              "url": { "$ref": "#/$defs/address" }
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "description": "What an agent gets at most.",
+          "properties": {
+            "rowsPerCall": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The most rows that one call returns."
+            },
+            "callsPerDay": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The most calls of one agent in a day, in UTC. This needs issuers, because an agent can only be counted when it is known."
+            },
+            "secondsPerCall": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The longest time that all queries of one call run together. When this time is over, the tool ends the query in the database, and does not only stop waiting for it."
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "A SPIFFE identity names only the agent, so somebody else has to say whom it acts for.",
+          "if": {
+            "required": ["onBehalfOf"],
+            "properties": { "onBehalfOf": { "const": "required" } }
+          },
+          "then": {
+            "required": ["issuers"],
+            "properties": {
+              "issuers": { "contains": { "pattern": "^https://" } }
+            }
+          }
+        },
+        {
+          "$comment": "An agent can only be counted when it is known.",
+          "if": {
+            "required": ["limits"],
+            "properties": { "limits": { "required": ["callsPerDay"] } }
+          },
+          "then": { "required": ["issuers"] }
+        }
+      ]
+    },
+    "address": {
+      "$ref": "#/$defs/oneLine",
+      "pattern": "^https://([A-Za-z0-9._-]+|\\[[0-9A-Fa-f:.]+\\])(:[0-9]+)?(/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*)?$",
+      "description": "An address that begins with https:// and has no user name, no query and no fragment, because a secret could stand there. This cannot see a secret in the path."
+    },
+    "oneLine": {
+      "type": "string",
+      "not": {
+        "type": "string",
+        "pattern": "[\n\r]"
+      },
+      "description": "A text without a line break. In some languages the end of a pattern, '$', also matches before a line break at the end of the text. A rule with such a pattern refers to this definition, so that every validator gives the same result."
+    },
+    "notHere": {
+      "properties": {
+        "agent-access-draft1": {
+          "not": {},
+          "description": "This extension belongs to an output."
+        }
+      }
+    },
+    "elsewhere": {
+      "$comment": "Every place that is no output. What stands inside of another extension is not looked at.",
+      "properties": {
+        "extensions": { "$ref": "#/$defs/notHere" }
+      },
+      "additionalProperties": { "$ref": "#/$defs/elsewhere" },
+      "items": { "$ref": "#/$defs/elsewhere" }
+    }
+  }
+}

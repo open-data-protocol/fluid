@@ -1,0 +1,5026 @@
+{
+  "corpusVersion": "0.8.0-preview.1",
+  "group": "agent-memory-draft1",
+  "description": "What the columns of a memory mean, and how long a memory may be used: the parts of the extension, one mistake at a time, and every place in a contract where it does not belong.",
+  "cases": [
+    {
+      "description": "the example",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "only a source",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a shared memory of a team",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn"
+                },
+                "keptApartBy": [
+                  "team"
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "kept apart by two columns",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "tenant",
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "an end without a beginning",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "s",
+                  "validUntil": "v"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "an end for single memories only",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "s",
+                  "expiresAt": "e"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "hours for unverified memories",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "PT12H"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "empty",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {}
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1",
+          "keyword": "required",
+          "detail": "columns"
+        }
+      ]
+    },
+    {
+      "description": "no columns",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1",
+          "keyword": "required",
+          "detail": "columns"
+        }
+      ]
+    },
+    {
+      "description": "empty columns",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {}
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns",
+          "keyword": "minProperties"
+        }
+      ]
+    },
+    {
+      "description": "no source, because the tool has none",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "only the person",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "subject": "customer_id"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "only what keeps memories apart",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "keptApartBy": [
+                  "team"
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1",
+          "keyword": "required",
+          "detail": "columns"
+        }
+      ]
+    },
+    {
+      "description": "a typing error in a role",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at",
+                  "sorce": "a"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns",
+          "keyword": "additionalProperties",
+          "detail": "sorce"
+        }
+      ]
+    },
+    {
+      "description": "a typing error in a field",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                },
+                "keptapartBy": [
+                  "a"
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1",
+          "keyword": "additionalProperties",
+          "detail": "keptapartBy"
+        }
+      ]
+    },
+    {
+      "description": "source is a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": 5,
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/source",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "source is empty",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/source",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "subject is a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": 5,
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/subject",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "subject is empty",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/subject",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "recordedAt is a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": 5,
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/recordedAt",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "recordedAt is empty",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/recordedAt",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "verified is a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": 5,
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/verified",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "verified is empty",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/verified",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "validFrom is a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": 5,
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/validFrom",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "validFrom is empty",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/validFrom",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "validUntil is a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": 5,
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/validUntil",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "validUntil is empty",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/validUntil",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "expiresAt is a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": 5
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/expiresAt",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "expiresAt is empty",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": ""
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns/expiresAt",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "columns as a list",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": [
+                  "source_turn"
+                ],
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "kept apart by nothing",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/keptApartBy",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "kept apart by one column twice",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "a",
+                  "a"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/keptApartBy",
+          "keyword": "uniqueItems"
+        }
+      ]
+    },
+    {
+      "description": "kept apart by a text",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": "customer_id",
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/keptApartBy",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "kept apart by an empty name",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  ""
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/keptApartBy/0",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "unverified without a time",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {},
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/unverified",
+          "keyword": "required",
+          "detail": "expiresAfter"
+        }
+      ]
+    },
+    {
+      "description": "unverified without a column that says so",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns",
+          "keyword": "required",
+          "detail": "verified"
+        }
+      ]
+    },
+    {
+      "description": "unverified without the time of writing",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns",
+          "keyword": "required",
+          "detail": "recordedAt"
+        }
+      ]
+    },
+    {
+      "description": "unverified until soon",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "soon"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/unverified/expiresAfter",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "unverified with another field",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D",
+                  "score": 0.5
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/unverified",
+          "keyword": "additionalProperties",
+          "detail": "score"
+        }
+      ]
+    },
+    {
+      "description": "erasure without a person",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/columns",
+          "keyword": "required",
+          "detail": "subject"
+        }
+      ]
+    },
+    {
+      "description": "erasure without a time",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {}
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/erasure",
+          "keyword": "required",
+          "detail": "within"
+        }
+      ]
+    },
+    {
+      "description": "erasure soon",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "soon"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/erasure/within",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "erasure in P",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/erasure/within",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "erasure in PT, which has no number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "PT"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/erasure/within",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "erasure with a T and nothing after it",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P1YT"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/erasure/within",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "erasure with a line break",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D\n"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/erasure/within",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "erasure in days as a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": 30
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/erasure/within",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "erasure with another field",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D",
+                  "by": "subject"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/erasure",
+          "keyword": "additionalProperties",
+          "detail": "by"
+        }
+      ]
+    },
+    {
+      "description": "unverified in P",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/unverified/expiresAfter",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "unverified as a text",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": "P7D",
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/unverified",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "erasure as a text",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": "P30D"
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/erasure",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an output without a contract",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "kind": "other",
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "requiredExtensions": [
+          "agent-memory-draft1"
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0",
+          "keyword": "required",
+          "detail": "contract"
+        }
+      ]
+    },
+    {
+      "description": "an output without columns",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "kind": "table",
+            "contract": {
+              "schema": []
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/schema",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "an output with an address of its contract only",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "kind": "table",
+            "contract": {
+              "openapiRef": "a"
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract",
+          "keyword": "required",
+          "detail": "schema"
+        }
+      ]
+    },
+    {
+      "description": "at the top of the contract",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "extensions": {
+          "agent-memory-draft1": {
+            "columns": {
+              "source": "source_turn",
+              "subject": "customer_id",
+              "recordedAt": "created_at",
+              "verified": "confirmed",
+              "validFrom": "valid_from",
+              "validUntil": "valid_until",
+              "expiresAt": "expires_at"
+            },
+            "keptApartBy": [
+              "customer_id"
+            ],
+            "unverified": {
+              "expiresAfter": "P7D"
+            },
+            "erasure": {
+              "within": "P30D"
+            }
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/extensions/agent-memory-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "in a binding",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              },
+              "extensions": {
+                "agent-memory-draft1": {
+                  "columns": {
+                    "source": "source_turn",
+                    "subject": "customer_id",
+                    "recordedAt": "created_at",
+                    "verified": "confirmed",
+                    "validFrom": "valid_from",
+                    "validUntil": "valid_until",
+                    "expiresAt": "expires_at"
+                  },
+                  "keptApartBy": [
+                    "customer_id"
+                  ],
+                  "unverified": {
+                    "expiresAfter": "P7D"
+                  },
+                  "erasure": {
+                    "within": "P30D"
+                  }
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/binding/extensions/agent-memory-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "in a column",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "contract": {
+              "schema": [
+                {
+                  "name": "a",
+                  "extensions": {
+                    "agent-memory-draft1": {
+                      "columns": {
+                        "source": "source_turn",
+                        "subject": "customer_id",
+                        "recordedAt": "created_at",
+                        "verified": "confirmed",
+                        "validFrom": "valid_from",
+                        "validUntil": "valid_until",
+                        "expiresAt": "expires_at"
+                      },
+                      "keptApartBy": [
+                        "customer_id"
+                      ],
+                      "unverified": {
+                        "expiresAfter": "P7D"
+                      },
+                      "erasure": {
+                        "within": "P30D"
+                      }
+                    }
+                  },
+                  "type": "string"
+                }
+              ]
+            },
+            "kind": "table",
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/schema/0/extensions/agent-memory-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "in a build",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "builds": [
+          {
+            "id": "rides",
+            "pattern": "embedded-logic",
+            "engine": "sql",
+            "properties": {
+              "sql": "SELECT * FROM raw_rides",
+              "language": "sql"
+            },
+            "outputs": [],
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/builds/0/extensions/agent-memory-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "in an input",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "consumes": [
+          {
+            "productId": "bikes",
+            "exposeId": "bikes",
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/consumes/0/extensions/agent-memory-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "in a consumer",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "consumers": [
+          {
+            "name": "report",
+            "type": "dashboard",
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/consumers/0/extensions/agent-memory-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "in an environment",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            }
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/environments/prod/extensions/agent-memory-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "a second output with a mistake",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "n",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {}
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/1/extensions/agent-memory-draft1/columns",
+          "keyword": "minProperties"
+        }
+      ]
+    },
+    {
+      "description": "a memory beside an ordinary output",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "n",
+            "kind": "api",
+            "contract": {
+              "openapiRef": "a"
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a change for one environment",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "dev": {
+            "exposes": [
+              {
+                "exposeId": "m",
+                "extensions": {
+                  "agent-memory-draft1": {
+                    "erasure": {
+                      "within": "P1D"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "a change that is wrong, which only shows once it is applied",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "dev": {
+            "exposes": [
+              {
+                "exposeId": "m",
+                "extensions": {
+                  "agent-memory-draft1": {
+                    "erasure": "never"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "erasure is a word, after the change for the environment is applied",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": "never"
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-memory-draft1/erasure",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "another extension stays free",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "extensions": {
+          "com.example.costs": {
+            "a": 1
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "an output without columns that has another extension",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "m",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "n",
+            "kind": "other",
+            "extensions": {
+              "com.example.costs": {
+                "a": 1
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "requiredExtensions": [
+          "com.example.costs"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a contract without the extension",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "n",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "the same name inside of another extension of an environment",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "test": {
+            "exposes": [
+              {
+                "exposeId": "memories",
+                "extensions": {
+                  "com.example.notes": {
+                    "extensions": {
+                      "agent-memory-draft1": "see the output"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "in the binding of an output of an environment",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "memories",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                },
+                {
+                  "name": "fact",
+                  "type": "string"
+                },
+                {
+                  "name": "source_turn",
+                  "type": "string"
+                }
+              ]
+            },
+            "extensions": {
+              "agent-memory-draft1": {
+                "columns": {
+                  "source": "source_turn",
+                  "subject": "customer_id",
+                  "recordedAt": "created_at",
+                  "verified": "confirmed",
+                  "validFrom": "valid_from",
+                  "validUntil": "valid_until",
+                  "expiresAt": "expires_at"
+                },
+                "keptApartBy": [
+                  "customer_id"
+                ],
+                "unverified": {
+                  "expiresAfter": "P7D"
+                },
+                "erasure": {
+                  "within": "P30D"
+                }
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "test": {
+            "exposes": [
+              {
+                "exposeId": "memories",
+                "binding": {
+                  "platform": "postgres",
+                  "format": "postgres_table",
+                  "location": {
+                    "schema": "public",
+                    "table": "trips"
+                  },
+                  "extensions": {
+                    "agent-memory-draft1": {
+                      "columns": {
+                        "source": "source_turn",
+                        "subject": "customer_id",
+                        "recordedAt": "created_at",
+                        "verified": "confirmed",
+                        "validFrom": "valid_from",
+                        "validUntil": "valid_until",
+                        "expiresAt": "expires_at"
+                      },
+                      "keptApartBy": [
+                        "customer_id"
+                      ],
+                      "unverified": {
+                        "expiresAfter": "P7D"
+                      },
+                      "erasure": {
+                        "within": "P30D"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/environments/test/exposes/0/binding/extensions/agent-memory-draft1",
+          "keyword": "not"
+        }
+      ]
+    }
+  ]
+}

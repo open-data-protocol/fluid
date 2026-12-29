@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Owner: the maintainers of this repository. What each part means, and what a tool does with it: https://open-data-protocol.github.io/fluid/design/agent-memory",
+  "title": "agent-memory-draft1, edition 1",
+  "description": "What the columns of an output mean that holds the memory of agents, and how long a memory may be used. This schema is for a whole contract that the core of FLUID accepts. It refuses the extension in a place where it does not belong.",
+  "properties": {
+    "extensions": {
+      "$ref": "#/$defs/notHere"
+    },
+    "exposes": {
+      "items": {
+        "properties": {
+          "extensions": {
+            "properties": {
+              "agent-memory-draft1": {
+                "$ref": "#/$defs/ofOutput"
+              }
+            }
+          }
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/elsewhere"
+        },
+        "$comment": "The extension names columns, so the output needs some.",
+        "if": {
+          "required": [
+            "extensions"
+          ],
+          "properties": {
+            "extensions": {
+              "required": [
+                "agent-memory-draft1"
+              ]
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "contract"
+          ],
+          "properties": {
+            "contract": {
+              "required": [
+                "schema"
+              ],
+              "properties": {
+                "schema": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "environments": {
+      "additionalProperties": {
+        "$comment": "Only the outputs of an environment can have the extension. Here only the place is checked. An environment holds only what changes, so a tool checks the contract again after it has applied the changes.",
+        "properties": {
+          "extensions": {
+            "$ref": "#/$defs/notHere"
+          },
+          "exposes": {
+            "items": {
+              "properties": {
+                "extensions": {}
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/elsewhere"
+              }
+            }
+          }
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/elsewhere"
+        }
+      }
+    }
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/elsewhere"
+  },
+  "$defs": {
+    "ofOutput": {
+      "additionalProperties": false,
+      "required": [
+        "columns"
+      ],
+      "dependentSchemas": {
+        "unverified": {
+          "properties": {
+            "columns": {
+              "required": [
+                "verified",
+                "recordedAt"
+              ]
+            }
+          }
+        },
+        "erasure": {
+          "properties": {
+            "columns": {
+              "required": [
+                "subject"
+              ]
+            }
+          }
+        }
+      },
+      "description": "The memory of agents in this output.",
+      "properties": {
+        "columns": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "description": "What some columns of this output mean. Each member names a column.",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/columnName",
+              "description": "Where the memory comes from, such as a conversation or a document."
+            },
+            "subject": {
+              "$ref": "#/$defs/columnName",
+              "description": "The person the memory is about. The same value always means the same person."
+            },
+            "recordedAt": {
+              "$ref": "#/$defs/columnName",
+              "description": "When the memory was written."
+            },
+            "verified": {
+              "$ref": "#/$defs/columnName",
+              "description": "A column that is true when a person or a second source has confirmed the memory."
+            },
+            "validFrom": {
+              "$ref": "#/$defs/columnName",
+              "description": "From when the fact is true."
+            },
+            "validUntil": {
+              "$ref": "#/$defs/columnName",
+              "description": "Until when the fact is true."
+            },
+            "expiresAt": {
+              "$ref": "#/$defs/columnName",
+              "description": "When this one memory must no longer be used."
+            }
+          }
+        },
+        "keptApartBy": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/columnName"
+          },
+          "description": "Columns whose values keep memories apart, such as the customer or the team."
+        },
+        "unverified": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "expiresAfter"
+          ],
+          "description": "Memories that nobody has confirmed. This needs the columns verified and recordedAt.",
+          "properties": {
+            "expiresAfter": {
+              "$ref": "#/$defs/duration",
+              "description": "How long such a memory may be used. It counts from recordedAt."
+            }
+          }
+        },
+        "erasure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "within"
+          ],
+          "description": "Deleting everything about a person. This needs the column subject.",
+          "properties": {
+            "within": {
+              "$ref": "#/$defs/duration",
+              "description": "The longest time until the tool has deleted all memories about this person, and everything it made from them."
+            }
+          }
+        }
+      }
+    },
+    "columnName": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The name of a column of this output."
+    },
+    "duration": {
+      "$ref": "#/$defs/oneLine",
+      "$comment": "After the T of a time stands a number, so PT and P1YT are no durations.",
+      "minLength": 2,
+      "if": { "pattern": "T" },
+      "then": { "pattern": "T[0-9]" },
+      "pattern": "^P([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+S)?)?$",
+      "description": "A duration in the form of ISO 8601, such as P7D, PT12H or P1Y."
+    },
+    "oneLine": {
+      "type": "string",
+      "not": {
+        "type": "string",
+        "pattern": "[\n\r]"
+      },
+      "description": "A text without a line break. In some languages the end of a pattern, '$', also matches before a line break at the end of the text. A rule with such a pattern refers to this definition, so that every validator gives the same result."
+    },
+    "notHere": {
+      "properties": {
+        "agent-memory-draft1": {
+          "not": {},
+          "description": "This extension belongs to an output with columns."
+        }
+      }
+    },
+    "elsewhere": {
+      "$comment": "Every place that is no output. What stands inside of another extension is not looked at.",
+      "properties": {
+        "extensions": {
+          "$ref": "#/$defs/notHere"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/elsewhere"
+      },
+      "items": {
+        "$ref": "#/$defs/elsewhere"
+      }
+    }
+  }
+}

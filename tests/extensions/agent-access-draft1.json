@@ -1,0 +1,3708 @@
+{
+  "corpusVersion": "0.8.0-preview.1",
+  "group": "agent-access-draft1",
+  "description": "How a tool finds out who is asking, and what an agent gets at most: the parts of the extension, one mistake at a time, and every place in a contract where it does not belong.",
+  "cases": [
+    {
+      "description": "the example",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "only an address",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a SPIFFE trust domain",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org"
+                ],
+                "onBehalfOf": "optional",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "both kinds of issuer",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org",
+                  "spiffe://example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "another protocol",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "a2a",
+                    "version": "1.0",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "optional is the same as leaving it out",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "onBehalfOf": "optional",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "empty",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {}
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1",
+          "keyword": "minProperties"
+        }
+      ]
+    },
+    {
+      "description": "no issuers but on behalf of",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "onBehalfOf": "required"
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1",
+          "keyword": "required",
+          "detail": "issuers"
+        }
+      ]
+    },
+    {
+      "description": "calls per day without issuers",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "limits": {
+                  "callsPerDay": 10
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1",
+          "keyword": "required",
+          "detail": "issuers"
+        }
+      ]
+    },
+    {
+      "description": "on behalf of with SPIFFE only",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/issuers",
+          "keyword": "contains"
+        }
+      ]
+    },
+    {
+      "description": "a typing error",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                },
+                "isuers": [
+                  "https://login.example.org"
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1",
+          "keyword": "additionalProperties",
+          "detail": "isuers"
+        }
+      ]
+    },
+    {
+      "description": "an endpoint without an address",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0",
+          "keyword": "required",
+          "detail": "url"
+        }
+      ]
+    },
+    {
+      "description": "http address",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "http://mcp.example.org"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0/url",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a password in the address",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://u:p@mcp.example.org"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0/url",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a token in the query of the address",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/x?token=abc"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0/url",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "zero rows",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 0,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/limits/rowsPerCall",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "empty limits",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {}
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/limits",
+          "keyword": "minProperties"
+        }
+      ]
+    },
+    {
+      "description": "an issuer with http",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "http://login.example.org"
+                ],
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/issuers/0",
+          "keyword": "anyOf"
+        }
+      ]
+    },
+    {
+      "description": "an environment with its own issuers",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "test": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "extensions": {
+                  "agent-access-draft1": {
+                    "issuers": [
+                      "https://login.test.example.org"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "the same name inside another extension",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "extensions": {
+          "com.example.notes": {
+            "agent-access-draft1": "see the output"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "issuers as text",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": "https://login.example.org"
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/issuers",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an issuer that is a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  1
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/issuers/0",
+          "keyword": "anyOf"
+        }
+      ]
+    },
+    {
+      "description": "an issuer with another scheme",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "ftp://login.example.org"
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/issuers/0",
+          "keyword": "anyOf"
+        }
+      ]
+    },
+    {
+      "description": "an issuer with a query",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org?tenant=a"
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/issuers/0",
+          "keyword": "anyOf"
+        }
+      ]
+    },
+    {
+      "description": "a SPIFFE identity instead of a trust domain",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org/agent/a"
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/issuers/0",
+          "keyword": "anyOf"
+        }
+      ]
+    },
+    {
+      "description": "the same issuer twice",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org",
+                  "spiffe://example.org"
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/issuers",
+          "keyword": "uniqueItems"
+        }
+      ]
+    },
+    {
+      "description": "no issuer in the list",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": []
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/issuers",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "another word for on behalf of",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org"
+                ],
+                "onBehalfOf": "always"
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/onBehalfOf",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "endpoints as an object",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "endpoints": {
+                  "protocol": "mcp",
+                  "version": "2026-07-28",
+                  "url": "https://mcp.example.org/trips"
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "no endpoint in the list",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "endpoints": []
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "an endpoint that is text",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "endpoints": [
+                  "https://mcp.example.org"
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an endpoint without a protocol",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "endpoints": [
+                  {
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0",
+          "keyword": "required",
+          "detail": "protocol"
+        }
+      ]
+    },
+    {
+      "description": "a protocol that is a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "endpoints": [
+                  {
+                    "url": "https://mcp.example.org/trips",
+                    "protocol": 1
+                  }
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0/protocol",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "a protocol with a space",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "endpoints": [
+                  {
+                    "url": "https://mcp.example.org/trips",
+                    "protocol": "mcp sse"
+                  }
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0/protocol",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a version that is a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": 1.0,
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0/version",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an empty version",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0/version",
+          "keyword": "minLength"
+        }
+      ]
+    },
+    {
+      "description": "an address that is a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": 1
+                  }
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0/url",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an endpoint with an unknown field",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips",
+                    "token": "abc"
+                  }
+                ]
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0",
+          "keyword": "additionalProperties",
+          "detail": "token"
+        }
+      ]
+    },
+    {
+      "description": "limits as a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org"
+                ],
+                "limits": 5
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/limits",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an unknown limit",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org"
+                ],
+                "limits": {
+                  "rowsPerDay": 5
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/limits",
+          "keyword": "additionalProperties",
+          "detail": "rowsPerDay"
+        }
+      ]
+    },
+    {
+      "description": "rows as text",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org"
+                ],
+                "limits": {
+                  "rowsPerCall": "5"
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/limits/rowsPerCall",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "calls as text",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org"
+                ],
+                "limits": {
+                  "callsPerDay": "5"
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/limits/callsPerDay",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "zero calls",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org"
+                ],
+                "limits": {
+                  "callsPerDay": 0
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/limits/callsPerDay",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "an @ in the path",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/teams/@bikes"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "an IPv6 address",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://[2001:db8::1]:8443/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a user name without a password",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://user@mcp.example.org"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0/url",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a user name that looks like a host with a port",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org:443@other.example.net/"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0/url",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a backslash after the host",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org\\@other.example.net/"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/endpoints/0/url",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "rows per call without issuers",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "limits": {
+                  "rowsPerCall": 5
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "seconds per call",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000,
+                  "secondsPerCall": 30
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "seconds per call without issuers",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "limits": {
+                  "secondsPerCall": 30
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "zero seconds",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org"
+                ],
+                "limits": {
+                  "secondsPerCall": 0
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/limits/secondsPerCall",
+          "keyword": "minimum"
+        }
+      ]
+    },
+    {
+      "description": "seconds as text",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "spiffe://example.org"
+                ],
+                "limits": {
+                  "secondsPerCall": "PT30S"
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-access-draft1/limits/secondsPerCall",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "at the top of the contract",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "extensions": {
+          "agent-access-draft1": {
+            "issuers": [
+              "https://login.example.org"
+            ],
+            "onBehalfOf": "required",
+            "endpoints": [
+              {
+                "protocol": "mcp",
+                "version": "2026-07-28",
+                "url": "https://mcp.example.org/trips"
+              }
+            ],
+            "limits": {
+              "rowsPerCall": 1000,
+              "callsPerDay": 5000
+            }
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/extensions/agent-access-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "in the binding of an output",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              },
+              "extensions": {
+                "agent-access-draft1": {
+                  "issuers": [
+                    "https://login.example.org"
+                  ],
+                  "onBehalfOf": "required",
+                  "endpoints": [
+                    {
+                      "protocol": "mcp",
+                      "version": "2026-07-28",
+                      "url": "https://mcp.example.org/trips"
+                    }
+                  ],
+                  "limits": {
+                    "rowsPerCall": 1000,
+                    "callsPerDay": 5000
+                  }
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/binding/extensions/agent-access-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "in a column",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "contract": {
+              "schema": [
+                {
+                  "name": "a",
+                  "extensions": {
+                    "agent-access-draft1": {
+                      "issuers": [
+                        "https://login.example.org"
+                      ],
+                      "onBehalfOf": "required",
+                      "endpoints": [
+                        {
+                          "protocol": "mcp",
+                          "version": "2026-07-28",
+                          "url": "https://mcp.example.org/trips"
+                        }
+                      ],
+                      "limits": {
+                        "rowsPerCall": 1000,
+                        "callsPerDay": 5000
+                      }
+                    }
+                  },
+                  "type": "string"
+                }
+              ]
+            },
+            "kind": "table",
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/schema/0/extensions/agent-access-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "in a build",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "builds": [
+          {
+            "id": "rides",
+            "pattern": "embedded-logic",
+            "engine": "sql",
+            "properties": {
+              "sql": "SELECT * FROM raw_rides",
+              "language": "sql"
+            },
+            "outputs": [
+              "trips"
+            ],
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/builds/0/extensions/agent-access-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "in an input",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "consumes": [
+          {
+            "productId": "bikes",
+            "exposeId": "bikes",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/consumes/0/extensions/agent-access-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "at the top of an environment",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "test": {
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            }
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/environments/test/extensions/agent-access-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "in a binding of an environment",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "test": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "postgres",
+                  "format": "postgres_table",
+                  "location": {
+                    "schema": "public",
+                    "table": "trips"
+                  },
+                  "extensions": {
+                    "agent-access-draft1": {
+                      "issuers": [
+                        "https://login.example.org"
+                      ],
+                      "onBehalfOf": "required",
+                      "endpoints": [
+                        {
+                          "protocol": "mcp",
+                          "version": "2026-07-28",
+                          "url": "https://mcp.example.org/trips"
+                        }
+                      ],
+                      "limits": {
+                        "rowsPerCall": 1000,
+                        "callsPerDay": 5000
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/environments/test/exposes/0/binding/extensions/agent-access-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "the same name inside of another extension of an environment",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "test": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "extensions": {
+                  "com.example.notes": {
+                    "extensions": {
+                      "agent-access-draft1": "see the output"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "in the binding of an output of an environment",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "requiredExtensions": [
+          "agent-access-draft1"
+        ],
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "extensions": {
+              "agent-access-draft1": {
+                "issuers": [
+                  "https://login.example.org"
+                ],
+                "onBehalfOf": "required",
+                "endpoints": [
+                  {
+                    "protocol": "mcp",
+                    "version": "2026-07-28",
+                    "url": "https://mcp.example.org/trips"
+                  }
+                ],
+                "limits": {
+                  "rowsPerCall": 1000,
+                  "callsPerDay": 5000
+                }
+              }
+            },
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "test": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "postgres",
+                  "format": "postgres_table",
+                  "location": {
+                    "schema": "public",
+                    "table": "trips"
+                  },
+                  "extensions": {
+                    "agent-access-draft1": {
+                      "issuers": [
+                        "https://login.example.org"
+                      ],
+                      "onBehalfOf": "required",
+                      "endpoints": [
+                        {
+                          "protocol": "mcp",
+                          "version": "2026-07-28",
+                          "url": "https://mcp.example.org/trips"
+                        }
+                      ],
+                      "limits": {
+                        "rowsPerCall": 1000,
+                        "callsPerDay": 5000
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/environments/test/exposes/0/binding/extensions/agent-access-draft1",
+          "keyword": "not"
+        }
+      ]
+    }
+  ]
+}
