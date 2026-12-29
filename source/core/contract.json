@@ -1,0 +1,431 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "title": "FLUID 0.8.0",
+  "description": "A FLUID contract describes a data product: its outputs, the rules for using them, and how they are built.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fluidVersion",
+    "kind",
+    "id",
+    "name",
+    "metadata",
+    "exposes"
+  ],
+  "examples": [
+    {
+      "fluidVersion": "0.8.0",
+      "kind": "DataProduct",
+      "id": "mobility.bike_trips",
+      "name": "City bike trips",
+      "description": "Trips of a city bike scheme.",
+      "domain": "mobility",
+      "metadata": {
+        "owner": {
+          "team": "bike-data"
+        }
+      },
+      "exposes": [
+        {
+          "exposeId": "trips",
+          "kind": "table",
+          "title": "Trips",
+          "contract": {
+            "schema": [
+              {
+                "name": "trip_id",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "started_at",
+                "type": "timestamp",
+                "required": true
+              }
+            ]
+          },
+          "binding": {
+            "platform": "postgres",
+            "format": "postgres_table",
+            "location": {
+              "database": "mobility",
+              "schema": "public",
+              "table": "trips"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Extensions that belong to the contract as a whole. New extensions follow the rules of the definition extensions. This place accepts more, because 0.7.6 accepted any name and any value here."
+    },
+    "requiredExtensions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/extensionName"
+      },
+      "description": "The extensions that must not be ignored. A tool that does not know one of them must not act on this contract: it runs no build, creates, changes and deletes nothing, publishes nothing and gives no access.",
+      "examples": [
+        [
+          "com.example.costs"
+        ]
+      ]
+    },
+    "fluidVersion": {
+      "$ref": "#/$defs/oneLine",
+      "pattern": "^0\\.(7\\.[3-6]|8\\.(0|[1-9][0-9]*))$",
+      "description": "The version of FLUID the contract is written for. The third number of 0.8 is only for corrections, so this schema accepts every 0.8.x. It also accepts 0.7.3 to 0.7.6, because every contract that is valid as 0.7.6 is valid as 0.8.",
+      "examples": [
+        "0.8.0"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "DataProduct",
+        "MLPipeline"
+      ],
+      "description": "Kind of contract. 'MLPipeline' added for basic ML support."
+    },
+    "id": {
+      "$ref": "#/$defs/identifier",
+      "description": "Stable product identifier, e.g. 'gold.hr.employee_360_v1'."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "description": "What the data product is. A plain string is its purpose. The object form has `purpose`, `usage` and `limitations`, which correspond to the description fields of ODCS and ODPS.",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "A plain text. It is the purpose of the data product, like `purpose` in the object form."
+        },
+        {
+          "$ref": "#/$defs/descriptionObject"
+        }
+      ]
+    },
+    "domain": {
+      "type": "string",
+      "description": "Business domain/mesh domain (e.g., 'HR', 'Finance')."
+    },
+    "tags": {
+      "$ref": "#/$defs/tags",
+      "description": "Product-level tags for categorization and discovery."
+    },
+    "labels": {
+      "$ref": "#/$defs/labels",
+      "description": "Product-level labels for metadata and automation."
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner"
+      ],
+      "properties": {
+        "provenance": {
+          "type": "object",
+          "description": "A record of how the contract was generated: when, and by which tool, version and command. A tool writes it, not a person. It does not change the meaning of the data product.",
+          "properties": {
+            "schema_version": {
+              "type": "integer",
+              "description": "Envelope schema version."
+            },
+            "kind": {
+              "type": "string",
+              "description": "Envelope discriminator, e.g. 'ContractMetadata'."
+            },
+            "generated_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "ISO 8601 UTC timestamp of generation."
+            },
+            "generated_by": {
+              "type": "object",
+              "description": "Tool, version and command that generated the contract.",
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "command": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "layer": {
+          "type": "string",
+          "description": "The data layer, such as Bronze, Silver or Gold. Any text is valid. When `productType` is set too, both must agree: Bronze goes with SDP, Silver with ADP and Gold with CDP."
+        },
+        "productType": {
+          "type": "string",
+          "enum": [
+            "SDP",
+            "ADP",
+            "CDP"
+          ],
+          "description": "Data Mesh data product type. SDP = Source-Aligned Data Product (raw ingestion from external systems; corresponds to Bronze). ADP = Aggregated Data Product (joined across sources or modelled by domain; corresponds to Silver). CDP = Consumption-Aligned Data Product (shaped for analytics or for a product; corresponds to Gold). Either `metadata.layer` or `metadata.productType` is enough: the other one follows from it. When both are present they must agree."
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ],
+          "description": "The classification label of the product, for catalogs and access policies."
+        },
+        "experimental": {
+          "type": "array",
+          "description": "Names of the experimental features that the contract opts into, such as 'acquisition'.",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "owner": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "team": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "slack": {
+              "type": "string"
+            },
+            "oncall": {
+              "type": "string",
+              "description": "Oncall rotation or contact for operational issues."
+            }
+          }
+        },
+        "team": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The team behind this product: its name, and its members with their roles. `metadata.owner` holds one team name and one mailbox and has no role. The field names are those of Bitol. The member is optional.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Team name, e.g. 'Sales Analytics'."
+            },
+            "members": {
+              "type": "array",
+              "description": "The people on the team, each with the role they hold on this product.",
+              "items": {
+                "$ref": "#/$defs/teamMember"
+              }
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "businessContext": {
+          "type": "object",
+          "description": "Business alignment information for data mesh organization.",
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "type": "string",
+              "description": "Business domain this product belongs to."
+            },
+            "subdomain": {
+              "type": "string",
+              "description": "Business subdomain for more granular organization."
+            },
+            "businessCapability": {
+              "type": "string",
+              "description": "Business capability this product supports."
+            },
+            "valueStream": {
+              "type": "string",
+              "description": "Value stream this product participates in."
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Product-level tags on metadata for discovery and categorization."
+        }
+      }
+    },
+    "exposes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/expose"
+      }
+    },
+    "consumes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/consumeRef"
+      }
+    },
+    "builds": {
+      "type": "array",
+      "description": "Several builds for one data product, for example batch and streaming, or SQL and machine learning.",
+      "items": {
+        "$ref": "#/$defs/build"
+      }
+    },
+    "build": {
+      "$ref": "#/$defs/build",
+      "description": "Single build configuration (legacy). Use 'builds' array for multi-modal."
+    },
+    "lineage": {
+      "$ref": "#/$defs/lineage",
+      "description": "Optional lineage tracking for better data governance."
+    },
+    "schemaEvolution": {
+      "$ref": "#/$defs/schemaEvolution",
+      "description": "Optional schema evolution strategy for managing changes."
+    },
+    "machineLearning": {
+      "$ref": "#/$defs/machineLearning",
+      "description": "Optional ML model specifications for MLPipeline kind."
+    },
+    "environments": {
+      "type": "object",
+      "description": "What differs in an environment, such as dev or prod. An object changes member by member. An output is found by its exposeId. Anything else, such as a list, is replaced by what is given here.",
+      "additionalProperties": {
+        "$ref": "#/$defs/environmentConfig"
+      }
+    },
+    "lifecycle": {
+      "$ref": "#/$defs/lifecycle"
+    },
+    "docs": {
+      "$ref": "#/$defs/docs"
+    },
+    "sovereignty": {
+      "$ref": "#/$defs/sovereignty",
+      "description": "Where the data must stay, and which laws apply to it."
+    },
+    "accessPolicy": {
+      "$ref": "#/$defs/accessPolicy",
+      "description": "Root-level access policy for automated IAM binding generation. Defines principals, permissions, and resources for data product access control."
+    },
+    "orchestration": {
+      "$ref": "#/$defs/orchestration",
+      "description": "Top-level orchestration configuration for scheduling and workflow engines."
+    },
+    "retention": {
+      "$ref": "#/$defs/retention",
+      "description": "How long run state, run logs, lineage events and dead-letter queue (DLQ) records are kept before they are removed."
+    },
+    "consumers": {
+      "type": "array",
+      "description": "The declared consumers of this data product: what is built on it, such as dashboards, notebooks, analyses and ML apps. The shape follows dbt exposures, so existing exposure definitions map field for field. The list only declares: it does not change what is planned or deployed. It is meant for lineage and impact statements, such as 'Affects: Revenue dashboard'.",
+      "items": {
+        "$ref": "#/$defs/consumerRef"
+      }
+    },
+    "governance": {
+      "$ref": "#/$defs/governance",
+      "description": "Contract-level governance: account/project-wide settings (e.g. AWS Lake Formation admins and LF-tag definitions). Per-resource grants and tag associations live under binding.governance."
+    },
+    "packaging": {
+      "$ref": "#/$defs/packaging",
+      "description": "Packaging default for the whole contract: who owns the containers. isolated: this product creates and owns them. shared: they already exist as pools of the platform that the product writes into but does not own. `binding.packaging` overrides it for one expose. When the block is absent, the contract does not say who owns them."
+    }
+  },
+  "$comment": "An output without a contract, and an embedded-logic build whose properties have no sql, are complete only with an extension. So the contract must say which extensions a tool has to know.",
+  "if": {
+    "anyOf": [
+      {
+        "required": [
+          "exposes"
+        ],
+        "properties": {
+          "exposes": {
+            "contains": {
+              "not": {
+                "required": [
+                  "contract"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "required": [
+          "build"
+        ],
+        "properties": {
+          "build": {
+            "required": [
+              "pattern",
+              "properties"
+            ],
+            "properties": {
+              "pattern": {
+                "const": "embedded-logic"
+              },
+              "properties": {
+                "not": {
+                  "required": [
+                    "sql"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "required": [
+          "builds"
+        ],
+        "properties": {
+          "builds": {
+            "contains": {
+              "required": [
+                "pattern",
+                "properties"
+              ],
+              "properties": {
+                "pattern": {
+                  "const": "embedded-logic"
+                },
+                "properties": {
+                  "not": {
+                    "required": [
+                      "sql"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "then": {
+    "required": [
+      "requiredExtensions"
+    ]
+  }
+}

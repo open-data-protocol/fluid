@@ -1,0 +1,448 @@
+{
+  "$comment": "Rules for the whole product: governance, and where data may be kept.",
+  "$defs": {
+    "governance": {
+      "type": "object",
+      "description": "Account/project-wide governance settings. Today only the lakeFormation block is supported; future cloud-specific blocks may live alongside it (e.g. snowflake masking-policy registries, gcp organization-policies).",
+      "additionalProperties": false,
+      "properties": {
+        "lakeFormation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Settings of AWS Lake Formation for a whole account: data lake admins and definitions of LF-tags (tag-based access control). They apply to the AWS account that the contract is deployed to.",
+          "properties": {
+            "admins": {
+              "type": "array",
+              "description": "IAM principal ARNs (roles or users) that are Lake Formation admins. The list is authoritative, not additive: it replaces the admin list of the account, so an admin that is not listed here is removed. List every principal that must stay a data lake admin, including the role or user that deploys the contract. Without it, that principal loses its admin rights, and the grants and registrations that need an admin can then fail. Lake Formation replaces all data lake settings of the account at once. So a tool that writes only the admins also clears the default permissions for new databases and tables, the trusted resource owners and the parameters.",
+              "items": {
+                "type": "string",
+                "pattern": "^arn:aws[a-z0-9-]*:iam::"
+              },
+              "uniqueItems": true
+            },
+            "tagDefinitions": {
+              "type": "object",
+              "description": "Definitions of LF-tag keys for tag-based access control, each key with its list of allowed values. The contract creates every tag that is defined here, so such a key must not also be created elsewhere in the account: not by a platform setup, another contract or by hand. A tag that is owned outside the contract is not defined here, and binding.governance.lakeFormation.tags can still attach it. A value attached for a key defined here must be one of its values. Values are compared without case, because Lake Formation stores keys and values in lowercase. A key with no values is refused, and so are two keys that differ only in '-' and '_', such as a-b and a_b.",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "sovereignty": {
+      "type": "object",
+      "description": "Where the data must stay, and which laws apply to it. A tool can check this before it deploys anything.",
+      "additionalProperties": false,
+      "properties": {
+        "jurisdiction": {
+          "type": "string",
+          "description": "The legal jurisdiction in which the data must be stored and processed: a country as a two-letter code of ISO 3166-1, or one of EU, UK, Global and Multi-Region.",
+          "enum": [
+            "EU",
+            "UK",
+            "Global",
+            "Multi-Region",
+            "AD",
+            "AE",
+            "AF",
+            "AG",
+            "AI",
+            "AL",
+            "AM",
+            "AO",
+            "AQ",
+            "AR",
+            "AS",
+            "AT",
+            "AU",
+            "AW",
+            "AX",
+            "AZ",
+            "BA",
+            "BB",
+            "BD",
+            "BE",
+            "BF",
+            "BG",
+            "BH",
+            "BI",
+            "BJ",
+            "BL",
+            "BM",
+            "BN",
+            "BO",
+            "BQ",
+            "BR",
+            "BS",
+            "BT",
+            "BV",
+            "BW",
+            "BY",
+            "BZ",
+            "CA",
+            "CC",
+            "CD",
+            "CF",
+            "CG",
+            "CH",
+            "CI",
+            "CK",
+            "CL",
+            "CM",
+            "CN",
+            "CO",
+            "CR",
+            "CU",
+            "CV",
+            "CW",
+            "CX",
+            "CY",
+            "CZ",
+            "DE",
+            "DJ",
+            "DK",
+            "DM",
+            "DO",
+            "DZ",
+            "EC",
+            "EE",
+            "EG",
+            "EH",
+            "ER",
+            "ES",
+            "ET",
+            "FI",
+            "FJ",
+            "FK",
+            "FM",
+            "FO",
+            "FR",
+            "GA",
+            "GB",
+            "GD",
+            "GE",
+            "GF",
+            "GG",
+            "GH",
+            "GI",
+            "GL",
+            "GM",
+            "GN",
+            "GP",
+            "GQ",
+            "GR",
+            "GS",
+            "GT",
+            "GU",
+            "GW",
+            "GY",
+            "HK",
+            "HM",
+            "HN",
+            "HR",
+            "HT",
+            "HU",
+            "ID",
+            "IE",
+            "IL",
+            "IM",
+            "IN",
+            "IO",
+            "IQ",
+            "IR",
+            "IS",
+            "IT",
+            "JE",
+            "JM",
+            "JO",
+            "JP",
+            "KE",
+            "KG",
+            "KH",
+            "KI",
+            "KM",
+            "KN",
+            "KP",
+            "KR",
+            "KW",
+            "KY",
+            "KZ",
+            "LA",
+            "LB",
+            "LC",
+            "LI",
+            "LK",
+            "LR",
+            "LS",
+            "LT",
+            "LU",
+            "LV",
+            "LY",
+            "MA",
+            "MC",
+            "MD",
+            "ME",
+            "MF",
+            "MG",
+            "MH",
+            "MK",
+            "ML",
+            "MM",
+            "MN",
+            "MO",
+            "MP",
+            "MQ",
+            "MR",
+            "MS",
+            "MT",
+            "MU",
+            "MV",
+            "MW",
+            "MX",
+            "MY",
+            "MZ",
+            "NA",
+            "NC",
+            "NE",
+            "NF",
+            "NG",
+            "NI",
+            "NL",
+            "NO",
+            "NP",
+            "NR",
+            "NU",
+            "NZ",
+            "OM",
+            "PA",
+            "PE",
+            "PF",
+            "PG",
+            "PH",
+            "PK",
+            "PL",
+            "PM",
+            "PN",
+            "PR",
+            "PS",
+            "PT",
+            "PW",
+            "PY",
+            "QA",
+            "RE",
+            "RO",
+            "RS",
+            "RU",
+            "RW",
+            "SA",
+            "SB",
+            "SC",
+            "SD",
+            "SE",
+            "SG",
+            "SH",
+            "SI",
+            "SJ",
+            "SK",
+            "SL",
+            "SM",
+            "SN",
+            "SO",
+            "SR",
+            "SS",
+            "ST",
+            "SV",
+            "SX",
+            "SY",
+            "SZ",
+            "TC",
+            "TD",
+            "TF",
+            "TG",
+            "TH",
+            "TJ",
+            "TK",
+            "TL",
+            "TM",
+            "TN",
+            "TO",
+            "TR",
+            "TT",
+            "TV",
+            "TW",
+            "TZ",
+            "UA",
+            "UG",
+            "UM",
+            "US",
+            "UY",
+            "UZ",
+            "VA",
+            "VC",
+            "VE",
+            "VG",
+            "VI",
+            "VN",
+            "VU",
+            "WF",
+            "WS",
+            "YE",
+            "YT",
+            "ZA",
+            "ZM",
+            "ZW"
+          ],
+          "examples": [
+            "EU",
+            "US",
+            "Global"
+          ]
+        },
+        "allowedRegions": {
+          "type": "array",
+          "description": "Explicit list of allowed cloud regions. Example: ['eu-west-1', 'eu-central-1'] for EU-only.",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "examples": [
+            [
+              "eu-west-1",
+              "eu-central-1"
+            ],
+            [
+              "us-east-1",
+              "us-west-2"
+            ]
+          ]
+        },
+        "deniedRegions": {
+          "type": "array",
+          "description": "Explicit list of prohibited cloud regions. Takes precedence over allowedRegions.",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "dataResidency": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether data must remain within jurisdiction boundaries at rest and in transit. True = strict residency."
+        },
+        "crossBorderTransfer": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether cross-border data transfer is permitted. False = data never leaves jurisdiction."
+        },
+        "transferMechanisms": {
+          "type": "array",
+          "description": "Allowed legal mechanisms for cross-border transfer (if permitted). Example: ['SCCs', 'BCRs', 'Adequacy'].",
+          "items": {
+            "$ref": "#/$defs/openName",
+            "description": "A legal basis for sending data to another country.",
+            "examples": [
+              "SCCs",
+              "BCRs",
+              "Adequacy",
+              "DPF",
+              "Consent",
+              "Derogation"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "regulatoryFramework": {
+          "type": "array",
+          "description": "Applicable regulatory frameworks. Example: ['GDPR', 'CCPA', 'HIPAA'].",
+          "items": {
+            "$ref": "#/$defs/openName",
+            "description": "A law or a set of rules about data.",
+            "examples": [
+              "GDPR",
+              "CCPA",
+              "CPRA",
+              "HIPAA",
+              "PIPEDA",
+              "LGPD",
+              "PDPA",
+              "POPIA",
+              "DPA",
+              "APPI"
+            ]
+          },
+          "uniqueItems": true,
+          "examples": [
+            [
+              "GDPR"
+            ],
+            [
+              "GDPR",
+              "CCPA"
+            ],
+            [
+              "HIPAA"
+            ]
+          ]
+        },
+        "enforcementMode": {
+          "type": "string",
+          "enum": [
+            "strict",
+            "advisory",
+            "audit"
+          ],
+          "default": "strict",
+          "description": "How sovereignty violations are handled. strict = block deployment, advisory = warn, audit = log only."
+        },
+        "validationRequired": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether binding.location must be validated against sovereignty rules before deployment."
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Sovereignty policy tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Sovereignty policy labels."
+        }
+      },
+      "examples": [
+        {
+          "jurisdiction": "EU",
+          "allowedRegions": [
+            "eu-west-1",
+            "eu-central-1"
+          ],
+          "dataResidency": true,
+          "crossBorderTransfer": false,
+          "regulatoryFramework": [
+            "GDPR"
+          ],
+          "enforcementMode": "strict"
+        },
+        {
+          "jurisdiction": "US",
+          "allowedRegions": [
+            "us-east-1",
+            "us-west-2"
+          ],
+          "dataResidency": true,
+          "regulatoryFramework": [
+            "CCPA",
+            "HIPAA"
+          ],
+          "enforcementMode": "strict"
+        }
+      ]
+    }
+  }
+}

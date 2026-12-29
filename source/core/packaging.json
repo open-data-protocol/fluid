@@ -1,0 +1,75 @@
+{
+  "$comment": "Which containers the product creates itself, and which it shares.",
+  "$defs": {
+    "packaging": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Who owns the containers that hold the data, such as buckets, databases and datasets. 'isolated': this product creates and owns them. 'shared': they already exist as a pool that the platform owns; the product only refers to them and owns what it puts inside, such as tables, objects under its prefix and grants limited to these. `containers` sets this for each kind of container, so both can be mixed, such as a shared Snowflake database with its own schema and warehouse.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "isolated",
+            "shared"
+          ],
+          "description": "The ownership of every kind of container. When the block is present without this member, it is 'isolated'. Exceptions for a kind go in `containers`."
+        },
+        "pool": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the pool that the platform owns and this product writes into. It is required when any container is 'shared'. It is also used to label the resources for cost attribution."
+        },
+        "poolManifest": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional path to the file in which the platform team describes the pool."
+        },
+        "containers": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/packagingContainerMode"
+          },
+          "description": "Who owns each kind of container. An entry wins over mode for its kind. The kinds below are in use today: a bucket is an object store bucket, a database is a Snowflake or AWS Glue database, a dataset is a BigQuery dataset, a schema and a warehouse belong to Snowflake, and a cluster is a Confluent environment with its cluster. Another kind can have a name of its own.",
+          "properties": {
+            "bucket": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "Who owns the object store bucket."
+            },
+            "database": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "Who owns the database: a Snowflake database or an AWS Glue database."
+            },
+            "dataset": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "Who owns the BigQuery dataset."
+            },
+            "schema": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "Who owns the Snowflake schema."
+            },
+            "warehouse": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "Who owns the Snowflake warehouse. With 'isolated', the cost of the warehouse can be attributed to the product."
+            },
+            "cluster": {
+              "$ref": "#/$defs/packagingContainerMode",
+              "description": "Who owns the Confluent environment and cluster. Use 'shared': a product does not create a cluster of its own."
+            }
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/openName",
+            "examples": ["bucket", "cluster", "database", "dataset", "schema", "warehouse"]
+          }
+        }
+      }
+    },
+    "packagingContainerMode": {
+      "type": "string",
+      "enum": [
+        "isolated",
+        "shared"
+      ],
+      "description": "Who owns one kind of container: 'isolated' (this product creates and owns it) or 'shared' (it already exists in a pool that the platform owns, and is referred to, not created)."
+    }
+  }
+}

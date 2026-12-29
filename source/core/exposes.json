@@ -1,0 +1,564 @@
+{
+  "$comment": "An output of the product: what it is, the contract with its columns, and its settings for agents.",
+  "$defs": {
+    "expose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exposeId",
+        "kind",
+        "binding"
+      ],
+      "examples": [
+        {
+          "exposeId": "customer_profiles",
+          "title": "Customer Profiles Table",
+          "kind": "table",
+          "tags": [
+            "pii",
+            "customer-facing",
+            "analytical"
+          ],
+          "labels": {
+            "sensitivity": "high",
+            "retention": "7-years",
+            "team": "customer-analytics"
+          },
+          "contract": {
+            "schema": [
+              {
+                "name": "customer_id",
+                "type": "STRING",
+                "required": true,
+                "sensitivity": "cleartext",
+                "tags": [
+                  "identifier",
+                  "primary-key"
+                ],
+                "labels": {
+                  "business-name": "Customer ID",
+                  "data-category": "identifier"
+                }
+              }
+            ]
+          },
+          "binding": {
+            "platform": "gcp",
+            "format": "bigquery_table",
+            "location": {
+              "project": "company-data",
+              "dataset": "customer",
+              "table": "profiles"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "exposeId": {
+          "$ref": "#/$defs/identifier",
+          "description": "Stable interface handle (used by consumers & build.outputs)."
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the exposed resource."
+        },
+        "version": {
+          "$ref": "#/$defs/semver"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "table",
+            "view",
+            "api",
+            "file",
+            "stream",
+            "topic",
+            "feature_store",
+            "model",
+            "vector",
+            "graph",
+            "time_series",
+            "other"
+          ]
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Expose-level tags for categorization and routing."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Expose-level labels for metadata and automation."
+        },
+        "contract": {
+          "$ref": "#/$defs/exposeContract"
+        },
+        "qos": {
+          "$ref": "#/$defs/exposeQoS"
+        },
+        "policy": {
+          "$ref": "#/$defs/exposePolicy"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "lifecycle": {
+          "$ref": "#/$defs/exposeLifecycle"
+        },
+        "observability": {
+          "$ref": "#/$defs/observability"
+        },
+        "docs": {
+          "$ref": "#/$defs/docs"
+        },
+        "semantics": {
+          "$ref": "#/$defs/semanticModel",
+          "description": "Semantic model that maps physical columns to business concepts. It defines entities, measures, dimensions and metrics, so that an agent can read what a number means and does not have to guess. Compatible with dbt MetricFlow, Snowflake Semantic Views and OSI-aligned formats."
+        },
+        "crawler": {
+          "type": "object",
+          "description": "AWS Glue crawler configuration for auto-discovery of schema from S3 paths.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Glue crawler name."
+            },
+            "role": {
+              "type": "string",
+              "description": "IAM role ARN for the crawler."
+            },
+            "schedule": {
+              "type": "string",
+              "description": "Cron schedule expression (e.g., 'cron(0 6 * * ? *)')."
+            },
+            "classifiers": {
+              "type": "array",
+              "description": "Custom classifier names to apply.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "schemaChangePolicy": {
+              "type": "object",
+              "description": "Policy for schema changes detected by the crawler.",
+              "properties": {
+                "updateBehavior": {
+                  "type": "string",
+                  "enum": [
+                    "UPDATE_IN_DATABASE",
+                    "LOG"
+                  ]
+                },
+                "deleteBehavior": {
+                  "type": "string",
+                  "enum": [
+                    "LOG",
+                    "DELETE_FROM_DATABASE",
+                    "DEPRECATE_IN_DATABASE"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "iceberg": {
+          "type": "object",
+          "description": "AWS Glue Iceberg table management configuration (snapshots, compaction).",
+          "properties": {
+            "writeFormat": {
+              "type": "string",
+              "enum": [
+                "parquet",
+                "orc",
+                "avro"
+              ],
+              "description": "Underlying file format for Iceberg data files."
+            },
+            "snapshotRetention": {
+              "type": "object",
+              "description": "Snapshot retention policy.",
+              "properties": {
+                "maxSnapshotAgeMs": {
+                  "type": "integer",
+                  "description": "Maximum age of snapshots in milliseconds."
+                },
+                "minSnapshotsToKeep": {
+                  "type": "integer",
+                  "description": "Minimum number of snapshots to retain."
+                }
+              }
+            },
+            "compaction": {
+              "type": "object",
+              "description": "Iceberg compaction settings.",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "targetFileSizeMb": {
+                  "type": "integer",
+                  "description": "Target file size in MB after compaction."
+                }
+              }
+            }
+          }
+        },
+        "mcp": {
+          "$ref": "#/$defs/exposeMcp",
+          "description": "Declares that AI agents can consume this expose over the Model Context Protocol (MCP), with settings for this expose. Without this block, or with an empty one, the expose is not served over MCP. `policy.agentPolicy.allowedModels` and `allowedUseCases` are enforced at every read over MCP."
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "$comment": "An output of the kind other can have an extension in place of its contract.",
+      "if": {
+        "required": [
+          "kind",
+          "extensions"
+        ],
+        "properties": {
+          "kind": {
+            "const": "other"
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "contract"
+        ]
+      }
+    },
+    "exposeContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "An explicit, stable contract id, used as it is as the ODCS `id` and as the ODPS output port `contractId`. When it is missing, the id is `<product id>.<exposeId>`, so renaming the product or the expose changes the contract id and breaks every reference of consumers to it. Set it when a catalog needs its own id format, such as a UUID. Each expose needs its own: two exposes with one id are refused.",
+          "minLength": 1
+        },
+        "schemaSignature": {
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^(sha256:[0-9a-fA-F]{64}|sha384:[0-9a-fA-F]{96}|sha512:[0-9a-fA-F]{128})$",
+          "description": "A hash of the schema or the OpenAPI document in canonical form: the algorithm, a colon and the hash in hexadecimal letters. A test of the contract can compare it."
+        },
+        "schemaPolicy": {
+          "type": "string",
+          "enum": [
+            "strict",
+            "discover_and_freeze",
+            "evolve_safe",
+            "evolve_all"
+          ],
+          "default": "strict",
+          "description": "Schema evolution policy. strict = fail on any schema change; discover_and_freeze = capture from source on first run, fail thereafter; evolve_safe = accept additive changes; evolve_all = accept all changes (cast on type narrowing, route failures to the dead-letter queue)."
+        },
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/column"
+          },
+          "description": "Tabular schema (for table/view/file)."
+        },
+        "openapiRef": {
+          "type": "string",
+          "format": "uri",
+          "description": "OpenAPI document URL (for APIs)."
+        },
+        "guarantees": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "compatibility": {
+              "type": "string",
+              "enum": [
+                "none",
+                "patch",
+                "minor",
+                "backward",
+                "forward",
+                "strict"
+              ],
+              "description": "Compatibility promise for non-breaking evolution."
+            },
+            "evolution": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "additive_columns",
+                  "additive_fields",
+                  "additive_endpoints",
+                  "nullable_to_required_disallowed",
+                  "field_removal_with_notice",
+                  "type_widening_allowed"
+                ]
+              }
+            }
+          }
+        },
+        "dq": {
+          "$ref": "#/$defs/dqSpec",
+          "description": "Enhanced data quality rules including anomaly detection."
+        },
+        "quality": {
+          "type": "array",
+          "description": "Simplified SQL-expression data quality rules (alternate form of dq.rules for inline assertions).",
+          "items": {
+            "type": "object",
+            "required": [
+              "rule",
+              "expression",
+              "severity"
+            ],
+            "properties": {
+              "rule": {
+                "type": "string",
+                "description": "Rule identifier."
+              },
+              "expression": {
+                "type": "string",
+                "description": "SQL or boolean expression that must evaluate to true."
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "error",
+                  "warning",
+                  "info"
+                ],
+                "description": "Severity when the rule fails."
+              }
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Contract-level tags for data quality and governance."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Contract-level labels for automation and metadata."
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "schema"
+          ]
+        },
+        {
+          "required": [
+            "openapiRef"
+          ]
+        }
+      ]
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "pattern": "[^ \t\n\r]",
+          "not": {
+            "pattern": "[\\x00-\\x08\\x0e-\\x1b\\x7f]"
+          },
+          "description": "The type of the column, as the platform writes it. Any text that is not blank and has no control character is valid. So the text can hold anything, also a part of a statement. A tool that writes it into a statement first reads it as a type of the platform, and refuses what is not one.",
+          "examples": [
+            "string",
+            "integer",
+            "bigint",
+            "decimal(18,4)",
+            "double",
+            "boolean",
+            "date",
+            "timestamp",
+            "json",
+            "array<string>",
+            "vector(768)"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/sensitivityLevel",
+          "description": "Field-level sensitivity classification for improved policy ergonomics."
+        },
+        "semanticType": {
+          "type": "string",
+          "description": "Semantic meaning (e.g., 'email', 'phone', 'identifier')."
+        },
+        "businessName": {
+          "type": "string",
+          "description": "Business-friendly name for this field."
+        },
+        "businessDefinition": {
+          "type": "string",
+          "description": "Business definition and meaning of this field."
+        },
+        "validationRules": {
+          "type": "array",
+          "description": "Field-level validation constraints.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "range",
+                  "regex",
+                  "enum",
+                  "custom"
+                ]
+              },
+              "constraint": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "quality": {
+          "type": "array",
+          "description": "Data quality rules of the column, in the shape of ODCS v3.1.0 (`schema[].properties[].quality[]`). An item follows ODCS `$defs.DataQuality`; the keys below are the common ones. In an export to ODCS, these rules replace the rules derived for this column from `required`, the primary-key tag and `validationRules`; they do not add to them. Every rule should carry an `id`: it is optional in ODCS, but a data quality engine that labels results by rule id rejects rules without one.",
+          "items": {
+            "type": "object",
+            "minProperties": 1,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/oneLine",
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "description": "A stable identifier of the rule, unique among the rules of this column. The pattern is ODCS `$defs.StableId`."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "library",
+                  "sql",
+                  "custom"
+                ],
+                "description": "ODCS quality check type. text = prose; library = one of ODCS's predefined metrics; sql = a query whose result is compared; custom = a named engine's own check."
+              },
+              "metric": {
+                "type": "string",
+                "enum": [
+                  "nullValues",
+                  "missingValues",
+                  "invalidValues",
+                  "duplicateValues",
+                  "rowCount"
+                ],
+                "description": "type: library only. The five predefined metrics ODCS v3.1.0 defines; a name outside this list is not a library rule."
+              },
+              "arguments": {
+                "type": "object",
+                "description": "type: library only. Extra arguments for the metric — `pattern` (a regex) or `validValues` (a list) for invalidValues, as DataHub's ODCS ingestion source reads them."
+              },
+              "query": {
+                "type": "string",
+                "description": "type: sql only. The query whose result the comparison operator is applied to."
+              },
+              "engine": {
+                "type": "string",
+                "description": "type: custom only. The engine that runs the check, e.g. soda, great-expectations, dbt."
+              },
+              "implementation": {
+                "description": "type: custom only. The check as that engine expresses it."
+              },
+              "dimension": {
+                "type": "string",
+                "enum": [
+                  "accuracy",
+                  "completeness",
+                  "conformity",
+                  "consistency",
+                  "coverage",
+                  "timeliness",
+                  "uniqueness"
+                ],
+                "description": "The data quality dimension the rule measures."
+              },
+              "description": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string",
+                "description": "Severity of a failure. ODCS types this as a free string and documents info / warning / error by example."
+              },
+              "unit": {
+                "type": "string",
+                "description": "Unit the comparison is in, usually rows (the default) or percent."
+              }
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Field-level tags for categorization and data governance."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Field-level labels for metadata and automation."
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      }
+    },
+    "exposeMcp": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Settings of this expose for agents that read it over MCP: sampling limits and classification. A block that is not empty opts the expose in to access over MCP, where `policy.agentPolicy` is enforced at every read.",
+      "properties": {
+        "sampling": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxRows": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Hard cap for the `sample` MCP tool. Defends against an over-curious agent asking for petabyte-scale row counts. Default: 100."
+            }
+          }
+        },
+        "classification": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dataClass": {
+              "type": "string",
+              "enum": [
+                "public",
+                "internal",
+                "confidential",
+                "restricted"
+              ],
+              "description": "Surfaced on the `describe` tool so consumer agents can declare downstream handling. Advisory; the real gate is `policy.agentPolicy`."
+            }
+          }
+        }
+      }
+    }
+  }
+}

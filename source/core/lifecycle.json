@@ -1,0 +1,194 @@
+{
+  "$comment": "The state of the product and of an output, how long data is kept, and how a schema may change.",
+  "$defs": {
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/lifecycleState",
+          "description": "Unified lifecycle state vocabulary."
+        },
+        "retention": {
+          "$ref": "#/$defs/isoDuration"
+        },
+        "deprecationPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "noticePeriod": {
+              "$ref": "#/$defs/isoDuration"
+            },
+            "contact": {
+              "type": "string"
+            },
+            "replacement": {
+              "type": "string",
+              "description": "Reference to replacement data product or expose."
+            },
+            "tags": {
+              "$ref": "#/$defs/tags",
+              "description": "Deprecation policy tags."
+            },
+            "labels": {
+              "$ref": "#/$defs/labels",
+              "description": "Deprecation policy labels."
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Lifecycle tags for automation."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Lifecycle labels for governance."
+        }
+      }
+    },
+    "lifecycleState": {
+      "type": "string",
+      "enum": [
+        "preview",
+        "active",
+        "deprecated",
+        "retired"
+      ],
+      "description": "Unified lifecycle state vocabulary."
+    },
+    "exposeLifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/lifecycleState",
+          "description": "Unified lifecycle state vocabulary."
+        },
+        "retention": {
+          "$ref": "#/$defs/isoDuration",
+          "description": "How long the data of this expose is kept (ISO-8601 duration, e.g. P30D, P7Y). It is only a declaration unless `expire` is true. With `expire: true` on an AWS S3 binding, objects under the binding's prefix are deleted this long after they are written. On a BigQuery table, each daily partition is deleted this long after its day ends. A year counts as 365 days and a month as 30, and a part of a day rounds up to a whole day."
+        },
+        "expire": {
+          "type": "boolean",
+          "default": false,
+          "description": "Delete stored data once it is older than `retention`. The default is false, so a retention period alone deletes nothing. It works on an AWS S3 binding and on a GCP BigQuery table. On a gcp binding that is not a BigQuery table (GCS, Pub/Sub, Iceberg storage) it is refused.\n\nAWS S3. The rule covers only the binding's prefix (location.path, else {database}/{table}/). A binding with neither is refused, so no rule expires a whole bucket. An object expires `retention` after it is written. On a versioned bucket, an old version is removed one day after it stops being current. S3 keeps one lifecycle configuration per bucket, so writing it replaces other rules. It is written only for a bucket that this product owns. On a shared (pool) bucket the pool owner must hold an enabled rule that covers the prefix and expires objects after exactly this period. Objects that are already older are expired soon after the rule starts, typically within a day.\n\nBigQuery. The table is partitioned by day, on binding.location.partitionBy when it names one date or timestamp column, else by ingestion time, and each partition is deleted `retention` after its day ends. By ingestion time, no row is deleted sooner than `retention` after it landed. With partitionBy, retention counts from the date in that column, so a backfill of rows that are already older than `retention` is deleted at once. The table as a whole never expires. BigQuery cannot partition or un-partition an existing table: adding `expire` to one replaces it and its data must be landed again. A change of `retention` updates the table in place. To keep data longer, set a longer `retention` rather than removing `expire`."
+        },
+        "deprecationPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "noticePeriod": {
+              "$ref": "#/$defs/isoDuration"
+            },
+            "contact": {
+              "type": "string"
+            },
+            "replacement": {
+              "type": "string",
+              "description": "Reference to replacement data product or expose."
+            },
+            "tags": {
+              "$ref": "#/$defs/tags",
+              "description": "Deprecation policy tags."
+            },
+            "labels": {
+              "$ref": "#/$defs/labels",
+              "description": "Deprecation policy labels."
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Lifecycle tags for automation."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Lifecycle labels for governance."
+        }
+      },
+      "description": "The lifecycle of an expose: the same fields as the lifecycle at the root of the contract, plus `expire`, which has a meaning only where there is stored data to expire."
+    },
+    "retention": {
+      "type": "object",
+      "description": "Retention durations (ISO-8601). Defaults: runState=P30D, runLogs=P90D, lineage=P365D, dlq=P180D.",
+      "additionalProperties": false,
+      "properties": {
+        "runState": {
+          "$ref": "#/$defs/isoDuration"
+        },
+        "runLogs": {
+          "$ref": "#/$defs/isoDuration"
+        },
+        "lineage": {
+          "$ref": "#/$defs/isoDuration"
+        },
+        "dlq": {
+          "$ref": "#/$defs/isoDuration"
+        }
+      }
+    },
+    "schemaEvolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "semantic_versioning",
+            "date_based",
+            "sequential"
+          ],
+          "description": "Versioning strategy for schema changes."
+        },
+        "compatibility": {
+          "type": "string",
+          "enum": [
+            "backward_compatible",
+            "forward_compatible",
+            "full_compatible",
+            "breaking"
+          ],
+          "description": "Compatibility approach for schema evolution."
+        },
+        "changePolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "changeWindowDays": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Advance notice period for breaking changes."
+            },
+            "approvalRequired": {
+              "type": "boolean",
+              "description": "Whether schema changes require approval."
+            },
+            "approvers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "List of approvers for schema changes."
+            },
+            "tags": {
+              "$ref": "#/$defs/tags",
+              "description": "Change policy tags."
+            },
+            "labels": {
+              "$ref": "#/$defs/labels",
+              "description": "Change policy labels."
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Schema evolution tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Schema evolution labels."
+        }
+      }
+    }
+  }
+}

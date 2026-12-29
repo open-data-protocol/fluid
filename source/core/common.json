@@ -1,0 +1,160 @@
+{
+  "$comment": "Small parts that many places use: ids, versions, durations, tags, labels, links, people.",
+  "$defs": {
+    "descriptionObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The structured form of the root `description`, with `purpose`, `usage` and `limitations`. The three names are those of Bitol ODPS v1.1.0 and ODCS v3.1.0.",
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "description": "What this data product is for."
+        },
+        "usage": {
+          "type": "string",
+          "description": "How a consumer is expected to use it."
+        },
+        "limitations": {
+          "type": "string",
+          "description": "What it must not be used for, and what it does not cover."
+        }
+      }
+    },
+    "teamMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One member of `metadata.team.members`. The field names, and the rule that only `username` is required, are those of Bitol ODCS v3.1.0 and ODPS v1.1.0.",
+      "required": [
+        "username"
+      ],
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "The member's identifier in the organisation's directory — the one field Bitol requires."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role this member holds on this product, e.g. 'owner', 'steward', 'data engineer'. Free-form: Bitol does not constrain it."
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        }
+      }
+    },
+    "identifier": {
+      "$ref": "#/$defs/oneLine",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*[A-Za-z0-9_]$|^[A-Za-z0-9_]$",
+      "description": "Unified identifier pattern: starts/ends with alphanumeric or underscore, allows dots and hyphens in middle. Both casing conventions accepted (snake_case / dotted lowercase / PascalCase / UPPER) so existing catalog ids round-trip unchanged."
+    },
+    "semver": {
+      "$ref": "#/$defs/oneLine",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$",
+      "description": "Semantic version (semver.org)."
+    },
+    "semverRange": {
+      "type": "string",
+      "description": "Semver range (e.g., ^1.2, ~1.4, >=1.0.0). Not strictly validated by regex; tooling enforces."
+    },
+    "isoDuration": {
+      "$ref": "#/$defs/oneLine",
+      "pattern": "^P([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+S)?)?$",
+      "description": "ISO-8601 duration (e.g., P1D, PT15M, P2Y6M).",
+      "minLength": 2
+    },
+    "sensitivityLevel": {
+      "type": "string",
+      "enum": [
+        "none",
+        "internal",
+        "confidential",
+        "restricted",
+        "pii",
+        "phi",
+        "cleartext",
+        "treated",
+        "anonymized",
+        "pseudonymized",
+        "tokenized",
+        "encrypted"
+      ],
+      "description": "Unified data sensitivity classification."
+    },
+    "tags": {
+      "type": "array",
+      "description": "Simple string tags for categorization, discovery, and automation. Consistent pattern used throughout FLUID objects.",
+      "items": {
+        "$ref": "#/$defs/oneLine",
+        "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$",
+        "description": "Tag format: lowercase alphanumeric with hyphens, e.g., 'customer-data', 'pii', 'real-time'"
+      },
+      "uniqueItems": true
+    },
+    "labels": {
+      "type": "object",
+      "description": "Key-value labels for structured metadata and automation. Consistent pattern used throughout FLUID objects.",
+      "additionalProperties": {
+        "type": "string",
+        "description": "Label values are always strings for consistency and tooling compatibility."
+      },
+      "examples": [
+        {
+          "team": "customer-analytics",
+          "criticality": "high",
+          "cost-center": "engineering",
+          "retention": "7-years",
+          "region": "us-central1",
+          "business-name": "Customer Profiles",
+          "data-category": "analytical"
+        }
+      ]
+    },
+    "docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "homepage": {
+          "type": "string",
+          "format": "uri"
+        },
+        "runbook": {
+          "type": "string",
+          "format": "uri"
+        },
+        "dictionary": {
+          "type": "string",
+          "format": "uri"
+        },
+        "changeLog": {
+          "type": "string",
+          "format": "uri"
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Documentation tags for organization."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Documentation labels for automation."
+        }
+      }
+    },
+    "openName": {
+      "$ref": "#/$defs/oneLine",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "description": "The name of something that this specification does not define, such as a platform or a format. It begins with a letter or a digit and goes on with letters, digits, '.', '_' and '-'. The examples at each place are names in use today. Another name is valid too. A tool takes a name exactly as it is written, so `GCP` is not `gcp`. It stops where it needs a name that it does not know, and does not guess."
+    },
+    "oneLine": {
+      "type": "string",
+      "not": {
+        "type": "string",
+        "pattern": "[\n\r]"
+      },
+      "description": "A text without a line break. In some languages the end of a pattern, '$', also matches before a line break at the end of the text. A rule with such a pattern refers to this definition, so that every validator gives the same result."
+    }
+  }
+}

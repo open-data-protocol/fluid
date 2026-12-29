@@ -5,8 +5,9 @@
 
 The promise, from GOVERNANCE.md: a contract valid under one version stays
 valid under its successor. A version is compared with the last stable version
-before it: a preview or a release candidate is never the base. This script
-checks the promise two independent ways:
+before it: a preview or a release candidate is never the base. The version in
+work, which is written in ``source/`` and not published yet, is compared too.
+This script checks the promise two independent ways:
 
   STATIC   walk both schemas together and classify every difference as
            additive (safe) or breaking. The goal is soundness: when nothing is
@@ -16,6 +17,8 @@ checks the promise two independent ways:
            annotations (title, description, format and the like) are ignored.
            Where a closed list of texts or numbers is replaced by type, pattern,
            numeric bounds or text lengths, each value of the list is tried.
+           Rules for a text are compared as a whole. The answer is exact where
+           text_rules.py can read them.
 
   EMPIRICAL run the old version's conformance corpus against the new
            schema. Every case the old corpus calls valid MUST still be valid.
@@ -42,6 +45,12 @@ history nobody can change. ``<kind>`` is the finding's kind with hyphens for
 spaces (``pattern-changed``), so a waiver does not cover a later change of
 another kind at the same place. A waiver that matches no finding is an error.
 
+A published schema does not change any more, but the one in work does. So a waiver
+for the version in work also names the rule it is about, as a mark at the end of
+the line: ``sha256:`` and the first 12 digits of a hash. The report prints the line
+with its mark. When the rule changes, the mark does not fit, and the finding counts
+again.
+
 The idea that a result that cannot be proven is reported as unknown, never as
 compatible, comes from jsoncompat (https://github.com/ostrowr/jsoncompat, MIT).
 No code was copied.
@@ -50,6 +59,7 @@ No code was copied.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -57,7 +67,9 @@ from pathlib import Path
 from urllib.parse import unquote
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
+from build_schema import SourceError, build, version_in_work
 from schema_versions import VERSION_RE, pairs_to_compare, preview_versions, version_key, versions_in
+from text_rules import Unknown, matches, only_texts, refused_text
 
 REPO = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = REPO / "schema"
@@ -85,29 +97,17 @@ PER_VALUE = frozenset(
     )
 )
 
-# The patterns whose reading is the same in Python and in ECMA-262, the dialect of
-# JSON Schema, on printable ASCII. It is a list of what is allowed, because each
-# language has syntax the other lacks. A repeated group is left out: nested
-# repetition can take forever.
-PORTABLE = re.compile(
-    r"""(?: [\^$.|)]
-          | \((?!\?) | \(\?:
-          | [^\\^$.|?*+()\[\]{}]
-          | \\[dDwWsS^$\\.*+?()\[\]{}|/]
-          | \[\^?(?:[^\\\[\]^] | \\[dDwWsS^$\\.*+?()\[\]{}|/-])+\]
-          | (?:(?<!\))[*+?] | (?<!\))\{\d+(?:,\d*)?\} | (?<=\))\?)(?![*+?{])
-          | \(\?!\[\\s\\S\]\)(?![*+?{])
-        )*""",
-    re.VERBOSE,
-)
+# Findings that say nothing about anything but a text.
+ABOUT_TEXTS = ("pattern added", "pattern changed", "minLength tightened", "maxLength tightened")
 
 # These never decide whether a document is valid, so a change to them is not
-# looked at. The specification says that `format` is an annotation. `$schema` is
-# not in the list: another dialect reads the same keywords differently.
+# looked at. The specification says that `format` is an annotation. `errorMessage`
+# is no keyword of JSON Schema. One validator takes the text of a message from it.
+# `$schema` is not in the list: another dialect reads the same keywords differently.
 ANNOTATIONS = frozenset(
     (
         "title", "description", "$comment", "examples", "default", "deprecated",
-        "readOnly", "writeOnly", "$id", "format",
+        "readOnly", "writeOnly", "$id", "format", "errorMessage",
     )
 )
 
@@ -146,13 +146,14 @@ MAX_COMPARISONS = 50_000
 
 
 class Finding:
-    __slots__ = ("pointer", "kind", "detail", "breaking")
+    __slots__ = ("pointer", "kind", "detail", "breaking", "about")
 
-    def __init__(self, pointer: str, kind: str, detail: str, breaking: bool) -> None:
+    def __init__(self, pointer: str, kind: str, detail: str, breaking: bool, about: Any = None) -> None:
         self.pointer = pointer or "<root>"
         self.kind = kind
         self.detail = detail
         self.breaking = breaking
+        self.about = about
 
     @property
     def slug(self) -> str:
@@ -191,6 +192,13 @@ def published_versions() -> List[str]:
         die(str(exc))
 
 
+def in_work() -> Optional[str]:
+    try:
+        return version_in_work()
+    except SourceError as exc:
+        die(str(exc))
+
+
 def version_pairs(versions: Sequence[str]) -> List[Tuple[str, str]]:
     try:
         return pairs_to_compare(versions, preview_versions())
@@ -200,9 +208,14 @@ def version_pairs(versions: Sequence[str]) -> List[Tuple[str, str]]:
 
 def load(version: str) -> Dict[str, Any]:
     path = SCHEMA_DIR / f"fluid-schema-{version}.json"
-    if not path.is_file():
+    if path.is_file():
+        return json.loads(path.read_text())
+    if version != in_work():
         die(f"no such schema: {path}")
-    return json.loads(path.read_text())
+    try:
+        return build()
+    except (SourceError, ImportError) as exc:
+        die(str(exc))
 
 
 # --------------------------------------------------------------------------
@@ -366,7 +379,7 @@ def _accepts(schema: Dict[str, Any], value: Any) -> bool:
         if not kinds & _types(schema["type"]):
             return False
     if text:
-        if "pattern" in schema and not re.search(schema["pattern"], value):
+        if "pattern" in schema and not matches(schema["pattern"], value):
             return False
         length = len(value)
         return schema.get("minLength", 0) <= length <= schema.get("maxLength", length)
@@ -392,16 +405,10 @@ def _tried(old: Dict[str, Any], new: Dict[str, Any], pointer: str) -> Optional[F
         return None
     if not isinstance(new.get("type", ""), (str, list)):
         return None
-    if "pattern" in new:
-        if any(type(v) is str and not (v.isascii() and v.isprintable()) for v in values):
-            return None
-        try:
-            if not PORTABLE.fullmatch(new["pattern"]):
-                return None
-            re.compile(new["pattern"])
-        except (TypeError, re.error, OverflowError):
-            return None
-    refused = [v for v in values if not _accepts(new, v)]
+    try:
+        refused = [v for v in values if not _accepts(new, v)]
+    except Unknown:
+        return None
     if refused:
         return Finding(pointer, "enum values removed", _show(refused), True)
     return Finding(pointer, "enum opened", f"all {len(values)} values still fit", False)
@@ -527,16 +534,52 @@ class _Comparison:
             self.unknown(pointer, "schema", "nested too deeply, or too many combinations", out)
             return
         self.active.add(key)
+        found: List[Finding] = []
         try:
             old_ref, new_ref = old.get("$ref"), new.get("$ref")
             if old_ref == new_ref:
                 if old_ref is not None:
-                    self.same_ref(old_ref, pointer, out)
-                self.keywords(old, new, pointer, out)
+                    self.same_ref(old_ref, pointer, found)
+                self.keywords(old, new, pointer, found)
             else:
-                self.changed_ref(old, new, pointer, out)
+                self.changed_ref(old, new, pointer, found)
         finally:
             self.active.discard(key)
+        out.extend(self.texts(old, new, pointer, found) if _breaks(found) else found)
+
+    def texts(self, old: Any, new: Any, pointer: str, found: List[Finding]) -> List[Finding]:
+        """The findings, after a closer look where only a text was valid before.
+
+        Keyword by keyword, two patterns cannot be compared. For rules about a
+        text as a whole there is an answer, and a text that shows the break.
+        """
+
+        def in_old(ref: str) -> Any:
+            return _resolve(self.old_root, ref)
+
+        # Where something else was valid too, only these say nothing about it.
+        here = Finding(pointer, "", "", False).pointer
+        cleared = [f for f in found if f.breaking and f.pointer == here and f.kind in ABOUT_TEXTS]
+        try:
+            if only_texts(old, in_old):
+                cleared = [f for f in found if f.breaking]
+            if not cleared:
+                return found
+            refused = refused_text(old, new, in_old, lambda ref: _resolve(self.new_root, ref))
+        except Unknown:
+            return found
+        if refused is None:
+            return [f for f in found if f not in cleared] or [
+                Finding(pointer, "rule for texts changed", "every text that was valid still is", False)
+            ]
+        shown = repr(refused)
+        if len(refused) > 60:
+            shown = f"a text of {len(refused)} characters, {refused[:20]!r}...,"
+        return [
+            Finding(f.pointer, f.kind, f"{f.detail}; {shown} was valid", True)
+            if f in cleared and f.kind != "enum values removed" else f
+            for f in found
+        ]
 
     def within(self, old: Dict[str, Any], goal: Any, pointer: str, out: List[Finding]) -> bool:
         """Can it be proven that everything valid under `old` satisfies `goal`?
@@ -701,16 +744,7 @@ class _Comparison:
             elif new_pat is None:
                 out.append(Finding(pointer, "pattern removed", f"was {old_pat!r}", False))
             else:
-                # Regex containment is undecidable in the general case.
-                out.append(
-                    Finding(
-                        pointer,
-                        "pattern changed",
-                        f"{old_pat!r} -> {new_pat!r} (containment not decidable "
-                        "statically; waive if this is a widening)",
-                        True,
-                    )
-                )
+                out.append(Finding(pointer, "pattern changed", f"{old_pat!r} -> {new_pat!r}", True))
 
     def members(self, old, new, pointer, out) -> None:
         """required, dependentRequired, dependentSchemas."""
@@ -891,12 +925,13 @@ class _Comparison:
         else:
             self.walk(old_rest, new_rest, f"{pointer}/additionalProperties", out)
 
-        self.walk(
-            old.get("propertyNames", True),
-            new.get("propertyNames", True),
-            f"{pointer}/propertyNames",
-            out,
-        )
+        # A name is a text, and a closed object has no others than it lists.
+        names = old.get("propertyNames", True)
+        if names is True:
+            names = {"enum": sorted(old_props)} if old_rest is False and not old_pats else {}
+        if isinstance(names, dict):
+            names = {"type": "string", **names}
+        self.walk(names, new.get("propertyNames", True), f"{pointer}/propertyNames", out)
 
     def arrays(self, old, new, pointer, out) -> None:
         """prefixItems, items, contains, minContains, maxContains."""
@@ -1160,6 +1195,7 @@ def empirical(old_version: str, new_version: str) -> List[Finding]:
                         "previously-valid contract now rejected",
                         errors[0].message[:180],
                         True,
+                        sorted([[str(part) for part in e.absolute_path], str(e.validator)] for e in errors),
                     )
                 )
     return findings
@@ -1170,9 +1206,26 @@ def empirical(old_version: str, new_version: str) -> List[Finding]:
 # --------------------------------------------------------------------------
 
 
-def load_waivers() -> Dict[str, Set[Tuple[str, str]]]:
-    """``{"<from>-><to>": {(pointer, kind slug), ...}}``."""
-    waived: Dict[str, Set[Tuple[str, str]]] = {}
+def mark(finding: Finding, new: Any) -> str:
+    """A short hash of the new rule that a finding is about, without its texts."""
+    about = finding.about
+    if about is None:
+        node, above, step = new, None, ""
+        for step in finding.pointer.split("/")[1:]:
+            above = node
+            if isinstance(node, list):
+                node = node[int(step)] if step.isdigit() and int(step) < len(node) else None
+            else:
+                node = node.get(step) if isinstance(node, dict) else None
+        if step == "if" and isinstance(above, dict):  # a condition is one rule with what follows from it
+            node = {key: above.get(key) for key in ("if", "then", "else")}
+        about = finding.detail if node is None else node
+    return "sha256:" + hashlib.sha256(_norm(about).encode()).hexdigest()[:12]
+
+
+def load_waivers() -> Dict[str, Dict[Tuple[str, str], Set[str]]]:
+    """``{"<from>-><to>": {(pointer, kind slug): {mark, ...}}}``. Without a mark, the mark is empty."""
+    waived: Dict[str, Dict[Tuple[str, str], Set[str]]] = {}
     if not WAIVERS.is_file():
         return waived
     lines = []
@@ -1184,11 +1237,13 @@ def load_waivers() -> Dict[str, Set[Tuple[str, str]]]:
         # A pointer can hold spaces (an empirical finding is named after its
         # case), so the pair is the first word and the kind is the last one.
         pair, _, rest = line.partition(" ")
-        pointer, _, slug = rest.strip().rpartition(" ")
+        rest, _, last = rest.strip().rpartition(" ")
+        given = last if last.startswith("sha256:") else ""
+        pointer, _, slug = rest.rpartition(" ") if given else (rest, "", last)
         old, _, new = pair.partition("->")
         if not (pointer and VERSION_RE.fullmatch(old) and VERSION_RE.fullmatch(new)):
-            die(f"{WAIVERS.name}: expected '<from>-><to> <pointer> <kind>', got {line!r}")
-        waived.setdefault(pair, set()).add((pointer.strip(), slug))
+            die(f"{WAIVERS.name}: expected '<from>-><to> <pointer> <kind>', and for a version in work a mark, got {line!r}")
+        waived.setdefault(pair, {}).setdefault((pointer.strip(), slug), set()).add(given)
     if lines != sorted(lines):
         die(f"{WAIVERS.name} must be sorted; run `sort -o {WAIVERS} {WAIVERS}`")
     return waived
@@ -1221,9 +1276,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not args.all_history:
         floor = version_key(PROMISE_FLOOR)
         versions = [v for v in versions if version_key(v) >= floor]
-    pairs = [(args.old, args.new)] if args.old else version_pairs(versions)
+    if args.old:
+        pairs = [(args.old, args.new)]
+    else:
+        work = in_work()
+        pairs = version_pairs(sorted(versions + [work], key=version_key) if work else versions)
     if not pairs:
-        print("check-compat: fewer than two published schemas; nothing to compare")
+        print("check-compat: fewer than two schemas; nothing to compare")
         return 0
 
     waived = load_waivers()
@@ -1233,16 +1292,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     for old_v, new_v in pairs:
         findings: List[Finding] = []
-        compare(load(old_v), load(new_v), "", findings)
+        new = load(new_v)
+        compare(load(old_v), new, "", findings)
         findings += empirical(old_v, new_v)
 
         key = f"{old_v}->{new_v}"
-        allow = waived.get(key, set())
-        breaking = [f for f in findings if f.breaking and (f.pointer, f.slug) not in allow]
-        waived_here = [f for f in findings if f.breaking and (f.pointer, f.slug) in allow]
+        allow = waived.get(key, {})
+        can_change = not (SCHEMA_DIR / f"fluid-schema-{new_v}.json").is_file()
+
+        def covered(finding: Finding) -> bool:
+            marks = allow.get((finding.pointer, finding.slug), set())
+            return ("" in marks and not can_change) or bool(marks - {""} and mark(finding, new) in marks)
+
+        breaking = [f for f in findings if f.breaking and not covered(f)]
+        waived_here = [f for f in findings if f.breaking and covered(f)]
         additive = [f for f in findings if not f.breaking]
-        used = {(f.pointer, f.slug) for f in waived_here}
-        stale += [f"{key} {pointer} {slug}" for pointer, slug in sorted(allow - used)]
+        seen = {(f.pointer, f.slug) for f in findings if f.breaking}
+        stale += [f"{key} {pointer} {slug}" for pointer, slug in sorted(set(allow) - seen)]
         if breaking:
             broke = True
 
@@ -1263,6 +1329,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             )
             for f in breaking:
                 print(f)
+                if (f.pointer, f.slug) in allow:
+                    print(f"      {WAIVERS.name} has a line for this place, but it is not about this rule")
+                if can_change:
+                    print(f"      as a waiver: {key} {f.pointer} {f.slug} {mark(f, new)}")
             if args.show_additive:
                 for f in additive:
                     print(f)

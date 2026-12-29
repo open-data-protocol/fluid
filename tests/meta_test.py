@@ -26,9 +26,11 @@ import hashlib
 import http.client
 import importlib.util
 import io
+import itertools
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -37,7 +39,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 REPO = Path(__file__).resolve().parent.parent
 PYTHON = sys.executable
@@ -56,7 +58,7 @@ def check(name: str, condition: bool, detail: str = "") -> None:
 def sandbox() -> Path:
     """A disposable copy of everything the gates read."""
     tmp = Path(tempfile.mkdtemp(prefix="fluid-meta-"))
-    for sub in ("schema", "tests", "conformance", "scripts"):
+    for sub in ("schema", "source", "tests", "conformance", "scripts"):
         src = REPO / sub
         if src.is_dir():
             shutil.copytree(
@@ -224,6 +226,36 @@ def conformance_refuses_to_judge_nothing() -> None:
         r = run(root, "conformance/mutation_coverage.py", "--min-coverage", "0")
         check(f"mutation coverage exits 2 when the {label} version has no corpus", r.returncode == 2, f"exit={r.returncode}")
         shutil.rmtree(root, ignore_errors=True)
+
+
+def mutation_coverage_loses_no_case() -> None:
+    """It runs only the cases that reach a mutation. That must not change its result."""
+    print("\nmutation coverage, the cases it leaves out:")
+    module = _load_script("mutation_coverage", REPO / "conformance")
+
+    def report() -> Dict[str, Any]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            # A column has members called "type" and "required", like the keywords.
+            module.main(["--version", "0.7.6", "--group", "contract-schema",
+                         "--pointer-filter", "/$defs/column/", "--format", "json"])
+        return json.loads(out.getvalue())["0.7.6"]
+
+    class Every:
+        def __init__(self, cases: List[Dict[str, Any]]) -> None:
+            self.cases = cases
+
+        def get(self, place: int, default: Any) -> List[Dict[str, Any]]:
+            return self.cases
+
+    chosen = report()
+    module.cases_by_place = lambda cases, schema: Every(cases)
+    every = report()
+    check(
+        "the result is the same as with every case",
+        chosen == every and 0 < every["covered"] < every["mutations"],
+        f"{chosen['covered']} covered, {every['covered']} with every case, of {every['mutations']}",
+    )
 
 
 # --------------------------------------------------------------------------
@@ -425,6 +457,8 @@ _IF_HAS_P = {**_IF_P, "required": ["p"]}
 _NEEDS_Q = {"required": ["q"]}
 
 # (name, old schema, new schema, a document valid under old only)
+_CLOSED: Dict[str, Any] = {"properties": {"a": {}, "b": {}}, "additionalProperties": False}
+
 SMALL_NARROWINGS: List[Tuple[str, Any, Any, Any]] = [
     ("a new allOf branch", {}, {"allOf": [{"type": "string"}]}, 1),
     ("a new if/then", {}, {"if": {"type": "string"}, "then": {"maxLength": 1}}, "ab"),
@@ -441,6 +475,8 @@ SMALL_NARROWINGS: List[Tuple[str, Any, Any, Any]] = [
     ("a new not", {}, {"not": {"type": "null"}}, None),
     ("new items", {"type": "array"}, {"type": "array", "items": {"type": "string"}}, [1]),
     ("a new dependentRequired", {}, {"dependentRequired": {"a": ["b"]}}, {"a": 1}),
+    ("a new rule for names that a closed object breaks", _CLOSED, {**_CLOSED, "propertyNames": {"pattern": "^a"}}, {"b": 1}),
+    ("a new rule for names on an open object", {}, {"propertyNames": {"pattern": "^a"}}, {"b": 1}),
     ("a $ref that points elsewhere", {**_REFS, "$ref": "#/$defs/any"}, {**_REFS, "$ref": "#/$defs/short"}, "ab"),
     ("a new property on an open object", {"type": "object"}, {"type": "object", "properties": {"a": {"type": "string"}}}, {"a": 1}),
     ("additionalProperties going from true to a schema", {"additionalProperties": True}, {"additionalProperties": {"type": "string"}}, {"a": 1}),
@@ -507,6 +543,11 @@ def small_narrowings_are_reported() -> None:
             {**both, "if": _IF_HAS_P, "then": both},
         ),
         (
+            "a closed object that opens for more names, when its own names fit",
+            _CLOSED,
+            {"properties": _CLOSED["properties"], "propertyNames": {"type": "string", "pattern": "^[a-z]"}},
+        ),
+        (
             "a new member whose definition refers to itself twice and accepts everything",
             {"$defs": tree, "type": "object"},
             {"$defs": tree, "type": "object", "properties": {"root": {"$ref": "#/$defs/tree"}}},
@@ -569,15 +610,16 @@ OPENED_LISTS: List[Tuple[str, List[Any], Dict[str, Any], str]] = [
     ("an exclusiveMaximum", [1, 2], {"exclusiveMaximum": 2}, "2"),
     ("an escaped dollar", ["a$"], {"pattern": r"^a\$"}, ""),
     ("a dollar in a class", ["a$"], {"pattern": "^a[$]$"}, ""),
+    ("a pattern that repeats a group", ["a-b"], {"pattern": "^([a-z]+-?)+$"}, ""),
+    # Python accepts these two. ECMA-262, the dialect of JSON Schema, does not.
+    ("a pattern, for a line break at the end", ["a\n"], {"pattern": "^a$"}, "a\n"),
+    ("a pattern, for a letter outside ASCII", ["é"], {"pattern": r"^\w$"}, "é"),
 ]
 
 # (name, listed values, new schema, the breaking kinds, as they were before lists were tried)
 UNTRIED_LISTS: List[Tuple[str, List[Any], Dict[str, Any], List[str]]] = [
     ("multipleOf", [2, 4], {"multipleOf": 2}, ["multipleOf-tightened"]),
-    ("not", ["a"], {**_TEXT, "not": {"const": "b"}}, ["type-constraint-added", "not-added"]),
     ("anyOf", ["a"], {**_TEXT, "anyOf": [{"maxLength": 0}]}, ["type-constraint-added", "anyOf-added"]),
-    ("$ref", ["a"], {**_TEXT, "$ref": "#/$defs/s", "$defs": {"s": _TEXT}}, ["type-constraint-added"]),
-    ("a size of something else", ["a"], {**_TEXT, "minItems": 1}, ["type-constraint-added", "minItems-tightened"]),
     ("true in the list", ["a", True], _TEXT, ["type-constraint-added"]),
     ("null in the list", ["a", None], _TEXT, ["type-constraint-added"]),
     ("an object in the list", [{"a": 1}], _TEXT, ["type-constraint-added"]),
@@ -586,18 +628,15 @@ UNTRIED_LISTS: List[Tuple[str, List[Any], Dict[str, Any], List[str]]] = [
     ("a pattern that is no text", ["a"], {"pattern": 5}, ["pattern-added"]),
     ("a pattern with a number too large", ["a"], {"pattern": "a{99999999999}"}, ["pattern-added"]),
     ("a type that is no type", ["a"], {"type": 5}, ["type-constraint-added"]),
-    # Python accepts the value in each of these. ECMA-262, the dialect of JSON
-    # Schema, refuses the value or the pattern.
-    ("a pattern, where one ends in a line break", ["a\n"], {"pattern": "^a$"}, ["pattern-added"]),
-    ("a pattern, where one is not ASCII", ["é"], {"pattern": r"^\w$"}, ["pattern-added"]),
 ] + [
+    # Python accepts the value in each of these. ECMA-262, the dialect of JSON
+    # Schema, does not have the pattern, or text_rules.py does not read it.
     (f"the pattern {pattern}", [value], {"pattern": pattern}, ["pattern-added"])
     for pattern, value in (
         ("(?i)^a$", "A"), (r"^a\Z", "a"), ("^a{,3}$", "aaa"), ("^[]a]$", "a"), ("^[^]a]$", "b"), ("^a++$", "aaa"),
         ("^a{2}+$", "aa"), (r"^\U00000061$", "a"), (r"^\N{DIGIT ONE}$", "1"), (r"^[^\a]$", "a"), (r"^(?!(a)?\1b)", "b"),
         (r"^\-$", "-"), ("^[[:alpha:]]+$", "a]"), ("^(?>a)$", "a"), ("^(?P<n>a)$", "a"), ("^(a)(?(1)b)$", "ab"),
-        # Both languages accept these, but a repeated group can take forever.
-        ("^([a-z]+-?)+$", "a-b"), ("^(ab){2}$", "abab"),
+        (r"^(a)\1$", "aa"), (r"^a\b", "a"), ("^a*?*$", "a"), ("^a(?!b)", "a"), ("^a(?<=a)$", "a"),
     )
 ]
 
@@ -672,25 +711,180 @@ def opened_lists_are_judged_by_value() -> None:
     check(f"finds some of them fitting ({fitting})", fitting > SOUNDNESS_PAIRS // 20, f"fitting={fitting}")
 
 
+def _like(pattern: str, **more: Any) -> Dict[str, Any]:
+    return {**_TEXT, "pattern": pattern, **more}
+
+
+_ONE_LINE = {"not": {"pattern": "[\n\r]"}}
+
+# (name, old rule, new rule, a shortest text that is refused now, or None)
+TEXT_RULES: List[Tuple[str, Any, Any, Optional[str]]] = [
+    ("a pattern that takes more", _like("^[a-z]+$"), _like("^[a-z0-9]+$"), None),
+    ("a pattern that takes less", _like("^[a-z0-9]+$"), _like("^[a-z]+$"), "0"),
+    ("the end of a text, written in another way", _like("^a$"), _like(r"^a(?![\s\S])"), None),
+    ("line breaks refused, where the pattern ends before one", _like("^a$"), _like("^a$", **_ONE_LINE), None),
+    ("line breaks refused, where the pattern has no end", _like("^a"), _like("^a", **_ONE_LINE), "a\n"),
+    ("digits, written in another way", _like(r"^\d+$"), _like("^[0-9]+$"), None),
+    ("a dot, which takes no line break", _like("^.$"), _like("^[^\n]$"), None),
+    ("a dot, which takes no carriage return either", _like("^[^\n]$"), _like("^.$"), "\r"),
+    ("a pattern that may match anywhere", _like("^b"), _like("b"), None),
+    ("a pattern that must match at the start", _like("b"), _like("^b"), "!b"),
+    ("a look-ahead, written out", _like("^(?=[a-z]*[0-9])[a-z0-9]{2,}$"), _like("^([0-9][a-z0-9]|[a-z]+[0-9])[a-z0-9]*$"), None),
+    ("a look-ahead, written out badly", _like("^(?=[a-z]*[0-9])[a-z0-9]{2,}$"), _like("^[0-9][a-z0-9]+$"), "a0"),
+    ("a look-ahead that begins in the middle", _like("(^|_)(?=[a-z]*[0-9])[a-z0-9]{2}(_|$)"), _like("[0-9]"), None),
+    ("more than the first letter, as a length", _like("^P(?!$)([0-9]+D)?$"), _like("^P([0-9]+D)?$", minLength=2), None),
+    ("a list or a pattern", {"anyOf": [{"enum": ["dbt"]}, _like("^dbt-[a-z]+$")]}, _like("^[a-z][a-z-]*$"), None),
+    ("a list or a pattern, one of which breaks", {"anyOf": [{"enum": ["d b"]}, _like("^x$")]}, _like("^[a-z]+$"), "d b"),
+    ("a length that grew", {**_TEXT, "minLength": 1}, {**_TEXT, "minLength": 2}, "!"),
+    ("an exclusion that got smaller", {**_TEXT, "not": {"pattern": "a"}}, {**_TEXT, "not": {"pattern": "aa"}}, None),
+    ("an exclusion that grew", {**_TEXT, "not": {"pattern": "aa"}}, {**_TEXT, "not": {"pattern": "a"}}, "a"),
+    ("branches that exclude each other", {"enum": ["a", "b"]}, {"oneOf": [_like("^[ab]$"), _like("^c")]}, None),
+    ("branches that overlap", {"enum": ["a", "b"]}, {"oneOf": [_like("^[ab]$"), _like("^b")]}, "b"),
+    ("a condition", {"enum": ["ax", "b"]}, {"if": _like("^a"), "then": {"minLength": 2}, "else": {"maxLength": 1}}, None),
+    ("a condition that one breaks", {"enum": ["a", "b"]}, {"if": _like("^a"), "then": {"minLength": 2}}, "a"),
+    ("a reference", {"enum": ["a"]}, {**_TEXT, "$ref": "#/$defs/s", "$defs": {"s": _like("^a")}}, None),
+    ("a rule for something else", {"enum": ["a"]}, {**_TEXT, "minItems": 1, "minimum": 5, "required": ["x"]}, None),
+    ("capital and small letters", _like("(?i)^ab$"), _like("^[ABab]{2}$"), None),
+    ("the other letters that Python takes for i", _like("(?i)^i$"), _like("^[Ii]$"), "\u0130"),
+    ("the other white space of Python beside (?i)", _like(r"(?i)^a\s*$"), _like("^[Aa][ \t\n\v\f\r]*$"), "A\x1c"),
+    ("a pattern, where something else than a text was valid too", {"pattern": "^a"}, {"pattern": "^[ab]"}, None),
+    ("the same, when it takes less", {"pattern": "^[ab]"}, {"pattern": "^a"}, "b"),
+    ("a length, where something else was valid too", {"pattern": "^aa"}, {"pattern": "^aa", "minLength": 2}, None),
+    ("names of members", {"propertyNames": {"pattern": "^a$"}}, {"propertyNames": _like("^[a-z]$")}, None),
+]
+
+
+def _random_pattern(rng: random.Random, depth: int = 2) -> str:
+    """A pattern that Python and ECMA-262 read the same way, for printable ASCII."""
+    if depth == 0 or rng.random() < 0.4:
+        return rng.choice(["a", "b", "1", "-", "[ab]", "[^a]", "[a-c1]", "[^b-]", r"\d", r"\w", ".", r"\-"[1:], r"\."])
+    kind = rng.randrange(6)
+    if kind == 0:
+        return "".join(_random_pattern(rng, depth - 1) for _ in range(rng.randint(2, 3)))
+    if kind == 1:
+        return f"({_random_pattern(rng, depth - 1)}|{_random_pattern(rng, depth - 1)})"
+    if kind == 2:
+        return f"(?:{_random_pattern(rng, depth - 1)}){rng.choice(['*', '+', '?', '{2}', '{1,}', '{0,2}', '*?', '+?'])}"
+    if kind == 3:
+        return f"(?={_random_pattern(rng, depth - 1)}){_random_pattern(rng, depth - 1)}"
+    if kind == 4:
+        return f"(^|{_random_pattern(rng, depth - 1)}){_random_pattern(rng, depth - 1)}"
+    return rng.choice(["^", ""]) + _random_pattern(rng, depth - 1) + rng.choice(["$", "", r"(?![\s\S])", "(?!$)"])
+
+
+def _random_text_rule(rng: random.Random, depth: int = 2) -> Dict[str, Any]:
+    if depth == 0 or rng.random() < 0.5:
+        return rng.choice([
+            lambda: {"pattern": _random_pattern(rng)},
+            lambda: {"enum": rng.sample(_SHORT_TEXTS, 3)},
+            lambda: {rng.choice(["minLength", "maxLength"]): rng.randint(0, 3)},
+        ])()
+    kind = rng.choice(["not", "allOf", "anyOf", "oneOf", "if"])
+    below = [_random_text_rule(rng, depth - 1) for _ in range(3)]
+    if kind == "not":
+        return {"not": below[0]}
+    if kind == "if":
+        return {"if": below[0], "then": below[1], "else": below[2]}
+    return {kind: below[: rng.randint(1, 3)]}
+
+
+_SHORT_TEXTS = ["".join(t) for n in range(4) for t in itertools.product("ab1-", repeat=n)]
+
+
+def rules_for_texts_are_compared_as_a_whole() -> None:
+    print("\ncompatibility gate, rules for a text:")
+    from jsonschema import Draft202012Validator
+
+    compat = _load_script("check-compat")
+    rules = _load_script("text_rules")
+
+    for name, old, new, refused in TEXT_RULES:
+        found: List[Any] = []
+        compat.compare(old, new, "", found)
+        breaking = [f for f in found if f.breaking]
+        if refused is None:
+            check(f"accepts {name}", not breaking, f"findings={[(f.slug, f.detail) for f in breaking]}")
+        else:
+            check(f"refuses {name}", any(refused in f.detail or repr(refused) in f.detail for f in breaking),
+                  f"findings={[(f.slug, f.detail) for f in found]}")
+
+    nowhere = lambda ref: None
+    twice = {"$defs": {str(n): {"allOf": [{"$ref": f"#/$defs/{n + 1}"}] * 2} for n in range(30)}}
+    twice["$defs"]["30"] = {}
+    ahead = "^" + "".join(f"(?=.*{c})" for c in "abcdefgh") + ".*$"
+    for name, old, new in (
+        ("a pattern with too many places", {}, _like("^((((a{9}){9}){9}){9}){9}$")),
+        ("a number that is too large", {}, _like("^a{" + "9" * 5000 + "}$")),
+        ("a pattern with 2000 groups in each other", {}, _like("(" * 2000 + "a" + ")" * 2000)),
+        ("eight look-aheads at once", _like(ahead), _like(ahead)),
+        ("30 definitions that each refer to the next one twice", {}, {"$ref": "#/$defs/0"}),
+        ("a rule that refers nowhere", {}, {"$ref": "#/x"}),
+        ("a rule in another dialect", {}, {"$schema": "http://json-schema.org/draft-04/schema#", "maxLength": 1}),
+        ("a repeated condition", _like("^a$"), _like("^{1}a")),
+        ("a repeated look-ahead", _like("^a$"), _like("(?=a){1}a")),
+        ("(?i) in the new rule", _like("^a$"), _like("(?i)^a$")),
+        ("(?i) beside a letter outside ASCII", _like("(?i)^\u00e9$"), _like("^\u00e9$")),
+        ("(?i) beside a short name for digits", _like(r"(?i)^\d$"), _like("^[0-9]$")),
+        ("(?i) beside a class that excludes", _like("(?i)^[^a]$"), _like("^[^a]$")),
+        ("(?i) beside a dot", _like("(?i)^.$"), _like("^.$")),
+    ):
+        begin = time.monotonic()
+        try:
+            answer = repr(rules.refused_text(old, new, nowhere, lambda ref: twice["$defs"].get(ref[len("#/$defs/"):])))
+        except rules.Unknown:
+            answer = "unknown"
+        took = time.monotonic() - begin
+        check(f"does not guess about {name}", answer == "unknown" and took < 60, f"answer={answer} after {took:.0f} s")
+
+    rng = random.Random(SOUNDNESS_SEED)
+    wrong, hits = "", 0
+    for _ in range(1500):
+        pattern = _random_pattern(rng, 3)
+        for text in rng.sample(_SHORT_TEXTS, 8) + ["".join(rng.choices("ab1-c .", k=rng.randint(4, 7)))]:
+            expected = bool(re.search(pattern, text))
+            hits += expected
+            if rules.matches(pattern, text) != expected:
+                wrong = f"pattern={pattern!r} text={text!r} python={expected}"
+    check("reads 1500 random patterns as Python does, for printable ASCII", not wrong and hits > 1000, wrong or f"{hits} matches")
+
+    wrong, fits = "", 0
+    for number in range(400):
+        old, new = ({"type": "string", **_random_text_rule(rng)} for _ in range(2))
+        refused = rules.refused_text(old, new, nowhere, nowhere)
+        before, after = Draft202012Validator(old), Draft202012Validator(new)
+        if refused is None:
+            fits += 1
+            shown = [t for t in _SHORT_TEXTS if before.is_valid(t) and not after.is_valid(t)]
+        else:
+            shorter = [t for t in _SHORT_TEXTS if len(t) < len(refused) and before.is_valid(t) and not after.is_valid(t)]
+            printable = refused.isascii() and refused.isprintable()
+            shown = shorter or ([refused] if printable and not (before.is_valid(refused) and not after.is_valid(refused)) else [])
+        if shown:
+            wrong = f"pair={number} answer={refused!r} but {shown[0]!r}\n        old={json.dumps(old)}\n        new={json.dumps(new)}"
+            break
+    check("is right for 400 random pairs of rules", not wrong, wrong)
+    check(f"finds some of them fitting ({fits})", 20 < fits < 380, f"fits={fits}")
+
+
 def versions_are_read_or_refused() -> None:
     print("\nschema file names:")
 
     versions = _load_script("schema_versions")
-    ordered = ["0.7.7", "0.8.0-rc.2", "0.8.0-rc.10", "0.8.0", "0.8.1"]
+    ordered = ["0.7.7", "0.8.0-preview.2", "0.8.0-preview.10", "0.8.0", "0.8.1"]
     got = sorted(reversed(ordered), key=versions.version_key)
-    check("orders release candidates by number, before their stable version", got == ordered, f"got={got}")
-    for bad in ("0.8", "0.8-rc.1", "0.8.0-rc.0", "0.8.0-rc.01", "0.8.0rc1", "0.8.0-beta.1", "0.07.1", "next"):
+    check("orders numbered previews by number, before their stable version", got == ordered, f"got={got}")
+    for bad in ("0.8", "0.8-preview.1", "0.8.0-preview.0", "0.8.0-preview.01", "0.8.0preview1", "0.8.0-beta.1", "0.8.0-rc.1", "0.07.1", "next"):
         try:
             versions.versions_in([f"fluid-schema-{bad}.json"], "here")
             check(f"refuses the name fluid-schema-{bad}.json", False)
         except ValueError:
             check(f"refuses the name fluid-schema-{bad}.json", True)
-    listed = ["0.7.5", "0.7.6", "0.7.7", "0.8.0-rc.1", "0.8.0-rc.2", "0.8.0", "0.8.1"]
+    listed = ["0.7.5", "0.7.6", "0.7.7", "0.8.0-preview.1", "0.8.0-preview.2", "0.8.0", "0.8.1"]
     pairs = [f"{old}->{new}" for old, new in versions.pairs_to_compare(listed, {"0.7.7"})]
     check(
         "compares each version with the last stable one before it",
         pairs == [
-            "0.7.5->0.7.6", "0.7.6->0.7.7", "0.7.6->0.8.0-rc.1", "0.7.6->0.8.0-rc.2",
+            "0.7.5->0.7.6", "0.7.6->0.7.7", "0.7.6->0.8.0-preview.1", "0.7.6->0.8.0-preview.2",
             "0.7.6->0.8.0", "0.8.0->0.8.1",
         ],
         f"pairs={pairs}",
@@ -704,7 +898,7 @@ def versions_are_read_or_refused() -> None:
             refused = True
         check(f"chooses no base when the record has {label}", refused)
 
-    def candidate(root: Path, version: str, **exposes: int) -> None:
+    def numbered(root: Path, version: str, **exposes: int) -> None:
         """A copy of 0.7.6 under a new name, which a contract can name in fluidVersion."""
         schema = json.loads((root / "schema" / "fluid-schema-0.7.6.json").read_text())
         member = schema["properties"]["fluidVersion"]
@@ -714,23 +908,23 @@ def versions_are_read_or_refused() -> None:
         (root / "schema" / f"fluid-schema-{version}.json").write_text(json.dumps(schema))
 
     root = sandbox()
-    candidate(root, "0.8.0-rc.1")
+    numbered(root, "0.8.0-preview.1")
     r = run(root, "scripts/check-compat.py")
     check(
-        "a candidate that is a copy of 0.7.6 passes, and 0.7.7 is not its base",
-        r.returncode == 0 and "0.7.6->0.8.0-rc.1: compatible" in r.stdout and "0.7.7->" not in r.stdout,
+        "a numbered preview that is a copy of 0.7.6 passes, and 0.7.7 is not its base",
+        r.returncode == 0 and "0.7.6->0.8.0-preview.1: compatible" in r.stdout and "0.7.7->" not in r.stdout,
         f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
     )
-    candidate(root, "0.8.0-rc.2", maxItems=50)
+    numbered(root, "0.8.0-preview.2", maxItems=50)
     r = run(root, "scripts/check-compat.py")
     check(
-        "a candidate that breaks something is compared with 0.7.6",
-        r.returncode == 1 and "0.7.6->0.8.0-rc.2: BREAKS" in r.stdout,
+        "a numbered preview that breaks something is compared with 0.7.6",
+        r.returncode == 1 and "0.7.6->0.8.0-preview.2: BREAKS" in r.stdout,
         f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
     )
-    _add_waiver(root / "scripts" / "compat-waivers.txt", "0.7.6->0.8.0-rc.2 /properties/exposes maxItems-tightened")
+    _add_waiver(root / "scripts" / "compat-waivers.txt", "0.7.6->0.8.0-preview.2 /properties/exposes maxItems-tightened")
     r = run(root, "scripts/check-compat.py")
-    check("reads a waiver line for a candidate", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
+    check("reads a waiver line for a numbered preview", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
 
     record = root / "scripts" / "schema-versions.json"
     pristine = record.read_text()
@@ -740,48 +934,48 @@ def versions_are_read_or_refused() -> None:
         check(f"check-compat refuses a record {label}", r.returncode == 2, f"exit={r.returncode} {r.stderr[-200:]}")
     record.write_text(pristine)
 
-    # the drift check and both generators read a candidate that is listed as synced
+    # the drift check and both generators read a numbered preview that is listed as synced
     for name in ("generate-schema-diffs.py", "generate-docs.py"):
         shutil.copy(REPO / name, root / name)
-    edit_json(record, lambda doc: doc["synced"].append("0.8.0-rc.1") or doc)
+    edit_json(record, lambda doc: doc["synced"].append("0.8.0-preview.1") or doc)
     release, manager = _fake_release(root)
     drift_args = ("--source-dir", str(release), "--schema-manager", str(manager))
     r = run(root, "scripts/check-schema-drift.py", *drift_args)
     check(
-        "the drift check reads a candidate and does not call it the latest stable",
+        "the drift check reads a numbered preview and does not call it the latest stable",
         r.returncode == 0,
         f"exit={r.returncode} {r.stderr[-300:]}",
     )
     drift = _load_script("check-schema-drift")
     check(
-        "the drift check reads a candidate as a preview version",
-        drift.parse_preview('PREVIEW_VERSIONS = frozenset({"0.8.0-rc.1"})') == {"0.8.0-rc.1"},
+        "the drift check reads a numbered preview as a preview version",
+        drift.parse_preview('PREVIEW_VERSIONS = frozenset({"0.8.0-preview.1"})') == {"0.8.0-preview.1"},
     )
     r = run(root, "generate-schema-diffs.py")
     index = (root / "schema-diffs" / "README.md")
     check(
-        "the schema diff generator compares each candidate with 0.7.6",
+        "the schema diff generator compares each numbered preview with 0.7.6",
         r.returncode == 0
-        and all(f"(diff-0.7.6-to-0.8.0-rc.{n}.md)" in index.read_text() for n in (1, 2))
+        and all(f"(diff-0.7.6-to-0.8.0-preview.{n}.md)" in index.read_text() for n in (1, 2))
         and "diff-0.7.7-to" not in index.read_text(),
         f"exit={r.returncode} {r.stderr[-300:]}",
     )
-    (root / "schema-diffs" / "diff-0.7.7-to-0.8.0-rc.1.md").write_text("written before the base changed")
+    (root / "schema-diffs" / "diff-0.7.7-to-0.8.0-preview.1.md").write_text("written before the base changed")
     r = run(root, "generate-schema-diffs.py", "--check")
     check(
         "the schema diff generator names a diff that it does not write any more",
-        r.returncode == 1 and "diff-0.7.7-to-0.8.0-rc.1.md" in r.stdout,
+        r.returncode == 1 and "diff-0.7.7-to-0.8.0-preview.1.md" in r.stdout,
         f"exit={r.returncode} {r.stdout[-200:]}",
     )
     r = run(root, "generate-docs.py", "--print-latest-stable")
     check(
-        "the docs generator does not call a candidate the latest stable",
+        "the docs generator does not call a numbered preview the latest stable",
         r.returncode == 0 and r.stdout.strip() == "0.7.6",
         f"exit={r.returncode} {r.stderr[-300:]}",
     )
     docs = _load_script("generate-docs", REPO)
-    pages = docs.page_versions({"synced": ["0.8.0"], "frozen": {"specs/0.8.0-rc.1/fluid-spec.html": ""}})
-    check("the docs generator reads the page of a candidate", pages == ["0.8.0-rc.1", "0.8.0"], f"pages={pages}")
+    pages = docs.page_versions({"synced": ["0.8.0"], "frozen": {"specs/0.8.0-preview.1/fluid-spec.html": ""}})
+    check("the docs generator reads the page of a numbered preview", pages == ["0.8.0-preview.1", "0.8.0"], f"pages={pages}")
     shutil.rmtree(release, ignore_errors=True)
 
     # ... and each refuses a name it cannot read
@@ -804,6 +998,670 @@ def versions_are_read_or_refused() -> None:
         f"exit={r.returncode}",
     )
     shutil.rmtree(release, ignore_errors=True)
+    shutil.rmtree(root, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
+# the source of the version in work
+# --------------------------------------------------------------------------
+
+
+def _source_edit(name: str, mutate: Callable[[Any], Any]) -> Callable[[Path], None]:
+    """An edit of one source file, given its parsed contents."""
+    return lambda source: edit_json(source / name, lambda doc: mutate(doc) or doc)
+
+
+def _source_text(name: str, old: str, new: str) -> Callable[[Path], None]:
+    """An edit of one source file as text, for what a parser would not keep."""
+
+    def apply(source: Path) -> None:
+        text = (source / name).read_text()
+        assert old in text, f"{name} has no {old!r}"
+        (source / name).write_text(text.replace(old, new, 1))
+
+    return apply
+
+
+def _definitions(extra: Dict[str, Any]) -> Callable[[Path], None]:
+    return _source_edit("common.json", lambda d: d["$defs"].update(extra))
+
+
+def _source_mistakes() -> List[Tuple[str, Callable[[Path], None], List[str]]]:
+    """(name, edit of source/core, words the message must hold)."""
+    table: List[Tuple[str, Callable[[Path], None], List[str]]] = [
+        ("a file that is not JSON", lambda s: (s / "common.json").write_text("{"), ["common.json", "JSON"]),
+        ("NaN", _source_text("contract.json", '"examples": [', '"examples": [NaN, '), ["contract.json", "NaN is not JSON"]),
+        ("Infinity", _source_text("contract.json", '"examples": [', '"examples": [-Infinity, '), ["contract.json", "-Infinity is not JSON"]),
+        ("a key twice", _source_text("common.json", "{", '{"$comment": "once more",'), ["common.json", "$comment", "twice"]),
+        ("no contract.json", lambda s: (s / "contract.json").unlink(), ["contract.json", "not found"]),
+        ("a contract that is no object", lambda s: (s / "contract.json").write_text("[]"), ["contract.json", "object"]),
+        ("$defs in the contract", _source_edit("contract.json", lambda d: d.update({"$defs": {}})), ["contract.json", "$defs"]),
+        ("another address", _source_edit("contract.json", lambda d: d.update({"$id": "https://example.com/fluid-schema-0.8.0.json"})), ["contract.json", "$id"]),
+        ("an address with another ending", _source_edit("contract.json", lambda d: d.update({"$id": d["$id"].replace(".json", ".yaml")})), ["contract.json", "$id"]),
+        ("an address with no version", _source_edit("contract.json", lambda d: d.update({"$id": d["$id"].replace("0.8.0", "0.8")})), ["contract.json", "$id"]),
+        ("a third key", _source_edit("common.json", lambda d: d.update({"title": "x"})), ["common.json", "exactly two keys"]),
+        ("no $comment", _source_edit("common.json", lambda d: d.pop("$comment") and None), ["common.json", "exactly two keys"]),
+        ("a $comment that is no text", _source_edit("common.json", lambda d: d.update({"$comment": 1})), ["common.json", "exactly two keys"]),
+        ("$defs that is empty", _source_edit("common.json", lambda d: d.update({"$defs": {}})), ["common.json", "exactly two keys"]),
+        (
+            "one definition in two files",
+            lambda s: _source_edit("packaging.json", lambda d: d["$defs"].update(json.loads((s / "common.json").read_text())["$defs"]))(s),
+            ["common.json", "packaging.json", "is also in"],
+        ),
+        ("a $ref of another form", _source_edit("contract.json", lambda d: d["properties"].update({"x": {"$ref": "common.json#/$defs/labels"}})), ["contract.json", "/properties/x", "$ref must be written"]),
+        ("a $ref into a definition", _definitions({"labels": {"$ref": "#/$defs/labels/type"}}), ["common.json", "'labels'", "$ref must be written"]),
+        ("a $ref to nothing in the contract", _source_edit("contract.json", lambda d: d["properties"].update({"x": {"$ref": "#/$defs/noSuch"}})), ["contract.json", "noSuch"]),
+        ("a $ref to nothing in a definition", _definitions({"labels": {"items": {"$ref": "#/$defs/noSuch"}}}), ["common.json", "'labels'", "noSuch"]),
+        ("a definition that nothing uses", _definitions({"orphan": {}}), ["does not reach", "common.json", "orphan"]),
+        (
+            "two definitions that only use each other",
+            _definitions({"orphan": {"$ref": "#/$defs/other"}, "other": {"$ref": "#/$defs/orphan"}}),
+            ["does not reach", "common.json", "'orphan'", "'other'"],
+        ),
+    ]
+    line = {"$ref": "#/$defs/oneLine"}
+    for what, pattern in (
+        ("a look-ahead", "^(?=a)a"), ("a group without a number", "(?:a|b)"), ("a flag", "(?i)a"), ("a short name for digits", r"^\d"),
+        ("a dot", "^a."), ("a repeated group", "^(a+)+"), ("a second repetition", "^a++"),
+    ):
+        table.append((f"a pattern with {what}", _definitions({"identifier": {**line, "pattern": pattern}}), ["common.json", "identifier", repr(pattern), "every language"]))
+    table += [
+        ("patterns for names", _definitions({"labels": {"patternProperties": {"^a$": {}}}}), ["common.json", "labels", "patternProperties"]),
+        ("a pattern with an end and no rule for line breaks", _definitions({"identifier": {"type": "string", "pattern": "^a$"}}), ["common.json", "identifier", "oneLine"]),
+        ("the same behind a class with a bracket", _definitions({"identifier": {"type": "string", "pattern": r"^[a\]]$"}}), ["common.json", "identifier", "oneLine"]),
+        ("a keyword that does not exist", _definitions({"labels": {"requird": ["a"]}}), ["common.json", "labels", "requird"]),
+        ("a condition that does not require what it tests", _definitions({"labels": {"if": {"properties": {"a": {"const": 1}}}, "then": {"required": ["b"]}}}), ["common.json", "labels", "'a'", "does not require"]),
+        ("a condition that refers to a definition", _definitions({"labels": {"if": {"allOf": [{"$ref": "#/$defs/tags"}]}, "then": False}}), ["common.json", "labels", "if/allOf/0 refers to"]),
+        ("the same in a branch of a condition", _definitions({"labels": {"if": {"anyOf": [{"required": ["a"]}, {"properties": {"b": {"const": 1}}}]}, "then": False}}), ["common.json", "labels", "'b'", "does not require"]),
+    ]
+    for keyword in ("$id", "$schema", "$anchor", "$dynamicAnchor", "$dynamicRef", "$defs"):
+        table.append((
+            f"{keyword} in a definition",
+            _definitions({"labels": {keyword: {} if keyword == "$defs" else "x"}}),
+            ["common.json", "'labels'", f"{keyword} is only allowed"],
+        ))
+        table.append((
+            f"{keyword} below the top of the contract",
+            _source_edit("contract.json", lambda d, k=keyword: d["properties"].update({"x": {"allOf": [{k: {} if k == "$defs" else "x"}]}})),
+            ["contract.json", "/properties/x/allOf/0", f"{keyword} is only allowed"],
+        ))
+    return table
+
+
+def source_gate_is_load_bearing() -> None:
+    print("\nsource of the version in work:")
+
+    root = sandbox()
+    source = root / "source" / "core"
+    pristine = {p.name: p.read_bytes() for p in source.glob("*.json")}
+
+    def restore() -> None:
+        for path in source.glob("*.json"):
+            path.unlink()
+        for name, data in pristine.items():
+            (source / name).write_bytes(data)
+
+    def build(*args: str) -> subprocess.CompletedProcess:
+        return run(root, "scripts/build_schema.py", *args)
+
+    def refused(name: str, edit: Callable[[Path], None], words: List[str]) -> None:
+        edit(source)
+        r = build()
+        check(
+            f"refuses {name}",
+            r.returncode == 1 and "Traceback" not in r.stderr and all(w in r.stderr for w in words),
+            f"exit={r.returncode} {r.stderr[-300:]}",
+        )
+        restore()
+
+    baseline = build()
+    check("builds the source as shipped", baseline.returncode == 0, f"exit={baseline.returncode} {baseline.stderr[-300:]}")
+    work = baseline.stdout.split(":")[0]
+
+    for name, edit, words in _source_mistakes():
+        refused(name, edit, words)
+
+    refused(
+        "an example that is not valid",
+        _source_edit("contract.json", lambda d: d["examples"][0].pop("id") and None),
+        ["contract.json", "the example at /", "'id'"],
+    )
+    refused(
+        "an example that breaks the rule it stands at",
+        _source_edit("binding.json", lambda d: d["$defs"]["binding"]["properties"]["platform"]["examples"].append("two words")),
+        ["binding.json", "the example at /$defs/binding/properties/platform", "two words"],
+    )
+    refused(
+        "a default that breaks the rule it stands at",
+        _source_edit("builds.json", lambda d: d["$defs"]["build"]["properties"]["engine"].update({"default": 5})),
+        ["builds.json", "the default at /$defs/build/properties/engine"],
+    )
+    refused(
+        "a definition that refers to itself without end",
+        _source_edit("exposes.json", lambda d: d["$defs"]["expose"].update({"allOf": [{"$ref": "#/$defs/expose"}]})),
+        ["contract.json", "the example at /", "without end"],
+    )
+    refused("a schema that is no JSON Schema", _definitions({"labels": {"type": "strng"}}), ["common.json", "labels", "not a valid JSON Schema"])
+
+    # what is data or a name is not read as a keyword
+    odd = {"$ref": "nowhere", "$id": "x"}
+    _source_edit(
+        "contract.json",
+        lambda d: d["properties"].update({
+            "x": {"enum": [odd], "const": odd, "default": odd, "examples": [odd]},
+            "y": {"properties": {"$id": {}, "$defs": {}, "enum": {"$ref": "#/$defs/labels"}}},
+            "z": {"dependentSchemas": {"$anchor": {}, "$schema": {}}, "dependentRequired": {"$ref": ["a"]}},
+        }),
+    )(source)
+    r = build()
+    check("does not read data or the name of a property as a keyword", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
+    restore()
+
+    r = build("--out", "out")
+    written = root / "out" / f"fluid-schema-{work}.json"
+    made = _load_script("build_schema", root / "scripts").build()
+    check(
+        "--out writes the file of the version, with what build() returns",
+        r.returncode == 0 and written.is_file() and written.read_text() == json.dumps(made, indent=2, ensure_ascii=False) + "\n",
+        f"exit={r.returncode} {r.stderr[-300:]}",
+    )
+    contract = json.loads((source / "contract.json").read_text())
+    check(
+        "the result is the contract, then the definitions sorted by name",
+        list(made) == list(contract) + ["$defs"] and list(made["$defs"]) == sorted(made["$defs"]),
+    )
+    before = written.read_bytes() if written.is_file() else b""
+    moved: Dict[str, Any] = {}
+    _source_edit("common.json", lambda d: moved.update(dict([d["$defs"].popitem()])))(source)
+    _source_edit("packaging.json", lambda d: d["$defs"].update(moved))(source)
+    r = build("--out", "out")
+    check(
+        "a definition can move to another file without a change to the result",
+        r.returncode == 0 and written.is_file() and written.read_bytes() == before,
+        f"exit={r.returncode} {r.stderr[-300:]}",
+    )
+    restore()
+    check("exits 2 on a usage error", build("--nope").returncode == 2)
+
+    # the checks use what the source makes
+    wrong = root / "tests" / work / "version.json"
+    saved = wrong.read_text()
+    edit_json(wrong, lambda d: {**d, "cases": d["cases"] + [{"description": "META wrong", "contract": {}, "valid": True}]})
+    r = run(root, "conformance/run.py", "--version", work)
+    check(f"a wrong case for {work} fails the run", r.returncode == 1 and "META wrong" in r.stdout, f"exit={r.returncode} {r.stderr[-300:]}")
+    wrong.write_text(saved)
+
+    def ends_with_2(name: str, script: str, args: List[str], words: str) -> None:
+        r = run(root, script, *args)
+        check(
+            name,
+            r.returncode == 2 and words in r.stderr and len(r.stderr.strip().splitlines()) == 1,
+            f"exit={r.returncode} {r.stderr[-400:]}",
+        )
+
+    corpus = root / "tests" / work
+    corpus.rename(root / "away")
+    ends_with_2(f"the run needs a corpus for {work}", "conformance/run.py", ["-q"], f"no corpus for {work}")
+    (root / "away").rename(corpus)
+
+    (root / "tests" / "0.9.9").mkdir()
+    ends_with_2("the run refuses a corpus folder with no schema", "conformance/run.py", ["-q"], "tests/0.9.9")
+    (root / "tests" / "0.9.9").rmdir()
+
+    ends_with_2("mutation coverage refuses an unknown version", "conformance/mutation_coverage.py", ["--version", "0.9.9"], "0.9.9")
+
+    for label, edit, words in (
+        ("a source that is not JSON", lambda s: (s / "common.json").write_text("{"), "common.json"),
+        ("a source that is no JSON Schema", _definitions({"labels": {"type": "strng"}}), "strng"),
+    ):
+        edit(source)
+        ends_with_2(f"the run ends with exit 2 for {label}", "conformance/run.py", ["--version", work, "-q"], words)
+        ends_with_2(f"mutation coverage ends with exit 2 for {label}", "conformance/mutation_coverage.py", ["--version", work], words)
+        ends_with_2(f"check-compat ends with exit 2 for {label}", "scripts/check-compat.py", [], words)
+        restore()
+    (source / "contract.json").write_text("{")
+    ends_with_2("the run ends with exit 2 when the version cannot be read", "conformance/run.py", ["-q"], "contract.json")
+    ends_with_2("mutation coverage does the same", "conformance/mutation_coverage.py", [], "contract.json")
+    ends_with_2("check-compat does the same", "scripts/check-compat.py", [], "contract.json")
+    restore()
+
+    r = run(root, "scripts/check-compat.py")
+    check(
+        f"the default compatibility run compares {work} with 0.7.6",
+        r.returncode == 0 and f"0.7.6->{work}: compatible" in r.stdout,
+        f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
+    )
+    pair = ("scripts/check-compat.py", "--from", "0.7.6", "--to", work)
+    _source_edit("contract.json", lambda d: d["required"].append("domain"))(source)
+    r = run(root, *pair)
+    check(
+        "a stricter rule in the source breaks the promise, and the report says where",
+        r.returncode == 1 and "<root>" in r.stdout and "domain" in r.stdout,
+        f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
+    )
+    restore()
+
+    # a waiver for the version in work is about one rule, and not about its place
+    waivers = root / "scripts" / "compat-waivers.txt"
+    recorded = waivers.read_text()
+    line = f"0.7.6->{work} /$defs/build/dependentRequired/properties dependentRequired-members-added"
+    again = "it is not about this rule"
+    for name, change in (
+        ("an ordinary rule", _source_edit("builds.json", lambda d: d["$defs"]["build"]["dependentRequired"].update({"properties": ["pattern", "engine"]}))),
+        ("what follows from a condition", _source_edit("contract.json", lambda d: d["then"]["required"].append("domain"))),
+    ):
+        change(source)
+        r = run(root, *pair)
+        check(f"a waiver does not cover a later change of {name}", r.returncode == 1 and again in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
+        restore()
+    _source_edit("builds.json", lambda d: d["$defs"]["build"].update({"description": "Another text."}))(source)
+    r = run(root, *pair)
+    check("a waiver still covers a rule with another text", r.returncode == 0, f"exit={r.returncode} {r.stdout[-300:]}")
+    restore()
+    assert f"{line} sha256:" in recorded, "the waiver has a mark"
+    waivers.write_text(re.sub(re.escape(line) + " sha256:[0-9a-f]+", line, recorded))
+    r = run(root, *pair)
+    check("a waiver for the version in work needs a mark, and the report prints it", r.returncode == 1 and f"as a waiver: {line} sha256:" in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
+    waivers.write_text(recorded)
+
+    # once a version is published, its source does not change
+    builder = _load_script("build_schema", root / "scripts")
+    unpublished = builder.version_in_work()
+    (root / "schema" / written.name).write_text(json.dumps(made))
+    check(
+        "a version is in work until schema/ has its file",
+        unpublished == work and builder.version_in_work() is None,
+        f"before={unpublished} after={builder.version_in_work()}",
+    )
+    r = build()
+    check("accepts a source that equals its published schema", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
+    refused(
+        "a change to the source of a published version",
+        _source_edit("contract.json", lambda d: d.update({"title": "changed"})),
+        ["does not change", "new version"],
+    )
+    shutil.rmtree(root, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
+# the register and the advice
+# --------------------------------------------------------------------------
+
+
+def _ordered(entries: Dict[str, Any]) -> Dict[str, Any]:
+    return dict(sorted(entries.items(), key=lambda item: (item[0].lower(), item[0])))
+
+
+def _listed(part: str, name: str, **entry: Any) -> Callable[[Path], None]:
+    """Add an entry to the register, where the order of the alphabet wants it."""
+    made = {"kinds": ["platform"], "title": f"META {name}", **entry}
+    if part == "names":
+        made.setdefault("link", "https://example.com/meta")
+    return _source_edit("register.json", lambda d: d.update({part: _ordered({**d[part], name: made})}))
+
+
+def _advice_mistakes(example: str) -> List[Tuple[str, Callable[[Path], None], List[str]]]:
+    """(name, edit of source/, words the message must hold). `example` is a registered example of the core."""
+
+    def register(change: Callable[[Dict[str, Any]], Any]) -> Callable[[Path], None]:
+        return _source_edit("register.json", change)
+
+    def advice(change: Callable[[Dict[str, Any]], Any]) -> Callable[[Path], None]:
+        return _source_edit("advice.json", change)
+
+    airflow = "/$defs/airflowOrchestration/properties/dagId"
+    platform = "/$defs/binding/properties/platform"
+    return [
+        (
+            "a name out of order",
+            register(lambda d: d.update({"names": {**{k: v for k, v in d["names"].items() if k != "airflow"}, "airflow": d["names"]["airflow"]}})),
+            ["names must be in the order", "look at"],
+        ),
+        ("a name in names and in words", _listed("words", "airflow"), ["'airflow'", "in names and in words"]),
+        ("a name with a form the core refuses", _listed("names", "two words"), ["'two words'", "core accepts"]),
+        ("an unknown kind", _listed("names", "meta-x", kinds=["nothing"]), ["'meta-x'", "kinds must be"]),
+        ("a kind that no place takes", register(lambda d: d["kinds"].update({"orphan": "x"})), ["no place takes", "'orphan'"]),
+        (
+            "two entries with the same title",
+            register(lambda d: d.update({"names": _ordered({**d["names"], "zz-meta": dict(d["names"]["airflow"])})})),
+            ["'zz-meta'", "same title", "'airflow'"],
+        ),
+        ("a link that is not https", _listed("names", "meta-x", link="http://example.com/x"), ["'meta-x'", "https://"]),
+        ("a link with another host behind an @", _listed("names", "meta-x", link="https://docs.example.com@evil.example/x"), ["'meta-x'", "plain host name"]),
+        ("a title that changes how the rest is shown", _listed("names", "meta-x", title="Example \u202e DB"), ["'meta-x'", "can be printed"]),
+        ("kinds that are no texts", _listed("names", "meta-x", kinds=[{}]), ["'meta-x'", "kinds must be"]),
+        ("names that are a list", register(lambda d: d.update({"names": []})), ["names must be an object"]),
+        ("an entry with one member too many", _listed("names", "meta-x", since="1"), ["'meta-x'", "exactly the keys"]),
+        ("an entry with one member too few", register(lambda d: d["names"]["airflow"].pop("title") and None), ["'airflow'", "exactly the keys"]),
+        (
+            "an example of the core that is not registered",
+            register(lambda d: d["names"].pop(example) and None),
+            [f"{example!r} is an example at {platform}"],
+        ),
+        ("an open name of the core that places does not have", advice(lambda d: d["places"].pop(platform) and None), [platform, "places does not say its kind"]),
+        ("a place that the core does not have", advice(lambda d: d["places"].update({"/$defs/noSuch": {"kind": "platform"}})), ["/$defs/noSuch", "no open name here"]),
+        ("a rule at a place that the core does not have", advice(lambda d: d["rules"].update({"/$defs/noSuch": {}})), ["/$defs/noSuch", "no such place"]),
+        ("a rule without a description", advice(lambda d: d["rules"][airflow].pop("description") and None), [airflow, "no description"]),
+        ("a rule that refers to nothing", advice(lambda d: d["rules"].update({airflow: {"$ref": "#/$defs/noSuch"}})), ["'noSuch'", "nobody defines"]),
+        (
+            "a pattern with a part that is not simple",
+            advice(lambda d: d["$defs"]["noSecret"]["anyOf"][0].update({"pattern": "\\d"})),
+            ["noSecret", "every language"],
+        ),
+        (
+            "a member that every object in JavaScript has",
+            advice(lambda d: d["rules"].update({airflow: {"required": ["constructor"], "description": "x"}})),
+            [airflow, "'constructor'"],
+        ),
+        (
+            "a keyword that validators report in different ways",
+            advice(lambda d: d["rules"].update({airflow: {"contains": {"type": "string"}, "minContains": 2, "description": "x"}})),
+            [airflow, "contains is not used"],
+        ),
+        ("false as a rule", advice(lambda d: d["rules"].update({airflow: {"items": False}})), [airflow, "false as a rule"]),
+        ("a type without a description", advice(lambda d: d["rules"].update({airflow: {"type": "string"}})), [airflow, "no description"]),
+        (
+            "a rule of the core that stands alone, where it has no text",
+            advice(lambda d: d["rules"].update({airflow: {"$ref": "#/$defs/oneLine", "maxLength": 9, "description": "x"}})),
+            [airflow, "'oneLine'", "inside of anyOf"],
+        ),
+        (
+            "a description in a part of a choice",
+            advice(lambda d: d["$defs"]["secretReference"]["anyOf"][0].update({"description": "x"})),
+            ["secretReference/anyOf/0", "must have no description"],
+        ),
+        (
+            "a description beside if",
+            advice(lambda d: d["rules"].update({airflow: {"if": {"minLength": 9}, "then": {"maxLength": 99, "description": "x"}, "description": "x"}})),
+            [airflow, "one step below"],
+        ),
+        ("a definition with a name of the core", advice(lambda d: d["$defs"].update({"identifier": {}})), ["'identifier'", "also in the core"]),
+    ]
+
+
+def advice_source_gate_is_load_bearing() -> None:
+    print("\nsource of the register and the advice:")
+
+    root = sandbox()
+    source = root / "source"
+    pristine = {name: (source / name).read_bytes() for name in ("register.json", "advice.json")}
+
+    def build(*args: str) -> subprocess.CompletedProcess:
+        return run(root, "scripts/build_advice.py", *args)
+
+    baseline = build("--out", "out")
+    written = sorted(p.name for p in (root / "out").glob("*.json")) if baseline.returncode == 0 else []
+    check(
+        "builds the register and the advice as shipped, and --out writes both",
+        baseline.returncode == 0 and len(written) == 2 and "fluid-register.json" in written,
+        f"exit={baseline.returncode} {written} {baseline.stderr[-300:]}",
+    )
+
+    core = _load_script("build_schema", root / "scripts").build()
+    example = core["$defs"]["binding"]["properties"]["platform"]["examples"][0]
+    for name, edit, words in _advice_mistakes(example):
+        edit(source)
+        r = build()
+        check(
+            f"refuses {name}",
+            r.returncode == 1 and "Traceback" not in r.stderr and all(w in r.stderr for w in words),
+            f"exit={r.returncode} {r.stderr[-300:]}",
+        )
+        for file, data in pristine.items():
+            (source / file).write_bytes(data)
+    _listed("names", "time-series.x", kinds=["columnType"])(source)
+    r = build()
+    check("takes a column type with a hyphen and a dot", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
+    (source / "register.json").write_bytes(pristine["register.json"])
+
+    coverage = run(root, "conformance/mutation_coverage.py", "--version", core["$id"].rsplit("-", 1)[1][:-5], "--group", "advice-rules", "--pointer-filter", "airflowTask/properties/taskId")
+    check("mutation coverage runs with cases that declare advice", "Traceback" not in coverage.stderr and coverage.returncode == 0, f"exit={coverage.returncode} {coverage.stderr[-300:]}")
+    check("exits 2 on a usage error", build("--nope").returncode == 2)
+    shutil.rmtree(root, ignore_errors=True)
+
+
+def register_keeps_the_names_of_076() -> None:
+    print("\nregister and the lists of 0.7.6:")
+    from jsonschema import Draft202012Validator
+
+    advice = _load_script("build_advice")
+    doc, schema, _ = advice.build_advice()
+    places = json.loads((REPO / "source" / "advice.json").read_text())["places"]
+    old = json.loads((REPO / "schema" / "fluid-schema-0.7.6.json").read_text())
+
+    lost: List[str] = []
+    lists = 0
+    types: List[str] = []
+    for place, use in places.items():
+        node: Any = old
+        # 0.7.6 had a closed set of members where 0.8 has names for them.
+        keys = place.split("/")[1:]
+        keys = keys[:-1] if keys[-1] == "propertyNames" else keys
+        for key in keys:
+            node = node.get(key, {})
+        names = [n for part in [node, *node.get("anyOf", [])] for n in part.get("enum", [])]
+        if place.endswith("/propertyNames"):
+            names = list(node.get("properties", {}))
+        lists += bool(names)
+        if use["kind"] == "columnType":
+            types = names
+            continue
+        lost += [f"{name} at {place}" for name in names if name not in advice.known(doc, use["kind"])]
+    check("has every name of a closed list of 0.7.6, with its kind", lists >= 20 and not lost, f"lists={lists} {lost[:5]}")
+
+    rule = {**schema["$defs"]["column"]["properties"]["type"], "$defs": schema["$defs"]}
+    validator = Draft202012Validator(rule)
+    spoken = types + [t.upper() for t in types] + ["double precision", "timestamp with time zone", "timestamp without time zone"]
+    spoken += [f"{t}(10, 2)" for t in types]
+    unknown = [t for t in spoken if not validator.is_valid(t)]
+    check("gives no advice for a column type of 0.7.6", len(types) > 50 and not unknown, f"{len(types)} types, {unknown[:5]}")
+
+
+def _way_to(schema: Any, node: Any, place: str, keys: List[Any], rule: Any) -> Optional[List[str]]:
+    """The places passed on the way to the rule of an error, also behind each `$ref`."""
+    if len(keys) == 1 and node is rule:
+        return []
+    # jsonschema leaves $ref out of the way, and writes "if" before "then" and "else", which stand beside it.
+    if keys and keys[0] == "if" and keys[1:2] in (["then"], ["else"]):
+        keys = keys[1:]
+    if keys and (isinstance(node, list) or (isinstance(node, dict) and keys[0] in node)):
+        below = f"{place}/{keys[0]}"
+        way = _way_to(schema, node[keys[0]], below, keys[1:], rule)
+        if way is not None:
+            return [below, *way]
+    if isinstance(node, dict) and "$ref" in node:
+        name = node["$ref"].rsplit("/", 1)[1]
+        way = _way_to(schema, schema["$defs"][name], f"/$defs/{name}", keys, rule)
+        if way is not None:
+            return [f"/$defs/{name}", *way]
+    return None
+
+
+def every_advice_rule_has_a_case() -> None:
+    print("\nadvice and the corpus:")
+    from jsonschema import Draft202012Validator
+
+    advice = _load_script("build_advice")
+    _, schema, version = advice.build_advice()
+    own = json.loads((REPO / "source" / "advice.json").read_text())
+    validator = Draft202012Validator(schema)
+
+    seen: set = set()
+    for path in sorted((REPO / "tests" / version).glob("*.json")):
+        for case in json.loads(path.read_text())["cases"]:
+            if not case["valid"]:
+                continue
+            for error in validator.iter_errors(case["contract"]):
+                if error.schema.get("description"):
+                    way = _way_to(schema, schema, "", list(error.absolute_schema_path), error.schema)
+                    assert way is not None, f"no way to {list(error.absolute_schema_path)}"
+                    seen.update(way)
+    wanted = set(own["places"]) | set(own["rules"])
+    check(
+        "every place and every rule of advice.json gives advice in a case",
+        len(wanted) > 30 and not wanted - seen,
+        f"{len(wanted)} wanted, none for {sorted(wanted - seen)}",
+    )
+
+
+def runners_notice_a_wrong_advice() -> None:
+    print("\nrunners and the advice of a case:")
+
+    root = sandbox()
+    work = _load_script("build_schema", root / "scripts").version_in_work()
+    file = root / "tests" / work / "advice-rules.json"
+    pristine = file.read_text()
+    secret = "not-a-real-password"
+    written = "a password written in the connection"
+    nobody = {"pointer": "/nowhere", "keyword": "enum"}
+
+    node = shutil.which("node")
+    with_node = bool(node) and (root / "conformance" / "node_modules").is_dir()
+    if with_node:
+        for script in ("build_schema", "build_advice"):
+            run(root, f"scripts/{script}.py", "--out", "out")
+
+    def javascript() -> subprocess.CompletedProcess:
+        return subprocess.run([node, str(root / "conformance" / "run.mjs"), "out"], capture_output=True, text=True, cwd=root)
+
+    def change(description: str, **members: Any) -> None:
+        edit_json(file, lambda d: {**d, "cases": [{**c, **members} if c["description"] == description else c for c in d["cases"]]})
+
+    if with_node:
+        r = javascript()
+        check("the runner in JavaScript accepts the corpus as shipped", r.returncode == 0, f"exit={r.returncode} {r.stdout[-300:]}")
+    else:
+        print("  skip  the runner in JavaScript: it needs node and conformance/node_modules")
+
+    for label, advice, words in (
+        ("advice that a case does not name", [], "not declared"),
+        ("advice that a case names and nobody gives", [{"pointer": "/build/properties/source/connection/password", "keyword": "not"}, nobody], "declared but missing"),
+    ):
+        change(written, advice=advice)
+        r = run(root, "conformance/run.py", "--version", work)
+        check(
+            f"the runner notices {label}, and prints no value",
+            r.returncode == 1 and words in r.stdout and written in r.stdout and secret not in r.stdout + r.stderr,
+            f"exit={r.returncode} {r.stderr[-300:]}",
+        )
+        if with_node:
+            r = javascript()
+            check(
+                f"the runner in JavaScript notices {label}, and prints no value",
+                r.returncode == 1 and written in r.stdout and secret not in r.stdout + r.stderr,
+                f"exit={r.returncode} {r.stderr[-300:]}",
+            )
+        file.write_text(pristine)
+
+    def refused(label: str, words: str, *args: str) -> None:
+        r = run(root, "conformance/run.py", "-q", *args)
+        check(f"refuses {label}", r.returncode == 2 and words in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+
+    for label, members, words in (
+        ("advice that is no list", {"advice": {}}, "must be a list"),
+        ("advice with another member", {"advice": [{**nobody, "detail": "x"}]}, "exactly 'pointer' and 'keyword'"),
+        ("advice without a keyword", {"advice": [{"pointer": ""}]}, "exactly 'pointer' and 'keyword'"),
+        ("advice with a pointer of another form", {"advice": [{"pointer": "x", "keyword": "enum"}]}, "must be a list"),
+        ("the same advice twice", {"advice": [nobody, nobody]}, "twice"),
+        ("advice for a contract that is not valid", {"valid": False, "errors": [{"keyword": "type"}]}, "cannot declare advice"),
+    ):
+        change(written, **members)
+        refused(label, words, "--version", work)
+        file.write_text(pristine)
+
+    edit_json(
+        root / "tests" / "0.7.6" / "envelope.json",
+        lambda d: {**d, "cases": [{**c, "advice": []} if c["valid"] else c for c in d["cases"]]},
+    )
+    refused("advice for a version without advice", "only the version in work has advice", "--version", "0.7.6")
+
+    if with_node:
+        (root / "out" / f"fluid-advice-{work}.json").unlink()
+        r = javascript()
+        check("the runner in JavaScript ends with exit 2 without the advice", r.returncode == 2 and "advice" in r.stderr, f"exit={r.returncode}")
+    shutil.rmtree(root, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
+# the rules of consistency
+# --------------------------------------------------------------------------
+
+
+# One change at a time to conformance/consistency.py. A case must notice each.
+RULES_GONE_WRONG = (
+    ("the tilde in a pointer", '.replace("~", "~0")', ""),
+    ("the slash in a pointer", '.replace("/", "~1")', ""),
+    ("the member build", '    if "build" in contract:\n', "    if False:\n"),
+    ("the member builds", '    yield from _list(("", contract), "builds")\n', ""),
+    ("builds without an id", "value is not None and value in seen", "value in seen"),
+    ("extensions of the contract", "    yield contract\n    environments", "    environments"),
+    ("extensions of an environment", "    yield from environments\n", ""),
+    ("outputs of an environment", "for owner in [contract, *environments]", "for owner in [contract]"),
+    ("extensions of an output", "            yield output\n", ""),
+    ("extensions of a binding", '            yield output.get("binding", {})\n', ""),
+    ("extensions of a column", '"schema"))\n', '"schema") if False)\n'),
+    ("extensions of a build", "    yield from (build for _, build in _builds(contract))\n", ""),
+    ("extensions of an input", '("consumes", "consumers")', '("consumers",)'),
+    ("extensions of a consumer", '("consumes", "consumers")', '("consumes",)'),
+    ("ids in an environment", "for environment in _environments(contract))]", "for environment in ())]"),
+    ("ids of builds", '    yield from _same_id(builds, "id", "build-id")\n', ""),
+    ("outputs of a build", "            if name not in known:", "            if False:"),
+    ("outputs of a transformation", ', *_list(build, "transformations")', ","),
+    ("a required extension", "        if name not in used:", "        if False:"),
+    ("an output without a contract", 'if "contract" not in place[1]]', "if False]"),
+    ("an output with a contract", 'if "contract" not in place[1]]', "]"),
+    ("a build with sql", ' and "sql" not in build["properties"]', ""),
+    ("a build without properties", '"properties" in build and "sql" not in build["properties"]', '"sql" not in build.get("properties", {})'),
+    ("one required extension of several", "if not set(node", "if set(node"),
+)
+
+
+def rules_of_consistency_have_cases() -> None:
+    print("\nrules of consistency:")
+
+    root = sandbox()
+    work = _load_script("build_schema", root / "scripts").version_in_work()
+    rules = root / "conformance" / "consistency.py"
+    file = root / "tests" / work / "consistency.json"
+    pristine, cases = rules.read_text(), file.read_text()
+
+    def corpus() -> subprocess.CompletedProcess:
+        return run(root, "conformance/run.py", "-q", "--version", work, "--group", "consistency")
+
+    r = corpus()
+    check("the cases pass as shipped", r.returncode == 0, f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}")
+    named = {p["rule"] for c in json.loads(cases)["cases"] for p in c.get("problems", [])}
+    known = set(_load_script("consistency", root / "conformance").RULES)
+    check("each rule has a case, and no case names another rule", named == known, f"{sorted(named ^ known)}")
+
+    for name, old, new in RULES_GONE_WRONG:
+        assert old in pristine, f"{name}: {old!r} is not in consistency.py"
+        rules.write_text(pristine.replace(old, new, 1))
+        r = corpus()
+        check(f"a case notices a wrong rule about {name}", r.returncode == 1 or "Error" in r.stderr, f"exit={r.returncode} {r.stdout[-200:]}")
+    rules.write_text(pristine)
+
+    first = json.loads(cases)["cases"][1]
+    assert first["problems"], "the second case has a problem"
+    for label, problems, code, words in (
+        ("a problem that a case does not name", None, 1, "not declared"),
+        ("a problem that is not there", [*first["problems"], {"pointer": "/nowhere", "rule": "build-id"}], 1, "declared but missing"),
+        ("a rule that does not exist", [{"pointer": "", "rule": "nothing"}], 2, "no rule of consistency"),
+        ("problems of another form", [{"pointer": "", "keyword": "enum"}], 2, "exactly 'pointer' and 'rule'"),
+    ):
+        doc = json.loads(cases)
+        doc["cases"][1].pop("problems") if problems is None else doc["cases"][1].update({"problems": problems})
+        file.write_text(json.dumps(doc))
+        r = run(root, "conformance/run.py", "--version", work, "--group", "consistency")
+        check(f"the runner notices {label}", r.returncode == code and words in r.stdout + r.stderr, f"exit={r.returncode} {r.stdout[-300:]}")
+    file.write_text(cases)
+
+    edit_json(
+        root / "tests" / "0.7.6" / "envelope.json",
+        lambda d: {**d, "cases": [{**c, "problems": first["problems"]} if c["valid"] else c for c in d["cases"]]},
+    )
+    r = run(root, "conformance/run.py", "-q", "--version", "0.7.6")
+    check("refuses problems for a version without the rules", r.returncode == 2 and "has no rules" in r.stderr, f"exit={r.returncode} {r.stderr[-200:]}")
     shutil.rmtree(root, ignore_errors=True)
 
 
@@ -1558,10 +2416,18 @@ if __name__ == "__main__":
     try:
         conformance_gate_is_load_bearing()
         conformance_refuses_to_judge_nothing()
+        mutation_coverage_loses_no_case()
         compat_gate_is_load_bearing()
         small_narrowings_are_reported()
         opened_lists_are_judged_by_value()
+        rules_for_texts_are_compared_as_a_whole()
         versions_are_read_or_refused()
+        source_gate_is_load_bearing()
+        advice_source_gate_is_load_bearing()
+        register_keeps_the_names_of_076()
+        every_advice_rule_has_a_case()
+        runners_notice_a_wrong_advice()
+        rules_of_consistency_have_cases()
         compat_gate_is_sound()
         drift_gate_is_load_bearing()
         drift_pin_is_load_bearing()

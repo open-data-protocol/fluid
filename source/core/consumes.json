@@ -1,0 +1,101 @@
+{
+  "$comment": "An input of the product.",
+  "$defs": {
+    "consumeRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "productId",
+        "exposeId"
+      ],
+      "$comment": "productId identifies data product (renamed from 'provider' for clarity)",
+      "properties": {
+        "productId": {
+          "$ref": "#/$defs/identifier",
+          "description": "Upstream data product identifier (e.g., 'silver.hr.people_v2'). Renamed from 'provider' for clarity."
+        },
+        "exposeId": {
+          "$ref": "#/$defs/identifier",
+          "description": "The upstream exposeId being consumed."
+        },
+        "contractId": {
+          "type": "string",
+          "description": "The upstream contract's own id, for an upstream that has one, such as a product not built with FLUID that a catalog lists under its own id. When the member is missing, the id is derived as `<productId>.<exposeId>`."
+        },
+        "versionConstraint": {
+          "$ref": "#/$defs/semverRange"
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/semver",
+          "description": "The exact version of the upstream contract that this product was built and tested against. It is the single version that the lineage of this product states. It lies inside `versionConstraint`, the range that this product accepts. The schema cannot check that.",
+          "examples": [
+            "2.1.0"
+          ]
+        },
+        "qosExpectations": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "freshnessMax": {
+              "$ref": "#/$defs/isoDuration"
+            },
+            "maxStaleness": {
+              "$ref": "#/$defs/isoDuration",
+              "description": "Maximum acceptable staleness for consumed data."
+            },
+            "minCompleteness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Minimum completeness expectation."
+            },
+            "tags": {
+              "$ref": "#/$defs/tags",
+              "description": "QoS expectation tags."
+            },
+            "labels": {
+              "$ref": "#/$defs/labels",
+              "description": "QoS expectation labels."
+            }
+          }
+        },
+        "requiredPolicies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Business purpose for consuming this data."
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Consumption relationship tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Consumption relationship labels."
+        },
+        "upstreamWorkspace": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Cross-mesh only. Id of the federated workspace that owns this upstream, as declared in federation/upstreams.yaml. Set it when the upstream lives in another mesh rather than this workspace; omit it for a local upstream, which is resolved by walking the workspace."
+        },
+        "upstreamDigest": {
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^(sha256:[0-9a-f]{64}|sha384:[0-9a-f]{96}|sha512:[0-9a-f]{128})$",
+          "description": "Only for an input from another mesh, and required when upstreamWorkspace is set. The digest of the contract that this product was built against: the algorithm, a colon and the hash in small hexadecimal letters. A tool compares it with the digest of the contract today. When they differ, the input has changed since."
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "dependentRequired": {
+        "upstreamWorkspace": [
+          "upstreamDigest"
+        ]
+      }
+    }
+  }
+}
