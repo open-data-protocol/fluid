@@ -3309,7 +3309,8 @@
       "errors": [
         {
           "pointer": "/build",
-          "keyword": "dependentRequired"
+          "keyword": "required",
+          "detail": "pattern"
         }
       ]
     },

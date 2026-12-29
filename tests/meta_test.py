@@ -1249,11 +1249,11 @@ def source_gate_is_load_bearing() -> None:
     # a waiver for the version in work is about one rule, and not about its place
     waivers = root / "scripts" / "compat-waivers.txt"
     recorded = waivers.read_text()
-    line = f"0.7.6->{work} /$defs/build/dependentRequired/properties dependentRequired-members-added"
+    line = f"0.7.6->{work} /$defs/build/if conditional-added"
     again = "it is not about this rule"
     for name, change in (
-        ("an ordinary rule", _source_edit("builds.json", lambda d: d["$defs"]["build"]["dependentRequired"].update({"properties": ["pattern", "engine"]}))),
-        ("what follows from a condition", _source_edit("contract.json", lambda d: d["then"]["required"].append("domain"))),
+        ("a condition", _source_edit("builds.json", lambda d: d["$defs"]["build"]["if"].update({"required": ["pattern"]}))),
+        ("what follows from it", _source_edit("builds.json", lambda d: d["$defs"]["build"]["then"]["required"].append("engine"))),
     ):
         change(source)
         r = run(root, *pair)

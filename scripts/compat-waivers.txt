@@ -296,7 +296,7 @@
 # closed, and embedded-logic requires "sql" and is closed. Checked with no pattern:
 # without properties, VALID under both. With {}, {"sql": "x"}, {"model": "m"},
 # {"model": "m", "sql": "x"}, "str", [] or 5, rejected by 0.7.6 already.
-0.7.6->0.8.0-preview.1 /$defs/build/dependentRequired/properties dependentRequired-members-added sha256:ebbee8ee5a4e
+0.7.6->0.8.0-preview.1 /$defs/build/if conditional-added sha256:e0eab6f472b9
 
 # ---------------------------------------------------------------------------
 # 0.7.6 -> 0.8.0-preview.1  --  FALSE ALARM. A contract with an output that has no
