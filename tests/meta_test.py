@@ -1305,6 +1305,9 @@ def source_gate_is_load_bearing() -> None:
     at = compat.Finding("/$defs/a/properties/x/not", "not added", "x", True)
     marks = {compat.mark(at, {"$defs": {"a": {"properties": {"x": {"$ref": "#/$defs/b"}}}, "b": {"not": {"required": [n]}}}}) for n in ("p", "q")}
     check("the mark of a waiver sees a rule behind a new reference", len(marks) == 2, f"{marks}")
+    at = compat.Finding("/$defs/a/properties/x/if", "conditional added", "x", True)
+    marks = {compat.mark(at, {"$defs": {"a": {"properties": {"x": {"$ref": "#/$defs/b"}}}, "b": {"if": {"required": [n]}, "then": {"required": ["z"]}}}}) for n in ("p", "q")}
+    check("the mark of a waiver sees a condition behind a new reference", len(marks) == 2, f"{marks}")
 
     # once a version is published, its source does not change
     builder = _load_script("build_schema", root / "scripts")
