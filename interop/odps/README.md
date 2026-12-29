@@ -51,6 +51,53 @@ No data was read and no build was run. The check says that the documents fit tog
 [`cases/`](cases/) holds small test cases for tools that read such documents: several builds behind one address, a product without FLUID, and contract
 references that lead nowhere. Each has the result a reader must find. [`follow.py`](follow.py) checks them.
 
+### Try it yourself
+
+The mapping is open to any tool. The reference implementation, [Forge](https://github.com/Agenticstiger/forge-cli), has it since version 0.56.0. You need Python 3.11
+or later, and no cloud account.
+
+```bash
+pip install data-product-forge==0.56.0
+git clone https://github.com/open-data-protocol/fluid
+cd fluid/interop/odps/example
+```
+
+**1. Write the ODPS document from the FLUID contract.** The options are what the publisher adds.
+
+```bash
+fluid odps export bike-trips.fluid.yaml --spec odps-4.3-draft --out my.odps.yaml \
+  --visibility organisation --product-status draft --product-type "derived data" \
+  --contract-url https://example.org/contracts/bike-trips.fluid.yaml \
+  --odcs-url trips=https://example.org/contracts/trips.odcs.yaml \
+  --build bike-trips.tgz --build-url https://example.org/builds/bike-trips.tgz
+```
+
+`my.odps.yaml` says the same as [`bike-trips.odps.yaml`](example/bike-trips.odps.yaml). Forge also lists what stays in the FLUID contract only, such as the columns.
+
+**2. Check the build archive against the ODPS document.**
+
+```bash
+fluid plan bike-trips.tgz --odps my.odps.yaml
+```
+
+The first line is `odps_contract_verified`, and then comes a plan with four steps. Forge plans here and builds nothing. It also notes that no `provenance.json` lies
+beside the archive. That is fine for this example.
+
+**3. Change the contract, and check again.**
+
+```bash
+sed 's/City bike trips/City bike trips 2/' bike-trips.fluid.yaml > changed.fluid.yaml
+fluid bundle changed.fluid.yaml --format tgz --out changed.tgz
+fluid plan changed.tgz --odps my.odps.yaml
+```
+
+Now Forge stops with `odps_contract_checksum_mismatch` and names both checksums.
+
+Check the file that was published, as in step 2. An archive that you build again from the same contract has the same bytes only with the same compression library.
+A checksum says that this is the right file. It does not say that a build ran.
+
+ODPS 4.3 is a development draft. So the name of the format ends in `draft`, and the format can change.
+
 ## Rules
 
 1. **Every statement has a mark** that says where it comes from.
