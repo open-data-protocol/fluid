@@ -368,6 +368,383 @@
           "detail": "protobuf"
         }
       ]
+    },
+    {
+      "description": "an identifier format of a column",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "identifierFormat": [
+                    {
+                      "prefixes": [
+                        "TRIP-"
+                      ],
+                      "mask": "99999"
+                    },
+                    {
+                      "mask": "A9\\A"
+                    }
+                  ]
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/schema/0",
+          "keyword": "additionalProperties",
+          "detail": "identifierFormat"
+        }
+      ]
+    },
+    {
+      "description": "placeholder values of a column",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "placeholders": {
+                    "values": [
+                      "UNKNOWN"
+                    ],
+                    "prefixes": [
+                      "TBD_"
+                    ],
+                    "mustBeLessOrEqualTo": 1,
+                    "unit": "percent"
+                  }
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/schema/0",
+          "keyword": "additionalProperties",
+          "detail": "placeholders"
+        }
+      ]
+    },
+    {
+      "description": "an attribute that columns share",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "sharedAttribute": "trip.id"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/schema/0",
+          "keyword": "additionalProperties",
+          "detail": "sharedAttribute"
+        }
+      ]
+    },
+    {
+      "description": "a producer outside the product",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "topic",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "producer": {
+              "kind": "external",
+              "system": "station controllers",
+              "description": "One record per trip."
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0",
+          "keyword": "additionalProperties",
+          "detail": "producer"
+        }
+      ]
+    },
+    {
+      "description": "the audience of a consumer",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "consumers": [
+          {
+            "name": "city-planning",
+            "type": "dashboard",
+            "audience": "external"
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/consumers/0",
+          "keyword": "additionalProperties",
+          "detail": "audience"
+        }
+      ]
+    },
+    {
+      "description": "the clearance of a consumer",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "consumers": [
+          {
+            "name": "city-planning",
+            "type": "dashboard",
+            "clearance": "internal"
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/consumers/0",
+          "keyword": "additionalProperties",
+          "detail": "clearance"
+        }
+      ]
     }
   ]
 }

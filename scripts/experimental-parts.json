@@ -127,6 +127,48 @@
             "permute"
           ]
         }
+      },
+      {
+        "name": "Identifier formats",
+        "why": "New, with one implementation, and with a small language of its own for the masks.",
+        "members": [
+          "/$defs/column/properties/identifierFormat"
+        ]
+      },
+      {
+        "name": "Placeholder values",
+        "why": "New, with one implementation. They change what its checks count.",
+        "members": [
+          "/$defs/column/properties/placeholders"
+        ]
+      },
+      {
+        "name": "Shared attributes",
+        "why": "New, with one implementation. The rule needs the relationships of the whole contract.",
+        "members": [
+          "/$defs/column/properties/sharedAttribute"
+        ]
+      },
+      {
+        "name": "Producers outside the product",
+        "why": "New, with one kind and one implementation, which uses it for Kafka topics.",
+        "members": [
+          "/$defs/expose/properties/producer"
+        ]
+      },
+      {
+        "name": "Audience of a consumer",
+        "why": "New, and only read together with the privacy of releases.",
+        "members": [
+          "/$defs/consumerRef/properties/audience"
+        ]
+      },
+      {
+        "name": "Clearance of a consumer",
+        "why": "New, with one implementation. The levels are those of the reference implementation.",
+        "members": [
+          "/$defs/consumerRef/properties/clearance"
+        ]
       }
     ]
   }

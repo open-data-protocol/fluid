@@ -580,7 +580,7 @@ class _Comparison:
             for name in sorted(old["$defs"]):
                 where = f"{pointer}/$defs/{name}"
                 if name not in new_defs:
-                    out.append(Finding(where, "definition removed", name, True))
+                    out.append(Finding(where, "definition removed", name, True, [name]))
                 else:
                     self.walk(old["$defs"][name], new_defs[name], where, out)
 

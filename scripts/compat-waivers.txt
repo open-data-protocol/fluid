@@ -424,7 +424,7 @@
 # ---------------------------------------------------------------------------
 # 0.7.7 -> 0.8.0  --  FALSE ALARM. No reference to $defs/secretRef is left. The three
 # places that had one accept any text, or the pattern above.
-0.7.7->0.8.0 /$defs/secretRef definition-removed sha256:af0f9fea2e9f
+0.7.7->0.8.0 /$defs/secretRef definition-removed sha256:8a9bab35e31c
 
 # ---------------------------------------------------------------------------
 # 0.7.7 -> 0.8.0  --  FALSE ALARM. A contract with an output that has no "contract", or

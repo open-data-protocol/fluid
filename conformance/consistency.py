@@ -67,6 +67,13 @@ def _same_id(places: List[Place], member: str, rule: str) -> Iterator[Tuple[str,
         seen.add(value)
 
 
+def _columns(nodes: List[Dict[str, Any]]) -> Iterator[Dict[str, Any]]:
+    """Each column, and the columns inside of it. A nested type is no column, but its fields are."""
+    for node in nodes:
+        yield node
+        yield from _columns([*node.get("fields", []), *(node[part] for part in ("element", "key", "value") if part in node)])
+
+
 def _can_have_extensions(contract: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
     """Every object of the contract that may have the member extensions."""
     yield contract
@@ -76,7 +83,7 @@ def _can_have_extensions(contract: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
         for _, output in _list(("", owner), "exposes"):
             yield output
             yield output.get("binding", {})
-            yield from (column for _, column in _list(("", output.get("contract", {})), "schema"))
+            yield from _columns([column for _, column in _list(("", output.get("contract", {})), "schema")])
     yield from (build for _, build in _builds(contract))
     for member in ("consumes", "consumers"):
         yield from (node for _, node in _list(("", contract), member))
