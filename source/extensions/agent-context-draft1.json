@@ -81,7 +81,14 @@
           "exposes": {
             "items": {
               "properties": {
-                "extensions": {}
+                "extensions": {
+                  "properties": {
+                    "agent-context-draft1": {
+                      "not": { "required": ["matchingRows"] },
+                      "description": "Which rows count is the same in every environment."
+                    }
+                  }
+                }
               },
               "additionalProperties": { "$ref": "#/$defs/elsewhere" }
             }
@@ -101,6 +108,7 @@
       "properties": {
         "instructions": { "$ref": "#/$defs/instructions" },
         "constraints": { "$ref": "#/$defs/constraints" },
+        "openQuestions": { "$ref": "#/$defs/openQuestions" },
         "verifiedStatements": { "$ref": "#/$defs/verifiedStatements" }
       }
     },
@@ -113,9 +121,36 @@
           "$ref": "#/$defs/text",
           "description": "What one row is, such as: One ride of one bike, also when it was cancelled."
         },
+        "matchingRows": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["which"],
+          "if": {
+            "required": ["which"],
+            "properties": {
+              "which": { "const": "one" }
+            }
+          },
+          "then": {
+            "not": { "required": ["how"] }
+          },
+          "else": { "required": ["how"] },
+          "description": "For an output that holds rules, prices or the like: which rows count when several fit one case. Without this member, nothing is said.",
+          "properties": {
+            "which": {
+              "enum": ["one", "all", "best"],
+              "description": "one: never more than one row fits. all: every row that fits counts. best: several can fit, and only one of them counts."
+            },
+            "how": {
+              "$ref": "#/$defs/text",
+              "description": "What to do with the rows that fit, such as: Add the fees of all rules that fit. Or which one counts, such as: The rule with the most conditions."
+            }
+          }
+        },
         "synonyms": { "$ref": "#/$defs/synonyms" },
         "instructions": { "$ref": "#/$defs/instructions" },
         "constraints": { "$ref": "#/$defs/constraints" },
+        "openQuestions": { "$ref": "#/$defs/openQuestions" },
         "verifiedStatements": { "$ref": "#/$defs/verifiedStatements" },
         "columns": {
           "type": "object",
@@ -191,7 +226,8 @@
           "description": "Typical values. They can be made up. They never come from protected data, because a contract has more readers than the data."
         },
         "synonyms": { "$ref": "#/$defs/synonyms" },
-        "instructions": { "$ref": "#/$defs/instructions" }
+        "instructions": { "$ref": "#/$defs/instructions" },
+        "openQuestions": { "$ref": "#/$defs/openQuestions" }
       }
     },
     "metricFacts": {
@@ -201,7 +237,8 @@
       "description": "Words about one metric.",
       "properties": {
         "synonyms": { "$ref": "#/$defs/synonyms" },
-        "instructions": { "$ref": "#/$defs/instructions" }
+        "instructions": { "$ref": "#/$defs/instructions" },
+        "openQuestions": { "$ref": "#/$defs/openQuestions" }
       }
     },
     "instructions": {
@@ -220,6 +257,25 @@
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "constraint": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "openQuestions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "description": "What nobody has settled yet about the data, such as: Does the price include VAT? Whoever knows the answer writes it into the right member and takes the question out.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "question"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "question": {
+            "$ref": "#/$defs/text",
+            "maxLength": 500,
+            "description": "Short, because it can come with every result."
+          }
         }
       }
     },

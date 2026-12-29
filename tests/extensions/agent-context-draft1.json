@@ -75,6 +75,9 @@
             "extensions": {
               "agent-context-draft1": {
                 "grain": "One ride of one bike, also when it was cancelled",
+                "matchingRows": {
+                  "which": "one"
+                },
                 "synonyms": [
                   "journeys",
                   "hires"
@@ -84,6 +87,12 @@
                   {
                     "id": "no-single-riders",
                     "constraint": "Do not draw conclusions about a single rider."
+                  }
+                ],
+                "openQuestions": [
+                  {
+                    "id": "late-returns",
+                    "question": "Is a ride that ends after midnight counted on the first day?"
                   }
                 ],
                 "verifiedStatements": [
@@ -118,6 +127,12 @@
                     ],
                     "synonyms": [
                       "fare"
+                    ],
+                    "openQuestions": [
+                      {
+                        "id": "price-vat",
+                        "question": "Does the price include VAT?"
+                      }
                     ]
                   },
                   "battery": {
@@ -144,7 +159,13 @@
                     "synonyms": [
                       "completed trips"
                     ],
-                    "instructions": "Without rides that were cancelled."
+                    "instructions": "Without rides that were cancelled.",
+                    "openQuestions": [
+                      {
+                        "id": "test-rides",
+                        "question": "Are the test rides of the workshop in it?"
+                      }
+                    ]
                   }
                 }
               }
@@ -10313,6 +10334,185 @@
       "valid": true
     },
     {
+      "description": "an environment that changes which rows count",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "grain": "One ride of one bike, also when it was cancelled",
+                "synonyms": [
+                  "journeys",
+                  "hires"
+                ],
+                "instructions": "Count only rides with a return.",
+                "constraints": [
+                  {
+                    "id": "no-single-riders",
+                    "constraint": "Do not draw conclusions about a single rider."
+                  }
+                ],
+                "verifiedStatements": [
+                  {
+                    "id": "rides",
+                    "question": "How many rides were finished?",
+                    "sql": "SELECT count(*) FROM trips WHERE ended_at IS NOT NULL",
+                    "checkedAt": "2026-12-29"
+                  },
+                  {
+                    "id": "who-rode",
+                    "question": "Who took a ride?",
+                    "answer": "This product does not know. It holds nothing about riders.",
+                    "checkedAt": "2026-12-29"
+                  }
+                ],
+                "columns": {
+                  "ended_at": {
+                    "values": [
+                      {
+                        "value": null,
+                        "meaning": "The bike has not been returned yet"
+                      }
+                    ]
+                  },
+                  "price": {
+                    "unitColumn": "currency",
+                    "aggregations": [
+                      "sum",
+                      "avg",
+                      "median"
+                    ],
+                    "synonyms": [
+                      "fare"
+                    ]
+                  },
+                  "battery": {
+                    "unit": "%",
+                    "aggregations": [
+                      "avg",
+                      "min"
+                    ],
+                    "values": [
+                      {
+                        "value": -1,
+                        "meaning": "The sensor did not answer"
+                      }
+                    ],
+                    "examples": [
+                      87,
+                      42
+                    ],
+                    "instructions": "A sensor in the lock reads it at the end of a ride."
+                  }
+                },
+                "metrics": {
+                  "finished_rides": {
+                    "synonyms": [
+                      "completed trips"
+                    ],
+                    "instructions": "Without rides that were cancelled."
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "environments": {
+          "test": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "extensions": {
+                  "agent-context-draft1": {
+                    "matchingRows": {
+                      "which": "best",
+                      "how": "The rule with the most conditions"
+                    }
+                  }
+                }
+              }
+            ],
+            "extensions": {
+              "agent-context-draft1": {
+                "instructions": "These rides are made up."
+              }
+            }
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/environments/test/exposes/0/extensions/agent-context-draft1",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
       "description": "in the binding of an environment",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",
@@ -19412,6 +19612,3195 @@
         }
       },
       "valid": true
+    },
+    {
+      "description": "never more than one row fits",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "matchingRows": {
+                  "which": "one"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "one of the rows that fit counts, and which one",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "matchingRows": {
+                  "which": "best",
+                  "how": "The rule with the most conditions"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a word for the rows that fit that does not exist",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "matchingRows": {
+                  "which": "first",
+                  "how": "The rule with the most conditions"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/matchingRows/which",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "one of the rows that fit counts, and nobody says which",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "matchingRows": {
+                  "which": "best"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/matchingRows",
+          "keyword": "required",
+          "detail": "how"
+        }
+      ]
+    },
+    {
+      "description": "every row that fits counts, and nobody says how they are put together",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "matchingRows": {
+                  "which": "all"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/matchingRows",
+          "keyword": "required",
+          "detail": "how"
+        }
+      ]
+    },
+    {
+      "description": "how rows are put together, where only one can fit",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "matchingRows": {
+                  "which": "one",
+                  "how": "Add the fees of all rules that fit"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/matchingRows",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "how rows are put together, and no word about which rows count",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "matchingRows": {
+                  "how": "Add the fees of all rules that fit"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/matchingRows",
+          "keyword": "required",
+          "detail": "which"
+        }
+      ]
+    },
+    {
+      "description": "the rows that fit, and no word about them",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "matchingRows": {}
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/matchingRows",
+          "keyword": "required",
+          "detail": "which"
+        },
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/matchingRows",
+          "keyword": "required",
+          "detail": "how"
+        }
+      ]
+    },
+    {
+      "description": "how rows are put together, but blank",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "matchingRows": {
+                  "which": "all",
+                  "how": " "
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/matchingRows/how",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "the rows that fit in one word",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "matchingRows": "all"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/matchingRows",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "the rows that fit, with an unknown member",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "matchingRows": {
+                  "which": "one",
+                  "order": "price"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/matchingRows",
+          "keyword": "additionalProperties",
+          "detail": "order"
+        }
+      ]
+    },
+    {
+      "description": "rules for a fee: an empty list stands for all, and the fees of the rules that fit add up",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "fee_rules",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "rule_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "merchant_categories",
+                  "type": "array",
+                  "required": true
+                },
+                {
+                  "name": "fixed_fee",
+                  "type": "decimal(10,2)",
+                  "required": true
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "fee_rules"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "grain": "One rule for a fee",
+                "matchingRows": {
+                  "which": "all",
+                  "how": "Add the fees of all rules that fit"
+                },
+                "columns": {
+                  "merchant_categories": {
+                    "values": [
+                      {
+                        "value": [],
+                        "meaning": "The rule holds for every category"
+                      }
+                    ]
+                  },
+                  "fixed_fee": {
+                    "unit": "EUR"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "the rows that fit, for a column",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "columns": {
+                  "price": {
+                    "matchingRows": {
+                      "which": "one"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/columns/price",
+          "keyword": "additionalProperties",
+          "detail": "matchingRows"
+        }
+      ]
+    },
+    {
+      "description": "the rows that fit, for the contract, which has no rows",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "extensions": {
+          "agent-context-draft1": {
+            "matchingRows": {
+              "which": "one"
+            }
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/extensions/agent-context-draft1",
+          "keyword": "additionalProperties",
+          "detail": "matchingRows"
+        }
+      ]
+    },
+    {
+      "description": "open questions alone",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": [
+                  {
+                    "id": "vat",
+                    "question": "Does the price include VAT?"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "an open question about a column",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "columns": {
+                  "price": {
+                    "openQuestions": [
+                      {
+                        "id": "vat",
+                        "question": "Does the price include VAT?"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "an open question about a metric",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "metrics": {
+                  "finished_rides": {
+                    "openQuestions": [
+                      {
+                        "id": "vat",
+                        "question": "Does the price include VAT?"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "an open question for the contract",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "extensions": {
+          "agent-context-draft1": {
+            "openQuestions": [
+              {
+                "id": "vat",
+                "question": "Does the price include VAT?"
+              }
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "a list of open questions without an entry",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": []
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/openQuestions",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "a list of open questions without an entry, for the contract",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "extensions": {
+          "agent-context-draft1": {
+            "openQuestions": []
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/extensions/agent-context-draft1/openQuestions",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "a list of open questions without an entry, for a column",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "columns": {
+                  "battery": {
+                    "openQuestions": []
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/columns/battery/openQuestions",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "a list of open questions without an entry, for a metric",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "metrics": {
+                  "finished_rides": {
+                    "openQuestions": []
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/metrics/finished_rides/openQuestions",
+          "keyword": "minItems"
+        }
+      ]
+    },
+    {
+      "description": "open questions that are an object",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": {
+                  "id": "vat",
+                  "question": "Does the price include VAT?"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/openQuestions",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an open question that is a text",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": [
+                  "Does the price include VAT?"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/openQuestions/0",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an open question without an id",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": [
+                  {
+                    "question": "Does the price include VAT?"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/openQuestions/0",
+          "keyword": "required",
+          "detail": "id"
+        }
+      ]
+    },
+    {
+      "description": "an open question without its text",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": [
+                  {
+                    "id": "vat"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/openQuestions/0",
+          "keyword": "required",
+          "detail": "question"
+        }
+      ]
+    },
+    {
+      "description": "an open question with an answer, which is no longer open",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": [
+                  {
+                    "id": "vat",
+                    "question": "Does the price include VAT?",
+                    "answer": "Yes"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/openQuestions/0",
+          "keyword": "additionalProperties",
+          "detail": "answer"
+        }
+      ]
+    },
+    {
+      "description": "an open question with an id that has a space",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": [
+                  {
+                    "id": "the vat",
+                    "question": "Does the price include VAT?"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/openQuestions/0/id",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "an open question that is blank",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": [
+                  {
+                    "id": "vat",
+                    "question": " "
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/openQuestions/0/question",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "101 open questions",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": [
+                  {
+                    "id": "q0",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q1",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q2",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q3",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q4",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q5",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q6",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q7",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q8",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q9",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q10",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q11",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q12",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q13",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q14",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q15",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q16",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q17",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q18",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q19",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q20",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q21",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q22",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q23",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q24",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q25",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q26",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q27",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q28",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q29",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q30",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q31",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q32",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q33",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q34",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q35",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q36",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q37",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q38",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q39",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q40",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q41",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q42",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q43",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q44",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q45",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q46",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q47",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q48",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q49",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q50",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q51",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q52",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q53",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q54",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q55",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q56",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q57",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q58",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q59",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q60",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q61",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q62",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q63",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q64",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q65",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q66",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q67",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q68",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q69",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q70",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q71",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q72",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q73",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q74",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q75",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q76",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q77",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q78",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q79",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q80",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q81",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q82",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q83",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q84",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q85",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q86",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q87",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q88",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q89",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q90",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q91",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q92",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q93",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q94",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q95",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q96",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q97",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q98",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q99",
+                    "question": "Does the price include VAT?"
+                  },
+                  {
+                    "id": "q100",
+                    "question": "Does the price include VAT?"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/openQuestions",
+          "keyword": "maxItems"
+        }
+      ]
+    },
+    {
+      "description": "an open question with 500 characters",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": [
+                  {
+                    "id": "vat",
+                    "question": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "an open question with 501 characters",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "openQuestions": [
+                  {
+                    "id": "vat",
+                    "question": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/openQuestions/0/question",
+          "keyword": "maxLength"
+        }
+      ]
     }
   ]
 }
