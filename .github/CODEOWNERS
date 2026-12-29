@@ -10,11 +10,11 @@
 # Patterns start with a slash so that they match at the repository root only:
 # docs/schema/ is a documentation section, not the schema directory.
 
-/.github/   @fas89 @doochman @jeffwatson-ai
-/scripts/   @fas89 @doochman @jeffwatson-ai
-/schema/    @fas89 @doochman @jeffwatson-ai
-/source/    @fas89 @doochman @jeffwatson-ai
-/specs/     @fas89 @doochman @jeffwatson-ai
-/interop/   @fas89 @doochman @jeffwatson-ai
-/generate-docs.py           @fas89 @doochman @jeffwatson-ai
-/generate-schema-diffs.py   @fas89 @doochman @jeffwatson-ai
+/.github/   @fas89 @doochman
+/scripts/   @fas89 @doochman
+/schema/    @fas89 @doochman
+/source/    @fas89 @doochman
+/specs/     @fas89 @doochman
+/interop/   @fas89 @doochman
+/generate-docs.py           @fas89 @doochman
+/generate-schema-diffs.py   @fas89 @doochman
