@@ -1218,7 +1218,7 @@ def mark(finding: Finding, new: Any) -> str:
                 node = node[int(step)] if step.isdigit() and int(step) < len(node) else None
             else:
                 node = node.get(step) if isinstance(node, dict) else None
-        if step == "if" and isinstance(above, dict):  # a condition is one rule with what follows from it
+        if step == "if" and isinstance(above, dict) and "if" in above:  # a condition is one rule with what follows from it
             node = {key: above.get(key) for key in ("if", "then", "else")}
         # Behind a new reference the place is not there. Then the last part of the way that is there counts.
         about = {"detail": finding.detail, "allOf": [deepest]} if node is None else node
