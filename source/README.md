@@ -124,10 +124,10 @@ the rules for both.
    [tests/README.md](../tests/README.md#shared-extensions) has the format.
 4. **Register the name** with the kind `extension`, as above. The link is the page.
 
-An extension can be here before it is published. Then its entry in the register also has
-`notBefore`, with the first version that gets it, such as
-`"notBefore": "0.8.0-preview.2"`. Every version before that leaves out its schema, and
-its name in the register and in the advice. Its cases run all the same.
+An extension can be in this repository before any version publishes it. Then its entry in
+the register also has `notBefore`, with the first version that gets it, such as
+`"notBefore": "0.8.0-preview.2"`. No published version before that has its schema, or its
+name in the register and in the advice. Its cases still run.
 
 Under one name, an extension only adds. A change raises the edition, and a contract that
 was valid stays valid. A change that breaks something takes a new name. So a draft has
@@ -212,8 +212,9 @@ The next pull request gives the source and the cases the next number:
 python3 scripts/publish.py --next
 ```
 
-It also takes in the shared extensions that have waited for this version, with a new
-edition of the register and of the advice.
+It also removes `notBefore` where it names the new version. Then the register and the
+advice get a new edition. A person who sets a version by hand, such as 0.8.0, does both
+by hand.
 
 Two checks on every pull request keep the promises:
 

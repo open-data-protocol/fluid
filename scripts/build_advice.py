@@ -118,7 +118,10 @@ def register(core: Dict[str, Any], version: str) -> Dict[str, Any]:
                     raise SourceError(f"{where}: notBefore is only for a shared extension, with its schema in {EXTENSIONS.relative_to(REPO).as_posix()}/")
                 first = str(entry["notBefore"])
                 if not VERSION_RE.fullmatch(first) or version_key(first) <= version_key(version):
-                    raise SourceError(f"{where}: notBefore must be a version after {version}")
+                    raise SourceError(
+                        f"{where}: notBefore must be a version after {version}. If {version} gets the extension, "
+                        "remove notBefore, and raise the edition of the register and of the advice"
+                    )
                 later.append(name)
     for path in sorted(EXTENSIONS.glob("*.json")):
         if "extension" not in doc["names"].get(path.stem, {}).get("kinds", []):
@@ -126,6 +129,11 @@ def register(core: Dict[str, Any], version: str) -> Dict[str, Any]:
     for name in later:
         del doc["names"][name]
     return doc
+
+
+def still_waiting() -> List[str]:
+    """The shared extensions that this version does not have yet, for people."""
+    return [f"{name} (from {entry['notBefore']})" for name, entry in read_json(REGISTER)["names"].items() if "notBefore" in entry]
 
 
 def known(doc: Dict[str, Any], kind: str) -> List[str]:
@@ -390,12 +398,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"build-advice: cannot write to {args.out}: {exc}", file=sys.stderr)
             return 2
     own = read_json(ADVICE)
-    waiting = [f"{name} for {entry['notBefore']}" for name, entry in read_json(REGISTER)["names"].items() if "notBefore" in entry]
+    waiting = still_waiting()
     print(
         f"register, edition {doc['edition']}: {len(doc['names'])} names and {len(doc['words'])} words of {len(doc['kinds'])} kinds\n"
         f"advice for {version}, edition {own['edition']}: {len(own['places'])} places for names, {len(own['rules'])} more rules\n"
         f"ids: {', '.join(sorted({rule['title'] for place, rule in rules_in(advice, '') if place and rule.get('description')}))}"
-        + (f"\nleft out, because they wait: {', '.join(waiting)}" if waiting else "")
+        + (f"\nnot in this version yet: {', '.join(waiting)}" if waiting else "")
     )
     return 0
 

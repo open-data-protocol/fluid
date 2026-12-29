@@ -1478,6 +1478,9 @@ def a_shared_extension_can_wait() -> None:
     second, third = (f"{base}-preview.{int(number) + more}" for more in (1, 2))
     _with_made_up_extension(root)
     _with_made_up_extension(root, WAITS, second)
+    _with_made_up_extension(root, WAITS_LONGER, third)
+    # The mark can stand at any place of an entry.
+    edit_json(register, lambda d: d["names"].update({WAITS: {"notBefore": second, **d["names"][WAITS]}}) or d)
     pristine = register.read_text()
 
     for label, name, version, words in (
@@ -1502,7 +1505,7 @@ def a_shared_extension_can_wait() -> None:
     step("publishes a version while something waits")
     files = published(first)
     names = [name for name, entry in json.loads(pristine)["names"].items() if "notBefore" in entry]
-    check("leaves out the schema of what waits, and its name in every file", WAITS in names and bool(files) and not any(name in path + text for path, text in files.items() for name in names))
+    check("leaves out the schema of what waits, and its name in every file", {WAITS, WAITS_LONGER} <= set(names) and bool(files) and not any(name in path + text for path, text in files.items() for name in names))
     check("publishes the others", f"schema/{first}/extensions/{MADE_UP}.json" in files)
     r = run(root, "conformance/run.py", "--group", WAITS)
     check("the cases of what waits run all the same", r.returncode == 0 and " 0 failed" in r.stdout, f"exit={r.returncode} {(r.stdout + r.stderr)[-300:]}")
@@ -1512,8 +1515,14 @@ def a_shared_extension_can_wait() -> None:
     step("publishes this version")
     before, files = files, published(second)
     check("has the schema now, and the name in the register and in the advice", all(WAITS in files.get(f"schema/{second}/{path}", "") for path in (f"extensions/{WAITS}.json", "register.json", "advice.json")))
-    old, new = (json.loads(made[f"schema/{version}/register.json"])["edition"] for made, version in ((before, first), (files, second)))
-    check("the register has a new edition for it, and one only", new == old + 1, f"{old} and {new}")
+    check("and leaves out what waits longer", bool(files) and not any(WAITS_LONGER in path + text for path, text in files.items()))
+
+    def editions(made: Dict[str, str], version: str) -> List[str]:
+        """The title of the advice has its own edition and the one of the register."""
+        return re.findall("edition ([0-9]+)", json.loads(made.get(f"schema/{version}/advice.json", '{"title": ""}'))["title"])
+
+    old, new = editions(before, first), editions(files, second)
+    check("the register and the advice have the next edition", bool(old) and new == [str(int(n) + 1) for n in old], f"{old} and {new}")
 
     step("starts another version", "--next")
     edit_json(register, lambda d: d["names"][WAITS].update({"notBefore": f"{base}-preview.{int(number) + 9}"}) or {**d, "edition": d["edition"] + 1})
@@ -1846,6 +1855,7 @@ def runners_notice_a_wrong_advice() -> None:
 
 MADE_UP = "meta-draft1"
 WAITS = "meta-draft2"
+WAITS_LONGER = "meta-draft3"
 
 
 def _with_made_up_extension(root: Path, made_up: str = MADE_UP, not_before: Optional[str] = None) -> Path:

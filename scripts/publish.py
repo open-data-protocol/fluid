@@ -17,8 +17,8 @@ A version has one file for its schema and a folder for what belongs to it:
     schema/<version>/extensions/<name>.json
 
 A shared extension that is not ready has ``notBefore`` in ``source/register.json``, with the
-first version that has it. Every version before that leaves it out, with its name in the
-register and in the advice. ``--next`` takes it in when its version begins.
+first version that gets it. No version before that has its schema, or its name in the
+register and in the advice. ``--next`` removes ``notBefore`` when the source gets that number.
 
 ``scripts/published.json`` has the SHA-256 of each. ``generate-docs.py --check-files``
 compares the files with it. A published file never changes, so ``--check`` looks at
@@ -201,7 +201,7 @@ def _record_of(commit: str) -> Optional[Dict[str, Dict[str, str]]]:
 
 
 def start_next() -> Tuple[str, int]:
-    """Give the source its next number. Returns it, and how many shared extensions have waited for it."""
+    """Give the source its next number. Returns it, and how many shared extensions are new in it."""
     from build_advice import ADVICE, REGISTER
 
     version = version_of_the_source()
@@ -226,7 +226,8 @@ def start_next() -> Tuple[str, int]:
         path.write_text(written.sub(lambda m: m[1] + str(follows.get(int(m[2]), int(m[2]))), text), encoding="utf-8")
 
     version = version_of_the_source()
-    text, joined = re.subn(r',\s*"notBefore":\s*"' + re.escape(version) + '"', "", REGISTER.read_text(encoding="utf-8"))
+    mark = r'"notBefore":\s*"' + re.escape(version) + '"'
+    text, joined = re.subn(rf",\s*{mark}|{mark}\s*,\s*", "", REGISTER.read_text(encoding="utf-8"))
     if joined:
         REGISTER.write_text(text, encoding="utf-8")
         for path in (REGISTER, ADVICE):  # a new name makes a new edition of the register, and so of the advice
@@ -255,8 +256,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             version, joined = start_next()
             print(f"publish: the source and the cases are for {version} now")
             if joined:
-                print(f"publish: {joined} shared extensions have waited for it, so the register and the advice have a new edition")
+                print(f"publish: {joined} shared extensions are new in it, so the register and the advice have a new edition")
             return 0
+        from build_advice import still_waiting
+
         lines = publish()
     except ImportError:
         print("publish: jsonschema is not installed", file=sys.stderr)
@@ -268,6 +271,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"publish: {exc}", file=sys.stderr)
         return 1
     print("\n".join(lines))
+    waiting = still_waiting()
+    if waiting:
+        print(f"publish: not in this version yet: {', '.join(waiting)}")
     print("publish: written and recorded. source/README.md has the next steps")
     return 0
 
