@@ -61,7 +61,7 @@ references that lead nowhere. Each has the result a reader must find. [`follow.p
    | observed | Measured on the real data or service |
    | supplied | The contract does not say it; the publisher gives it |
 
-   Words the format needs, such as a type, a unit or a reference, carry no mark.
+   Words the format needs, such as a type, a unit or a reference, carry no mark. Neither do the sentences a tool writes around a value. The mark at `details.<language>` is for the language of the texts, not for what stands below it.
 
 2. **A promise is declared in the contract, or supplied by the publisher as a commitment of their own.** A tool never creates one, and a measurement is not one.
 3. **A build schedule is not a service level.** It says when a build is planned.
@@ -119,6 +119,7 @@ that there is no field with that meaning.
 | `domain` | `dataHolder.<language>.businessDomain` (close) | `domain` (same) | ODPS keeps it with the data holder, which FLUID does not name |
 | `tags` | `details.<language>.tags` (same) | `tags` (same) | |
 | `fluidVersion` | `contract.<profile>.version` with `type: FLUID` (same) | | The version of the specification, not of the product |
+| `metadata.createdAt` | `details.<language>.created` (close) | | FLUID says only "creation time". ODPS means the creation of the product, and takes a date without a time. `contractCreatedTs` in ODCS is about the ODCS contract itself |
 | `exposes[].version` | | `version` (close) | FLUID versions the output, ODCS the contract |
 | `lifecycle.state` | `details.<language>.status` (close) | `status` (close) | ODCS means the status of the contract. For ODPS, `active`, `deprecated` and `retired` are near `production`, `sunset` and `retired`; the publisher confirms. `preview` has no counterpart |
 
@@ -131,6 +132,7 @@ which is something else. FLUID 0.7.6 has no version of the product as a whole, s
 |---|---|---|
 | The contract document | `contract.default` with `scope: product`, `type: FLUID` | The publisher supplies `url` |
 | An archive of the build | `buildURL`, `hashType`, `checksum` in the same profile | The publisher supplies them. The digest is over the bytes of the published file |
+| An ODCS contract of one output | `contract.<profile>` with `scope: data`, `type: ODCS` | The publisher supplies `url` and `version`, the version of ODCS the contract is written in. FLUID has no field for them |
 
 The checksum identifies bytes. It does not show who made the archive or that a build ran. The draft hashes the file after HTTP content decoding, so serve a
 `.tgz` without a `Content-Encoding` header; otherwise a client may hash the unpacked tar file. An archive can contain transformation code. A publisher who
