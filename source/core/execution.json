@@ -1,0 +1,320 @@
+{
+  "$comment": "When and where a build runs, and what happens when it fails.",
+  "$defs": {
+    "buildExecution": {
+      "type": "object",
+      "description": "Build execution configuration from v0.4.0 enhanced.",
+      "additionalProperties": false,
+      "properties": {
+        "trigger": {
+          "$ref": "#/$defs/trigger"
+        },
+        "runtime": {
+          "$ref": "#/$defs/runtime"
+        },
+        "retries": {
+          "$ref": "#/$defs/retryPolicy"
+        },
+        "notifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/notification"
+          }
+        },
+        "orchestration": {
+          "type": "object",
+          "required": [
+            "engine"
+          ],
+          "properties": {
+            "engine": {
+              "type": "string",
+              "enum": [
+                "airflow",
+                "dagster",
+                "prefect",
+                "kubeflow",
+                "custom",
+                "none"
+              ]
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "generated",
+                "manual",
+                "hybrid"
+              ],
+              "default": "generated"
+            },
+            "generateOnChange": {
+              "type": "boolean",
+              "default": true
+            },
+            "airflow": {
+              "$ref": "#/$defs/airflowOrchestration"
+            },
+            "dagster": {
+              "type": "object"
+            },
+            "prefect": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "schedule",
+            "event",
+            "manual",
+            "dependency",
+            "dataset",
+            "schedule_and_dataset",
+            "timetable",
+            "continuous"
+          ],
+          "description": "NEW in v0.7.6: continuous, for a build that runs as a long-lived job on its own platform, such as an engine: flink job on the Flink Kubernetes Operator or AWS Managed Service for Apache Flink, or a kafka-connect or debezium connector. The platform keeps the job running, so no scheduler starts runs: fluid generate schedule, fluid schedule-sync and the fluid apply DAGs leave the build out. A continuous trigger takes no other trigger, so cron, schedule, datasets, event and timetable are refused next to it, as Databricks Jobs refuses a continuous trigger next to any other."
+        },
+        "schedule": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "condition": {
+          "type": "string"
+        },
+        "datasets": {
+          "type": "array",
+          "description": "NEW in v0.7.0: Can reference data products directly via exposeRef for strong typing and auto-URI generation. Backward compatible with raw URIs.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Raw dataset URI (legacy, e.g., 'dataset://gcp/project/dataset/table')"
+              },
+              {
+                "type": "object",
+                "description": "NEW in v0.7.0: Data product reference with strong typing",
+                "required": [
+                  "productId",
+                  "exposeId"
+                ],
+                "properties": {
+                  "productId": {
+                    "$ref": "#/$defs/identifier",
+                    "description": "Data product ID to depend on"
+                  },
+                  "exposeId": {
+                    "$ref": "#/$defs/identifier",
+                    "description": "Expose ID within the data product"
+                  },
+                  "versionConstraint": {
+                    "$ref": "#/$defs/semverRange",
+                    "description": "Optional version constraint (e.g., '^2.0.0')"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "datasetsOperator": {
+          "type": "string",
+          "enum": [
+            "any",
+            "all"
+          ],
+          "default": "all"
+        },
+        "cron": {
+          "type": "string",
+          "description": "Cron expression for schedule trigger"
+        },
+        "timezone": {
+          "type": "string",
+          "default": "UTC"
+        },
+        "timetable": {
+          "type": "object",
+          "description": "Custom timetable configuration"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "continuous"
+              }
+            }
+          },
+          "then": {
+            "allOf": [
+              {
+                "description": "cron is not allowed with type continuous: a continuous job runs all the time, so its trigger takes no other trigger. Remove cron, or set type: schedule.",
+                "not": {
+                  "required": [
+                    "cron"
+                  ]
+                }
+              },
+              {
+                "description": "schedule is not allowed with type continuous: a continuous job runs all the time, so its trigger takes no other trigger. Remove schedule, or set type: schedule.",
+                "not": {
+                  "required": [
+                    "schedule"
+                  ]
+                }
+              },
+              {
+                "description": "datasets is not allowed with type continuous: a continuous job runs all the time, so its trigger takes no other trigger. Remove datasets, or set type: dataset.",
+                "not": {
+                  "required": [
+                    "datasets"
+                  ]
+                }
+              },
+              {
+                "description": "event is not allowed with type continuous: a continuous job runs all the time, so its trigger takes no other trigger. Remove event, or set type: event.",
+                "not": {
+                  "required": [
+                    "event"
+                  ]
+                }
+              },
+              {
+                "description": "timetable is not allowed with type continuous: a continuous job runs all the time, so its trigger takes no other trigger. Remove timetable, or set type: timetable.",
+                "not": {
+                  "required": [
+                    "timetable"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "resources": {
+          "type": "object",
+          "properties": {
+            "cpu": {
+              "type": "string"
+            },
+            "memory": {
+              "type": "string"
+            },
+            "disk": {
+              "type": "string"
+            }
+          }
+        },
+        "timeout": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "gcp",
+            "aws",
+            "azure",
+            "local",
+            "kubernetes",
+            "composer",
+            "mwaa",
+            "databricks",
+            "snowflake",
+            "athena",
+            "glue",
+            "redshift"
+          ]
+        },
+        "executor": {
+          "type": "string",
+          "enum": [
+            "LocalExecutor",
+            "CeleryExecutor",
+            "KubernetesExecutor",
+            "SequentialExecutor"
+          ]
+        },
+        "image": {
+          "type": "string",
+          "description": "Container image for execution"
+        },
+        "serviceAccount": {
+          "type": "string",
+          "description": "Service account for cloud execution"
+        }
+      }
+    },
+    "retryPolicy": {
+      "type": "object",
+      "properties": {
+        "maxAttempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "backoffStrategy": {
+          "type": "string",
+          "enum": [
+            "fixed",
+            "exponential",
+            "linear"
+          ]
+        },
+        "initialDelay": {
+          "type": "string"
+        },
+        "maxDelay": {
+          "type": "string"
+        }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "email",
+            "slack",
+            "webhook",
+            "pagerduty"
+          ]
+        },
+        "target": {
+          "type": "string"
+        },
+        "condition": {
+          "type": "string",
+          "enum": [
+            "success",
+            "failure",
+            "always"
+          ]
+        }
+      }
+    }
+  }
+}

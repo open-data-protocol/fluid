@@ -1,0 +1,204 @@
+{
+  "$comment": "Rules for the whole product: governance, and where data may be kept.",
+  "$defs": {
+    "governance": {
+      "type": "object",
+      "description": "Account/project-wide governance settings. Today only the lakeFormation block is supported; future cloud-specific blocks may live alongside it (e.g. snowflake masking-policy registries, gcp organization-policies).",
+      "additionalProperties": false,
+      "properties": {
+        "lakeFormation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "AWS Lake Formation account-wide settings: data-lake admins and LF-tag (TBAC) definitions. Applies to the AWS account the contract's IaC apply targets.",
+          "properties": {
+            "admins": {
+              "type": "array",
+              "description": "IAM principal ARNs (roles or users) granted Lake Formation admin privileges. Emitted as aws_lakeformation_data_lake_settings.admins. AUTHORITATIVE, not additive: Lake Formation's PutDataLakeSettings replaces the account's admin list with the one sent, so an admin NOT listed here is REMOVED on apply. List every principal that must stay a data lake admin, including the role or user that runs the apply: left out, it loses Lake Formation admin on that apply, and the Lake Formation grants and registrations that need an admin can then fail. The terraform-provider-aws resource also clears the data lake settings its configuration omits, and this block sets only the admins, so the account's create-database and create-table default permissions (the IAMAllowedPrincipals default for new databases and tables), trusted resource owners and parameters are cleared too. Destroying the resource empties the admin list and resets CROSS_ACCOUNT_VERSION to 1. Re-applying the same list is a no-op.",
+              "items": {
+                "type": "string",
+                "pattern": "^arn:aws[a-z0-9-]*:iam::"
+              },
+              "uniqueItems": true
+            },
+            "tagDefinitions": {
+              "type": "object",
+              "description": "LF-TBAC tag-key definitions. Each entry is a tag key mapped to its allowed string values. Emitted as one aws_lakeformation_lf_tag per key; values are the tag's allowed-values list. The apply CREATES every tag defined here, so a key defined here must not also be created elsewhere: not by a platform bootstrap, another contract or by hand in the same account. A tag owned outside the contract is not defined here, and a binding's governance.lakeFormation.tags can still associate it. An association with a key defined here waits for the tag, and its value must be one of the tag's values, compared case-insensitively because Lake Formation stores keys and values lower-cased. A key with no values is refused, and so are two keys that would be one resource name, such as a-b and a_b. Field idiom borrowed from OpenMetadata's classification-label model — see ODCS roles + OpenMetadata data contracts spec.",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "sovereignty": {
+      "type": "object",
+      "description": "NEW in v0.7.1: Data sovereignty and jurisdiction requirements. Declares WHERE data must reside and enables compliance enforcement before deployment.",
+      "additionalProperties": false,
+      "properties": {
+        "jurisdiction": {
+          "type": "string",
+          "description": "Required legal jurisdiction for data storage and processing. Used to validate binding.location matches sovereignty intent.",
+          "enum": [
+            "EU",
+            "US",
+            "UK",
+            "CA",
+            "AU",
+            "JP",
+            "CN",
+            "IN",
+            "BR",
+            "Global",
+            "Multi-Region"
+          ],
+          "examples": [
+            "EU",
+            "US",
+            "Global"
+          ]
+        },
+        "allowedRegions": {
+          "type": "array",
+          "description": "Explicit list of allowed cloud regions. Example: ['eu-west-1', 'eu-central-1'] for EU-only.",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "examples": [
+            [
+              "eu-west-1",
+              "eu-central-1"
+            ],
+            [
+              "us-east-1",
+              "us-west-2"
+            ]
+          ]
+        },
+        "deniedRegions": {
+          "type": "array",
+          "description": "Explicit list of prohibited cloud regions. Takes precedence over allowedRegions.",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "dataResidency": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether data must remain within jurisdiction boundaries at rest and in transit. True = strict residency."
+        },
+        "crossBorderTransfer": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether cross-border data transfer is permitted. False = data never leaves jurisdiction."
+        },
+        "transferMechanisms": {
+          "type": "array",
+          "description": "Allowed legal mechanisms for cross-border transfer (if permitted). Example: ['SCCs', 'BCRs', 'Adequacy'].",
+          "items": {
+            "type": "string",
+            "enum": [
+              "SCCs",
+              "BCRs",
+              "Adequacy",
+              "DPF",
+              "Consent",
+              "Derogation"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "regulatoryFramework": {
+          "type": "array",
+          "description": "Applicable regulatory frameworks. Example: ['GDPR', 'CCPA', 'HIPAA'].",
+          "items": {
+            "type": "string",
+            "enum": [
+              "GDPR",
+              "CCPA",
+              "CPRA",
+              "HIPAA",
+              "PIPEDA",
+              "LGPD",
+              "PDPA",
+              "POPIA",
+              "DPA",
+              "APPI"
+            ]
+          },
+          "uniqueItems": true,
+          "examples": [
+            [
+              "GDPR"
+            ],
+            [
+              "GDPR",
+              "CCPA"
+            ],
+            [
+              "HIPAA"
+            ]
+          ]
+        },
+        "enforcementMode": {
+          "type": "string",
+          "enum": [
+            "strict",
+            "advisory",
+            "audit"
+          ],
+          "default": "strict",
+          "description": "How sovereignty violations are handled. strict = block deployment, advisory = warn, audit = log only."
+        },
+        "validationRequired": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether binding.location must be validated against sovereignty rules before deployment."
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Sovereignty policy tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Sovereignty policy labels."
+        }
+      },
+      "examples": [
+        {
+          "jurisdiction": "EU",
+          "allowedRegions": [
+            "eu-west-1",
+            "eu-central-1"
+          ],
+          "dataResidency": true,
+          "crossBorderTransfer": false,
+          "regulatoryFramework": [
+            "GDPR"
+          ],
+          "enforcementMode": "strict"
+        },
+        {
+          "jurisdiction": "US",
+          "allowedRegions": [
+            "us-east-1",
+            "us-west-2"
+          ],
+          "dataResidency": true,
+          "regulatoryFramework": [
+            "CCPA",
+            "HIPAA"
+          ],
+          "enforcementMode": "strict"
+        }
+      ]
+    }
+  }
+}

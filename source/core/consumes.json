@@ -1,0 +1,98 @@
+{
+  "$comment": "An input of the product.",
+  "$defs": {
+    "consumeRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "productId",
+        "exposeId"
+      ],
+      "$comment": "productId identifies data product (renamed from 'provider' for clarity)",
+      "properties": {
+        "productId": {
+          "$ref": "#/$defs/identifier",
+          "description": "Upstream data product identifier (e.g., 'silver.hr.people_v2'). Renamed from 'provider' for clarity."
+        },
+        "exposeId": {
+          "$ref": "#/$defs/identifier",
+          "description": "The upstream exposeId being consumed."
+        },
+        "contractId": {
+          "type": "string",
+          "description": "NEW in v0.7.6: The upstream contract's OWN id, for an upstream that has one of its own — a product not built with FLUID, registered in a catalog under an id FLUID did not derive. The canonical-port builder already prefers an explicit contractId over the derived `<productId>.<exposeId>`; until now `consumes[]` was closed, so there was no way to supply it and the derived id was exported as if the upstream answered to it."
+        },
+        "versionConstraint": {
+          "$ref": "#/$defs/semverRange"
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/semver",
+          "description": "NEW in v0.7.6: The exact upstream contract version this product was built and tested against, within `versionConstraint`. Exported as the ODPS `inputPorts[].version`, and as the version of the matching `outputPorts[].inputContracts[]` entry. Without it the export derives the range's lower bound; for a range it cannot read it falls back to 1.0.0, because ODPS v1.0.0 requires a version on every input port and the field cannot simply be omitted. `versionConstraint` stays the range this product accepts; this is the single version its exported lineage claims. `fluid validate` does not check that it falls inside `versionConstraint`.",
+          "examples": [
+            "2.1.0"
+          ]
+        },
+        "qosExpectations": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "freshnessMax": {
+              "$ref": "#/$defs/isoDuration"
+            },
+            "maxStaleness": {
+              "$ref": "#/$defs/isoDuration",
+              "description": "Maximum acceptable staleness for consumed data."
+            },
+            "minCompleteness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Minimum completeness expectation."
+            },
+            "tags": {
+              "$ref": "#/$defs/tags",
+              "description": "QoS expectation tags."
+            },
+            "labels": {
+              "$ref": "#/$defs/labels",
+              "description": "QoS expectation labels."
+            }
+          }
+        },
+        "requiredPolicies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Business purpose for consuming this data."
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Consumption relationship tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Consumption relationship labels."
+        },
+        "upstreamWorkspace": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Cross-mesh only. Id of the federated workspace that owns this upstream, as declared in federation/upstreams.yaml. Set it when the upstream lives in another mesh rather than this workspace; omit it for a local upstream, which is resolved by walking the workspace."
+        },
+        "upstreamDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Cross-mesh only. The contract digest this product was composed against, as sha256:<64 hex>. `fluid apply` re-fetches the upstream's live digest and compares: a mismatch means the upstream changed since composition. Required whenever upstreamWorkspace is set."
+        }
+      },
+      "dependentRequired": {
+        "upstreamWorkspace": [
+          "upstreamDigest"
+        ]
+      }
+    }
+  }
+}

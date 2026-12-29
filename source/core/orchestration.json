@@ -1,0 +1,755 @@
+{
+  "$comment": "Settings and tasks of an orchestrator.",
+  "$defs": {
+    "orchestration": {
+      "type": "object",
+      "required": [
+        "engine"
+      ],
+      "properties": {
+        "engine": {
+          "type": "string",
+          "enum": [
+            "airflow",
+            "dagster",
+            "prefect",
+            "kubeflow",
+            "custom",
+            "none"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "generated",
+            "manual",
+            "hybrid"
+          ],
+          "default": "generated"
+        },
+        "generateOnChange": {
+          "type": "boolean",
+          "default": true
+        },
+        "airflow": {
+          "$ref": "#/$defs/airflowOrchestration"
+        },
+        "dagster": {
+          "type": "object"
+        },
+        "prefect": {
+          "type": "object"
+        }
+      }
+    },
+    "airflowOrchestration": {
+      "type": "object",
+      "required": [
+        "dagId"
+      ],
+      "properties": {
+        "dagId": {
+          "type": "string",
+          "pattern": "^[a-z0-9_][a-z0-9_.-]*[a-z0-9_]$|^[a-z0-9_]$"
+        },
+        "dagConfig": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "schedule": {
+              "type": "string"
+            },
+            "startDate": {
+              "type": "string"
+            },
+            "endDate": {
+              "type": "string"
+            },
+            "catchup": {
+              "type": "boolean",
+              "default": false
+            },
+            "maxActiveRuns": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "dagRunTimeout": {
+              "$ref": "#/$defs/isoDuration"
+            },
+            "defaultArgs": {
+              "type": "object"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Airflow DAG tags (different from FLUID tags)"
+            },
+            "onSuccessCallback": {
+              "type": "string"
+            },
+            "onFailureCallback": {
+              "type": "string"
+            },
+            "slaCallback": {
+              "type": "string"
+            }
+          }
+        },
+        "taskDefaults": {
+          "type": "object",
+          "description": "Default configuration for all tasks (can be overridden per task)",
+          "properties": {
+            "retries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retryDelay": {
+              "$ref": "#/$defs/isoDuration"
+            },
+            "executionTimeout": {
+              "$ref": "#/$defs/isoDuration"
+            },
+            "pool": {
+              "type": "string"
+            },
+            "queue": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "integer"
+            },
+            "triggerRule": {
+              "type": "string",
+              "enum": [
+                "all_success",
+                "all_failed",
+                "all_done",
+                "one_success",
+                "one_failed",
+                "none_failed",
+                "none_skipped"
+              ]
+            },
+            "errorHandling": {
+              "type": "object",
+              "description": "NEW in v0.7.0: Enhanced error categorization and handling",
+              "properties": {
+                "strategy": {
+                  "type": "string",
+                  "enum": [
+                    "fixed",
+                    "exponential_backoff",
+                    "linear_backoff"
+                  ],
+                  "default": "exponential_backoff"
+                },
+                "retryableErrors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Error types that should trigger retries",
+                  "examples": [
+                    [
+                      "TemporaryFailure",
+                      "RateLimitExceeded",
+                      "ConnectionTimeout",
+                      "DeadlineExceeded"
+                    ]
+                  ]
+                },
+                "nonRetryableErrors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Error types that should fail immediately",
+                  "examples": [
+                    [
+                      "ValidationError",
+                      "SchemaViolation",
+                      "PermissionDenied",
+                      "InvalidCredentials"
+                    ]
+                  ]
+                },
+                "onError": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "notify",
+                          "create_incident",
+                          "log",
+                          "custom"
+                        ]
+                      },
+                      "channel": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "when": {
+                        "type": "string",
+                        "enum": [
+                          "always",
+                          "maxAttemptsExceeded",
+                          "nonRetryableError"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/airflowTask"
+          }
+        },
+        "sensors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/airflowSensor"
+          }
+        },
+        "taskGroups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "groupId"
+            ],
+            "properties": {
+              "groupId": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/airflowTask"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "airflowTask": {
+      "type": "object",
+      "required": [
+        "taskId"
+      ],
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "pattern": "^[a-z0-9_][a-z0-9_.-]*[a-z0-9_]$|^[a-z0-9_]$"
+        },
+        "type": {
+          "type": "string",
+          "description": "NEW in v0.7.0: Simplified task type taxonomy. Replaces 'operator' field (backward compatible). Types: provider_action (NEW!), fluid_validate, fluid_plan, fluid_apply, fluid_execute, fluid_verify, fluid_dq_check, bash, python, sensor, or provider-specific operators.",
+          "enum": [
+            "provider_action",
+            "fluid_validate",
+            "fluid_plan",
+            "fluid_apply",
+            "fluid_execute",
+            "fluid_verify",
+            "fluid_dq_check",
+            "bash",
+            "python",
+            "branch_python",
+            "sensor",
+            "email",
+            "http",
+            "snowflake_query",
+            "bigquery_query",
+            "bigquery_job",
+            "glue_job",
+            "databricks_job",
+            "custom"
+          ]
+        },
+        "operator": {
+          "type": "string",
+          "description": "DEPRECATED in v0.7.0: Use 'type' instead. Maintained for backward compatibility with v0.6.1 contracts. Maps to 'type' automatically (FluidExecuteOperator → fluid_execute, BashOperator → bash)."
+        },
+        "provider": {
+          "type": "string",
+          "description": "NEW in v0.7.0: Provider name when type=provider_action. Examples: aws, gcp, azure, snowflake, databricks.",
+          "enum": [
+            "aws",
+            "gcp",
+            "azure",
+            "snowflake",
+            "databricks",
+            "kafka",
+            "kubernetes",
+            "local",
+            "custom"
+          ]
+        },
+        "action": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$",
+          "description": "NEW in v0.7.0: Provider action when type=provider_action. Format: service.operation (e.g., s3.ensure_bucket, table.ensure, kinesis.create_stream).",
+          "examples": [
+            "s3.ensure_bucket",
+            "table.ensure",
+            "database.ensure",
+            "kinesis.create_stream",
+            "glue.create_job",
+            "bigquery.create_table"
+          ]
+        },
+        "buildStepRef": {
+          "type": "string",
+          "description": "NEW in v0.7.0: Reference to transformation step in builds[].transformations[]. Links orchestration tasks to build steps for clearer mapping."
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "produces": {
+          "type": "array",
+          "description": "NEW in v0.7.0: Declares what exposes[] this task produces. Enables automatic dataset registration and lineage tracking.",
+          "items": {
+            "type": "object",
+            "required": [
+              "exposeId"
+            ],
+            "properties": {
+              "exposeId": {
+                "$ref": "#/$defs/identifier",
+                "description": "The exposeId from exposes[] that this task produces"
+              },
+              "dataset": {
+                "type": "string",
+                "description": "Optional: Airflow dataset URI. Auto-generated from binding.location if not specified."
+              },
+              "updateStrategy": {
+                "type": "string",
+                "enum": [
+                  "replace",
+                  "append",
+                  "merge",
+                  "upsert"
+                ],
+                "default": "replace",
+                "description": "How this task updates the data"
+              }
+            }
+          }
+        },
+        "dataProductDependencies": {
+          "type": "array",
+          "description": "NEW in v0.7.0: Tasks can declare dependencies on other data products with version constraints and freshness requirements.",
+          "items": {
+            "type": "object",
+            "required": [
+              "productId",
+              "exposeId"
+            ],
+            "properties": {
+              "productId": {
+                "$ref": "#/$defs/identifier",
+                "description": "Data product ID to depend on"
+              },
+              "exposeId": {
+                "$ref": "#/$defs/identifier",
+                "description": "Specific expose within the product"
+              },
+              "versionConstraint": {
+                "$ref": "#/$defs/semverRange",
+                "description": "Required version (e.g., '^2.0.0', '>=1.5.0')"
+              },
+              "awaitFreshness": {
+                "$ref": "#/$defs/isoDuration",
+                "description": "Maximum age of data to wait for (e.g., PT6H = 6 hours)"
+              }
+            }
+          }
+        },
+        "overrides": {
+          "type": "object",
+          "description": "Task-specific overrides for taskDefaults"
+        },
+        "doc": {
+          "type": "string"
+        },
+        "docMd": {
+          "type": "string"
+        },
+        "uiColor": {
+          "type": "string"
+        },
+        "uiFgcolor": {
+          "type": "string"
+        },
+        "xcom": {
+          "type": "object",
+          "description": "XCom configuration for inter-task communication (from v0.6.1)",
+          "properties": {
+            "push": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {},
+                  "serializer": {
+                    "type": "string",
+                    "enum": [
+                      "json",
+                      "pickle",
+                      "cloudpickle",
+                      "custom"
+                    ]
+                  }
+                }
+              }
+            },
+            "pull": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "task_id": {
+                    "type": "string"
+                  },
+                  "dag_id": {
+                    "type": "string"
+                  },
+                  "map_indexes": {
+                    "type": "array"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "accessControl": {
+          "type": "object",
+          "description": "Task-level access control (from v0.6.1)",
+          "properties": {
+            "requiredRoles": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "approvalRequired": {
+              "type": "boolean"
+            },
+            "approvers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "costEstimate": {
+          "type": "object",
+          "description": "Cost tracking (enhanced in v0.7.0)",
+          "properties": {
+            "compute": {
+              "type": "object",
+              "properties": {
+                "units": {
+                  "type": "number"
+                },
+                "pricePerUnit": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string",
+                  "default": "USD"
+                }
+              }
+            },
+            "storage": {
+              "type": "object",
+              "properties": {
+                "units": {
+                  "type": "number"
+                },
+                "pricePerUnit": {
+                  "type": "number"
+                }
+              }
+            },
+            "total": {
+              "type": "number"
+            },
+            "trackActual": {
+              "type": "boolean",
+              "default": false,
+              "description": "NEW in v0.7.0: Track actual costs vs estimate"
+            },
+            "alertThreshold": {
+              "type": "number",
+              "description": "NEW in v0.7.0: Alert if actual > threshold * estimate (e.g., 1.5 = 150%)"
+            },
+            "budget": {
+              "type": "object",
+              "description": "NEW in v0.7.0: Budget enforcement",
+              "properties": {
+                "monthly": {
+                  "type": "number"
+                },
+                "stopOnExceed": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "alertOnExceed": {
+                  "type": "boolean",
+                  "default": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "description": "Backward compatibility: If 'operator' is specified but not 'type', map operator to type",
+          "if": {
+            "required": [
+              "operator"
+            ],
+            "not": {
+              "required": [
+                "type"
+              ]
+            }
+          },
+          "then": {
+            "description": "Operator field is deprecated but still works. Maps: FluidExecuteOperator→fluid_execute, BashOperator→bash, etc."
+          }
+        },
+        {
+          "description": "NEW in v0.7.0: Validate provider_action tasks have required fields",
+          "if": {
+            "properties": {
+              "type": {
+                "const": "provider_action"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "provider",
+              "action",
+              "params"
+            ],
+            "errorMessage": "Tasks with type=provider_action must specify provider, action, and params"
+          }
+        },
+        {
+          "description": "Validate fluid_execute tasks",
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "fluid_execute"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "operator": {
+                    "pattern": "FluidExecute"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "required": [
+                  "contract_path"
+                ],
+                "properties": {
+                  "contract_path": {
+                    "type": "string"
+                  },
+                  "build_id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "description": "Validate bash tasks",
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "bash"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "operator": {
+                    "pattern": "Bash"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "bash_command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "command"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "description": "Validate python tasks",
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "python"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "operator": {
+                    "pattern": "Python"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "python_callable"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "callable"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "airflowSensor": {
+      "type": "object",
+      "required": [
+        "taskId",
+        "sensorType"
+      ],
+      "properties": {
+        "taskId": {
+          "type": "string"
+        },
+        "sensorType": {
+          "type": "string",
+          "enum": [
+            "FileSensor",
+            "ExternalTaskSensor",
+            "TimeSensor",
+            "HttpSensor",
+            "S3KeySensor",
+            "GCSObjectSensor",
+            "custom"
+          ]
+        },
+        "params": {
+          "type": "object"
+        },
+        "pokInterval": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 60
+        },
+        "timeout": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3600
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "poke",
+            "reschedule"
+          ],
+          "default": "poke"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

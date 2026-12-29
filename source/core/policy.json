@@ -1,0 +1,539 @@
+{
+  "$comment": "Who may read an output, how its data is protected, and what agents may do with it.",
+  "$defs": {
+    "exposePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "authn": {
+          "type": "string",
+          "enum": [
+            "oidc",
+            "oauth2",
+            "api_key",
+            "none",
+            "custom",
+            "iam",
+            "jwt"
+          ]
+        },
+        "authz": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "readers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "writers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "columnRestrictions": {
+              "type": "array",
+              "description": "Column-level access control. A column named in any restriction is restricted. 'deny': the principal may not read the columns. 'allow': the columns are readable only by the principals an allow names. A deny beats an allow, and a restriction never grants access: the readers are the expose's readers. Principals are logical and resolve through binding.principals. NEW in v0.7.6 (the field itself is older): `fluid apply` enforces it. GCP BigQuery: a Data Catalog taxonomy per product and dataset with fine-grained access control, a policy tag per set of restricted columns that share their readers, attached through the table schema's policyTags, and roles/datacatalog.categoryFineGrainedReader for exactly the expose's readers allowed to read them: the accessPolicy read grantees and the expose's own policy.authz.readers (a denied principal gets an access error on the columns). A restriction on an expose with no reader on the binding is refused, as it would lock the columns for everyone. A restriction's tags and labels are written into the policy tag's description; AWS has no place for them. AWS: each governance.lakeFormation grant with SELECT excludes the restricted columns its principal may not read (table_with_columns.excluded_column_names); a grant's hand-written excludedColumns must agree, and a binding with no Lake Formation grants is refused. `fluid verify` checks the policy tags and their readers on GCP, and the principals' Lake Formation permissions on AWS. NEW in v0.7.6: access: mask lets the principal read the columns masked by the platform (see mask): a deny beats a mask, and a mask beats an allow for the principal it names.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "principal": {
+                    "type": "string",
+                    "description": "Logical principal the restriction applies to, written as in accessPolicy (e.g. group:analysts@company.example); binding.principals maps it per cloud."
+                  },
+                  "columns": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Columns of this expose's schema."
+                  },
+                  "access": {
+                    "type": "string",
+                    "enum": [
+                      "allow",
+                      "deny",
+                      "mask"
+                    ],
+                    "description": "deny: the principal may not read the columns. allow: only the principals an allow names may read them. mask: the principal reads the columns masked by the platform, by the rule in mask, and never their raw values (NEW in v0.7.6)."
+                  },
+                  "tags": {
+                    "$ref": "#/$defs/tags",
+                    "description": "Access control rule tags."
+                  },
+                  "labels": {
+                    "$ref": "#/$defs/labels",
+                    "description": "Access control rule labels."
+                  },
+                  "mask": {
+                    "type": "string",
+                    "enum": [
+                      "last_four",
+                      "first_four",
+                      "nullify"
+                    ],
+                    "description": "The masking rule an access: mask restriction applies, required with it and refused without it. last_four: 'XXXXX' and the value's last four characters; first_four: its first four characters and 'XXXXX' (a value of four characters or fewer is hashed instead, by each platform); nullify: NULL. GCP BigQuery: a data policy (DATA_MASKING_POLICY, LAST_FOUR_CHARACTERS, FIRST_FOUR_CHARACTERS or ALWAYS_NULL) on the columns' policy tag, and roles/bigquerydatapolicy.maskedReader for the masked principals, who read the same column masked. AWS Glue: Lake Formation cannot mask, so the masked principals' grant on the table excludes the columns and they read a protected Glue Data Catalog view (SECURITY DEFINER, binding.governance.lakeFormation.maskedViews) that returns them masked by the same rule (NEW in v0.7.6)."
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "access": {
+                          "const": "mask"
+                        }
+                      },
+                      "required": [
+                        "access"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "mask"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "mask"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "access": {
+                          "const": "mask"
+                        }
+                      },
+                      "required": [
+                        "access"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "tags": {
+              "$ref": "#/$defs/tags",
+              "description": "Authorization policy tags."
+            },
+            "labels": {
+              "$ref": "#/$defs/labels",
+              "description": "Authorization policy labels."
+            },
+            "rowFilters": {
+              "type": "array",
+              "description": "Row-level access control (NEW in v0.7.6). Each filter lets its principal read only the rows its where predicate selects; a reader no filter names reads every row, and a principal may have one filter per expose. The predicate is one SQL boolean expression over this expose's columns, with no statement separator or comment. Principals are logical and resolve through binding.principals. GCP BigQuery: a row access policy (filter_predicate, grantees) per filter, plus one that selects every row for every other reader and writer, since a principal no row access policy names reads no row at all. AWS Glue: a Lake Formation data cells filter (row_filter and the principal's excluded columns), and the principal's SELECT is granted on the filter instead of the table.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "principal",
+                  "where"
+                ],
+                "properties": {
+                  "principal": {
+                    "type": "string",
+                    "description": "Logical principal the filter applies to, written as in accessPolicy; binding.principals maps it per cloud."
+                  },
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,62}$",
+                    "description": "The filter's name on the platform (the row access policy or data cells filter); derived from the principal when omitted."
+                  },
+                  "where": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "One SQL boolean expression over the expose's columns, e.g. consent_data_analytics = true AND is_suppressed = false."
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "privacy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "masking": {
+              "type": "array",
+              "description": "Columns to treat before they land. The DuckDB acquisition runner rewrites each named column inside the write, so the file, S3 object or BigQuery load and the DLQ receive the treated value; quality gates judge the source value first. A treated column lands as a string, so declare it with a string type (string, or VARCHAR under a schemaPolicy that compares source type names). A rule the build cannot apply (an unset salt or key, k_anonymity, a column the stream lacks, a non-string declared type, the incremental cursor) refuses the build rather than landing the column untreated. fluid verify checks every non-null value of a masked column for its strategy's shape, on a local file and, through Athena, on an S3+Glue table. The MCP output-port gateway drops masked columns from what it serves.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "column",
+                  "strategy"
+                ],
+                "properties": {
+                  "column": {
+                    "type": "string"
+                  },
+                  "strategy": {
+                    "type": "string",
+                    "description": "hash: lowercase hex SHA-256 of salt || value, deterministic so joins work (64 hex characters). mask: every character but the first params.keepFirst and the last params.keepLast replaced by '*', length preserved. tokenize: HMAC-SHA256 token, 32 hex characters, the token the tokenize_pii preLand hook makes. encrypt: AES-GCM, written as 'aesgcm:v1:' + base64url(nonce || ciphertext || tag) with the column name as associated data; reversible with the key, not deterministic. k_anonymity: accepted by the schema but refused at landing: it is a property of a whole table over its quasi-identifiers, not of one value.",
+                    "enum": [
+                      "mask",
+                      "hash",
+                      "tokenize",
+                      "encrypt",
+                      "k_anonymity"
+                    ]
+                  },
+                  "params": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Strategy parameters. The runner accepts exactly these keys and refuses any other, including a literal salt or key: secrets come only from the environment, never the contract, which is published with the plan, the bundle and the Glue table's fluid_contract parameter. Contracts on 0.7.5 and earlier may use the same keys; their schemas leave params untyped, and the runner checks them at build time.",
+                    "properties": {
+                      "saltEnv": {
+                        "type": "string",
+                        "pattern": "^[A-Z_][A-Z0-9_]{0,127}$",
+                        "default": "FLUID_PII_HASH_SECRET",
+                        "description": "NEW in v0.7.6: hash only. The environment variable holding the salt, at least 16 bytes. Unset or empty, the build is refused: an unsalted SHA-256 of a phone number is reversed by enumerating the numbering plan."
+                      },
+                      "keyEnv": {
+                        "type": "string",
+                        "pattern": "^[A-Z_][A-Z0-9_]{0,127}$",
+                        "description": "NEW in v0.7.6: tokenize and encrypt. The environment variable holding the key. tokenize defaults to FLUID_PII_TOKENIZATION_KEY and needs at least 32 bytes; encrypt defaults to FLUID_PII_ENCRYPTION_SECRET_KEY and needs the base64 of a 16, 24 or 32-byte AES key (openssl rand -base64 32). Unset or empty, the build is refused."
+                      },
+                      "keepFirst": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 64,
+                        "default": 0,
+                        "description": "NEW in v0.7.6: mask only. Leading characters left as they are."
+                      },
+                      "keepLast": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 64,
+                        "default": 4,
+                        "description": "NEW in v0.7.6: mask only. Trailing characters left as they are, so +46701234567 lands as ********4567. A value no longer than keepFirst + keepLast is masked entirely."
+                      }
+                    }
+                  },
+                  "tags": {
+                    "$ref": "#/$defs/tags",
+                    "description": "Privacy masking rule tags."
+                  },
+                  "labels": {
+                    "$ref": "#/$defs/labels",
+                    "description": "Privacy masking rule labels."
+                  }
+                }
+              }
+            },
+            "rowLevelPolicy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expression"
+              ],
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "description": "Provider-specific predicate"
+                },
+                "tags": {
+                  "$ref": "#/$defs/tags",
+                  "description": "Row-level policy tags."
+                },
+                "labels": {
+                  "$ref": "#/$defs/labels",
+                  "description": "Row-level policy labels."
+                }
+              }
+            },
+            "tags": {
+              "$ref": "#/$defs/tags",
+              "description": "Privacy policy tags."
+            },
+            "labels": {
+              "$ref": "#/$defs/labels",
+              "description": "Privacy policy labels."
+            }
+          }
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "Public",
+            "Internal",
+            "Confidential",
+            "Restricted"
+          ]
+        },
+        "agentPolicy": {
+          "$ref": "#/$defs/agentPolicy",
+          "description": "NEW in v0.7.1: AI/LLM usage governance - controls which AI models can consume this data and for what purposes."
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Policy-level tags for governance."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Policy-level labels for automation."
+        }
+      }
+    },
+    "agentPolicy": {
+      "type": "object",
+      "description": "NEW in v0.7.1: AI/LLM usage governance. Controls which AI models can consume data and defines usage boundaries. Enables data owners to enforce 'reporting yes, training no' policies.",
+      "additionalProperties": false,
+      "properties": {
+        "allowedModels": {
+          "type": "array",
+          "description": "Whitelist of AI models permitted to consume this data. Examples: ['gpt-4', 'claude-3-opus', 'gemini-pro']. Empty array = no AI access.",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-_.]*[a-z0-9]$|^[a-z0-9]$",
+            "examples": [
+              "gpt-4",
+              "claude-3-opus",
+              "claude-3-sonnet",
+              "gemini-pro",
+              "gemini-ultra",
+              "llama-3",
+              "mixtral-8x7b"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "deniedModels": {
+          "type": "array",
+          "description": "Blacklist of AI models explicitly prohibited from consuming this data. Takes precedence over allowedModels.",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "maxTokensPerRequest": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum tokens per AI request. Prevents excessive data exposure in single queries.",
+          "examples": [
+            4096,
+            8192,
+            16384
+          ]
+        },
+        "maxTokensPerDay": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Daily token limit for AI consumption. Enforces usage quotas."
+        },
+        "allowedUseCases": {
+          "type": "array",
+          "description": "Permitted AI use cases. Controls whether data can be used for training, inference, reasoning, etc.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "inference",
+              "reasoning",
+              "analysis",
+              "summarization",
+              "classification",
+              "embedding",
+              "search",
+              "qa",
+              "code_generation",
+              "fine_tuning",
+              "training",
+              "rag"
+            ]
+          },
+          "uniqueItems": true,
+          "examples": [
+            [
+              "inference",
+              "reasoning",
+              "summarization"
+            ],
+            [
+              "search",
+              "qa",
+              "rag"
+            ]
+          ]
+        },
+        "deniedUseCases": {
+          "type": "array",
+          "description": "Prohibited AI use cases. Example: Allow reporting but deny model training.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "inference",
+              "reasoning",
+              "analysis",
+              "summarization",
+              "classification",
+              "embedding",
+              "search",
+              "qa",
+              "code_generation",
+              "fine_tuning",
+              "training",
+              "rag"
+            ]
+          },
+          "uniqueItems": true,
+          "examples": [
+            [
+              "training",
+              "fine_tuning"
+            ]
+          ]
+        },
+        "canReason": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether AI agents can use this data for multi-step reasoning/chain-of-thought. False = simple retrieval only."
+        },
+        "canStore": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether AI systems can cache/store this data. False = ephemeral processing only."
+        },
+        "retentionPolicy": {
+          "type": "object",
+          "description": "Data retention requirements for AI systems consuming this data.",
+          "properties": {
+            "maxRetentionDays": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Maximum days AI system can retain this data. 0 = no retention allowed."
+            },
+            "requireDeletion": {
+              "type": "boolean",
+              "default": true,
+              "description": "Whether AI system must delete data after use."
+            }
+          }
+        },
+        "auditRequired": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether AI consumption must be logged/audited."
+        },
+        "purposeLimitation": {
+          "type": "string",
+          "description": "Free-text description of allowed purposes. Example: 'Customer service chatbot only, not for marketing'."
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Agent policy tags for categorization."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Agent policy labels for automation."
+        }
+      }
+    },
+    "accessPolicy": {
+      "type": "object",
+      "description": "Root-level access control policy for automated IAM binding generation. Defines who can access this data product and with what permissions.",
+      "additionalProperties": false,
+      "properties": {
+        "grants": {
+          "type": "array",
+          "description": "List of access grants to principals (users, groups, service accounts).",
+          "items": {
+            "type": "object",
+            "required": [
+              "principal"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "principal": {
+                "type": "string",
+                "description": "Identity receiving access. Format: 'user:email@domain.com', 'group:name@domain.com', 'serviceAccount:name@project.iam.gserviceaccount.com'",
+                "examples": [
+                  "group:data-analytics@company.com",
+                  "serviceAccount:pipeline@project.iam.gserviceaccount.com",
+                  "user:analyst@company.com"
+                ]
+              },
+              "permissions": {
+                "type": "array",
+                "description": "Permissions to grant. Will be mapped to provider-specific roles (e.g., BigQuery roles).",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "select",
+                    "query",
+                    "write",
+                    "insert",
+                    "update",
+                    "delete",
+                    "create",
+                    "admin",
+                    "manage"
+                  ]
+                },
+                "uniqueItems": true,
+                "examples": [
+                  [
+                    "read",
+                    "select"
+                  ],
+                  [
+                    "write",
+                    "insert",
+                    "update"
+                  ]
+                ]
+              },
+              "resources": {
+                "type": "array",
+                "description": "Resources this grant applies to. JSONPath expressions referencing exposes[] items. If omitted, applies to all exposed resources.",
+                "items": {
+                  "type": "string"
+                },
+                "examples": [
+                  "$.exposes[?(@.exposeId=='customer_table')]",
+                  "$.exposes[?(@.kind=='table')]"
+                ]
+              },
+              "conditions": {
+                "type": "object",
+                "description": "Optional conditions for conditional access (e.g., IP restrictions, time windows).",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "grants": [
+            {
+              "principal": "group:data-analytics@company.com",
+              "permissions": [
+                "read",
+                "select",
+                "query"
+              ]
+            },
+            {
+              "principal": "serviceAccount:pipeline@project.iam.gserviceaccount.com",
+              "permissions": [
+                "write",
+                "insert",
+                "update",
+                "delete"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

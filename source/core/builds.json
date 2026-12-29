@@ -1,0 +1,400 @@
+{
+  "$comment": "How the product is built: the build patterns and the transformations.",
+  "$defs": {
+    "build": {
+      "type": "object",
+      "description": "Enhanced build configuration supporting v0.4.0 patterns with v0.5.5 improvements.",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier",
+          "description": "Build identifier for multi-build scenarios (e.g., 'batch-processing', 'ml-training')."
+        },
+        "description": {
+          "type": "string",
+          "description": "Human-readable description of this build configuration."
+        },
+        "pattern": {
+          "type": "string",
+          "enum": [
+            "hybrid-reference",
+            "embedded-logic",
+            "multi-stage",
+            "acquisition"
+          ],
+          "default": "hybrid-reference",
+          "description": "Build pattern: hybrid-reference (dbt-style), embedded-logic (raw SQL/code), multi-stage (complex pipelines), or acquisition (source-aligned ingestion from external systems)."
+        },
+        "engine": {
+          "type": "string",
+          "anyOf": [
+            {
+              "enum": [
+                "dbt",
+                "sql",
+                "python",
+                "spark",
+                "glue",
+                "custom",
+                "duckdb",
+                "airbyte",
+                "meltano",
+                "dlt",
+                "kafka-connect",
+                "debezium",
+                "flink"
+              ]
+            },
+            {
+              "pattern": "^dbt-[a-z0-9]+([_-][a-z0-9]+)*$"
+            }
+          ],
+          "default": "dbt",
+          "description": "Build/ingestion engine. Transformation engines: dbt, sql, python, spark, glue, custom. Adapter-qualified dbt engines (dbt-<adapter>, e.g. dbt-glue, dbt-snowflake, dbt-bigquery) are accepted too and route through the dbt build runner, which derives the adapter from the suffix. Ingestion engines (acquisition pattern only): duckdb (zero-infra files/JDBC), airbyte (350+ SaaS), meltano (Singer 600+ taps), dlt (Python-native), kafka-connect (streaming), debezium (CDC). AWS Glue: glue (Spark ETL jobs managed by Glue). NEW in v0.7.6: flink (Apache Flink jobs, usually long-running streaming SQL with properties.language: flink_sql). forge-cli validates and plans a flink build but ships no runner for it: the platform that runs the job, such as the Flink Kubernetes Operator or AWS Managed Service for Apache Flink, executes it. Put deployment settings under properties.parameters, for example parallelism and upgradeMode, as the Flink Kubernetes Operator's job spec names them, and flinkConfiguration."
+        },
+        "capabilities": {
+          "type": "array",
+          "description": "Capabilities the build asks for (acquisition pattern). Validation enforces capabilities ⊆ runner.declared_capabilities.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "full_refresh",
+              "incremental_append",
+              "incremental_dedup",
+              "incremental_merge",
+              "cdc",
+              "streaming",
+              "schema_discovery",
+              "schema_evolution",
+              "dlp_scan",
+              "at_most_once",
+              "at_least_once",
+              "exactly_once"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "repository": {
+          "type": "string"
+        },
+        "properties": {
+          "$ref": "#/$defs/buildProperties",
+          "description": "Pattern-specific build properties with conditional validation."
+        },
+        "execution": {
+          "$ref": "#/$defs/buildExecution",
+          "description": "Build execution configuration (triggers, runtime, retries)."
+        },
+        "outputs": {
+          "type": "array",
+          "description": "List of exposeIds produced by this build.",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "description": "Dependencies on other builds (for multi-build orchestration).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "buildId": {
+                "$ref": "#/$defs/identifier"
+              },
+              "condition": {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "completion",
+                  "always"
+                ]
+              }
+            }
+          }
+        },
+        "transformations": {
+          "type": "array",
+          "description": "Legacy transformations array for backward compatibility.",
+          "items": {
+            "$ref": "#/$defs/transformation"
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags"
+        },
+        "labels": {
+          "$ref": "#/$defs/labels"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "pattern": {
+                "const": "hybrid-reference"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "#/$defs/hybridReferencePattern"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "pattern": {
+                "const": "embedded-logic"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "#/$defs/embeddedLogicPattern"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "pattern": {
+                "const": "multi-stage"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "#/$defs/multiStagePattern"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "pattern": {
+                "const": "acquisition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "#/$defs/acquisitionPattern"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "buildProperties": {
+      "type": "object",
+      "description": "Base properties for all build patterns."
+    },
+    "hybridReferencePattern": {
+      "type": "object",
+      "description": "Hybrid-reference pattern from v0.4.0 (dbt-style).",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string",
+          "description": "dbt profile target to run against. Forwarded to dbt as `--target <name>` by the build runner (allowlisted against the profile's real targets; falls back to the profile default when the requested target is unavailable)."
+        },
+        "select": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ],
+          "description": "dbt node selector(s) forwarded to `dbt --select`. Accepts a single selector string or an array of selector strings; the build runner drops flag-like values (those starting with '-')."
+        },
+        "models": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ],
+          "description": "Legacy alias for `select` (dbt's older `--models` flag). Same string-or-array shape; `select` takes precedence when both are set."
+        },
+        "vars": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "materializations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "table",
+              "view",
+              "incremental",
+              "ephemeral"
+            ]
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags"
+        },
+        "labels": {
+          "$ref": "#/$defs/labels"
+        }
+      },
+      "required": [
+        "model"
+      ]
+    },
+    "embeddedLogicPattern": {
+      "type": "object",
+      "description": "Embedded logic pattern from v0.4.0.",
+      "additionalProperties": false,
+      "properties": {
+        "sql": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "sql",
+            "flink_sql",
+            "pyspark",
+            "scala",
+            "python",
+            "r"
+          ]
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "tags": {
+          "$ref": "#/$defs/tags"
+        },
+        "labels": {
+          "$ref": "#/$defs/labels"
+        }
+      },
+      "required": [
+        "sql"
+      ]
+    },
+    "multiStagePattern": {
+      "type": "object",
+      "description": "NEW in v0.5.5: Multi-stage orchestration pattern.",
+      "additionalProperties": false,
+      "properties": {
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string",
+                "enum": [
+                  "hybrid-reference",
+                  "embedded-logic"
+                ],
+                "default": "hybrid-reference"
+              },
+              "properties": {
+                "$ref": "#/$defs/buildProperties"
+              },
+              "dependsOn": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "outputs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/identifier"
+                }
+              },
+              "tags": {
+                "$ref": "#/$defs/tags"
+              },
+              "labels": {
+                "$ref": "#/$defs/labels"
+              }
+            }
+          }
+        },
+        "orchestration": {
+          "type": "object",
+          "properties": {
+            "parallelism": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retryPolicy": {
+              "$ref": "#/$defs/retryPolicy"
+            }
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags"
+        },
+        "labels": {
+          "$ref": "#/$defs/labels"
+        }
+      }
+    },
+    "transformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string",
+          "description": "Path/script identifier (dbt model, sql file, etc.)"
+        },
+        "outputs": {
+          "type": "array",
+          "description": "List of exposeIds materialized by this step. VALIDATION: Tools must validate that every output exists in exposes[].exposeId.",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "tags": {
+          "$ref": "#/$defs/tags",
+          "description": "Transformation step tags."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Transformation step labels."
+        }
+      }
+    }
+  }
+}
