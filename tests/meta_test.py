@@ -1850,6 +1850,10 @@ def _extension_mistakes(name: str) -> List[Tuple[str, Callable[[Path], None], Li
 
 # Parts of a shared extension that no case can miss, because of the core or for later.
 NO_CASE_CAN_NOTICE: Dict[str, set] = {
+    "agent-memory-draft1": {
+        "/properties/environments/additionalProperties additionalProperties",
+        "/properties/environments/additionalProperties/additionalProperties $ref",
+    },
     "agent-access-draft1": {
         "/properties/environments/additionalProperties additionalProperties",
         "/properties/environments/additionalProperties/additionalProperties $ref",

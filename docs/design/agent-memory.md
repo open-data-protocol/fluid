@@ -124,7 +124,7 @@ A dash means that we found no field for it. A tool can often keep it in a free p
 
 ## What we tried
 
-A JSON Schema for the extension, and 68 small cases: 15 valid ones and 53 with a mistake, such as a time limit without the column it counts from, a deletion without a person, or the extension in a wrong place. Python and JavaScript give the expected result for all of them.
+A [JSON Schema for the extension](https://github.com/open-data-protocol/fluid/blob/main/source/extensions/agent-memory-draft1.json), and [71 small cases](https://github.com/open-data-protocol/fluid/blob/main/tests/extensions/agent-memory-draft1.json): 16 valid ones and 55 with a mistake, such as a time limit without the column it counts from, a deletion without a person, or the extension in a wrong place. Python and JavaScript give the expected result for all of them.
 
 We also wrote the nine rules as a small tool on a database. It reads the contract and builds its queries from the names in it. 84 checks came out as expected. Some rules came later and are not in the tool yet: who sets `verified` and `recordedAt`, what an empty date means, and what holds for summaries. We switched off 44 parts of the tool, one at a time, and the checks noticed each one. For example, a false correction expires and the confirmed fact stays. After a deletion, nothing about the person is left in the table, the index, the summaries and the history, also when a backup is restored. No released tool follows the rules yet.
 
