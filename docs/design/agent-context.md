@@ -103,6 +103,16 @@ A text has at most 4,000 characters, and a query 10,000. The schema refuses cont
 4. A figure comes from a query and never from the field `answer`. A text gets old, and it can show more than the reader may see.
 5. The record of a call names the version of the contract, and the statements that were given, by their `id`. So a wrong answer leads back to the statement behind it.
 
+**When an agent writes its own query**
+
+The tool gives the agent a list of names: the `exposeId` of each output that the party may read. An agent may still write a table name that it saw in `binding`. In a [first test](https://github.com/Agenticstiger/flux-engine/pull/335) with a small model, that happened in 17 of 32 answers.
+
+- Rule 3 holds for this query too.
+- A name on the list always means the output with this `exposeId`.
+- The tool can accept a table name that fits exactly one output on the list. It compares the name with the binding of the environment in which the query runs, and in the way the platform compares names. The database and the schema can be left out, but a part that is written has to fit.
+- It refuses every other table name and returns the list. The answer is the same whether an output with this name exists or not.
+- The database never gets a table name from the agent. The tool puts in the right one itself, because a query on the table could get past a row filter or a mask.
+
 **When it checks a contract**
 
 6. Each column and each metric exists, an `id` is used once, and a value has one meaning. A required column has no meaning for `null`. The semantic model uses no total that `aggregations` leaves out. No text, query or name holds a character from U+E0000 to U+E0FFF. A tool names the entry that fails, and gives this entry to nobody.
