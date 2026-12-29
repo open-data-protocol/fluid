@@ -1,6 +1,6 @@
 # The memory of agents: design draft
 
-**Status: draft for discussion.** Nothing on this page is released, and all of it can change. It describes the shared extension `agent-memory-draft1`, which comes with the first preview of [FLUID 0.8](/fluid/design/0.8). Comments are welcome as a [GitHub issue](https://github.com/open-data-protocol/fluid/issues).
+**Status: draft for discussion.** Nothing on this page is released, and all of it can change. It describes the shared extension `agent-memory-draft1`, which comes with the second preview of [FLUID 0.8](/fluid/design/0.8). Comments are welcome as a [GitHub issue](https://github.com/open-data-protocol/fluid/issues).
 
 An agent can keep facts between two conversations, for example that a customer prefers to be called in the morning. These facts are data. Other agents may use them, they can be wrong, and many are about a person. So the memory of an agent can be a data product with a contract like any other. This extension adds the few rules that a contract cannot state today.
 

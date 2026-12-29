@@ -1,6 +1,6 @@
 # Access by agents: design draft
 
-**Status: draft for discussion.** Nothing on this page is released, and all of it can change. It describes the shared extension `agent-access-draft1`, which comes with the first preview of [FLUID 0.8](/fluid/design/0.8). Comments are welcome as a [GitHub issue](https://github.com/open-data-protocol/fluid/issues).
+**Status: draft for discussion.** Nothing on this page is released, and all of it can change. It describes the shared extension `agent-access-draft1`, which comes with the second preview of [FLUID 0.8](/fluid/design/0.8). Comments are welcome as a [GitHub issue](https://github.com/open-data-protocol/fluid/issues).
 
 An agent is a program that uses a language model and decides by itself which data it reads. Since 0.7.1 a contract can say which models may read an output and what for, under `policy.agentPolicy`. This extension says how a tool finds out who is asking.
 
