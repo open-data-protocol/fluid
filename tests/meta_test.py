@@ -1825,6 +1825,9 @@ def _with_made_up_extension(root: Path) -> Path:
         path.parent.mkdir(exist_ok=True)
         path.write_text(json.dumps(content))
     _listed("names", MADE_UP, kinds=["extension"])(root / "source")
+    # Once a preview is published, a new name needs a new edition of the register, and so of the advice.
+    for file in ("register.json", "advice.json"):
+        edit_json(root / "source" / file, lambda d: {**d, "edition": d["edition"] + 1})
     return root / "source" / "extensions" / f"{MADE_UP}.json"
 
 
