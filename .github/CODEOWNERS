@@ -16,3 +16,5 @@
 /source/    @fas89 @doochman @jeffwatson-ai
 /specs/     @fas89 @doochman @jeffwatson-ai
 /interop/   @fas89 @doochman @jeffwatson-ai
+/generate-docs.py           @fas89 @doochman @jeffwatson-ai
+/generate-schema-diffs.py   @fas89 @doochman @jeffwatson-ai

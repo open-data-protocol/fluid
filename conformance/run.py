@@ -273,9 +273,9 @@ def has_rules(version: str) -> bool:
 
 
 def load_advice(version: str) -> Any:
-    """The validator for the advice of the version in work."""
-    if version != _in_work():
-        raise CorpusError(f"a case of {version} declares advice, and only the version in work has advice")
+    """The validator for the advice of the version that the source is written for."""
+    if version != version_of_the_source():
+        raise CorpusError(f"a case of {version} declares advice, and only the version of the source has advice")
     try:
         from jsonschema import Draft202012Validator
 

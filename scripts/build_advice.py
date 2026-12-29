@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
-from build_schema import EXTENSIONS, NAMED, ONE_LINE, REF_HEAD, REPO, SourceError, as_text, build, doubt_about, keywords, read_json, rules_in, version_in_work
+from build_schema import EXTENSIONS, NAMED, ONE_LINE, REF_HEAD, REPO, SourceError, as_text, build, doubt_about, keywords, read_json, rules_in
 
 REGISTER = REPO / "source" / "register.json"
 ADVICE = REPO / "source" / "advice.json"
@@ -351,9 +351,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--out", type=Path, metavar="DIR", help="also write the register and the advice to this folder")
     args = ap.parse_args(argv)
     try:
-        if version_in_work() is None:
-            print("build-advice: no version is in work")
-            return 0
         doc, advice, version = build_advice()
     except ImportError:
         print("build-advice: jsonschema is not installed", file=sys.stderr)

@@ -80,8 +80,9 @@ An entry needs:
 A plain word that stands for no product, such as `none` or `other`, is under
 `words`. It has no link.
 
-`edition` stays 1 while 0.8 is in work. Once an edition is published it does not
-change, and the next change to the register or the advice raises the number.
+`edition` stays 1 until the first preview is published. Once an edition is published it
+does not change, and the next change to the register or the advice raises the number.
+Until 0.8.0 is stable, a new edition appears together with a preview.
 
 The rules, which [GOVERNANCE.md](../GOVERNANCE.md#the-register-of-names) explains:
 
@@ -156,6 +157,55 @@ report in the same way are used.
 To use the schema with another tool, write it to a file with
 `python3 scripts/build_schema.py --out <folder>`. This also writes the shared
 extensions. `scripts/build_advice.py` has the same option for the register and the
-advice. Do not commit these files. The
-schema is published with the first release candidate, and a published file never
-changes.
+advice. Do not commit these files.
+
+## Publishing a preview
+
+Before 0.8.0 is stable, it appears in numbered previews. A published file never
+changes, and every version has its own files:
+
+| File | Address, below `https://open-data-protocol.github.io/fluid/` |
+|---|---|
+| The schema | `schema/fluid-schema-0.8.0-preview.1.json` |
+| The register | `schema/0.8.0-preview.1/register.json` |
+| The advice | `schema/0.8.0-preview.1/advice.json` |
+| A shared extension | `schema/0.8.0-preview.1/extensions/<name>.json` |
+
+One pull request publishes a preview:
+
+1. Write the files, and record their SHA-256 in `scripts/published.json`:
+
+   ```bash
+   python3 scripts/publish.py
+   ```
+
+2. Make the reference page and the comparison with the last stable version:
+
+   ```bash
+   pip install --require-hashes -r scripts/requirements-docs.lock
+   python3 generate-docs.py
+   python3 generate-schema-diffs.py
+   ```
+
+3. Write the release notes under `docs/releases/`: what is new, what a contract has to
+   change, and the SHA-256 of each file. The first command prints them. Add the version
+   to the [versions page](../docs/schema/versions.md).
+
+After the merge, a maintainer makes a release on GitHub with the tag
+`v0.8.0-preview.1`. Immutable releases must be on in the settings of the repository, so
+that nobody can move the tag. Whoever builds a tool copies the files from this tag and
+compares them with `scripts/published.json`.
+
+The next pull request gives the source and the cases the next number:
+
+```bash
+python3 scripts/publish.py --next
+```
+
+Two checks on every pull request keep the promises:
+
+- `python3 generate-docs.py --check-files` compares each published file with its SHA-256.
+- `python3 scripts/publish.py --check` compares the record with the one on `main`. It
+  also says when a name has gone from the register, when a shared extension is missing or
+  refuses more than before, and when the register, the advice or an extension has changed
+  without a new edition.

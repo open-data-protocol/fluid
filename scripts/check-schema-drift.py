@@ -39,6 +39,10 @@ What the default run checks, against scripts/schema-versions.json:
      version, numbered previews not counted -- so a promotion to stable is not
      missed.
 
+From 0.8 on, the schema is written here and the reference implementation copies it
+(scripts/published.json). A copy in the release must have the same bytes. It is not
+an error when the release has none yet.
+
 Exit 0 when everything matches; 1 on drift (with --latest: when a newer
 release exists); 2 when the release cannot be read, the pin is malformed, or a
 file named fluid-schema-*.json has no readable version (X.Y.Z or X.Y.Z-preview.N).
@@ -62,7 +66,7 @@ import urllib.request
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
-from schema_versions import VERSION_RE, is_stable, version_key, versions_in
+from schema_versions import PUBLISHED, VERSION_RE, is_stable, published, version_key, versions_in
 
 REPO = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = REPO / "schema"
@@ -290,8 +294,16 @@ def check(source, record: Dict) -> List[str]:
             f"        re-vendor: curl -fsSL {source.url(version)} -o schema/{local.name}"
         )
 
+    ours_first = published()
     for version in upstream:
-        if version_key(version) >= version_key(floor) and version not in synced:
+        if version in ours_first:
+            if source.schema(version) == (SCHEMA_DIR / f"fluid-schema-{version}.json").read_bytes():
+                print(f"  ok   {version}  a copy of what is published here")
+            else:
+                problems.append(f"{version}: {source.label} has another text than the one published here. It has to copy that one again")
+        elif "-preview." in version:
+            problems.append(f"{version}: {source.label} bundles it, and it is not in {PUBLISHED.name}. A numbered preview is published here first")
+        elif version_key(version) >= version_key(floor) and version not in synced:
             problems.append(
                 f"{version}: {source.label} bundles it, but it is not vendored here "
                 f"(add it to schema/ and to \"synced\" in {VERSIONS_FILE.name})"
@@ -301,14 +313,17 @@ def check(source, record: Dict) -> List[str]:
     if text is None:
         print("  preview set: not checked (no schema manager source given)")
     else:
-        theirs = parse_preview(text)
+        # A numbered preview is told by its name, so nobody has to list it.
+        theirs = {version for version in parse_preview(text) if "-preview." not in version}
         if theirs != preview:
             problems.append(
                 f"preview versions: {source.label} has {sorted(theirs, key=version_key)}, "
                 f"{VERSIONS_FILE.name} says {sorted(preview, key=version_key)}"
             )
         stable_upstream = [v for v in upstream if is_stable(v, theirs)]
-        if stable_upstream and stable_upstream[-1] != stable:
+        # A stable version that is published here first is not in the release until it copies it.
+        waits = stable in ours_first and stable not in upstream
+        if stable_upstream and stable_upstream[-1] != stable and not waits:
             problems.append(
                 f"latest stable: {source.label}'s highest stable version is "
                 f"{stable_upstream[-1]}, {VERSIONS_FILE.name} says {stable}"

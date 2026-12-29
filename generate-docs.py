@@ -13,7 +13,8 @@
     python3 generate-docs.py --print-latest-stable
 
 Which versions are "synced", and which one is the latest STABLE version, is
-recorded once, in scripts/schema-versions.json. The latest stable version is
+recorded once, in scripts/schema-versions.json. The versions that are written in
+this repository are in scripts/published.json, and they get a page too. The latest stable version is
 not the highest version number: a preview has the higher number and is never
 "latest". This script used to render only the highest-numbered schema, so a
 re-vendored older version kept its stale HTML, and vendoring a preview would
@@ -63,7 +64,7 @@ from typing import Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 
-from schema_versions import VERSION_RE, is_stable, version_key  # noqa: E402
+from schema_versions import PUBLISHED, VERSION_RE, is_stable, published, version_key  # noqa: E402
 
 REPO = Path(__file__).resolve().parent
 SCHEMA_DIR = REPO / "schema"
@@ -98,18 +99,23 @@ def load_versions() -> Dict:
     data = json.loads(VERSIONS_FILE.read_text())
     stable = data["latestStable"]
     preview = set(data.get("preview", []))
-    synced = data["synced"]
     if stable in preview:
         sys.exit(f"{VERSIONS_FILE.name}: latestStable {stable} is also listed as preview")
-    if stable not in synced:
-        sys.exit(f"{VERSIONS_FILE.name}: latestStable {stable} is not in synced")
-    highest_stable = max((v for v in synced if is_stable(v, preview)), key=version_key)
+    known = with_page(data)
+    if stable not in known:
+        sys.exit(f"{VERSIONS_FILE.name}: latestStable {stable} is not in synced, and not published here")
+    highest_stable = max((v for v in known if is_stable(v, preview)), key=version_key)
     if highest_stable != stable:
         sys.exit(
             f"{VERSIONS_FILE.name}: latestStable is {stable}, but {highest_stable} "
-            "is a higher synced version that is not a preview"
+            "is a higher version that is not a preview"
         )
     return data
+
+
+def with_page(data: Dict) -> List[str]:
+    """The versions whose page is rendered from the schema: the synced ones, and those published here."""
+    return [*data["synced"], *published()]
 
 
 def check_renderer_pins() -> None:
@@ -193,22 +199,23 @@ def output_files(data: Dict) -> List[str]:
 
 
 def page_versions(data: Dict) -> List[str]:
-    """Every version with a rendered page: the synced ones, and the older ones whose page is locked in "frozen"."""
+    """Every version with a rendered page, also the older ones whose page is locked in "frozen"."""
     older = set()
     for rel in data.get("frozen", {}):
         m = re.fullmatch(rf"specs/([^/]+)/{re.escape(PAGE)}", rel)
         if m and VERSION_RE.fullmatch(m.group(1)):
             older.add(m.group(1))
-    return sorted(set(data["synced"]) | older, key=version_key)
+    return sorted({*with_page(data), *older}, key=version_key)
 
 
 def check_inventory(data: Dict) -> List[str]:
-    """Every file under schema/ and specs/ is generated output of a synced version, a support file of a page, or frozen.
+    """Every file under schema/ and specs/ is generated output, a support file of a page, published here, or frozen.
 
     The synced versions' outputs are compared with a fresh render and the synced
     schemas with the reference implementation. The support files of every page
     are hashed against "offlineAssets", and all other files against the "frozen"
-    map, both in scripts/schema-versions.json.
+    map, both in scripts/schema-versions.json. The files that this repository has
+    published itself are hashed against scripts/published.json.
     """
     synced = data["synced"]
     frozen = data.get("frozen")
@@ -218,10 +225,20 @@ def check_inventory(data: Dict) -> List[str]:
     if not isinstance(assets, dict) or not assets:
         return [f'{VERSIONS_FILE.name} has no "offlineAssets" map, so the support files of the pages cannot be accounted for']
 
-    generated = {f"specs/{v}/{name}" for v in synced for name in output_files(data)}
+    generated = {f"specs/{v}/{name}" for v in with_page(data) for name in output_files(data)}
     support = {f"specs/{v}/{name}": digest for v in page_versions(data) for name, digest in assets.items()}
     synced_schemas = {f"schema/fluid-schema-{v}.json" for v in synced}
     problems: List[str] = []
+
+    ours = {rel: (v, digest) for v, files in published().items() for rel, digest in files.items()}
+    for rel, (version, digest) in sorted(ours.items()):
+        path = REPO / rel
+        if ".." in rel.split("/") or not (rel == f"schema/fluid-schema-{version}.json" or rel.startswith(f"schema/{version}/")):
+            problems.append(f"{rel}: not a place for a file of {version} in {PUBLISHED.name}")
+        elif path.is_symlink() or not path.is_file():
+            problems.append(f"{rel}: published here, but the file is missing")
+        elif sha256_of(path) != digest:
+            problems.append(f"{rel}: not the file that {PUBLISHED.name} records. A published file never changes")
 
     for rel, digest in sorted(support.items()):
         path = REPO / rel
@@ -231,11 +248,15 @@ def check_inventory(data: Dict) -> List[str]:
             problems.append(f"{rel}: differs from its sha256 in \"offlineAssets\"")
 
     for rel, entry in sorted(frozen.items()):
-        if rel in generated or rel in synced_schemas or rel in support:
+        if rel in generated or rel in synced_schemas or rel in support or rel in ours:
             problems.append(f"{rel}: listed in \"frozen\", but it belongs to a synced version or is a support file, which are compared instead")
             continue
         if not rel.startswith(("schema/", "specs/")) or ".." in rel.split("/"):
             problems.append(f"{rel}: \"frozen\" lists only files under schema/ and specs/")
+            continue
+        named = re.fullmatch(r"schema/fluid-schema-(.+)\.json", rel)
+        if rel.startswith("schema/") and (rel.count("/") > 1 or (named and VERSION_RE.fullmatch(named[1]) and version_key(named[1]) >= (0, 8))):
+            problems.append(f"{rel}: from 0.8 on, a published file is recorded in {PUBLISHED.name} and not in \"frozen\"")
             continue
         digest = frozen_sha256(rel, entry, problems)
         if digest is None:
@@ -253,9 +274,9 @@ def check_inventory(data: Dict) -> List[str]:
             rel = path.relative_to(REPO).as_posix()
             if path.is_symlink():
                 problems.append(f"{rel}: a symbolic link; schema/ and specs/ hold regular files only")
-            elif rel not in generated and rel not in synced_schemas and rel not in frozen and rel not in support:
+            elif rel not in generated and rel not in synced_schemas and rel not in frozen and rel not in support and rel not in ours:
                 problems.append(
-                    f"{rel}: neither generated output of a synced version, a support file of a page, "
+                    f"{rel}: neither generated output of a version, a support file of a page, published here, "
                     f"nor listed in \"frozen\" in scripts/{VERSIONS_FILE.name}"
                 )
     return problems
@@ -318,7 +339,7 @@ def main(argv: List[str] | None = None) -> int:
         print(data["latestStable"])
         return 0
 
-    versions = args.versions or data["synced"]
+    versions = args.versions or with_page(data)
 
     if args.check or args.check_files:
         lock_problems = check_lock()
@@ -341,7 +362,7 @@ def main(argv: List[str] | None = None) -> int:
             if file_problems:
                 return 1
             log(
-                "every file under schema/ and specs/ is generated, a support file or frozen, "
+                "every file under schema/ and specs/ is generated, a support file, published here or frozen, "
                 "the lock matches the pins, and no loading tag, @import or url() names a third-party host"
             )
             return 0

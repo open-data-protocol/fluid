@@ -64,6 +64,11 @@ def sandbox() -> Path:
             shutil.copytree(
                 src, tmp / sub, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
             )
+    # The tests change the source. So in the copy, its version is not published yet.
+    version = _load_script("build_schema", tmp / "scripts").version_of_the_source()
+    edit_json(tmp / "scripts" / "published.json", lambda d: {**d, "versions": {v: files for v, files in d["versions"].items() if v != version}})
+    (tmp / "schema" / f"fluid-schema-{version}.json").unlink(missing_ok=True)
+    shutil.rmtree(tmp / "schema" / version, ignore_errors=True)
     return tmp
 
 
@@ -926,9 +931,19 @@ def versions_are_read_or_refused() -> None:
         r.returncode == 1 and "0.7.6->0.9.0-preview.2: BREAKS" in r.stdout,
         f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
     )
-    _add_waiver(root / "scripts" / "compat-waivers.txt", "0.7.6->0.9.0-preview.2 /properties/exposes maxItems-tightened")
+    offered = re.findall(r"as a waiver: (.+)", r.stdout)
+    waivers = root / "scripts" / "compat-waivers.txt"
+    recorded = waivers.read_text()
+    _add_waiver(waivers, offered[0] if offered else "")
     r = run(root, "scripts/check-compat.py")
-    check("reads a waiver line for a numbered preview", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
+    check("the waiver line that the report offers counts for a numbered preview", r.returncode == 0 and offered[0].startswith("0.7.6->0.9.0 "), f"exit={r.returncode} {r.stderr[-300:]}")
+    waivers.write_text(recorded)
+    _add_waiver(waivers, offered[0].replace("0.9.0 ", "0.9.0-preview.2 ", 1))
+    r = run(root, "scripts/check-compat.py")
+    check("a waiver does not name a single preview", r.returncode == 2 and "all its previews" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+    waivers.write_text(recorded)
+    (root / "schema" / "fluid-schema-0.9.0-preview.2.json").unlink()
+    numbered(root, "0.9.0-preview.2")
 
     record = root / "scripts" / "schema-versions.json"
     pristine = record.read_text()
@@ -938,18 +953,33 @@ def versions_are_read_or_refused() -> None:
         check(f"check-compat refuses a record {label}", r.returncode == 2, f"exit={r.returncode} {r.stderr[-200:]}")
     record.write_text(pristine)
 
-    # the drift check and both generators read a numbered preview that is listed as synced
+    # the drift check and both generators read a numbered preview that is published here
     for name in ("generate-schema-diffs.py", "generate-docs.py"):
         shutil.copy(REPO / name, root / name)
-    edit_json(record, lambda doc: doc["synced"].append("0.9.0-preview.1") or doc)
     release, manager = _fake_release(root)
     drift_args = ("--source-dir", str(release), "--schema-manager", str(manager))
+    manager.write_text(manager.read_text().replace('"0.7.7"', '"0.7.7", "0.9.0-preview.1"'))
+    name = "fluid-schema-0.9.0-preview.1.json"
+    shutil.copy(root / "schema" / name, release / name)
+    r = run(root, "scripts/check-schema-drift.py", *drift_args)
+    check("the drift check refuses a numbered preview that is not published here", r.returncode == 1 and "published here first" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+    edit_json(root / "scripts" / "published.json", lambda doc: doc["versions"].update({"0.9.0-preview.1": {f"schema/{name}": "0" * 64}}) or doc)
     r = run(root, "scripts/check-schema-drift.py", *drift_args)
     check(
-        "the drift check reads a numbered preview and does not call it the latest stable",
-        r.returncode == 0,
+        "the drift check takes a copy of a published preview, and does not call it the latest stable",
+        r.returncode == 0 and "0.9.0-preview.1  a copy of what is published here" in r.stdout,
         f"exit={r.returncode} {r.stderr[-300:]}",
     )
+    before = record.read_text()
+    edit_json(record, lambda doc: {**doc, "latestStable": "0.9.0"})
+    edit_json(root / "scripts" / "published.json", lambda doc: doc["versions"].update({"0.9.0": {}}) or doc)
+    r = run(root, "scripts/check-schema-drift.py", *drift_args)
+    check("the drift check waits for a copy of a stable version that is published here first", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
+    record.write_text(before)
+    edit_json(root / "scripts" / "published.json", lambda doc: doc["versions"].pop("0.9.0") and None or doc)
+    (release / name).write_text((release / name).read_text() + " ")
+    r = run(root, "scripts/check-schema-drift.py", *drift_args)
+    check("the drift check refuses a copy with another text", r.returncode == 1 and "copy that one again" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
     drift = _load_script("check-schema-drift")
     check(
         "the drift check reads a numbered preview as a preview version",
@@ -979,7 +1009,7 @@ def versions_are_read_or_refused() -> None:
     )
     docs = _load_script("generate-docs", REPO)
     pages = docs.page_versions({"synced": ["0.9.0"], "frozen": {"specs/0.9.0-preview.1/fluid-spec.html": ""}})
-    check("the docs generator reads the page of a numbered preview", pages == ["0.9.0-preview.1", "0.9.0"], f"pages={pages}")
+    check("the docs generator reads the page of a numbered preview", pages[-2:] == ["0.9.0-preview.1", "0.9.0"], f"pages={pages}")
     shutil.rmtree(release, ignore_errors=True)
 
     # ... and each refuses a name it cannot read
@@ -1249,7 +1279,7 @@ def source_gate_is_load_bearing() -> None:
     # a waiver for the version in work is about one rule, and not about its place
     waivers = root / "scripts" / "compat-waivers.txt"
     recorded = waivers.read_text()
-    line = f"0.7.6->{work} /$defs/build/if conditional-added"
+    line = "0.7.6->0.8.0 /$defs/build/if conditional-added"
     again = "it is not about this rule"
     for name, change in (
         ("a condition", _source_edit("builds.json", lambda d: d["$defs"]["build"]["if"].update({"required": ["pattern"]}))),
@@ -1268,6 +1298,13 @@ def source_gate_is_load_bearing() -> None:
     r = run(root, *pair)
     check("a waiver for the version in work needs a mark, and the report prints it", r.returncode == 1 and f"as a waiver: {line} sha256:" in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
     waivers.write_text(recorded)
+    compat = _load_script("check-compat")
+    at = compat.Finding("/$defs/a/if", "conditional added", "x", True)
+    marks = {compat.mark(at, {"$defs": {"a": {"if": {}, "then": {"$ref": "#/$defs/b"}}, "b": {"$ref": "#/$defs/c"}, "c": {"minLength": n}}}) for n in (1, 2)}
+    check("the mark of a waiver follows the definitions that the rule refers to", len(marks) == 2, f"{marks}")
+    at = compat.Finding("/$defs/a/properties/x/not", "not added", "x", True)
+    marks = {compat.mark(at, {"$defs": {"a": {"properties": {"x": {"$ref": "#/$defs/b"}}}, "b": {"not": {"required": [n]}}}}) for n in ("p", "q")}
+    check("the mark of a waiver sees a rule behind a new reference", len(marks) == 2, f"{marks}")
 
     # once a version is published, its source does not change
     builder = _load_script("build_schema", root / "scripts")
@@ -1285,15 +1322,144 @@ def source_gate_is_load_bearing() -> None:
         _source_edit("contract.json", lambda d: d.update({"title": "changed"})),
         ["does not change", "new version"],
     )
+    shutil.rmtree(root, ignore_errors=True)
 
-    # the next preview uses the same corpus folder, and the published one stays covered by the gate
-    following = "0.8.0-preview.2"
-    for path in (source / "contract.json", *(root / "tests" / folder).glob("*.json"), *(root / "tests" / "optional" / folder).glob("*.json"), *(root / "tests" / "extensions").glob("*.json")):
-        path.write_text(path.read_text().replace(work, following).replace(r"0-preview\\.1", r"0-preview\\.2"))
-    version_cases = root / "tests" / folder / "version.json"
-    edit_json(version_cases, lambda d: {**d, "cases": [c for c in d["cases"] if "the next preview" not in c["description"]]})
-    r = run(root, "conformance/run.py")
-    check("two previews share one corpus folder, which is for the newest", r.returncode == 0, f"exit={r.returncode} {r.stdout[-400:]} {r.stderr[-300:]}")
+
+# --------------------------------------------------------------------------
+# publishing
+# --------------------------------------------------------------------------
+
+
+def a_publication_keeps_its_promises() -> None:
+    print("\npublishing:")
+
+    root = sandbox()
+    shutil.copy(REPO / "generate-docs.py", root / "generate-docs.py")
+    record = root / "scripts" / "published.json"
+    register = root / "source" / "register.json"
+    extension = _with_made_up_extension(root)
+    advice = root / "source" / "advice.json"
+    builder = _load_script("build_schema", root / "scripts")
+    first = builder.version_of_the_source()
+
+    def publish(*args: str) -> subprocess.CompletedProcess:
+        return run(root, "scripts/publish.py", *args)
+
+    def says(name: str, r: subprocess.CompletedProcess, code: int, words: str = "") -> None:
+        check(name, r.returncode == code and "Traceback" not in r.stderr and words in r.stdout + r.stderr, f"exit={r.returncode} {(r.stdout + r.stderr)[-400:]}")
+
+    says("writes and records every file of the version", publish(), 0, "written and recorded")
+    files = json.loads(record.read_text())["versions"].get(first, {})
+    wanted = {f"schema/fluid-schema-{first}.json", f"schema/{first}/register.json", f"schema/{first}/advice.json"}
+    wanted |= {f"schema/{first}/extensions/{path.name}" for path in (root / "source" / "extensions").glob("*.json")}
+    check(
+        "the record has the SHA-256 of what was written",
+        set(files) == wanted and all(hashlib.sha256((root / path).read_bytes()).hexdigest() == digest for path, digest in files.items()),
+        f"{sorted(set(files) ^ wanted)}",
+    )
+    says("publishes a version once", publish(), 1, "is published")
+    says("accepts what it has published", publish("--check"), 0, "every promise is kept")
+    says("the cases pass with the published schema", run(root, "conformance/run.py", "-q", "--version", first), 0)
+
+    def lock() -> str:
+        return run(root, "generate-docs.py", "--check-files").stderr
+
+    never = "A published file never changes"
+    check("the file check accepts the published files", never not in lock() and "published here, but" not in lock())
+    for path in sorted(files):
+        original = (root / path).read_bytes()
+        (root / path).write_bytes(original + b" ")
+        noticed = f"{path}: " in lock() and never in lock()
+        (root / path).unlink()
+        check(f"the file check notices another byte in {path.rsplit('/', 1)[1]}, and that it is gone", noticed and f"{path}: published here, but the file is missing" in lock())
+        (root / path).write_bytes(original)
+
+    versions = root / "scripts" / "schema-versions.json"
+    before = versions.read_text()
+    for path in (f"schema/{first}/more.json", "schema/fluid-schema-0.8.0-preview.77.json"):
+        (root / path).write_text("{}")
+        edit_json(versions, lambda d: d["frozen"].update({path: hashlib.sha256(b"{}").hexdigest()}) or d)
+        check(f"the file check takes no {path.rsplit('/', 1)[1]} from the list of frozen files", f"{path}: from 0.8 on" in lock())
+        (root / path).unlink()
+        versions.write_text(before)
+
+    pristine = {path: path.read_text() for path in (register, extension, advice)}
+    edit_json(register, lambda d: {**d, "$comment": "Another text."})
+    says("notices that the source has moved on from a published version", publish("--check"), 1, "does not make the published files")
+    register.write_text(pristine[register])
+
+    # the next preview
+    base, _, number = first.partition("-preview.")
+    says("starts the next preview", publish("--next"), 0, f"are for {base}-preview.{int(number) + 1} now")
+    second = _load_script("build_schema", root / "scripts").version_of_the_source()
+    says("starts it only when the last one is published", publish("--next"), 1, "not published yet")
+    says("two previews share one folder of cases, which is for the newest", run(root, "conformance/run.py", "-q", "--version", second), 0)
+    says("both previews are compared with the last stable version", run(root, "scripts/check-compat.py"), 0, f"0.7.6->{second}: compatible")
+    says("the next preview begins with everything in order", publish("--check"), 0)
+
+    def higher(d: Dict[str, Any]) -> Dict[str, Any]:
+        return {**d, "edition": d["edition"] + 1} if "edition" in d else {**d, "title": re.sub("[0-9]+$", lambda m: str(int(m[0]) + 1), d["title"])}
+
+    def without_a_name(d: Dict[str, Any]) -> Dict[str, Any]:
+        return {**d, "names": {name: entry for name, entry in d["names"].items() if name != "timestampntz"}}
+
+    def with_a_name(d: Dict[str, Any]) -> Dict[str, Any]:
+        entry = {"kinds": ["platform"], "title": "META", "link": "https://example.com/meta"}
+        return {**d, "names": _ordered({**d["names"], "zz-meta": entry})}
+
+    def narrower(d: Dict[str, Any]) -> Dict[str, Any]:
+        return {**d, "required": ["name"], "minProperties": 99}
+
+    def wider(d: Dict[str, Any]) -> Dict[str, Any]:
+        return {**d, "description": "Another text."}
+
+    def reworded(d: Dict[str, Any]) -> Dict[str, Any]:
+        definition = {**d["$defs"]["noSecret"], "description": "Another text."}
+        return {**d, "$defs": {**d["$defs"], "noSecret": definition}}
+
+    for name, path, change, code, words in (
+        ("a registered name goes away", register, lambda d: higher(without_a_name(d)), 1, "a name is never removed"),
+        ("the register changes without a new edition", register, with_a_name, 1, "its edition must be higher"),
+        ("the register gets a name and a new edition", register, lambda d: higher(with_a_name(d)), 0, ""),
+        ("a shared extension refuses more under its old name", extension, lambda d: higher(narrower(d)), 1, "an extension only adds"),
+        ("a shared extension changes without a new edition", extension, wider, 1, "its edition must be higher"),
+        ("a shared extension changes with a new edition", extension, lambda d: higher(wider(d)), 0, ""),
+        ("the advice changes without a new edition", advice, reworded, 1, "advice.json: it says something else"),
+        ("the advice changes with a new edition", advice, lambda d: higher(reworded(d)), 0, ""),
+    ):
+        edit_json(path, change)
+        says(f"{'accepts' if code == 0 else 'notices'}: {name}", publish("--check"), code, words)
+        path.write_text(pristine[path])
+
+    extension.unlink()
+    says("notices: a shared extension goes away", publish("--check"), 1, "its name keeps working")
+    extension.write_text(pristine[extension])
+
+    # the record itself
+    def git(*args: str) -> None:
+        subprocess.run(["git", "-C", str(root), "-c", "user.name=meta", "-c", "user.email=meta@example.com", "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
+
+    git("init", "-q")
+    git("commit", "-q", "--allow-empty", "-m", "nothing")
+    says("needs a record to compare with, once something is published", publish("--check", "--since", "HEAD"), 1, "has no such file")
+    git("add", "scripts")
+    git("commit", "-q", "-m", "published")
+    says("accepts a record that has not changed since a commit", publish("--check", "--since", "HEAD"), 0)
+    kept = record.read_text()
+    record.write_text(kept.replace(files[f"schema/{first}/register.json"], "0" * 64))
+    says("notices a record that has changed since a commit", publish("--check", "--since", "HEAD"), 1, "never changes or goes away")
+    record.write_text(json.dumps({"$comment": "x", "versions": {}}))
+    says("notices a version that has gone from the record", publish("--check", "--since", "HEAD"), 1, "never changes or goes away")
+    record.write_text(kept)
+    edit_json(record, lambda d: d["versions"][first].update({f"schema/{first}/extensions/more.json": "0" * 64}) or d)
+    says("notices a file that is new in a published version", publish("--check", "--since", "HEAD"), 1, "which is published already")
+    record.write_text(kept)
+    edit_json(record, lambda d: d["versions"].update({f"{base}-preview.77": {}}) or d)
+    says("notices a version that the source is not written for", publish("--check", "--since", "HEAD"), 1, "new in the record, and the source")
+    record.write_text(kept)
+    says("exits 2 for an empty commit", publish("--check", "--since", ""), 2, "cannot read")
+    says("exits 2 for a commit that git does not know", publish("--check", "--since", "nowhere"), 2, "nowhere")
+    says("exits 2 for --since without --check", publish("--since", "HEAD"), 2)
     shutil.rmtree(root, ignore_errors=True)
 
 
@@ -1587,7 +1753,7 @@ def runners_notice_a_wrong_advice() -> None:
         root / "tests" / "0.7.6" / "envelope.json",
         lambda d: {**d, "cases": [{**c, "advice": []} if c["valid"] else c for c in d["cases"]]},
     )
-    refused("advice for a version without advice", "only the version in work has advice", "--version", "0.7.6")
+    refused("advice for a version without advice", "only the version of the source has advice", "--version", "0.7.6")
 
     if with_node:
         (root / "out" / f"fluid-advice-{work}.json").unlink()
@@ -2602,6 +2768,7 @@ if __name__ == "__main__":
         rules_for_texts_are_compared_as_a_whole()
         versions_are_read_or_refused()
         source_gate_is_load_bearing()
+        a_publication_keeps_its_promises()
         advice_source_gate_is_load_bearing()
         register_keeps_the_names_of_076()
         every_advice_rule_has_a_case()

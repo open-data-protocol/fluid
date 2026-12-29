@@ -114,11 +114,20 @@ jobs:
       # The [format] extra is the same as in the other jobs, so that a local run
       # and a CI run mean the same thing.
       - run: pip install "jsonschema[format]>=4.22"
-      # The schema that this makes is not committed before the release candidate.
+      # The schema that this makes is not committed before its preview is published.
       - name: the files in source/ make one valid schema
         run: python3 scripts/build_schema.py
       - name: the register and the advice are in order
         run: python3 scripts/build_advice.py
+      # A pull request could change a published file and its SHA-256 together, so the
+      # record is compared with the one on main, and after a push with the one before
+      # it. The generated job hashes the files.
+      - name: what is published has kept its promises
+        env:
+          BEFORE: ${{ github.event_name == 'push' && github.event.before || 'refs/heads/main' }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BEFORE"
+          python3 scripts/publish.py --check --since FETCH_HEAD
 
   conformance:
     name: corpus
