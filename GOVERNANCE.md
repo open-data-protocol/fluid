@@ -118,9 +118,9 @@ pull request as the re-vendor.
 ### Experimental parts
 
 A stable version can have parts that describe how one tool works, or that are not
-settled. They are marked as experimental, in the schema and in a list that tools can
-read. They work, but a later version can change or move them. No stable version has
-such parts yet. The plan is that 0.7.7 is the first.
+settled. They are marked as experimental in a list for people and for tools, and the
+compatibility check reads it. They work, but a later version can change or move them. No
+stable version has such parts yet. The plan is that 0.7.7 is the first.
 [`scripts/experimental-parts.json`](scripts/experimental-parts.json) lists its parts, as a
 proposal until then, and the [design draft of 0.8](docs/design/0.8.md) explains them.
 

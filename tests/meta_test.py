@@ -1319,10 +1319,11 @@ def source_gate_is_load_bearing() -> None:
     # a contract moves by naming the new version, so only the old number itself may go
     r = run(root, "scripts/check-compat.py", "--from", "0.7.1", "--to", "0.7.2")
     check("the number of the old version is no break", r.returncode == 0 and "fluidVersion" not in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
-    _source_edit("contract.json", lambda d: d["properties"]["fluidVersion"].update({"pattern": d["properties"]["fluidVersion"]["pattern"].replace("[3-6]", "[4-6]")}))(source)
-    r = run(root, *pair)
-    check("another number that goes away is a break", r.returncode == 1 and "/properties/fluidVersion" in r.stdout and "0.7.3" in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
-    restore()
+    for gone, left in (("0.7.3", "[4-6]"), ("0.7.6", "[3-5]")):
+        _source_edit("contract.json", lambda d: d["properties"]["fluidVersion"].update({"pattern": d["properties"]["fluidVersion"]["pattern"].replace("[3-6]", left)}))(source)
+        r = run(root, *pair)
+        check(f"{work} has to accept the number {gone}", r.returncode == 1 and f"enum values removed: {gone}" in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
+        restore()
 
     # once a version is published, its source does not change
     builder = _load_script("build_schema", root / "scripts")
@@ -1369,6 +1370,25 @@ def experimental_parts_are_outside_the_promise() -> None:
         return {(f.pointer, f.slug) for f in found if f.breaking}
 
     whole = breaks(parts)
+    # A part that 0.7.6 or the core of 0.8 has is covered by the promise, so it cannot be on the list.
+    stable = compat.load("0.7.6")
+
+    def has(schema: Any, pointer: str) -> bool:
+        for step in pointer.split("/")[1:]:
+            if not isinstance(schema, dict) or step not in schema:
+                return False
+            schema = schema[step]
+        return True
+
+    def values(schema: Any, pointer: str) -> List[Any]:
+        for step in pointer.split("/")[1:]:
+            schema = schema.get(step, {}) if isinstance(schema, dict) else {}
+        return schema.get("enum", []) if isinstance(schema, dict) else []
+
+    shared = [pointer for part in parts for pointer in part.get("members", []) for schema in (stable, new) if has(schema, pointer)]
+    shared += [f"{pointer}: {value}" for part in parts for pointer, listed in part.get("values", {}).items() for value in listed for schema in (stable, new) if value in values(schema, pointer)]
+    check("no experimental part is in 0.7.6 or in the core of 0.8", not shared, f"{shared}")
+
     # These are members of objects that accept any member, so such a contract stays valid in any case.
     untyped = {"Airflow scheduling", "Compute classes"}
     for part in parts:

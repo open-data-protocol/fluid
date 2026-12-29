@@ -72,7 +72,9 @@
     "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params": {
       "properties": {
         "key": { "$ref": "#/$defs/useEnvironment" },
-        "salt": { "$ref": "#/$defs/useEnvironment" }
+        "keyEnv": { "$ref": "#/$defs/ownVariable" },
+        "salt": { "$ref": "#/$defs/useEnvironment" },
+        "saltEnv": { "$ref": "#/$defs/ownVariable" }
       }
     },
     "/$defs/airflowOrchestration/properties/dagId": {
@@ -94,7 +96,7 @@
     },
     "/$defs/exposePolicy/properties/authz/properties/columnRestrictions/items": {
       "required": ["principal", "access"],
-      "anyOf": [{ "required": ["columns"] }, { "required": ["tag"] }],
+      "anyOf": [{ "required": ["columns"], "properties": { "columns": { "minItems": 1 } } }, { "required": ["tag"] }],
       "title": "restriction-without-effect",
       "description": "Without a principal, an access, and columns or a tag, this entry restricts nothing."
     }
@@ -108,6 +110,11 @@
       ],
       "title": "secret-in-contract",
       "description": "A contract does not carry a secret. Use secretRef, or a placeholder such as ${API_KEY}."
+    },
+    "ownVariable": {
+      "pattern": "^FLUID_PII_[A-Z0-9_]",
+      "title": "secret-variable-name",
+      "description": "The name of this variable does not begin with FLUID_PII_. The environment also holds other secrets, and a contract could name one of them. So a tool can refuse this name."
     },
     "secretReference": {
       "type": "string",

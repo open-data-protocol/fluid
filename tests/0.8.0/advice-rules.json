@@ -2236,6 +2236,60 @@
       ]
     },
     {
+      "description": "a column restriction with an empty list of columns",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "authz": {
+                "columnRestrictions": [
+                  {
+                    "principal": "group:analysts",
+                    "columns": [],
+                    "access": "deny"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/exposes/0/policy/authz/columnRestrictions/0",
+          "id": "restriction-without-effect"
+        }
+      ]
+    },
+    {
       "description": "a salt written in the contract",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",
@@ -2398,6 +2452,67 @@
       },
       "valid": true,
       "advice": []
+    },
+    {
+      "description": "variables for a salt and a key that can hold any other secret",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "double precision"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "masking": [
+                  {
+                    "column": "trip_id",
+                    "strategy": "tokenize",
+                    "params": {
+                      "saltEnv": "AWS_SECRET_ACCESS_KEY",
+                      "keyEnv": "DB_PASSWORD"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/keyEnv",
+          "id": "secret-variable-name"
+        },
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/saltEnv",
+          "id": "secret-variable-name"
+        }
+      ]
     }
   ]
 }

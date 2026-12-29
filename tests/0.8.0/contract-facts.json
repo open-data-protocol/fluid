@@ -55,7 +55,7 @@
       "valid": true
     },
     {
-      "description": "a version of 306 characters, because 0.7.6 has no limit for a version",
+      "description": "a version of 306 characters, because 0.7.6 has no limit for the version of an output",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",

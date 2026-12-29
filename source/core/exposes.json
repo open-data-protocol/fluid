@@ -509,16 +509,19 @@
           "items": {
             "$ref": "#/$defs/column"
           },
-          "description": "Typed child columns of a struct/row/record."
+          "description": "The columns inside of a struct, in their order. Each is a column like any other."
         },
         "element": {
-          "$ref": "#/$defs/nestedType"
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the elements of an array."
         },
         "key": {
-          "$ref": "#/$defs/nestedType"
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the keys of a map."
         },
         "value": {
-          "$ref": "#/$defs/nestedType"
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the values of a map."
         },
         "extensions": {
           "$ref": "#/$defs/extensions"
@@ -562,6 +565,7 @@
     "nestedType": {
       "type": "object",
       "additionalProperties": false,
+      "description": "A type inside of a column: the element of an array, or the key or the value of a map. It has no name, and it can have parts of its own.",
       "required": [
         "type"
       ],
@@ -577,16 +581,20 @@
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/column"
-          }
+          },
+          "description": "The columns inside of a struct, in their order."
         },
         "element": {
-          "$ref": "#/$defs/nestedType"
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the elements of an array."
         },
         "key": {
-          "$ref": "#/$defs/nestedType"
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the keys of a map."
         },
         "value": {
-          "$ref": "#/$defs/nestedType"
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the values of a map."
         }
       }
     },

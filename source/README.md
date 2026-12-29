@@ -59,7 +59,7 @@ A change that decides which contracts are valid starts with an
    python3 scripts/build_schema.py               # the files make one valid schema
    python3 scripts/build_advice.py               # the register and the advice are in order
    python3 conformance/run.py                    # every case gives the expected result
-   python3 scripts/check-compat.py               # what 0.7.6 and 0.7.7 accept is valid as 0.8
+   python3 scripts/check-compat.py               # what 0.7.6 accepts is valid as 0.8, and 0.7.7 without experimental parts
    ```
 
 ## Registering a name

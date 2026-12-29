@@ -1390,9 +1390,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         parts = experimental_parts(old_v)
         compare(without_parts(load(old_v), parts) if parts else load(old_v), new, "", findings)
         findings += empirical(old_v, new_v, parts)
-        # A contract moves to a version by naming it in fluidVersion. So the old number alone is no break.
+        # A contract moves to a version by naming it in fluidVersion, so the old number alone is no break.
+        # 0.8.0 promises more: it also accepts the number 0.7.6.
         moves = ("/properties/fluidVersion", "enum values removed", _show([old_v]))
-        findings = [f for f in findings if (f.pointer, f.kind, f.detail) != moves]
+        if (old_v, corpus_folder(new_v)) != ("0.7.6", "0.8.0"):
+            findings = [f for f in findings if (f.pointer, f.kind, f.detail) != moves]
 
         key = f"{old_v}->{new_v}"
         family = f"{old_v}->{corpus_folder(new_v)}"

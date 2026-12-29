@@ -49,7 +49,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "Columns of this expose's schema. A restriction names its columns here or selects them with tag, never both."
+                    "description": "Columns of this expose's schema. A restriction names its columns here or selects them with tag, never both. A tool refuses a name that it does not find in the schema, because the restriction would protect nothing."
                   },
                   "access": {
                     "type": "string",
@@ -80,7 +80,7 @@
                   "tag": {
                     "$ref": "#/$defs/oneLine",
                     "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$",
-                    "description": "Selects the columns instead of listing them: every column of this expose's schema whose tags hold this word, such as pii. A tag that no column carries protects nothing, so a tool says so."
+                    "description": "Selects the columns instead of listing them: every column of this expose's schema whose tags hold this word, such as pii. A restriction covers whole columns at the top of the schema. A tool refuses a tag that no column carries. It also refuses a tag that a column inside of another one carries while the outer column does not, because the inner column would stay readable."
                   }
                 },
                 "allOf": [
