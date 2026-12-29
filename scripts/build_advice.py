@@ -51,7 +51,7 @@ ID = re.compile("[a-z]+(-[a-z]+)*")
 ONE = ("items", "additionalProperties", "propertyNames", "then", "else")
 # The keywords of a rule in advice.json. Python and JavaScript report each of them at
 # the same place and with the same name. Another one needs a look at both first.
-CAN_FAIL = {"enum", "const", "pattern", "minLength", "maxLength", "minimum", "maximum", "required", "not", "anyOf"}
+CAN_FAIL = {"enum", "const", "pattern", "minItems", "minLength", "maxLength", "minimum", "maximum", "required", "not", "anyOf"}
 AGREED = CAN_FAIL | {"$ref", "$comment", "title", "description", "type", "properties", "allOf", "if", *ONE}
 # Every object in JavaScript has these members, also when nobody wrote them.
 OBJECT_HAS = {
@@ -168,7 +168,7 @@ def _at(core: Dict[str, Any], place: str) -> Any:
 
 def _open_places(core: Dict[str, Any]) -> Set[str]:
     """Every place of the core that takes a name which the core does not list."""
-    return {place for place, rule in rules_in(core, "") if rule.get("$ref") == REF_HEAD + "openName"} | {"/$defs/column/properties/type"}
+    return {place for place, rule in rules_in(core, "") if rule.get("$ref") == REF_HEAD + "openName"} | {"/$defs/columnType"}
 
 
 def _wanted(core: Dict[str, Any], doc: Dict[str, Any], own: Dict[str, Any]) -> Dict[str, Any]:

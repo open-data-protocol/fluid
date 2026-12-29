@@ -54,13 +54,6 @@
 0.7.1->0.7.2 /$defs/notification object-closed
 
 # ---------------------------------------------------------------------------
-# 0.7.1 -> 0.7.2  --  REAL BREAK, INTENTIONAL: the version gate. fluidVersion
-# went from const "0.7.1" to const "0.7.2", so a document that says "0.7.1" is
-# VALID under 0.7.1 and REJECTED by 0.7.2. The member is expected to move with
-# the release, and the empirical pass rewrites it for the same reason.
-0.7.1->0.7.2 /properties/fluidVersion enum-values-removed
-
-# ---------------------------------------------------------------------------
 # 0.7.2 -> 0.7.3  --  FALSE ALARM. $defs/build gained a fourth conditional,
 # if pattern is "acquisition" then properties is an acquisitionPattern. 0.7.2
 # did not allow that value of pattern, so only a build WITHOUT pattern can
@@ -71,12 +64,6 @@
 # without properties, VALID under both; with {}, {"sql": "x"}, {"model": "m"},
 # {"model": "m", "sql": "x"}, "str", [] or 5, rejected by 0.7.2 already.
 0.7.2->0.7.3 /$defs/build/allOf/3 allOf-branch-added
-
-# ---------------------------------------------------------------------------
-# 0.7.2 -> 0.7.3  --  REAL BREAK, INTENTIONAL: the version gate, as for
-# 0.7.1 -> 0.7.2 above. A document that says "0.7.2" is VALID under 0.7.2 and
-# REJECTED by 0.7.3 (const).
-0.7.2->0.7.3 /properties/fluidVersion enum-values-removed
 
 # ---------------------------------------------------------------------------
 # 0.7.4 -> 0.7.5  --  REAL BREAK, SHIPPED. kafka-connect takes any member
@@ -215,6 +202,12 @@
 0.7.6->0.7.7 /$defs/airflowOrchestration/properties/poolPerOutputTable property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. taskRunner was a member an open
+# object took with any value. orchestration.airflow.taskRunner "kubernetes" is
+# VALID under 0.7.6 and REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/airflowOrchestration/properties/taskRunner property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: taskId, the same change and evidence as dagId above.
 0.7.6->0.7.7 /$defs/airflowTask/properties/taskId maxLength-tightened
 0.7.6->0.7.7 /$defs/airflowTask/properties/taskId minLength-tightened
@@ -225,6 +218,12 @@
 # object took with any value. binding.properties.registry "none" is VALID
 # under 0.7.6 and REJECTED by 0.7.7 (type).
 0.7.6->0.7.7 /$defs/binding/properties/properties/properties/registry property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. topic was a member an open object
+# took with any value. binding.properties.topic "orders" is VALID under 0.7.6
+# and REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/binding/properties/properties/properties/topic property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: REAL BREAK, DELIBERATE, in a PREVIEW. A widening with a
@@ -274,6 +273,12 @@
 0.7.6->0.7.7 /$defs/column/properties/type/anyOf/1 pattern-changed
 
 # ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: FALSE ALARM. The new branch is about the rule type condition.
+# Its `then` needs that type, which is not in the 0.7.6 list. Its `else` refuses
+# check, when and group, which the closed 0.7.6 rule refused already.
+0.7.6->0.7.7 /$defs/dqRule/allOf/0 allOf-branch-added
+
+# ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. spark was a member an open object
 # took with any value. parameters.spark "cluster-1" is VALID under 0.7.6 and
 # REJECTED by 0.7.7 (type).
@@ -286,9 +291,64 @@
 0.7.6->0.7.7 /$defs/expose/properties/iceberg/properties/maintenance property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. A column restriction must now have
+# columns or a tag. {"principal": "group:a", "access": "deny"} is VALID under
+# 0.7.6 and REJECTED by 0.7.7 (oneOf). It restricts nothing.
+0.7.6->0.7.7 /$defs/exposePolicy/properties/authz/properties/columnRestrictions/items/oneOf cannot-judge-oneOf
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. Seven masking parameters were members
+# an open object took with any value. Each of these is VALID under 0.7.6 and
+# REJECTED by 0.7.7: family 5 (type), maxDays 7, maxPercent 5, minDays 1 and
+# minPercent 1 (minimum), secretEnv "S" and secretKeyring "s" (pattern).
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/family property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. The environment variables that hold a
+# key or a salt must now start with FLUID_PII_. keyEnv "PII_KEY" and saltEnv
+# "PII_SALT" are VALID under 0.7.6 and REJECTED by 0.7.7 (pattern). The reason:
+# the environment also holds other credentials, and a contract could name one.
+#
+# Re-examine when 0.7.7 is promoted: a stable version may not narrow.
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/keyEnv pattern-changed
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: maxDays, maxPercent, minDays and minPercent, see family above.
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/maxDays property-added-to-an-open-object
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/maxPercent property-added-to-an-open-object
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/minDays property-added-to-an-open-object
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/minPercent property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: saltEnv, the same change and evidence as keyEnv above.
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/saltEnv pattern-changed
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: secretEnv and secretKeyring, see family above.
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/secretEnv property-added-to-an-open-object
+0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/secretKeyring property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. computeClass was a member an open
+# object took with any value. execution.runtime.resources.computeClass 5 is
+# VALID under 0.7.6 and REJECTED by 0.7.7 (type).
+0.7.6->0.7.7 /$defs/runtime/properties/resources/properties/computeClass property-added-to-an-open-object
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. A version has at most 256 characters.
+# "1.0.0-" followed by 260 times "a" is VALID under 0.7.6 and REJECTED by 0.7.7
+# (maxLength).
+0.7.6->0.7.7 /$defs/semver maxLength-tightened
+
+# ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: REAL BREAK. The corpus case with the vault reference that has
 # no #field, see secretRef above.
 0.7.6->0.7.7 acquisition/streaming CDC acquisition reaching every sub-block: source, sink, delivery, schema evolution, quality gates and anomalies, cost budget, catalog, concurrency lock, lineage, kafka-connect (schema registry + streaming sink + managed deployment), and debezium previously-valid-contract-now-rejected
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.7.7: REAL BREAK. The corpus case that names PII_KEY and PII_SALT, see
+# keyEnv above.
+0.7.6->0.7.7 masking-aggparams/masking params name the salt and key environment variables and keep a prefix and suffix previously-valid-contract-now-rejected
 
 # ---------------------------------------------------------------------------
 # 0.7.6 -> 0.8.0  --  FALSE ALARM. A build with "properties" must name its
@@ -300,9 +360,76 @@
 0.7.6->0.8.0 /$defs/build/if conditional-added sha256:e0eab6f472b9
 
 # ---------------------------------------------------------------------------
+# 0.7.6 -> 0.8.0  --  FALSE ALARM. The rule applies only to a column restriction with
+# a tag, and the closed object of 0.7.6 refuses that member.
+0.7.6->0.8.0 /$defs/exposePolicy/properties/authz/properties/columnRestrictions/items/dependentSchemas/tag dependentSchemas-added sha256:859721f4ec67
+
+# ---------------------------------------------------------------------------
 # 0.7.6 -> 0.8.0  --  FALSE ALARM. A contract with an output that has no
 # "contract", or with an embedded-logic build whose properties have no "sql", must
 # have "requiredExtensions". No such contract was valid as 0.7.6, which required
 # both members, so the condition holds for none of them. The cases of
 # tests/0.7.6 without these members are all refused by 0.7.6.
 0.7.6->0.8.0 /if conditional-added sha256:52c418c5ac35
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. The rule accepts every reference that begins with a
+# scheme, :// and at least one more character. Each of the seven patterns of
+# $defs/secretRef in 0.7.7 begins that way and allows no line break.
+0.7.7->0.8.0 /$defs/acquisitionSource/properties/connection/properties/secretRef pattern-added sha256:4f84b928019a
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. The condition for embedded-logic now also needs the
+# member "pattern". With this pattern, both versions want sql: 0.7.7 does unless the
+# build has a stream or a package, and both are experimental. Without a pattern, see
+# $defs/build/if below.
+0.7.7->0.8.0 /$defs/build/allOf/1/if cannot-judge-if sha256:be37f0c78a3d
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. A build with "properties" must name its "pattern".
+# Without the name it was never valid as 0.7.7: all four conditions of $defs/build
+# applied to it at once, hybrid-reference requires "model", and embedded-logic is closed
+# and has no "model". Checked with no pattern: without properties, VALID under both. With
+# {}, {"sql": "x"}, {"model": "m"}, {"model": "m", "sql": "x"}, "str", [] or 5, rejected
+# by 0.7.7 already.
+0.7.7->0.8.0 /$defs/build/if conditional-added sha256:e0eab6f472b9
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. In 0.8 a type is any text that is not blank and has
+# no control character. 0.7.7 takes a text from its list, or one that fits a pattern.
+# Each of them begins with the name of a type, so it is not blank. No part of the
+# patterns takes a control character that 0.8 refuses: a quoted level takes none at all.
+# Checked with 22,802 random texts that 0.7.7 accepts: 0.8 accepts them all.
+0.7.7->0.8.0 /$defs/column/properties/type pattern-added sha256:c0ca91eca504
+0.7.7->0.8.0 /$defs/column/properties/type type-constraint-added sha256:c0ca91eca504
+0.7.7->0.8.0 /$defs/column/properties/type/not not-added sha256:d87e7c88af5f
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. 0.7.7 requires "contract" too, unless the kind is
+# data_profile, which is experimental.
+0.7.7->0.8.0 /$defs/expose/if conditional-added sha256:d3c23ad04a9b
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. 0.7.7 refuses a column restriction with columns and a
+# tag already (oneOf).
+0.7.7->0.8.0 /$defs/exposePolicy/properties/authz/properties/columnRestrictions/items/dependentSchemas/tag dependentSchemas-added sha256:859721f4ec67
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. The type of a nested column has the same rules as the
+# type of a column above, in both versions.
+0.7.7->0.8.0 /$defs/nestedType/properties/type pattern-added sha256:c0ca91eca504
+0.7.7->0.8.0 /$defs/nestedType/properties/type type-constraint-added sha256:c0ca91eca504
+0.7.7->0.8.0 /$defs/nestedType/properties/type/not not-added sha256:d87e7c88af5f
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. No reference to $defs/secretRef is left. The three
+# places that had one accept any text, or the pattern above.
+0.7.7->0.8.0 /$defs/secretRef definition-removed sha256:8a9bab35e31c
+
+# ---------------------------------------------------------------------------
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. A contract with an output that has no "contract", or
+# with an embedded-logic build whose properties have no "sql", must have
+# "requiredExtensions". Without an experimental part, no such contract is valid as 0.7.7:
+# it requires contract unless the kind is data_profile, and sql unless the build has a
+# stream or a package.
+0.7.7->0.8.0 /if conditional-added sha256:52c418c5ac35

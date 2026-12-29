@@ -47,6 +47,7 @@
       "type": "object",
       "properties": {
         "dagId": {
+          "description": "The id of the Airflow DAG: letters, digits, underscore, dot and dash. Airflow itself takes at most 250 characters.",
           "$ref": "#/$defs/oneLine",
           "pattern": "^[A-Za-z0-9_.-]+$"
         },
@@ -261,6 +262,7 @@
       ],
       "properties": {
         "taskId": {
+          "description": "The id of the Airflow task: letters, digits, underscore, dot and dash. Airflow itself takes at most 250 characters.",
           "$ref": "#/$defs/oneLine",
           "pattern": "^[A-Za-z0-9_.-]+$"
         },

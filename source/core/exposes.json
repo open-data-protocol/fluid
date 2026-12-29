@@ -371,25 +371,7 @@
           "minLength": 1
         },
         "type": {
-          "type": "string",
-          "pattern": "[^ \t\n\r]",
-          "not": {
-            "pattern": "[\\x00-\\x08\\x0e-\\x1b\\x7f]"
-          },
-          "description": "The type of the column, as the platform writes it. Any text that is not blank and has no control character is valid. So the text can hold anything, also a part of a statement. A tool that writes it into a statement first reads it as a type of the platform, and refuses what is not one.",
-          "examples": [
-            "string",
-            "integer",
-            "bigint",
-            "decimal(18,4)",
-            "double",
-            "boolean",
-            "date",
-            "timestamp",
-            "json",
-            "array<string>",
-            "vector(768)"
-          ]
+          "$ref": "#/$defs/columnType"
         },
         "required": {
           "type": "boolean"
@@ -521,6 +503,26 @@
           "$ref": "#/$defs/labels",
           "description": "Field-level labels for metadata and automation."
         },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          },
+          "description": "The columns inside of a struct, in their order. Each is a column like any other."
+        },
+        "element": {
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the elements of an array."
+        },
+        "key": {
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the keys of a map."
+        },
+        "value": {
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the values of a map."
+        },
         "extensions": {
           "$ref": "#/$defs/extensions"
         }
@@ -559,6 +561,63 @@
           }
         }
       }
+    },
+    "nestedType": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A type inside of a column: the element of an array, or the key or the value of a map. It has no name, and it can have parts of its own.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/columnType"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          },
+          "description": "The columns inside of a struct, in their order."
+        },
+        "element": {
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the elements of an array."
+        },
+        "key": {
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the keys of a map."
+        },
+        "value": {
+          "$ref": "#/$defs/nestedType",
+          "description": "The type of the values of a map."
+        }
+      }
+    },
+    "columnType": {
+      "type": "string",
+      "pattern": "[^ \t\n\r]",
+      "not": {
+        "pattern": "[\\x00-\\x08\\x0e-\\x1b\\x7f]"
+      },
+      "description": "The type of the column, as the platform writes it. Any text that is not blank and has no control character is valid. So the text can hold anything, also a part of a statement. A tool that writes it into a statement first reads it as a type of the platform, and refuses what is not one.",
+      "examples": [
+        "string",
+        "integer",
+        "bigint",
+        "decimal(18,4)",
+        "double",
+        "boolean",
+        "date",
+        "timestamp",
+        "json",
+        "array<string>",
+        "vector(768)"
+      ]
     }
   }
 }

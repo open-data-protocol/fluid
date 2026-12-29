@@ -46,6 +46,7 @@ path = [
     "scripts/published.json",
     "scripts/requirements-docs.lock",
     "scripts/requirements-docs.txt",
+    "scripts/experimental-parts.json",
     "scripts/schema-versions.json",
     "source/**.json",
     "source/README.md",

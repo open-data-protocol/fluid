@@ -14,7 +14,7 @@
     "/$defs/binding/properties/serialization/properties/value": { "kind": "encoding" },
     "/$defs/build/properties/engine": { "kind": "engine", "unless": "^dbt-" },
     "/$defs/buildExecution/properties/orchestration/properties/engine": { "kind": "orchestrator" },
-    "/$defs/column/properties/type": { "kind": "columnType" },
+    "/$defs/columnType": { "kind": "columnType" },
     "/$defs/embeddedLogicPattern/properties/language": { "kind": "language" },
     "/$defs/extensionName": { "kind": "extension", "unless": "^([A-Za-z]{2,63}|xn--[A-Za-z0-9-]+)\\.[A-Za-z0-9]" },
     "/$defs/hybridReferencePattern/properties/materializations/additionalProperties": { "kind": "materialization" },
@@ -72,7 +72,9 @@
     "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params": {
       "properties": {
         "key": { "$ref": "#/$defs/useEnvironment" },
-        "salt": { "$ref": "#/$defs/useEnvironment" }
+        "keyEnv": { "$ref": "#/$defs/ownVariable" },
+        "salt": { "$ref": "#/$defs/useEnvironment" },
+        "saltEnv": { "$ref": "#/$defs/ownVariable" }
       }
     },
     "/$defs/airflowOrchestration/properties/dagId": {
@@ -93,9 +95,10 @@
       "description": "Versions 1, 2 and 3 of the Iceberg table format are adopted. A later one can still change."
     },
     "/$defs/exposePolicy/properties/authz/properties/columnRestrictions/items": {
-      "required": ["principal", "columns", "access"],
+      "required": ["principal", "access"],
+      "anyOf": [{ "required": ["columns"], "properties": { "columns": { "minItems": 1 } } }, { "required": ["tag"] }],
       "title": "restriction-without-effect",
-      "description": "Without a principal, columns and access, this entry restricts nothing."
+      "description": "Without a principal, an access, and columns or a tag, this entry restricts nothing."
     }
   },
   "$defs": {
@@ -107,6 +110,11 @@
       ],
       "title": "secret-in-contract",
       "description": "A contract does not carry a secret. Use secretRef, or a placeholder such as ${API_KEY}."
+    },
+    "ownVariable": {
+      "pattern": "^FLUID_PII_[A-Z0-9_]",
+      "title": "secret-variable-name",
+      "description": "The name of this variable does not begin with FLUID_PII_. The environment also holds other secrets, and a contract could name one of them. So a tool can refuse this name."
     },
     "secretReference": {
       "type": "string",

@@ -42,8 +42,9 @@ The 0.7.6 directory carries every 0.7.5 group, ported unchanged apart from the
 version strings, plus groups for what 0.7.6 adds. The 0.7.7 directory carries
 every 0.7.6 group the same way, plus groups for what 0.7.7 adds. The 0.8.0
 directory also starts from the 0.7.6 groups, because 0.8 builds on the latest
-stable version and not on the preview. When 0.8 changes a rule, the case about it
-changes in the same pull request.
+stable version. It has groups for what 0.8 takes from the 0.7.7 preview, and
+`experimental-parts.json` for what it does not take. When 0.8 changes a rule, the
+case about it changes in the same pull request.
 
 The core/optional split follows
 [JSON-Schema-Test-Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite).
@@ -431,3 +432,11 @@ case pinned them, so the cases are in the new `tests/0.7.7/alerts.json`,
 the other verdict under the previous copy of the schema. One existing case,
 "orchestration.airflow is present but omits dagId", is now valid and was
 renamed. Coverage rose from 41.4% to 46.1%.
+
+0.7.7 was re-vendored again from forge-cli v0.55.0, with data profiles, privacy
+rules, conditions, entity lifecycles, a version for the contract, and settings
+for Kafka topics and Airflow task runners. Without new cases coverage fell to
+40.2%, just above the CI floor. The 148 cases are in the new
+`tests/0.7.7/data-profile.json`, `privacy.json`, `conditions.json`,
+`contract-facts.json`, `relationships.json` and `engine-settings.json`, and
+coverage is 46.7%.

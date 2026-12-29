@@ -34,6 +34,14 @@ function sameId(places, member, rule) {
   return found
 }
 
+// Each column, and the columns inside of it. A nested type is no column, but its fields are.
+function columns(nodes) {
+  return nodes.flatMap((node) => [
+    node,
+    ...columns([...(node.fields ?? []), ...['element', 'key', 'value'].flatMap((part) => node[part] ?? [])]),
+  ])
+}
+
 // Every object of the contract that may have the member extensions.
 function canHaveExtensions(contract) {
   const overrides = environments(contract).map(([, node]) => node)
@@ -43,7 +51,7 @@ function canHaveExtensions(contract) {
     ...overrides,
     ...outputs,
     ...outputs.map((output) => output.binding ?? {}),
-    ...outputs.flatMap((output) => output.contract?.schema ?? []),
+    ...columns(outputs.flatMap((output) => output.contract?.schema ?? [])),
     ...builds(contract).map(([, build]) => build),
     ...(contract.consumes ?? []),
     ...(contract.consumers ?? []),

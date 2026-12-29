@@ -1308,6 +1308,22 @@ def source_gate_is_load_bearing() -> None:
     at = compat.Finding("/$defs/a/properties/x/if", "conditional added", "x", True)
     marks = {compat.mark(at, {"$defs": {"a": {"properties": {"x": {"$ref": "#/$defs/b"}}}, "b": {"if": {"required": [n]}, "then": {"required": ["z"]}}}}) for n in ("p", "q")}
     check("the mark of a waiver sees a condition behind a new reference", len(marks) == 2, f"{marks}")
+    marks = set()
+    for n in (1, 2):
+        found: List[Any] = []
+        later = {"$defs": {"b": {"minLength": n}}, "$ref": "#/$defs/b"}
+        compat.compare({"$defs": {"a": {}, "b": {}}, "$ref": "#/$defs/b"}, later, "", found)
+        marks |= {compat.mark(f, later) for f in found if f.kind == "definition removed"}
+    check("the mark for a definition that is gone does not follow the others", len(marks) == 1, f"{marks}")
+
+    # a contract moves by naming the new version, so only the old number itself may go
+    r = run(root, "scripts/check-compat.py", "--from", "0.7.1", "--to", "0.7.2")
+    check("the number of the old version is no break", r.returncode == 0 and "fluidVersion" not in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
+    for gone, left in (("0.7.3", "[4-6]"), ("0.7.6", "[3-5]")):
+        _source_edit("contract.json", lambda d: d["properties"]["fluidVersion"].update({"pattern": d["properties"]["fluidVersion"]["pattern"].replace("[3-6]", left)}))(source)
+        r = run(root, *pair)
+        check(f"{work} has to accept the number {gone}", r.returncode == 1 and f"enum values removed: {gone}" in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
+        restore()
 
     # once a version is published, its source does not change
     builder = _load_script("build_schema", root / "scripts")
@@ -1326,6 +1342,71 @@ def source_gate_is_load_bearing() -> None:
         ["does not change", "new version"],
     )
     shutil.rmtree(root, ignore_errors=True)
+
+
+def experimental_parts_are_outside_the_promise() -> None:
+    print("\nexperimental parts:")
+
+    root = sandbox()
+    work = _load_script("build_schema", root / "scripts").version_of_the_source()
+
+    # 0.7.7 is not the last stable version, and still each part of it that is not experimental has to stay
+    _source_edit("contract.json", lambda d: d["properties"].pop("version") and None)(root / "source" / "core")
+    r = run(root, "scripts/check-compat.py")
+    check(
+        f"{work} may not drop a part of 0.7.7 that is not experimental",
+        r.returncode == 1 and f"0.7.7->{work}: BREAKS" in r.stdout and "removed from a closed object: version" in r.stdout,
+        f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
+    )
+    shutil.rmtree(root, ignore_errors=True)
+
+    compat = _load_script("check-compat")
+    old, new = compat.load("0.7.7"), _load_script("build_schema").build()
+    parts = compat.experimental_parts("0.7.7")
+
+    def breaks(listed: List[Any]) -> set:
+        found: List[Any] = []
+        compat.compare(compat.without_parts(old, listed), new, "", found)
+        return {(f.pointer, f.slug) for f in found if f.breaking}
+
+    whole = breaks(parts)
+    # A part that 0.7.6 or the core of 0.8 has is covered by the promise, so it cannot be on the list.
+    stable = compat.load("0.7.6")
+
+    def has(schema: Any, pointer: str) -> bool:
+        for step in pointer.split("/")[1:]:
+            if not isinstance(schema, dict) or step not in schema:
+                return False
+            schema = schema[step]
+        return True
+
+    def values(schema: Any, pointer: str) -> List[Any]:
+        for step in pointer.split("/")[1:]:
+            schema = schema.get(step, {}) if isinstance(schema, dict) else {}
+        return schema.get("enum", []) if isinstance(schema, dict) else []
+
+    shared = [pointer for part in parts for pointer in part.get("members", []) for schema in (stable, new) if has(schema, pointer)]
+    shared += [f"{pointer}: {value}" for part in parts for pointer, listed in part.get("values", {}).items() for value in listed for schema in (stable, new) if value in values(schema, pointer)]
+    check("no experimental part is in 0.7.6 or in the core of 0.8", not shared, f"{shared}")
+
+    # These are members of objects that accept any member, so such a contract stays valid in any case.
+    untyped = {"Airflow scheduling", "Compute classes"}
+    for part in parts:
+        more = breaks([p for p in parts if p is not part]) - whole
+        needed = part["name"] not in untyped
+        check(f"the promise {'breaks' if needed else 'still holds'} without the entry {part['name']!r}", bool(more) == needed, f"{sorted(more)[:3]}")
+    for label, bad in (
+        ("that leads nowhere", {"members": ["/$defs/expose/properties/nothing"]}),
+        ("that is no member", {"members": ["/$defs/alerts"]}),
+        ("inside a condition", {"members": ["/$defs/dqRule/allOf/0/if/properties/type"]}),
+        ("to all values of a list", {"values": {"/$defs/exposeProfileWindow/properties/mode": ["tumbling", "snapshot"]}}),
+    ):
+        try:
+            compat.without_parts(old, [*parts, {"name": "x", **bad}])
+            code = 0
+        except SystemExit as exc:
+            code = exc.code
+        check(f"refuses an experimental part with a pointer {label}", code == 2, f"exit={code}")
 
 
 # --------------------------------------------------------------------------
@@ -1691,6 +1772,8 @@ def register_keeps_the_names_of_076() -> None:
         # 0.7.6 had a closed set of members where 0.8 has names for them.
         keys = place.split("/")[1:]
         keys = keys[:-1] if keys[-1] == "propertyNames" else keys
+        # ... and the rule for a type stood at the column itself.
+        keys = ["$defs", "column", "properties", "type"] if place == "/$defs/columnType" else keys
         for key in keys:
             node = node.get(key, {})
         names = [n for part in [node, *node.get("anyOf", [])] for n in part.get("enum", [])]
@@ -2051,7 +2134,11 @@ RULES_GONE_WRONG = (
     ("outputs of an environment", "for owner in [contract, *environments]", "for owner in [contract]"),
     ("extensions of an output", "            yield output\n", ""),
     ("extensions of a binding", '            yield output.get("binding", {})\n', ""),
-    ("extensions of a column", '"schema"))\n', '"schema") if False)\n'),
+    ("extensions of a column", "        yield node\n        yield from _columns(", "        yield from _columns("),
+    ("columns of a struct", '*node.get("fields", []), ', ""),
+    ("the element of an array", '("element", "key", "value")', '("key", "value")'),
+    ("the key of a map", '("element", "key", "value")', '("element", "value")'),
+    ("the value of a map", '("element", "key", "value")', '("element", "key")'),
     ("extensions of a build", "    yield from (build for _, build in _builds(contract))\n", ""),
     ("extensions of an input", '("consumes", "consumers")', '("consumers",)'),
     ("extensions of a consumer", '("consumes", "consumers")', '("consumes",)'),
@@ -2875,6 +2962,7 @@ if __name__ == "__main__":
         rules_for_texts_are_compared_as_a_whole()
         versions_are_read_or_refused()
         source_gate_is_load_bearing()
+        experimental_parts_are_outside_the_promise()
         a_publication_keeps_its_promises()
         a_shared_extension_can_wait()
         advice_source_gate_is_load_bearing()
