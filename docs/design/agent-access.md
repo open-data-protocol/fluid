@@ -101,7 +101,7 @@ Of the 3,710 contract files we looked at, 3,100 have an `agentPolicy`. All of th
 
 - **A proof of the model.** A contract can ask for it when a standard exists.
 - **An identity, a token or a registry for agents.** OAuth 2.0, SPIFFE and the work of the IETF cover this.
-- **Instructions for agents.** ODCS 3.2 has a place for them.
+- **Instructions for agents.** The draft on [what an agent has to know](/fluid/design/agent-context) has a place for them.
 - **A process for approval.** The authorization server asks the person, and the token carries the result.
 - **A list of the tools a server offers.** An MCP server tells the agent itself.
 

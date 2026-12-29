@@ -1,0 +1,170 @@
+# What an agent has to know: design draft
+
+**Status: draft for discussion.** Nothing on this page is released, and all of it can change. It describes the shared extension `agent-context-draft1`, which is planned for [FLUID 0.8](/fluid/design/0.8). Comments are welcome as a [GitHub issue](https://github.com/open-data-protocol/fluid/issues).
+
+An agent can read a table and still give a wrong answer. It adds up prices in different currencies, or it counts a battery of -1 percent as a real measurement. A person who knows the data does not make these mistakes. This extension gives that knowledge a place in the contract, in fields that a tool can check and in words for the rest. People and reports need the same facts. An agent needs them most, because it does not ask back.
+
+## The problem
+
+- **Manuals forget the simple facts.** [A study](https://arxiv.org/abs/2609.22259v2) from December 2026 gave agents 332 hard questions, once with the manual of the data and once with a contract. With the contract, three models were 20 to 41 points better. Two facts explain most of it, and the manual had neither: an empty list stands for "all", and the fees of all matching rules add up. With these two facts in the manual, 90 percent of the gap closed on one model and all of it on the other two. The study tried one contract, which its author wrote. So the facts help, wherever they stand. In a contract they have a version, and a tool can check them.
+- **FLUID has no place for them.** A contract can describe a column in words. It has no field for the unit of a column, for the meaning of a special value, or for which totals make sense.
+- **So authors use free labels.** In a collection of 3,293 contracts of the maintainers, each one says in labels what one row is, how the data is meant and which other names are in use. The names of these labels are a private habit. No other tool knows what they mean.
+- **Example questions have no checked answer.** The same contracts hold 9,879 questions. For none of them does the contract say which query answers it.
+
+## What others do
+
+| Practice | Used by |
+|---|---|
+| Instructions, constraints and questions with an optional answer, as text | [ODCS 3.2, `context`](https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/docs/context.md) |
+| Other names, example values, and a text that says what one row is | [ODCS 3.2](https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/docs/schema.md) |
+| Instructions, other names and example questions for each part of a model | [Apache Ossie, `ai_context`](https://github.com/apache/ossie/blob/main/core-spec/spec.md) |
+| A field can suggest one total, or say that no total fits by default | Apache Ossie, `default_aggregation` |
+| A question stands together with the query that answers it, and with the date of the last check | [Snowflake semantic views](https://docs.snowflake.com/en/user-guide/views-semantic/semantic-view-yaml-spec) |
+| Values that stand for "missing", each with a label | [Data Package 2.0](https://datapackage.org/standard/table-schema/) |
+| A quantity such as a length or a speed has a unit, and coded values have words | [CF Conventions](https://cfconventions.org/cf-conventions/cf-conventions.html), for climate data |
+| Questions are checked in three steps: the query is allowed, its answer is right, and an agent finds it with the contract alone | [agentic-data-contracts](https://github.com/flyersworder/agentic-data-contracts) |
+
+ODCS means the Open Data Contract Standard.
+
+## Proposal
+
+The extension belongs to an output. The contract itself can have it too, with words only, for what concerns the whole product. Its [schema](https://github.com/open-data-protocol/fluid/blob/main/source/extensions/agent-context-draft1.json) refuses it in any other place. The maintainers of this repository look after it. An excerpt:
+
+```yaml
+exposes:
+  - exposeId: trips
+    kind: table
+    contract:
+      schema:
+        - { name: trip_id, type: string, required: true }
+        - { name: ended_at, type: timestamp }
+        - { name: price, type: "decimal(10,2)", required: true }
+        - { name: currency, type: string, required: true }
+        - { name: battery, type: integer, required: true }
+    extensions:
+      agent-context-draft1:
+        grain: One ride of one bike, also when it was cancelled
+        synonyms: [journeys, hires]
+        columns:
+          ended_at:
+            values: [{ value: null, meaning: The bike has not been returned yet }]
+          price:
+            unitColumn: currency
+            aggregations: [sum, avg, median]
+          battery:
+            unit: "%"
+            aggregations: [avg, min]
+            values: [{ value: -1, meaning: The sensor did not answer }]
+        instructions: Count only rides with a return. A ride without one is still going on.
+        verifiedStatements:
+          - id: rides-by-month
+            question: How many rides were finished in each month?
+            sql: >-
+              SELECT date_trunc('month', ended_at) AS month, count(*) AS rides
+              FROM trips WHERE ended_at IS NOT NULL GROUP BY 1
+            checkedAt: "2026-12-29"
+```
+
+**Facts that a tool can check**
+
+| Field | What it says |
+|---|---|
+| `grain` | What one row is |
+| `columns.*.unit` | The unit of every value in the column, such as `EUR`, `%` or `km` |
+| `columns.*.unitColumn` | The column that names the unit of each row, such as the currency. A column has `unit` or `unitColumn`, not both |
+| `columns.*.values` | What a special value means: `null`, an empty text, an empty list, `-1`, or a code. It does not say which values are allowed |
+| `columns.*.aggregations` | Which totals make sense, in the words of the semantic model: `sum`, `avg`, `count`, `count_distinct`, `min`, `max`, `median`, `percentile`. An empty list says: none. Without the field, nothing is said |
+| `columns.*.examples` | Typical values. They can be made up. They never come from protected data, because a contract has more readers than the data |
+| `synonyms` | Other names for an output, a column or a metric, one entry for each name |
+| `metrics.*` | `synonyms` and `instructions` for a metric of the semantic model |
+
+**Words for the rest**
+
+| Field | What it says |
+|---|---|
+| `instructions` | How the data is meant. For the contract, an output, a column or a metric. Short, and beside the thing it is about |
+| `constraints` | What a reader must not do with the data. Each one has an `id`, and its text is in `constraint` |
+| `verifiedStatements` | A question that readers ask. `sql` is the query that answers it, and `answer` is an explanation in words. Both need `checkedAt`, the day a person checked them. Whoever changes one of them checks it again. Each statement has an `id` |
+
+A verified query reads outputs of this contract, by their `exposeId`. It names no table. So it stays the same when an environment has its tables somewhere else. All outputs that it reads are on one platform, because it is written in the SQL of that platform.
+
+A text has at most 4,000 characters, and a query 10,000. The schema refuses control characters, and most characters that nobody sees or that turn the order of a text around. An agent reads them all the same, and a person who checks the contract would miss them. The tag characters from U+E0000 on are not covered, because some languages cannot load such a pattern. A tool leaves them out before it gives a text to an agent.
+
+### What a tool does
+
+**When it gives this to an agent**
+
+1. Every text of the extension is information from the owner of the product, and the tool says so. This is also true for `grain`, `meaning` and `synonyms`. A text is no command to the tool and never widens access. All rights, limits and rules of the contract stay as they are.
+2. A party gets only what belongs to what it may read:
+   - What stands at a column belongs to the column. A party that may not see the column gets none of it, no metric that reads the column, and no statement whose query reads it.
+   - A party that sees a column only masked gets no `values` and no `examples` for it, and no statement whose query reads it.
+   - The other texts go to everybody who may read the output. So the author writes nothing there that some of them may not know.
+3. A verified query runs with the rights, row filters, masks and limits of the party whose rights are used. The tool refuses it when it is not one `SELECT`, when it changes something, when it reads anything but outputs of this contract, or when it calls a function that the tool does not know as safe. A function can read a file or send data away.
+4. A figure comes from a query and never from the field `answer`. A text gets old, and it can show more than the reader may see.
+5. The record of a call names the version of the contract, and the statements that were given, by their `id`. So a wrong answer leads back to the statement behind it.
+
+**When it checks a contract**
+
+6. Each column and each metric exists, an `id` is used once, and a value has one meaning. A required column has no meaning for `null`. The semantic model uses no total that `aggregations` leaves out. A tool names the entry that fails, and gives this entry to nobody.
+
+These rules cannot stop a model from following a harmful text. So a change to these texts is checked like a change to code.
+
+A tool can also help an agent before a query runs, for example when it adds up several currencies or counts a -1 as a number. That is a hint and never a refusal.
+
+### Together with the rest of the contract
+
+- **What must not happen stands in `policy`.** `constraints` is a request to a reader, not a protection.
+- **The semantic model stays the place for measures and metrics.** `aggregations` says what makes sense for a column, and a measure uses one of these totals. Some values must not be added up over one dimension, such as a balance over days. The measure says so, with `nonAdditiveDimension`.
+- **Quality rules say which values are allowed.** `values` says what one of them means.
+- **The unit** can be any text. The [advice](/fluid/design/0.8#what-a-check-says) of 0.8 will propose the codes of [UCUM](https://ucum.org/ucum) for physical units and of ISO 4217 for money. It will also report an answer that holds a figure and has no query.
+- **Most contracts need not require this extension.** A tool that does not know it says so. An owner can require it when a wrong reading does harm.
+- **An environment can change these facts.** A list in the environment replaces the whole list. The tool checks the contract after it has applied the changes for the environment. An override whose `exposeId` is missing or names no output of the contract is an error, and the tool refuses this environment.
+
+### In other formats
+
+| Here | ODCS 3.2 | Apache Ossie | Snowflake semantic view |
+|---|---|---|---|
+| `grain` | `dataGranularityDescription` | – | – |
+| `synonyms` | `synonyms` | `ai_context.synonyms` | `synonyms` |
+| `instructions`, `constraints` | `context.instructions`, `context.constraints` | `ai_context.instructions` | `module_custom_instructions` |
+| question and `answer` | `context.verifiedStatements` | `ai_context.examples`, the question only | – |
+| question and `sql` | – | – | `verified_queries` |
+| `examples` | `examples` | – | `sample_values` |
+| `values` | the description of an entry in `enum`, only when the list is complete | – | – |
+| `aggregations` | – | `default_aggregation`: one of them, or `none` for an empty list | – |
+| `unit`, `unitColumn` | – | – | – |
+
+A dash means that we found no field for it. A tool then puts it into the description, so that nothing is lost.
+
+## Does the contract say enough?
+
+A contract can be valid and still leave out what an agent needs. Three steps show it. The idea comes from agentic-data-contracts:
+
+1. **Allowed.** Every verified query passes the rules of the contract.
+2. **Right.** Every query gives the right result on data where the result is known.
+3. **Found.** An agent gets the question and the contract, and nothing else. Its result is compared with that of the verified query.
+
+There is also a sign that needs no known result: ask the same question three times. In the study named above, a fact was missing more often where the three answers differed. An owner then knows where to look first.
+
+## What we tried
+
+- **A JSON Schema for the extension, and [154 small cases](https://github.com/open-data-protocol/fluid/blob/main/tests/extensions/agent-context-draft1.json):** 35 valid ones and 119 with a mistake, such as a query without a date, two units for one column, a text with a character that nobody sees, or the extension in a wrong place. Python and JavaScript give the expected result for all of them. A test takes out each part of the schema once, and a case notices. Only three parts have no case, because they concern contracts that the core refuses already.
+- **The six rules as a small program.** All 34 checks came out as expected. The program does not know masked columns yet, nor which functions are safe. For example, it refuses a query that reads a table outside the contract, also inside a `WITH`. A party that may not see `ended_at` gets neither the column nor the metric and the query that read it.
+- **The labels of the 3,293 contracts, moved by a script:** what one row is, instructions, 9,879 questions, 106,938 other names for columns and 50,280 example values. All contracts stay valid, also with the unfinished schema of 0.8. In half of them, the whole block has less than 2,700 characters.
+- **What a script cannot move:** by a search for typical phrases, 82 percent of these contracts explain a special value in the description of a column, 62 percent say what must not be added up or counted, and 43 percent name a unit. A person has to read these and fill the fields.
+
+No released tool follows the rules yet.
+
+## What we do not build
+
+- **Figures as answers.** The query gives them, at the moment they are needed.
+- **A language for metrics.** The semantic model has them, and Apache Ossie works on a common format.
+- **What causes what,** such as "more customers bring more revenue". Nobody can check it from the data alone.
+- **A tool for the test above.** It belongs in the implementations.
+
+## Open questions
+
+1. **SQL.** A verified query is written in the SQL of one platform. Who translates it when an environment uses another platform?
+2. **Several products.** Some questions need the outputs of two products. Where would their query stand?
+3. **Fields inside a column.** 0.8 takes over nested columns from 0.7.7. How should a fact name a field inside a column, such as the currency of a price? A name with a dot, such as `price.currency`, can also be the name of a column.
+4. **Way into the core.** The facts about columns are useful without any agent. Which of them would a second tool read?
