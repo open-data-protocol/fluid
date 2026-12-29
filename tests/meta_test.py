@@ -706,21 +706,21 @@ def versions_are_read_or_refused() -> None:
     print("\nschema file names:")
 
     versions = _load_script("schema_versions")
-    ordered = ["0.7.7", "0.8.0-rc.2", "0.8.0-rc.10", "0.8.0", "0.8.1"]
+    ordered = ["0.7.7", "0.8.0-preview.2", "0.8.0-preview.10", "0.8.0", "0.8.1"]
     got = sorted(reversed(ordered), key=versions.version_key)
-    check("orders release candidates by number, before their stable version", got == ordered, f"got={got}")
-    for bad in ("0.8", "0.8-rc.1", "0.8.0-rc.0", "0.8.0-rc.01", "0.8.0rc1", "0.8.0-beta.1", "0.07.1", "next"):
+    check("orders numbered previews by number, before their stable version", got == ordered, f"got={got}")
+    for bad in ("0.8", "0.8-preview.1", "0.8.0-preview.0", "0.8.0-preview.01", "0.8.0preview1", "0.8.0-beta.1", "0.8.0-rc.1", "0.07.1", "next"):
         try:
             versions.versions_in([f"fluid-schema-{bad}.json"], "here")
             check(f"refuses the name fluid-schema-{bad}.json", False)
         except ValueError:
             check(f"refuses the name fluid-schema-{bad}.json", True)
-    listed = ["0.7.5", "0.7.6", "0.7.7", "0.8.0-rc.1", "0.8.0-rc.2", "0.8.0", "0.8.1"]
+    listed = ["0.7.5", "0.7.6", "0.7.7", "0.8.0-preview.1", "0.8.0-preview.2", "0.8.0", "0.8.1"]
     pairs = [f"{old}->{new}" for old, new in versions.pairs_to_compare(listed, {"0.7.7"})]
     check(
         "compares each version with the last stable one before it",
         pairs == [
-            "0.7.5->0.7.6", "0.7.6->0.7.7", "0.7.6->0.8.0-rc.1", "0.7.6->0.8.0-rc.2",
+            "0.7.5->0.7.6", "0.7.6->0.7.7", "0.7.6->0.8.0-preview.1", "0.7.6->0.8.0-preview.2",
             "0.7.6->0.8.0", "0.8.0->0.8.1",
         ],
         f"pairs={pairs}",
@@ -734,7 +734,7 @@ def versions_are_read_or_refused() -> None:
             refused = True
         check(f"chooses no base when the record has {label}", refused)
 
-    def candidate(root: Path, version: str, **exposes: int) -> None:
+    def numbered(root: Path, version: str, **exposes: int) -> None:
         """A copy of 0.7.6 under a new name, which a contract can name in fluidVersion."""
         schema = json.loads((root / "schema" / "fluid-schema-0.7.6.json").read_text())
         member = schema["properties"]["fluidVersion"]
@@ -744,23 +744,23 @@ def versions_are_read_or_refused() -> None:
         (root / "schema" / f"fluid-schema-{version}.json").write_text(json.dumps(schema))
 
     root = sandbox()
-    candidate(root, "0.8.0-rc.1")
+    numbered(root, "0.8.0-preview.1")
     r = run(root, "scripts/check-compat.py")
     check(
-        "a candidate that is a copy of 0.7.6 passes, and 0.7.7 is not its base",
-        r.returncode == 0 and "0.7.6->0.8.0-rc.1: compatible" in r.stdout and "0.7.7->" not in r.stdout,
+        "a numbered preview that is a copy of 0.7.6 passes, and 0.7.7 is not its base",
+        r.returncode == 0 and "0.7.6->0.8.0-preview.1: compatible" in r.stdout and "0.7.7->" not in r.stdout,
         f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
     )
-    candidate(root, "0.8.0-rc.2", maxItems=50)
+    numbered(root, "0.8.0-preview.2", maxItems=50)
     r = run(root, "scripts/check-compat.py")
     check(
-        "a candidate that breaks something is compared with 0.7.6",
-        r.returncode == 1 and "0.7.6->0.8.0-rc.2: BREAKS" in r.stdout,
+        "a numbered preview that breaks something is compared with 0.7.6",
+        r.returncode == 1 and "0.7.6->0.8.0-preview.2: BREAKS" in r.stdout,
         f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
     )
-    _add_waiver(root / "scripts" / "compat-waivers.txt", "0.7.6->0.8.0-rc.2 /properties/exposes maxItems-tightened")
+    _add_waiver(root / "scripts" / "compat-waivers.txt", "0.7.6->0.8.0-preview.2 /properties/exposes maxItems-tightened")
     r = run(root, "scripts/check-compat.py")
-    check("reads a waiver line for a candidate", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
+    check("reads a waiver line for a numbered preview", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
 
     record = root / "scripts" / "schema-versions.json"
     pristine = record.read_text()
@@ -770,48 +770,48 @@ def versions_are_read_or_refused() -> None:
         check(f"check-compat refuses a record {label}", r.returncode == 2, f"exit={r.returncode} {r.stderr[-200:]}")
     record.write_text(pristine)
 
-    # the drift check and both generators read a candidate that is listed as synced
+    # the drift check and both generators read a numbered preview that is listed as synced
     for name in ("generate-schema-diffs.py", "generate-docs.py"):
         shutil.copy(REPO / name, root / name)
-    edit_json(record, lambda doc: doc["synced"].append("0.8.0-rc.1") or doc)
+    edit_json(record, lambda doc: doc["synced"].append("0.8.0-preview.1") or doc)
     release, manager = _fake_release(root)
     drift_args = ("--source-dir", str(release), "--schema-manager", str(manager))
     r = run(root, "scripts/check-schema-drift.py", *drift_args)
     check(
-        "the drift check reads a candidate and does not call it the latest stable",
+        "the drift check reads a numbered preview and does not call it the latest stable",
         r.returncode == 0,
         f"exit={r.returncode} {r.stderr[-300:]}",
     )
     drift = _load_script("check-schema-drift")
     check(
-        "the drift check reads a candidate as a preview version",
-        drift.parse_preview('PREVIEW_VERSIONS = frozenset({"0.8.0-rc.1"})') == {"0.8.0-rc.1"},
+        "the drift check reads a numbered preview as a preview version",
+        drift.parse_preview('PREVIEW_VERSIONS = frozenset({"0.8.0-preview.1"})') == {"0.8.0-preview.1"},
     )
     r = run(root, "generate-schema-diffs.py")
     index = (root / "schema-diffs" / "README.md")
     check(
-        "the schema diff generator compares each candidate with 0.7.6",
+        "the schema diff generator compares each numbered preview with 0.7.6",
         r.returncode == 0
-        and all(f"(diff-0.7.6-to-0.8.0-rc.{n}.md)" in index.read_text() for n in (1, 2))
+        and all(f"(diff-0.7.6-to-0.8.0-preview.{n}.md)" in index.read_text() for n in (1, 2))
         and "diff-0.7.7-to" not in index.read_text(),
         f"exit={r.returncode} {r.stderr[-300:]}",
     )
-    (root / "schema-diffs" / "diff-0.7.7-to-0.8.0-rc.1.md").write_text("written before the base changed")
+    (root / "schema-diffs" / "diff-0.7.7-to-0.8.0-preview.1.md").write_text("written before the base changed")
     r = run(root, "generate-schema-diffs.py", "--check")
     check(
         "the schema diff generator names a diff that it does not write any more",
-        r.returncode == 1 and "diff-0.7.7-to-0.8.0-rc.1.md" in r.stdout,
+        r.returncode == 1 and "diff-0.7.7-to-0.8.0-preview.1.md" in r.stdout,
         f"exit={r.returncode} {r.stdout[-200:]}",
     )
     r = run(root, "generate-docs.py", "--print-latest-stable")
     check(
-        "the docs generator does not call a candidate the latest stable",
+        "the docs generator does not call a numbered preview the latest stable",
         r.returncode == 0 and r.stdout.strip() == "0.7.6",
         f"exit={r.returncode} {r.stderr[-300:]}",
     )
     docs = _load_script("generate-docs", REPO)
-    pages = docs.page_versions({"synced": ["0.8.0"], "frozen": {"specs/0.8.0-rc.1/fluid-spec.html": ""}})
-    check("the docs generator reads the page of a candidate", pages == ["0.8.0-rc.1", "0.8.0"], f"pages={pages}")
+    pages = docs.page_versions({"synced": ["0.8.0"], "frozen": {"specs/0.8.0-preview.1/fluid-spec.html": ""}})
+    check("the docs generator reads the page of a numbered preview", pages == ["0.8.0-preview.1", "0.8.0"], f"pages={pages}")
     shutil.rmtree(release, ignore_errors=True)
 
     # ... and each refuses a name it cannot read

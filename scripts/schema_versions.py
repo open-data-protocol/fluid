@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """How a schema version is written. No other script knows it.
 
-A version is X.Y.Z, or X.Y.Z-rc.N for a release candidate. Each number is 0 or
+A version is X.Y.Z, or X.Y.Z-preview.N for a numbered preview. Each number is 0 or
 starts with 1 to 9, and N starts at 1, so each version has one spelling.
 """
 
@@ -15,16 +15,16 @@ from typing import List, Optional, Sequence, Set, Tuple
 
 RECORD = Path(__file__).resolve().parent / "schema-versions.json"
 _NUMBER = r"(0|[1-9][0-9]*)"
-VERSION_RE = re.compile(rf"{_NUMBER}\.{_NUMBER}\.{_NUMBER}(?:-rc\.([1-9][0-9]*))?")
+VERSION_RE = re.compile(rf"{_NUMBER}\.{_NUMBER}\.{_NUMBER}(?:-preview\.([1-9][0-9]*))?")
 
 
 def version_key(version: str) -> Tuple[int, ...]:
-    """Sorts 0.8.0-rc.2 < 0.8.0-rc.10 < 0.8.0 < 0.8.1, as semver.org item 11 orders them."""
+    """Sorts 0.8.0-preview.2 < 0.8.0-preview.10 < 0.8.0 < 0.8.1, as semver.org item 11 orders them."""
     m = VERSION_RE.fullmatch(version)
     if not m:
-        raise ValueError(f"not a version: {version!r} (expected X.Y.Z or X.Y.Z-rc.N)")
-    major, minor, patch, candidate = m.groups()
-    return (int(major), int(minor), int(patch), 0 if candidate else 1, int(candidate or 0))
+        raise ValueError(f"not a version: {version!r} (expected X.Y.Z or X.Y.Z-preview.N)")
+    major, minor, patch, number = m.groups()
+    return (int(major), int(minor), int(patch), 0 if number else 1, int(number or 0))
 
 
 def versions_in(names: Sequence[str], where: str) -> List[str]:
@@ -38,7 +38,7 @@ def versions_in(names: Sequence[str], where: str) -> List[str]:
         if name.startswith("fluid-schema-") and name.endswith(".json"):
             version = name[len("fluid-schema-"):-len(".json")]
             if not VERSION_RE.fullmatch(version):
-                raise ValueError(f"{where}: cannot read a version from {name} (expected X.Y.Z or X.Y.Z-rc.N)")
+                raise ValueError(f"{where}: cannot read a version from {name} (expected X.Y.Z or X.Y.Z-preview.N)")
             found.append(version)
     return sorted(found, key=version_key)
 
@@ -52,8 +52,8 @@ def preview_versions() -> Set[str]:
 
 
 def is_stable(version: str, preview: Set[str]) -> bool:
-    """A release candidate is told by its name, a preview by the record."""
-    return "-rc." not in version and version not in preview
+    """A numbered preview is told by its name, and 0.7.7 by the record."""
+    return "-preview." not in version and version not in preview
 
 
 def pairs_to_compare(versions: Sequence[str], preview: Set[str]) -> List[Tuple[str, str]]:
