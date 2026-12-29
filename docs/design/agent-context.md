@@ -88,7 +88,7 @@ exposes:
 
 A verified query reads outputs of this contract, by their `exposeId`. It names no table. So it stays the same when an environment has its tables somewhere else. All outputs that it reads are on one platform, because it is written in the SQL of that platform.
 
-A text has at most 4,000 characters, and a query 10,000. The schema refuses control characters, and most characters that nobody sees or that turn the order of a text around. An agent reads them all the same, and a person who checks the contract would miss them. It does not refuse the characters from U+E0000 to U+E0FFF, because some languages cannot load such a pattern. The tool refuses them, see rule 6.
+A text has at most 4,000 characters, and a query 10,000. The schema refuses control characters, and most characters that nobody sees or that turn the order of a text around. An agent reads them all the same, and a person who checks the contract would miss them. The schema does not refuse the characters from U+E0000 to U+E0FFF, because some languages cannot load such a pattern. The tool refuses them, see rule 6.
 
 ### What a tool does
 
