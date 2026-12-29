@@ -13,10 +13,11 @@ Contract Standard (ODCS). ODPS 4.3 is not released and can change. FLUID appears
 Standard, which is a different document.
 
 The documents have different readers. ODPS tells a consumer what a product offers and how to reach it. ODCS describes data in detail; here, the data of one
-output. FLUID describes the product for the people who build it. A product can use any of them alone.
+output. FLUID describes the whole product: its outputs, who may read them, what they are made from and how. A product can use any of them alone.
 
 - [Example](#example)
 - [Rules](#rules)
+- [Which contract an access profile names](#which-contract-an-access-profile-names)
 - [How an access profile finds an output](#how-an-access-profile-finds-an-output)
 - [Field mapping](#field-mapping)
 - [What is lost](#what-is-lost)
@@ -68,6 +69,25 @@ references that lead nowhere. Each has the result a reader must find. [`follow.p
 4. **The scope stays.** A rule on one column of one output names that output and that column wherever it is published.
 5. **A value that does not fit is left out and listed**, with the reason. It is not rounded: 99.5 percent does not become 100.
 6. **When two documents disagree, show both** with their sources. No document wins by default.
+
+## Which contract an access profile names
+
+A consumer starts with the ODPS document. Each access profile then leads to one contract.
+
+**For a product that is written in FLUID, name the FLUID contract.** It is the source, and it answers what a consumer asks next:
+
+| A consumer asks | The FLUID contract answers | Where |
+|---|---|---|
+| What data do I get? | Every output, with its columns and quality rules | `exposes[].contract` |
+| What may I read? | Who may read which rows and columns, and what is masked | `exposes[].policy` |
+| May an AI agent use it? | Which models and purposes are allowed | `exposes[].policy.agentPolicy` |
+| Where does it come from, and how is it made? | The inputs, the build and its schedule | `consumes`, `builds` |
+
+Reading it needs no FLUID tool. It is YAML with a public JSON Schema.
+
+**For tools that read only ODCS, publish an ODCS contract too.** Generate it from the FLUID contract, so that the two do not drift apart. An access profile can then name that one instead. The publisher decides.
+
+The [example](example/) shows both ways: `station_use` leads to the FLUID contract, and `trips` to an ODCS contract that was generated from it.
 
 ## How an access profile finds an output
 
