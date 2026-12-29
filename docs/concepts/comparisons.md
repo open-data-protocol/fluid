@@ -49,13 +49,14 @@ The Open Data Product Initiative describes catalogs, relationships between produ
 - **Bitol's two standards.** An output port of the Open Data Product Standard can name its ODCS contract by id.
 - **From one format to another.** A [mapping with an example](https://github.com/open-data-protocol/fluid/tree/main/interop/odps) shows which statements carry over, and which are lost.
 
-## When you do not need FLUID
+## What one FLUID contract holds
 
-- You want to describe a finished product to its consumers, with its terms and price: ODPS does that.
-- You want an agreement about the shape and quality of a dataset: ODCS does that.
-- You want to list the ports of a product and their contracts: Bitol's Open Data Product Standard does that.
+- **Access that tools can enforce:** who may read which rows and columns, what is masked, and what AI agents may do.
+- **The build:** the inputs, the engine, the schedule and the place of the data.
+- **Where the data may be kept.**
+- **The source for the other formats:** the reference implementation writes ODCS, ODPS and Bitol's Open Data Product Standard from it.
 
-FLUID is for teams that also want the build, its schedule and its policies in the same reviewed file.
+ODPS tells consumers what a product offers, with its terms and its price. In the 4.3 draft, it can lead to the FLUID contract.
 
 ## Sources
 
