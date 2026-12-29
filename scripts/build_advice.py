@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
 from build_schema import EXTENSIONS, NAMED, ONE_LINE, REF_HEAD, REPO, SourceError, as_text, build, doubt_about, keywords, read_json, rules_in
+from schema_versions import VERSION_RE, version_key
 
 REGISTER = REPO / "source" / "register.json"
 ADVICE = REPO / "source" / "advice.json"
@@ -70,8 +71,8 @@ def _text(where: str, value: Any) -> None:
         raise SourceError(f"{where}: must be a text that can be printed, without blanks around it")
 
 
-def register(core: Dict[str, Any]) -> Dict[str, Any]:
-    """The register. SourceError when it is wrong."""
+def register(core: Dict[str, Any], version: str) -> Dict[str, Any]:
+    """The register for this version, without the shared extensions that come later. SourceError when it is wrong."""
     doc = read_json(REGISTER)
     file = REGISTER.name
     _exactly(file, doc, ("$comment", "edition", "kinds", "names", "words"))
@@ -85,6 +86,7 @@ def register(core: Dict[str, Any]) -> Dict[str, Any]:
 
     form = re.compile(core["$defs"]["openName"]["pattern"])
     titles: Dict[str, str] = {}
+    later: List[str] = []
     for part, keys in (("names", ("kinds", "title", "link")), ("words", ("kinds", "title"))):
         listed = list(doc[part])
         if listed != sorted(listed, key=lambda name: (name.lower(), name)):
@@ -98,7 +100,8 @@ def register(core: Dict[str, Any]) -> Dict[str, Any]:
                 raise SourceError(f"{where}: a name that begins with example or com.example. is for tests, so it is never registered")
             if part == "words" and name in doc["names"]:
                 raise SourceError(f"{where}: is in names and in words")
-            _exactly(where, entry, keys)
+            waits = part == "names" and isinstance(entry, dict) and "notBefore" in entry
+            _exactly(where, entry, (*keys, "notBefore") if waits else keys)
             _text(f"{where}: title", entry["title"])
             kinds = entry["kinds"]
             if not isinstance(kinds, list) or not kinds or kinds != [kind for kind in sorted(doc["kinds"]) if kind in kinds]:
@@ -110,9 +113,18 @@ def register(core: Dict[str, Any]) -> Dict[str, Any]:
                 titles[entry["title"].lower()] = name
             if part == "names" and not re.fullmatch(r"https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(/[!-~]*)?", str(entry["link"])):
                 raise SourceError(f"{where}: link must be an address that begins with https:// and a plain host name")
+            if waits:
+                if not (EXTENSIONS / f"{name}.json").is_file():
+                    raise SourceError(f"{where}: notBefore is only for a shared extension, with its schema in {EXTENSIONS.relative_to(REPO).as_posix()}/")
+                first = str(entry["notBefore"])
+                if not VERSION_RE.fullmatch(first) or version_key(first) <= version_key(version):
+                    raise SourceError(f"{where}: notBefore must be a version after {version}")
+                later.append(name)
     for path in sorted(EXTENSIONS.glob("*.json")):
         if "extension" not in doc["names"].get(path.stem, {}).get("kinds", []):
             raise SourceError(f"{file}: the shared extension {path.stem!r} is no entry of the kind 'extension'")
+    for name in later:
+        del doc["names"][name]
     return doc
 
 
@@ -285,7 +297,7 @@ def build_advice() -> Tuple[Dict[str, Any], Dict[str, Any], str]:
 
     core = build()
     version = core["$id"].rsplit("fluid-schema-", 1)[1][: -len(".json")]
-    doc = register(core)
+    doc = register(core, version)
     own = read_json(ADVICE)
     _exactly(ADVICE.name, own, ("$comment", "edition", "places", "rules", "$defs"))
     want = _wanted(core, doc, own)
@@ -378,10 +390,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"build-advice: cannot write to {args.out}: {exc}", file=sys.stderr)
             return 2
     own = read_json(ADVICE)
+    waiting = [f"{name} for {entry['notBefore']}" for name, entry in read_json(REGISTER)["names"].items() if "notBefore" in entry]
     print(
         f"register, edition {doc['edition']}: {len(doc['names'])} names and {len(doc['words'])} words of {len(doc['kinds'])} kinds\n"
         f"advice for {version}, edition {own['edition']}: {len(own['places'])} places for names, {len(own['rules'])} more rules\n"
         f"ids: {', '.join(sorted({rule['title'] for place, rule in rules_in(advice, '') if place and rule.get('description')}))}"
+        + (f"\nleft out, because they wait: {', '.join(waiting)}" if waiting else "")
     )
     return 0
 

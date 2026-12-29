@@ -16,6 +16,10 @@ A version has one file for its schema and a folder for what belongs to it:
     schema/<version>/advice.json
     schema/<version>/extensions/<name>.json
 
+A shared extension that is not ready has ``notBefore`` in ``source/register.json``, with the
+first version that has it. Every version before that leaves it out, with its name in the
+register and in the advice. ``--next`` takes it in when its version begins.
+
 ``scripts/published.json`` has the SHA-256 of each. ``generate-docs.py --check-files``
 compares the files with it. A published file never changes, so ``--check`` looks at
 what may still change here:
@@ -48,7 +52,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from build_schema import REPO, SourceError, as_text, build, extensions, read_json, version_in_work, version_of_the_source
 from schema_versions import PUBLISHED, corpus_folder, published, version_key
@@ -63,7 +67,7 @@ def _made() -> Dict[str, str]:
         f"schema/fluid-schema-{version}.json": build(),
         f"schema/{version}/register.json": register,
         f"schema/{version}/advice.json": advice,
-        **{f"schema/{version}/extensions/{name}.json": schema for name, schema in extensions().items()},
+        **{f"schema/{version}/extensions/{name}.json": schema for name, schema in extensions().items() if name in register["names"]},
     }
     return {path: as_text(content) for path, content in made.items()}
 
@@ -196,7 +200,10 @@ def _record_of(commit: str) -> Optional[Dict[str, Dict[str, str]]]:
 # --------------------------------------------------------------------------
 
 
-def start_next() -> str:
+def start_next() -> Tuple[str, int]:
+    """Give the source its next number. Returns it, and how many shared extensions have waited for it."""
+    from build_advice import ADVICE, REGISTER
+
     version = version_of_the_source()
     base, _, number = version.partition("-preview.")
     if not number:
@@ -217,7 +224,15 @@ def start_next() -> str:
     ):
         text = path.read_text(encoding="utf-8")
         path.write_text(written.sub(lambda m: m[1] + str(follows.get(int(m[2]), int(m[2]))), text), encoding="utf-8")
-    return version_of_the_source()
+
+    version = version_of_the_source()
+    text, joined = re.subn(r',\s*"notBefore":\s*"' + re.escape(version) + '"', "", REGISTER.read_text(encoding="utf-8"))
+    if joined:
+        REGISTER.write_text(text, encoding="utf-8")
+        for path in (REGISTER, ADVICE):  # a new name makes a new edition of the register, and so of the advice
+            text = path.read_text(encoding="utf-8")
+            path.write_text(re.sub(r'("edition":\s*)([0-9]+)', lambda m: m[1] + str(int(m[2]) + 1), text, count=1), encoding="utf-8")
+    return version, joined
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -237,7 +252,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"publish: {len(published())} published versions" + ("" if problems else ", and every promise is kept"))
             return 1 if problems else 0
         if args.next:
-            print(f"publish: the source and the cases are for {start_next()} now")
+            version, joined = start_next()
+            print(f"publish: the source and the cases are for {version} now")
+            if joined:
+                print(f"publish: {joined} shared extensions have waited for it, so the register and the advice have a new edition")
             return 0
         lines = publish()
     except ImportError:
