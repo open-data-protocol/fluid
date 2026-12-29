@@ -1850,6 +1850,10 @@ def _extension_mistakes(name: str) -> List[Tuple[str, Callable[[Path], None], Li
 
 # Parts of a shared extension that no case can miss, because of the core or for later.
 NO_CASE_CAN_NOTICE: Dict[str, set] = {
+    "agent-access-draft1": {
+        "/properties/environments/additionalProperties additionalProperties",
+        "/properties/environments/additionalProperties/additionalProperties $ref",
+    },
     "agent-context-draft1": {
         # The core refuses an output that has neither a contract nor an extension.
         "/properties/exposes/items/allOf/0/if required",
@@ -1864,7 +1868,7 @@ def _parts_of(rule: Dict[str, Any]) -> List[Tuple[str, Any]]:
     """Every keyword of a rule, and every entry of a keyword that lists something."""
     parts: List[Tuple[str, Any]] = []
     for key, value in rule.items():
-        if key in ("$schema", "$comment", "$defs", "title", "description"):
+        if key in ("$schema", "$comment", "$defs", "title", "description", "examples"):
             continue
         parts.append((key, None))
         if key in ("required", "enum", "type", "dependentRequired") and not isinstance(value, str) and len(value) > 1:
