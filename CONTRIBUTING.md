@@ -118,6 +118,7 @@ python3 conformance/run.py                          # the corpus must be green
 python3 conformance/mutation_coverage.py --min-coverage 40   # and still worth something
 python3 tests/meta_test.py                          # the gates must be able to fail
 python3 scripts/check-compat.py                     # no release may break its promise
+python3 scripts/publish.py --check                  # what is published here has kept its promises
 python3 scripts/check-schema-drift.py               # schema/ equals the pinned forge-cli release (needs network)
 ```
 

@@ -27,7 +27,12 @@ Two more files are about **advice**. A contract that gets advice is still valid.
 `scripts/build_advice.py` makes one JSON Schema from these two files and `core/`.
 A tool checks a contract against the core first, and then against the advice. It
 shows the `description` of a rule that fails. It does not show the message of the
-validator, because that message can repeat a secret.
+validator, because that message can repeat a secret. The `title` of the rule is the id
+of the advice, such as `unknown-name`. A tool can use it to group or translate messages.
+
+`extensions/` holds the **shared extensions**, one file for each. An extension is an
+optional part of a contract, with a schema of its own.
+[Adding a shared extension](#adding-a-shared-extension) says what such a file needs.
 
 A reference is written `#/$defs/<name>`, also when the definition is in another
 file. The published schema has the same references, so a definition reads the same
@@ -76,8 +81,9 @@ An entry needs:
 A plain word that stands for no product, such as `none` or `other`, is under
 `words`. It has no link.
 
-`edition` stays 1 while 0.8 is in work. Once an edition is published it does not
-change, and the next change to the register or the advice raises the number.
+`edition` stays 1 until the first preview is published. Once an edition is published it
+does not change, and the next change to the register or the advice raises the number.
+Until 0.8.0 is stable, a new edition appears together with a preview.
 
 The rules, which [GOVERNANCE.md](../GOVERNANCE.md#the-register-of-names) explains:
 
@@ -89,6 +95,9 @@ The rules, which [GOVERNANCE.md](../GOVERNANCE.md#the-register-of-names) explain
   register, and `foundry` is not.
 - One thing has one name. Types of a column are the exception: `int` and `integer`
   are both listed.
+- A name that begins with `example` or `com.example.`, in small or capital letters, is
+  never registered. Such names are for examples and for
+  [tests of tools](../tests/README.md#tools).
 
 Then run the checks:
 
@@ -96,6 +105,28 @@ Then run the checks:
 python3 scripts/build_advice.py               # the register and the advice are in order
 python3 conformance/run.py --version 0.8.0    # every case gives the expected result
 ```
+
+## Adding a shared extension
+
+A shared extension has a plain name and is kept here, for every tool to use. A private
+one has a name that begins with a domain name, such as `com.example.costs`. It needs
+nothing from this repository. The [design draft](../docs/design/0.8.md#extensions) has
+the rules for both.
+
+1. **Describe it** on a page under `docs/design/`: the problem, what others do, each
+   field, and what a tool does with it.
+2. **Write its schema** as `extensions/<name>.json`. It is one JSON Schema for a whole
+   contract that the core accepts, and it also refuses the extension in every place
+   where it does not belong. The file has
+   - a `title` with the name and the edition, such as `example-draft1, edition 1`,
+   - a `$comment` that begins with `Owner:` and says who looks after the extension.
+3. **Add cases** as `tests/extensions/<name>.json`.
+   [tests/README.md](../tests/README.md#shared-extensions) has the format.
+4. **Register the name** with the kind `extension`, as above. The link is the page.
+
+Under one name, an extension only adds. A change raises the edition, and a contract that
+was valid stays valid. A change that breaks something takes a new name. So a draft has
+its number in the name.
 
 ## What the script asks for
 
@@ -116,8 +147,12 @@ Validators in every language must give the same result. So the script stops at:
   error would go unnoticed.
 - **an example or a default value that breaks its own rule.**
 
-A rule in `advice.json` follows the same list, and needs a `description` with the
-text for people. The description stands beside the keyword that fails, and not
+The same list holds for a shared extension. Its schema can use `oneLine` too, as an
+exact copy of the definition in the core.
+
+A rule in `advice.json` follows the same list. It needs a `description` with the text
+for people and a `title` with the id, in small letters and hyphens. One id has one
+text. The description stands beside the keyword that fails, and not
 inside `anyOf`, `not` or `if`: some validators report the parts of a choice, and
 others do not. For the same reason, only the keywords that Python and JavaScript
 report in the same way are used.
@@ -125,7 +160,57 @@ report in the same way are used.
 ## Using the result
 
 To use the schema with another tool, write it to a file with
-`python3 scripts/build_schema.py --out <folder>`. `scripts/build_advice.py` has the
-same option for the register and the advice. Do not commit these files. The
-schema is published with the first release candidate, and a published file never
-changes.
+`python3 scripts/build_schema.py --out <folder>`. This also writes the shared
+extensions. `scripts/build_advice.py` has the same option for the register and the
+advice. Do not commit these files.
+
+## Publishing a preview
+
+Before 0.8.0 is stable, it appears in numbered previews. A published file never
+changes, and every version has its own files:
+
+| File | Address, below `https://open-data-protocol.github.io/fluid/` |
+|---|---|
+| The schema | `schema/fluid-schema-0.8.0-preview.1.json` |
+| The register | `schema/0.8.0-preview.1/register.json` |
+| The advice | `schema/0.8.0-preview.1/advice.json` |
+| A shared extension | `schema/0.8.0-preview.1/extensions/<name>.json` |
+
+One pull request publishes a preview:
+
+1. Write the files, and record their SHA-256 in `scripts/published.json`:
+
+   ```bash
+   python3 scripts/publish.py
+   ```
+
+2. Make the reference page and the comparison with the last stable version:
+
+   ```bash
+   pip install --require-hashes -r scripts/requirements-docs.lock
+   python3 generate-docs.py
+   python3 generate-schema-diffs.py
+   ```
+
+3. Write the release notes under `docs/releases/`: what is new, what a contract has to
+   change, and the SHA-256 of each file. The first command prints them. Add the version
+   to the [versions page](../docs/schema/versions.md).
+
+After the merge, a maintainer makes a release on GitHub with the tag
+`v0.8.0-preview.1`. Immutable releases are on in the settings of the repository, so
+nobody can move the tag afterwards. Whoever builds a tool copies the files from this tag and
+compares them with `scripts/published.json`.
+
+The next pull request gives the source and the cases the next number:
+
+```bash
+python3 scripts/publish.py --next
+```
+
+Two checks on every pull request keep the promises:
+
+- `python3 generate-docs.py --check-files` compares each published file with its SHA-256.
+- `python3 scripts/publish.py --check` compares the record with the one on `main`. It
+  also says when a name has gone from the register, when a shared extension is missing or
+  refuses more than before, and when the register, the advice or an extension has changed
+  without a new edition.

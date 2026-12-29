@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "packaging",
   "description": "Declarative packaging modes (0.7.6): the top-level packaging block and its per-binding override, the isolated/shared mode enum, the non-empty pool and poolManifest strings, the closed containers map and its per-kind mode enum, and packaging's own closed property set.",
   "cases": [
     {
       "description": "top-level packaging declares a shared pool with a per-kind containers override",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -58,7 +58,7 @@
     {
       "description": "a binding overrides the product-level packaging mode",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -99,7 +99,7 @@
     {
       "description": "packaging.mode names a mode outside its enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -146,7 +146,7 @@
     {
       "description": "packaging.pool is an empty string",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -194,7 +194,7 @@
     {
       "description": "packaging.poolManifest is an empty string",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -242,7 +242,7 @@
     {
       "description": "packaging carries a property outside its closed set",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -291,7 +291,7 @@
     {
       "description": "packaging.containers names a container kind that 0.7.6 did not know",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -335,7 +335,7 @@
     {
       "description": "a packaging.containers entry names a mode outside its enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -385,7 +385,7 @@
     {
       "description": "a binding-level packaging override names a mode outside its enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

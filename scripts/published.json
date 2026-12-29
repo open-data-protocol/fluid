@@ -1,0 +1,4 @@
+{
+  "$comment": "Every file that this repository has published since 0.8, with its SHA-256. scripts/publish.py adds a version. An entry never changes and never goes away: a change makes the next version.",
+  "versions": {}
+}

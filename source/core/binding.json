@@ -562,6 +562,24 @@
           "type": "string",
           "description": "The URL of the Iceberg REST catalog, the Iceberg `uri` property (`iceberg.catalog.uri`)."
         },
+        "workspace": {
+          "$ref": "#/$defs/oneLine",
+          "pattern": "[^ \t\n\r]",
+          "description": "The workspace that the output is in, by its name or its id, where a platform has workspaces. In Microsoft Fabric it holds the lakehouse or the warehouse that `database` names. Databricks and Azure have workspaces too.",
+          "examples": [
+            "mobility",
+            "11111111-2222-4333-8444-555555555555"
+          ]
+        },
+        "branch": {
+          "$ref": "#/$defs/oneLine",
+          "pattern": "[^ \t\n\r]",
+          "description": "The branch of the data, where a platform or a table format has branches, such as Palantir Foundry and Apache Iceberg. Without it, the main branch counts.",
+          "examples": [
+            "main",
+            "feature/new-prices"
+          ]
+        },
         "partitionBy": {
           "type": "array",
           "items": {

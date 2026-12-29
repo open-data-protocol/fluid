@@ -11,9 +11,10 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import List, Optional, Sequence, Set, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 RECORD = Path(__file__).resolve().parent / "schema-versions.json"
+PUBLISHED = Path(__file__).resolve().parent / "published.json"
 _NUMBER = r"(0|[1-9][0-9]*)"
 VERSION_RE = re.compile(rf"{_NUMBER}\.{_NUMBER}\.{_NUMBER}(?:-preview\.([1-9][0-9]*))?")
 
@@ -25,6 +26,11 @@ def version_key(version: str) -> Tuple[int, ...]:
         raise ValueError(f"not a version: {version!r} (expected X.Y.Z or X.Y.Z-preview.N)")
     major, minor, patch, number = m.groups()
     return (int(major), int(minor), int(patch), 0 if number else 1, int(number or 0))
+
+
+def corpus_folder(version: str) -> str:
+    """The folder under tests/ with the cases of this version. All previews of X.Y.Z share the one of X.Y.Z."""
+    return version.split("-preview.")[0]
 
 
 def versions_in(names: Sequence[str], where: str) -> List[str]:
@@ -49,6 +55,15 @@ def preview_versions() -> Set[str]:
     for version in preview:
         version_key(version)
     return set(preview)
+
+
+def published() -> Dict[str, Dict[str, str]]:
+    """The versions that this repository has published itself, with the SHA-256 of each file."""
+    versions = json.loads(PUBLISHED.read_text())["versions"]
+    unreadable = [version for version in versions if not VERSION_RE.fullmatch(version)]
+    if unreadable:
+        raise ValueError(f"{PUBLISHED.name}: not a version: {unreadable[0]!r}")
+    return versions
 
 
 def is_stable(version: str, preview: Set[str]) -> bool:

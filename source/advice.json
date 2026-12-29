@@ -1,5 +1,5 @@
 {
-  "$comment": "Advice for contracts that are valid. scripts/build_advice.py joins it with the names in register.json and gives it the way through the core to each place. A place is written as in the core. Each rule has a description, which a tool shows instead of the message of its validator, because that message can repeat a secret.",
+  "$comment": "Advice for contracts that are valid. scripts/build_advice.py joins it with the names in register.json and gives it the way through the core to each place. A place is written as in the core. Each rule has a title, which is the id of the advice, and a description, which a tool shows instead of the message of its validator, because that message can repeat a secret.",
   "edition": 1,
   "places": {
     "/$defs/acquisitionCatalog/properties/register/items": { "kind": "dataCatalog" },
@@ -78,19 +78,23 @@
     "/$defs/airflowOrchestration/properties/dagId": {
       "type": "string",
       "maxLength": 250,
+      "title": "airflow-id-length",
       "description": "Airflow accepts at most 250 characters in an id."
     },
     "/$defs/airflowTask/properties/taskId": {
       "type": "string",
       "maxLength": 250,
+      "title": "airflow-id-length",
       "description": "Airflow accepts at most 250 characters in an id."
     },
     "/$defs/binding/properties/icebergConfig/properties/writeVersion": {
       "maximum": 3,
+      "title": "iceberg-version",
       "description": "Versions 1, 2 and 3 of the Iceberg table format are adopted. A later one can still change."
     },
     "/$defs/exposePolicy/properties/authz/properties/columnRestrictions/items": {
       "required": ["principal", "columns", "access"],
+      "title": "restriction-without-effect",
       "description": "Without a principal, columns and access, this entry restricts nothing."
     }
   },
@@ -101,6 +105,7 @@
         { "type": "string", "$ref": "#/$defs/oneLine", "pattern": "^\\$\\{[A-Za-z_][A-Za-z0-9_]*\\}$" },
         { "type": "string", "$ref": "#/$defs/oneLine", "pattern": "^\\{\\{ *env\\.[A-Za-z_][A-Za-z0-9_]* *\\}\\}$" }
       ],
+      "title": "secret-in-contract",
       "description": "A contract does not carry a secret. Use secretRef, or a placeholder such as ${API_KEY}."
     },
     "secretReference": {
@@ -118,14 +123,17 @@
           "not": { "pattern": "^(env|file|vault|openbao|aws-sm|aws|gcp-sm|gcp|azure-kv|azure)://" }
         }
       ],
+      "title": "unknown-secret-address",
       "description": "This is not the address of a secret in a form that is known for env, file, vault, aws-sm, gcp-sm or azure-kv. Write the store and the place, such as env://DB_PASSWORD, and never the secret itself."
     },
     "useEnvironment": {
       "not": {},
+      "title": "salt-or-key-in-contract",
       "description": "A salt or a key does not stand in a contract. Name the environment variable that holds it, with saltEnv or keyEnv."
     },
     "useSecretRef": {
       "not": {},
+      "title": "secret-without-reference",
       "description": "This secret does not stand in a contract, not even as a placeholder. Name it with secretRef, such as env://DB_PASSWORD."
     }
   }

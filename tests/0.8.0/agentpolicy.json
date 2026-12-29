@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "agentpolicy",
   "description": "agentPolicy, the AI/LLM usage-governance block reachable at exposes[].policy.agentPolicy: its eleven governance members, their types and bounds, and the closed property set that keeps 'reporting yes, training no' policies from silently drifting.",
   "cases": [
     {
       "description": "agentPolicy sets a full model, usage, and retention governance profile",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -45,7 +45,7 @@
     {
       "description": "agentPolicy present as an empty object with every member left to its default",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -69,7 +69,7 @@
     {
       "description": "allowedModels is an empty array, denying all AI access",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -93,7 +93,7 @@
     {
       "description": "maxTokensPerRequest at its minimum boundary of one",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -117,7 +117,7 @@
     {
       "description": "retentionPolicy.maxRetentionDays set to zero, permitting no retention",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -141,7 +141,7 @@
     {
       "description": "deniedModels carries an identifier with uppercase letters and spaces",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -165,7 +165,7 @@
     {
       "description": "allowedModels carries a single-character model identifier",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -189,7 +189,7 @@
     {
       "description": "agentPolicy carries the shared tags and labels members alongside its governance fields",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -218,7 +218,7 @@
     {
       "description": "maxTokensPerRequest of zero",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -245,7 +245,7 @@
     {
       "description": "maxTokensPerDay is a negative number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -272,7 +272,7 @@
     {
       "description": "maxTokensPerRequest given as a boolean",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -299,7 +299,7 @@
     {
       "description": "allowedModels given as a bare string instead of an array",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -326,7 +326,7 @@
     {
       "description": "allowedUseCases contains a use case outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -353,7 +353,7 @@
     {
       "description": "deniedUseCases contains a use case outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -380,7 +380,7 @@
     {
       "description": "allowedModels contains an uppercase model identifier",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -407,7 +407,7 @@
     {
       "description": "allowedModels contains a duplicate model identifier",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -434,7 +434,7 @@
     {
       "description": "retentionPolicy.maxRetentionDays is negative",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -464,7 +464,7 @@
     {
       "description": "agentPolicy carries a property outside its closed set",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -495,7 +495,7 @@
     {
       "description": "auditRequired given as an integer instead of a boolean",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -522,7 +522,7 @@
     {
       "description": "deniedModels given as a bare string instead of an array",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -549,7 +549,7 @@
     {
       "description": "allowedModels holds a non-string element",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -576,7 +576,7 @@
     {
       "description": "deniedModels holds a non-string element",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -603,7 +603,7 @@
     {
       "description": "maxTokensPerDay given as a boolean",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -630,7 +630,7 @@
     {
       "description": "canReason given as a string instead of a boolean",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -657,7 +657,7 @@
     {
       "description": "canStore given as a string instead of a boolean",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -684,7 +684,7 @@
     {
       "description": "retentionPolicy.requireDeletion given as a string instead of a boolean",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

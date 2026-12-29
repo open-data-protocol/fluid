@@ -23,6 +23,8 @@ tests/
     ...
   optional/<version>/   # behaviour an implementation may legitimately not have
     metadata.json
+  extensions/           # for a tool that knows a shared extension
+    <name>.json
   meta_test.py          # proves the gates can fail
 ```
 
@@ -33,7 +35,8 @@ versions without one are not part of the corpus. Today these are:
 - 0.7.6, the latest stable version
 - 0.7.7, a preview (see `scripts/schema-versions.json`)
 - 0.8.0, which is in work. Its schema is not published. The runner makes it from
-  [`source/`](../source/README.md)
+  [`source/`](../source/README.md). All numbered previews of 0.8.0 share this directory,
+  and its cases are for the newest one
 
 The 0.7.6 directory carries every 0.7.5 group, ported unchanged apart from the
 version strings, plus groups for what 0.7.6 adds. The 0.7.7 directory carries
@@ -82,6 +85,7 @@ not require — today, `format` assertion (see "Format assertion" below).
 | `detail` | For `required`, the missing property. For `additionalProperties`, the offending one. |
 | `problems` | Only from 0.8 on and when `valid` is true. The problems of a contract that is not consistent. See below. |
 | `advice` | Optional, and only when `valid` is true. The advice that the contract gets. See below. |
+| `tool` | Optional. What a tool does with a contract that has something it cannot know. See below. |
 
 ### Consistency
 
@@ -121,14 +125,61 @@ version in work has advice.
   "description": "a column type with a typing error",
   "contract": { "...": "..." },
   "valid": true,
-  "advice": [{ "pointer": "/exposes/0/contract/schema/0/type", "keyword": "anyOf" }]
+  "advice": [{ "pointer": "/exposes/0/contract/schema/0/type", "id": "unknown-type" }]
 }
 ```
 
 The list is complete: every advice that the contract gets is in it, and an empty
 list says that it gets none. A case without `advice` says nothing about it. Each
-object has exactly `pointer` and `keyword`. A failed rule counts only when the
-rule has a `description`. The same pointer and keyword count once.
+object has exactly `pointer` and `id`. A failed rule counts only when the rule has a
+`description`. Its `title` is the id. The same pointer and id count once.
+
+A tool can group its messages by the id, or translate them, without reading their text.
+
+### Tools
+
+A validator is not the only tool. Others read a contract, write it, or act on it. The
+cases in `0.8.0/made-up-names.json` are for them. Each contract has one thing that a
+tool cannot know. Most often it is a made-up name, at one of the places that take new
+names. It begins with `example` or `com.example.`, and no register will ever have it.
+A tool never treats these names in a special way.
+
+```json
+"tool": { "unknown": ["/builds/0/engine"], "stops": ["run"] }
+```
+
+| Member | A tool that | does this |
+|---|---|---|
+| `unknown`: places in the contract | reads contracts | It says for each place that it does not know what stands there |
+| | writes contracts | It keeps what stands there as it is |
+| `stops`: some of `run`, `publish` and `access` | runs a build, publishes the product or gives access | It does not do what is in the list, and says why. It may do the rest |
+
+`run` means to run a build, `publish` to create or announce an output, and `access` to
+let somebody read it. A tool needs a name when it cannot do the action right without it.
+So an unknown engine stops the build and not the access. An unknown extension stops
+nothing, unless the contract requires it. An unknown law stops a deployment when a
+violation would block it, because the tool cannot tell whether there is one.
+
+The runners here only check that these cases are in order. To check a tool, read each
+contract with it, write it again, and try each action. A place for new names stops
+working when nobody uses it ([RFC 9170](https://www.rfc-editor.org/rfc/rfc9170)), and
+these cases use every place from the first day.
+
+### Shared extensions
+
+`extensions/<name>.json` has the cases for the shared extension of that name. A tool
+that does not know the extension leaves them out. The file has the same format, with two
+differences:
+
+- `group` is the name of the extension. There is no `schema`, because a shared extension
+  has no address yet. Its schema is in [`source/extensions/`](../source/README.md).
+- The core accepts every contract in this file, and the contract is consistent. So
+  `valid` and `errors` are about the schema of the extension alone.
+
+`corpusVersion` is the version that `source/` is written for. The cases run with it.
+`meta_test.py` takes out each part of the schema once, and a case must notice.
+
+### Assertions
 
 Three rules make the assertions portable and durable:
 

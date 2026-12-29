@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "advice-rules",
   "description": "Advice from the other rules, such as the form of the address of a secret. Every contract here is valid. No value here is a real secret.",
   "cases": [
     {
       "description": "secret addresses of each known store and of one other store",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -124,7 +124,7 @@
     {
       "description": "secret addresses in a form that no store has",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -231,42 +231,42 @@
       "advice": [
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/0/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/1/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/2/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/3/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/4/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/5/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/6/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/7/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
     {
       "description": "a secret of the deployment that is not an address",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -342,14 +342,14 @@
       "advice": [
         {
           "pointer": "/build/properties/kafka-connect/deployment/auth/secretRef",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
     {
       "description": "a secret of the schema registry that is not an address",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -428,14 +428,14 @@
       "advice": [
         {
           "pointer": "/build/properties/kafka-connect/schema_registry/auth/secretRef",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
     {
       "description": "a secret address in the connection with a user and a password",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -511,14 +511,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/secretRef",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
     {
       "description": "a variable for the password in the connection",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -596,14 +596,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/password",
-          "keyword": "not"
+          "id": "secret-without-reference"
         }
       ]
     },
     {
       "description": "a password written in the connection",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -680,14 +680,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/password",
-          "keyword": "not"
+          "id": "secret-without-reference"
         }
       ]
     },
     {
       "description": "a number as a password in the connection",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -763,14 +763,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/password",
-          "keyword": "not"
+          "id": "secret-without-reference"
         }
       ]
     },
     {
       "description": "the other form of a placeholder for the password",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -847,14 +847,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/password",
-          "keyword": "not"
+          "id": "secret-without-reference"
         }
       ]
     },
     {
       "description": "the other form of a placeholder for a key",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -933,7 +933,7 @@
     {
       "description": "the same placeholder with a key as its default value",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1010,14 +1010,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
     {
       "description": "a number as a key",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1094,14 +1094,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
     {
       "description": "a variable for the token of the deployment",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1177,14 +1177,14 @@
       "advice": [
         {
           "pointer": "/build/properties/kafka-connect/deployment/auth/token",
-          "keyword": "not"
+          "id": "secret-without-reference"
         }
       ]
     },
     {
       "description": "a variable for a key with a line break after it",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1260,14 +1260,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
     {
       "description": "a key beside a variable",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1344,14 +1344,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
     {
       "description": "a variable with a key as its default value",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1428,14 +1428,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
     {
       "description": "a secret address with a token in front of the host",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1511,14 +1511,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/secretRef",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
     {
       "description": "a secret address with a password that has a slash",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1594,14 +1594,14 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/secretRef",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
     {
       "description": "variables for each other secret in the connection",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1700,7 +1700,7 @@
     {
       "description": "values written for each other secret in the connection",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1797,98 +1797,98 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/access_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/access_token",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/accessKey",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/accessToken",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/apiKey",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/client_secret",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/clientSecret",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/passphrase",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/passwd",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/Password",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/private_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/privateKey",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/pwd",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/refresh_token",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/refreshToken",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/secret",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/secret_access_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/secret_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/secretAccessKey",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/secretKey",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/token",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
     {
       "description": "ids of Airflow with 250 characters",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1937,7 +1937,7 @@
     {
       "description": "a DAG id with 251 characters",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1984,14 +1984,14 @@
       "advice": [
         {
           "pointer": "/orchestration/airflow/dagId",
-          "keyword": "maxLength"
+          "id": "airflow-id-length"
         }
       ]
     },
     {
       "description": "a task id with 251 characters",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2038,14 +2038,14 @@
       "advice": [
         {
           "pointer": "/orchestration/airflow/tasks/0/taskId",
-          "keyword": "maxLength"
+          "id": "airflow-id-length"
         }
       ]
     },
     {
       "description": "version 3 of the Iceberg table format",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2086,7 +2086,7 @@
     {
       "description": "version 4 of the Iceberg table format",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2125,14 +2125,14 @@
       "advice": [
         {
           "pointer": "/exposes/0/binding/icebergConfig/writeVersion",
-          "keyword": "maximum"
+          "id": "iceberg-version"
         }
       ]
     },
     {
       "description": "a column restriction with a principal, columns and access",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2183,7 +2183,7 @@
     {
       "description": "a column restriction without access",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2231,14 +2231,14 @@
       "advice": [
         {
           "pointer": "/exposes/0/policy/authz/columnRestrictions/0",
-          "keyword": "required"
+          "id": "restriction-without-effect"
         }
       ]
     },
     {
       "description": "a salt written in the contract",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2287,14 +2287,14 @@
       "advice": [
         {
           "pointer": "/exposes/0/policy/privacy/masking/0/params/salt",
-          "keyword": "not"
+          "id": "salt-or-key-in-contract"
         }
       ]
     },
     {
       "description": "a key written in the contract",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2343,14 +2343,14 @@
       "advice": [
         {
           "pointer": "/exposes/0/policy/privacy/masking/0/params/key",
-          "keyword": "not"
+          "id": "salt-or-key-in-contract"
         }
       ]
     },
     {
       "description": "the names of the variables for a salt and a key",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",

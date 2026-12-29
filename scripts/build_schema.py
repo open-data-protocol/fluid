@@ -10,12 +10,18 @@ Every other file holds definitions, grouped by topic. The result is
     python3 scripts/build_schema.py              # check the source, and say what it makes
     python3 scripts/build_schema.py --out DIR    # also write DIR/fluid-schema-<version>.json
 
+The shared extensions are in ``source/extensions``, one schema for a whole contract
+in each file. The script checks them by the same rules, and ``--out`` also writes
+them, as ``DIR/fluid-extension-<name>.json``.
+
 Exit 0 when all is well, 1 for a mistake in the source, 2 for a usage error or
 when ``jsonschema`` is missing.
 
 Prior art: the source of the OpenTelemetry configuration schema
 (https://github.com/open-telemetry/opentelemetry-configuration, Apache-2.0) is
-also a set of files by topic that one script puts together. No code was copied.
+also a set of files by topic that one script puts together. OpenLineage
+(https://github.com/OpenLineage/OpenLineage, Apache-2.0) keeps one schema for each
+of its extensions beside the core, and cases for it. No code was copied.
 References are written as in the result, so the script rewrites nothing.
 """
 
@@ -26,12 +32,13 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional, Sequence, Set, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
 from schema_versions import VERSION_RE
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCE = REPO / "source" / "core"
+EXTENSIONS = REPO / "source" / "extensions"
 ADDRESS = "https://open-data-protocol.github.io/fluid/schema/fluid-schema-{version}.json"
 
 REF_HEAD = "#/$defs/"
@@ -218,22 +225,26 @@ def _published(version: str) -> Path:
     return REPO / "schema" / f"fluid-schema-{version}.json"
 
 
+def as_text(content: Any) -> str:
+    """JSON for a file. A character that a person cannot see is written as an escape, such as \\u202e."""
+    text = json.dumps(content, indent=2, ensure_ascii=False) + "\n"
+    return re.sub(r"[^\n -~]", lambda m: m[0] if m[0].isprintable() else json.dumps(m[0])[1:-1], text)
+
+
+def version_of_the_source() -> str:
+    return _contract()[1]
+
+
 def version_in_work() -> Optional[str]:
     """The version of the source, or None when schema/ already has this version."""
-    version = _contract()[1]
+    version = version_of_the_source()
     return None if _published(version).is_file() else version
 
 
-def build() -> Dict[str, Any]:
-    """The schema that the source makes. SourceError when the source is wrong."""
+def _in_order(schema: Dict[str, Any], file_of: Callable[[str], str]) -> None:
+    """Refuse what is no JSON Schema, what validators could read differently, and an example that breaks its rule."""
     from jsonschema import Draft202012Validator
     from jsonschema.exceptions import SchemaError
-
-    schema, files = _assemble()
-
-    def file_of(place: str) -> str:
-        parts = place.split("/")
-        return files.get(parts[2], "contract.json") if parts[1:2] == ["$defs"] and len(parts) > 2 else "contract.json"
 
     try:
         Draft202012Validator.check_schema(schema)
@@ -262,6 +273,17 @@ def build() -> Dict[str, Any]:
                 where = "".join(f"/{part}" for part in error.absolute_path)
                 raise SourceError(f"{file_of(place)}: the {what} at {place or '/'} is not valid{where and ' at ' + where}: {error.message}")
 
+
+def build() -> Dict[str, Any]:
+    """The schema that the source makes. SourceError when the source is wrong."""
+    schema, files = _assemble()
+
+    def file_of(place: str) -> str:
+        parts = place.split("/")
+        return files.get(parts[2], "contract.json") if parts[1:2] == ["$defs"] and len(parts) > 2 else "contract.json"
+
+    _in_order(schema, file_of)
+
     published = _published(_contract()[1])
     if published.is_file():
         # Compared as sorted text, so that true and 1 are not taken as equal.
@@ -273,13 +295,45 @@ def build() -> Dict[str, Any]:
     return schema
 
 
+def extensions() -> Dict[str, Dict[str, Any]]:
+    """The schema of each shared extension, by its name. SourceError when one is wrong."""
+    core = _assemble()[0]["$defs"]
+    found: Dict[str, Dict[str, Any]] = {}
+    for path in sorted(EXTENSIONS.glob("*.json")):
+        schema, name, file = read_json(path), path.stem, f"extensions/{path.name}"
+        if not isinstance(schema, dict):
+            raise SourceError(f"{file}: must be an object")
+        if not re.fullmatch(core["openName"]["pattern"], name) or len(name) > core["extensionName"]["maxLength"]:
+            raise SourceError(f"{file}: {name!r} is no name that the core accepts for an extension")
+        if not re.fullmatch(re.escape(name) + ", edition [1-9][0-9]*", str(schema.get("title"))):
+            raise SourceError(f"{file}: title must be '{name}, edition <number>'")
+        if not re.match("Owner: [^ ]", str(schema.get("$comment"))):
+            raise SourceError(f"{file}: $comment must begin with 'Owner: ' and say who looks after the extension")
+        if "$id" in schema:
+            raise SourceError(f"{file}: must have no $id, because a shared extension has no address yet")
+
+        definitions = schema.get("$defs", {})
+        if not isinstance(definitions, dict):
+            raise SourceError(f"{file}: $defs must be an object")
+        used: Set[str] = set()
+        _references(schema, f"{file}: ", True, used)
+        wrong = sorted(used ^ set(definitions))
+        if wrong:
+            raise SourceError(f"{file}: {wrong[0]!r} is {'not used' if wrong[0] in definitions else 'not defined'}")
+        if definitions.get("oneLine", core["oneLine"]) != core["oneLine"]:
+            raise SourceError(f"{file}: the definition oneLine must be the one of the core")
+        _in_order(schema, lambda place, file=file: file)
+        found[name] = schema
+    return found
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", type=Path, metavar="DIR", help="also write the schema to this folder")
     args = ap.parse_args(argv)
 
     try:
-        schema, version = build(), _contract()[1]
+        schema, version, shared = build(), _contract()[1], extensions()
     except ImportError:
         print("build-schema: jsonschema is not installed", file=sys.stderr)
         return 2
@@ -290,14 +344,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.out:
         try:
             args.out.mkdir(parents=True, exist_ok=True)
-            (args.out / f"fluid-schema-{version}.json").write_text(
-                json.dumps(schema, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-            )
+            made = {f"fluid-schema-{version}.json": schema, **{f"fluid-extension-{name}.json": shared[name] for name in shared}}
+            for name, content in made.items():
+                (args.out / name).write_text(as_text(content), encoding="utf-8")
         except OSError as exc:
             print(f"build-schema: cannot write to {args.out}: {exc}", file=sys.stderr)
             return 2
 
     print(f"{version}: {len(list(SOURCE.glob('*.json')))} files, {len(schema['$defs'])} definitions")
+    for extension in shared.values():
+        print(f"shared extension: {extension['title']}")
     return 0
 
 

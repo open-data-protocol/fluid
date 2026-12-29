@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "consumes-pinning",
   "description": "Cross-mesh upstream pinning on consumes[] (0.7.6): upstreamWorkspace requires upstreamDigest (dependentRequired, the first JSON Schema 2020-12-only assertion keyword a FLUID schema uses -- a Draft 7 validator ignores it and accepts the invalid case below), the sha256:<64 lowercase hex> digest pattern, and the non-empty workspace id.",
   "cases": [
     {
       "description": "a cross-mesh upstream names its workspace and the digest it was composed against",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -53,7 +53,7 @@
     {
       "description": "a digest without a workspace is admitted: the dependency runs one way only",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -98,7 +98,7 @@
     {
       "description": "upstreamWorkspace is set without the upstreamDigest it requires",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -149,7 +149,7 @@
     {
       "description": "upstreamDigest uses uppercase hex",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -201,7 +201,7 @@
     {
       "description": "upstreamDigest names an algorithm other than sha256",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -253,7 +253,7 @@
     {
       "description": "upstreamWorkspace is an empty string",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

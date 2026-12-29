@@ -15,7 +15,8 @@ Nothing else may sit beside them. `generate-docs.py --check` also accounts for
 every file under `schema/` and `specs/`: each is either generated for a synced
 version (or, under `schema/`, a synced schema, which the drift check compares
 with the reference implementation), a support file of a page (listed with its
-sha256 in `offlineAssets`), or listed with its sha256 in the `frozen` map of
+sha256 in `offlineAssets`), published here (listed with its sha256 in
+`scripts/published.json`), or listed with its sha256 in the `frozen` map of
 `scripts/schema-versions.json`. A file that is none of these, a frozen file
 whose bytes changed, and a frozen file that is gone all fail the check. The
 frozen files are the schemas before 0.7.2 and the HTML pages of those

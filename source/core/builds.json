@@ -217,8 +217,14 @@
           }
         }
       ],
-      "dependentRequired": {
-        "properties": [
+      "$comment": "A build with properties names its pattern, because the pattern decides which properties it has. This is a condition and not dependentRequired, because the program that makes the reference page takes a member with the name properties for a keyword there.",
+      "if": {
+        "required": [
+          "properties"
+        ]
+      },
+      "then": {
+        "required": [
           "pattern"
         ]
       }

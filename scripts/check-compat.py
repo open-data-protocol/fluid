@@ -5,7 +5,7 @@
 
 The promise, from GOVERNANCE.md: a contract valid under one version stays
 valid under its successor. A version is compared with the last stable version
-before it: a preview or a release candidate is never the base. The version in
+before it: a preview is never the base. The version in
 work, which is written in ``source/`` and not published yet, is compared too.
 This script checks the promise two independent ways:
 
@@ -45,11 +45,11 @@ history nobody can change. ``<kind>`` is the finding's kind with hyphens for
 spaces (``pattern-changed``), so a waiver does not cover a later change of
 another kind at the same place. A waiver that matches no finding is an error.
 
-A published schema does not change any more, but the one in work does. So a waiver
-for the version in work also names the rule it is about, as a mark at the end of
-the line: ``sha256:`` and the first 12 digits of a hash. The report prints the line
-with its mark. When the rule changes, the mark does not fit, and the finding counts
-again.
+The previews of a version and the one in work share its waivers: ``0.7.6->0.8.0``
+also counts for 0.8.0-preview.1. A rule can change from one to the next. So such a
+waiver also names the rule it is about, as a mark at the end of the line: ``sha256:``
+and the first 12 digits of a hash. The report prints the line with its mark. When the
+rule changes, the mark does not fit, and the finding counts again.
 
 The idea that a result that cannot be proven is reported as unknown, never as
 compatible, comes from jsoncompat (https://github.com/ostrowr/jsoncompat, MIT).
@@ -68,7 +68,7 @@ from urllib.parse import unquote
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from build_schema import SourceError, build, version_in_work
-from schema_versions import VERSION_RE, pairs_to_compare, preview_versions, version_key, versions_in
+from schema_versions import VERSION_RE, corpus_folder, pairs_to_compare, preview_versions, version_key, versions_in
 from text_rules import Unknown, matches, only_texts, refused_text
 
 REPO = Path(__file__).resolve().parent.parent
@@ -1210,17 +1210,27 @@ def mark(finding: Finding, new: Any) -> str:
     """A short hash of the new rule that a finding is about, without its texts."""
     about = finding.about
     if about is None:
-        node, above, step = new, None, ""
+        node, above, step, deepest = new, None, "", new
         for step in finding.pointer.split("/")[1:]:
             above = node
+            deepest = node if node is not None else deepest
             if isinstance(node, list):
                 node = node[int(step)] if step.isdigit() and int(step) < len(node) else None
             else:
                 node = node.get(step) if isinstance(node, dict) else None
-        if step == "if" and isinstance(above, dict):  # a condition is one rule with what follows from it
+        if step == "if" and isinstance(above, dict) and "if" in above:  # a condition is one rule with what follows from it
             node = {key: above.get(key) for key in ("if", "then", "else")}
-        about = finding.detail if node is None else node
-    return "sha256:" + hashlib.sha256(_norm(about).encode()).hexdigest()[:12]
+        # Behind a new reference the place is not there. Then the last part of the way that is there counts.
+        about = {"detail": finding.detail, "allOf": [deepest]} if node is None else node
+    # The definitions that the rule refers to belong to it.
+    rules, names, todo = [about], set(), _refs(about)
+    while todo:
+        name = todo.pop().rpartition("/")[2]
+        if name not in names and isinstance(new, dict) and name in new.get("$defs", {}):
+            names.add(name)
+            todo |= _refs(new["$defs"][name])
+    rules += [new["$defs"][name] for name in sorted(names)]
+    return "sha256:" + hashlib.sha256("\n".join(map(_norm, rules)).encode()).hexdigest()[:12]
 
 
 def load_waivers() -> Dict[str, Dict[Tuple[str, str], Set[str]]]:
@@ -1243,6 +1253,8 @@ def load_waivers() -> Dict[str, Dict[Tuple[str, str], Set[str]]]:
         old, _, new = pair.partition("->")
         if not (pointer and VERSION_RE.fullmatch(old) and VERSION_RE.fullmatch(new)):
             die(f"{WAIVERS.name}: expected '<from>-><to> <pointer> <kind>', and for a version in work a mark, got {line!r}")
+        if new != corpus_folder(new):
+            die(f"{WAIVERS.name}: a waiver counts for a version and all its previews, so write {old}->{corpus_folder(new)} in {line!r}")
         waived.setdefault(pair, {}).setdefault((pointer.strip(), slug), set()).add(given)
     if lines != sorted(lines):
         die(f"{WAIVERS.name} must be sorted; run `sort -o {WAIVERS} {WAIVERS}`")
@@ -1289,6 +1301,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     report: Dict[str, Any] = {}
     broke = False
     stale: List[str] = []
+    seen: Dict[str, Set[Tuple[str, str]]] = {}
 
     for old_v, new_v in pairs:
         findings: List[Finding] = []
@@ -1297,8 +1310,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         findings += empirical(old_v, new_v)
 
         key = f"{old_v}->{new_v}"
-        allow = waived.get(key, {})
-        can_change = not (SCHEMA_DIR / f"fluid-schema-{new_v}.json").is_file()
+        family = f"{old_v}->{corpus_folder(new_v)}"
+        allow = waived.get(family, {})
+        can_change = "-preview." in new_v or not (SCHEMA_DIR / f"fluid-schema-{new_v}.json").is_file()
 
         def covered(finding: Finding) -> bool:
             marks = allow.get((finding.pointer, finding.slug), set())
@@ -1307,8 +1321,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         breaking = [f for f in findings if f.breaking and not covered(f)]
         waived_here = [f for f in findings if f.breaking and covered(f)]
         additive = [f for f in findings if not f.breaking]
-        seen = {(f.pointer, f.slug) for f in findings if f.breaking}
-        stale += [f"{key} {pointer} {slug}" for pointer, slug in sorted(set(allow) - seen)]
+        seen.setdefault(family, set()).update((f.pointer, f.slug) for f in findings if f.breaking)
         if breaking:
             broke = True
 
@@ -1332,16 +1345,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 if (f.pointer, f.slug) in allow:
                     print(f"      {WAIVERS.name} has a line for this place, but it is not about this rule")
                 if can_change:
-                    print(f"      as a waiver: {key} {f.pointer} {f.slug} {mark(f, new)}")
+                    print(f"      as a waiver: {family} {f.pointer} {f.slug} {mark(f, new)}")
             if args.show_additive:
                 for f in additive:
                     print(f)
 
     # A waiver for a pair that was not compared can never match. A run of one
     # pair says nothing about the others.
-    if not args.old:
-        for key in sorted(set(waived) - set(report)):
-            stale += [f"{key} {pointer} {slug}" for pointer, slug in sorted(waived[key])]
+    # Another preview of the same version may need the waiver, so only a full run can tell.
+    for family in sorted(waived if not args.old else set(seen) & set(report)):
+        stale += [f"{family} {pointer} {slug}" for pointer, slug in sorted(set(waived.get(family, {})) - seen.get(family, set()))]
     for line in stale:
         print(f"check-compat: stale waiver (matches no finding), remove it: {line}", file=sys.stderr)
     broke = broke or bool(stale)
