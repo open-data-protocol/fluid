@@ -35,7 +35,7 @@
             },
             "columnRestrictions": {
               "type": "array",
-              "description": "Column-level access control. A column that any restriction names is restricted. 'deny': the principal may not read the columns. 'allow': only the principals that an allow names may read the columns. 'mask': the principal reads the columns masked by the platform (see `mask`). A deny beats an allow and a mask, and a mask beats an allow for the principal that it names. A restriction never grants access: the readers are the readers of the expose, which are the read grantees of accessPolicy and `policy.authz.readers`. On BigQuery, a denied principal gets an access error on the columns, and a restriction on an expose with no reader on the binding is refused, as it would lock the columns for everyone. Principals are logical and resolve through binding.principals. On AWS, the restrictions are enforced through the governance.lakeFormation grants with SELECT: a binding with no Lake Formation grants is refused, and a hand-written `excludedColumns` must agree with the restrictions.",
+              "description": "Column-level access control. A column that any restriction names is restricted. 'deny': the principal may not read the columns. 'allow': only the principals that an allow names may read the columns. 'mask': the principal reads the columns masked by the platform (see `mask`). A deny beats an allow and a mask, and a mask beats an allow for the principal that it names. A restriction never grants access: the readers are the readers of the expose, which are the read grantees of accessPolicy and `policy.authz.readers`. On BigQuery, a denied principal gets an access error on the columns, and a restriction on an expose with no reader on the binding is refused, as it would lock the columns for everyone. Principals are logical and resolve through binding.principals. On AWS, the restrictions are enforced through the governance.lakeFormation grants with SELECT: a binding with no Lake Formation grants is refused, and a hand-written `excludedColumns` must agree with the restrictions. A tool that cannot enforce the restrictions on the platform of the binding grants nobody access to this expose.",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
@@ -126,7 +126,7 @@
             },
             "rowFilters": {
               "type": "array",
-              "description": "Row-level access control. Each filter lets its principal read only the rows that its `where` predicate selects. A reader that no filter names reads every row, and a principal may have one filter per expose. The predicate is one SQL boolean expression over the columns of this expose, with no statement separator or comment. Principals are logical and resolve through binding.principals.",
+              "description": "Row-level access control. Each filter lets its principal read only the rows that its `where` predicate selects. A reader that no filter names reads every row, and a principal may have one filter per expose. The predicate is one SQL boolean expression over the columns of this expose, with no statement separator or comment. Principals are logical and resolve through binding.principals. A tool that cannot enforce the filters on the platform of the binding grants nobody access to this expose.",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
@@ -189,7 +189,7 @@
                   "params": {
                     "type": "object",
                     "additionalProperties": true,
-                    "description": "Parameters of the strategy. The listed keys name secrets by environment variable and set what `mask` keeps. Never write a salt or a key here: secrets come only from the environment, never from the contract, which is published.",
+                    "description": "Parameters of the strategy. The listed keys name secrets by environment variable and set what `mask` keeps. A tool refuses any other key, above all a salt or a key in clear text: secrets come only from the environment, never from the contract, which is published.",
                     "properties": {
                       "saltEnv": {
                         "$ref": "#/$defs/oneLine",

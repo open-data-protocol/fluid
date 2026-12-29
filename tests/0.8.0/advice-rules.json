@@ -2234,6 +2234,170 @@
           "keyword": "required"
         }
       ]
+    },
+    {
+      "description": "a salt written in the contract",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "double precision"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "masking": [
+                  {
+                    "column": "trip_id",
+                    "strategy": "hash",
+                    "params": {
+                      "salt": "not-a-real-salt"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/salt",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "a key written in the contract",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "double precision"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "masking": [
+                  {
+                    "column": "trip_id",
+                    "strategy": "encrypt",
+                    "params": {
+                      "key": "not-a-real-key"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/key",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "the names of the variables for a salt and a key",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "double precision"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "policy": {
+              "privacy": {
+                "masking": [
+                  {
+                    "column": "trip_id",
+                    "strategy": "tokenize",
+                    "params": {
+                      "saltEnv": "FLUID_PII_HASH_SECRET",
+                      "keyEnv": "FLUID_PII_TOKENIZATION_KEY"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": []
     }
   ]
 }

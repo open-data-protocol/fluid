@@ -10,7 +10,7 @@
       "additionalProperties": {
         "type": "object"
       },
-      "description": "Extensions: optional parts that are defined outside of this schema. Each member has the name of an extension and an object with what the extension says here. An extension has a schema of its own, which checks this object and where it stands. A tool that does not know an extension says so, and keeps it when it writes the contract.",
+      "description": "Extensions: optional parts that are defined outside of this schema. Each member has the name of an extension and an object with what the extension says here. An extension has a schema of its own, which checks this object and where it stands. A tool that does not know an extension says so, and keeps it when it writes the contract. An extension that limits access, or that changes what another part means, belongs in requiredExtensions.",
       "examples": [
         {
           "com.example.costs": {

@@ -1201,14 +1201,38 @@ def source_gate_is_load_bearing() -> None:
         r.returncode == 0 and f"0.7.6->{work}: compatible" in r.stdout,
         f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
     )
+    pair = ("scripts/check-compat.py", "--from", "0.7.6", "--to", work)
     _source_edit("contract.json", lambda d: d["required"].append("domain"))(source)
-    r = run(root, "scripts/check-compat.py", "--from", "0.7.6", "--to", work)
+    r = run(root, *pair)
     check(
         "a stricter rule in the source breaks the promise, and the report says where",
         r.returncode == 1 and "<root>" in r.stdout and "domain" in r.stdout,
         f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
     )
     restore()
+
+    # a waiver for the version in work is about one rule, and not about its place
+    waivers = root / "scripts" / "compat-waivers.txt"
+    recorded = waivers.read_text()
+    line = f"0.7.6->{work} /$defs/build/dependentRequired/properties dependentRequired-members-added"
+    again = "it is not about this rule"
+    for name, change in (
+        ("an ordinary rule", _source_edit("builds.json", lambda d: d["$defs"]["build"]["dependentRequired"].update({"properties": ["pattern", "engine"]}))),
+        ("what follows from a condition", _source_edit("contract.json", lambda d: d["then"]["required"].append("domain"))),
+    ):
+        change(source)
+        r = run(root, *pair)
+        check(f"a waiver does not cover a later change of {name}", r.returncode == 1 and again in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
+        restore()
+    _source_edit("builds.json", lambda d: d["$defs"]["build"].update({"description": "Another text."}))(source)
+    r = run(root, *pair)
+    check("a waiver still covers a rule with another text", r.returncode == 0, f"exit={r.returncode} {r.stdout[-300:]}")
+    restore()
+    assert f"{line} sha256:" in recorded, "the waiver has a mark"
+    waivers.write_text(re.sub(re.escape(line) + " sha256:[0-9a-f]+", line, recorded))
+    r = run(root, *pair)
+    check("a waiver for the version in work needs a mark, and the report prints it", r.returncode == 1 and f"as a waiver: {line} sha256:" in r.stdout, f"exit={r.returncode} {r.stdout[-300:]}")
+    waivers.write_text(recorded)
 
     # once a version is published, its source does not change
     builder = _load_script("build_schema", root / "scripts")

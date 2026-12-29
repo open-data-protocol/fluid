@@ -2,7 +2,7 @@
   "corpusVersion": "0.8.0",
   "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
   "group": "open-names",
-  "description": "Names of things that FLUID does not define, such as platforms, formats and engines. 0.7.6 had closed lists for them. 0.8 takes any name that is written in the common form, and the type of a column can be any text that is not blank. The list of countries stays closed and is complete.",
+  "description": "Names of things that FLUID does not define, such as platforms, formats and engines. 0.7.6 had closed lists for them. 0.8 takes any name that is written in the common form, and the type of a column can be any text that is not blank and has no control character. The list of countries stays closed and is complete.",
   "cases": [
     {
       "description": "a name can be one letter",
@@ -2802,6 +2802,129 @@
           "keyword": "type"
         }
       ]
+    },
+    {
+      "description": "a column type cannot have an escape character",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string\u001b[2J"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/schema/0/type",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "a column type cannot have a null character",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string\u0000"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/schema/0/type",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "a column type can hold a part of a statement, so a tool has to read it as a type first",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string) AS SELECT * FROM customers --"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
     },
     {
       "description": "a jurisdiction can be CH",

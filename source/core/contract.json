@@ -71,7 +71,7 @@
       "items": {
         "$ref": "#/$defs/extensionName"
       },
-      "description": "The extensions that must not be ignored. A tool that does not know one of them must not run a build, publish the product or give access based on this contract.",
+      "description": "The extensions that must not be ignored. A tool that does not know one of them must not act on this contract: it runs no build, creates, changes and deletes nothing, publishes nothing and gives no access.",
       "examples": [
         [
           "com.example.costs"

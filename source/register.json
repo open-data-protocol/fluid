@@ -73,7 +73,7 @@
     "delta": { "kinds": ["format"], "title": "Delta Lake", "link": "https://docs.delta.io/" },
     "delta_table": { "kinds": ["format"], "title": "A Delta Lake table", "link": "https://docs.delta.io/delta-batch/" },
     "Derogation": { "kinds": ["transferMechanism"], "title": "An exception for a specific situation, such as in Article 49 of the GDPR. For explicit consent there is also Consent", "link": "https://eur-lex.europa.eu/eli/reg/2016/679/oj" },
-    "dlt": { "kinds": ["engine"], "title": "dlt, a Python library for loading data", "link": "https://dlthub.com/docs" },
+    "dlt": { "kinds": ["engine"], "title": "dlt, a Python library for loading data. Not Delta Live Tables of Databricks", "link": "https://dlthub.com/docs" },
     "docker": { "kinds": ["deploymentTarget"], "title": "Docker", "link": "https://docs.docker.com/" },
     "double": { "kinds": ["columnType"], "title": "Floating point number of double precision", "link": "https://spark.apache.org/docs/latest/sql-ref-datatypes.html" },
     "DPA": { "kinds": ["law"], "title": "Data Protection Act, a name used in several countries, such as the United Kingdom", "link": "https://www.legislation.gov.uk/ukpga/2018/12/contents" },

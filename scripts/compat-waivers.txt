@@ -3,7 +3,10 @@
 # One "<from>-><to> <pointer> <kind>" per line, sorted, '#' for comments.
 # <kind> is the finding's kind with hyphens for spaces, so a waiver covers that
 # kind of finding at that pointer and no other kind. A waiver that matches no
-# finding is an error. Each entry is marked REAL BREAK (a document that was
+# finding is an error. A waiver for the version in work ends with a mark, which is a
+# hash of the new rule: the rule can still change, and then somebody looks again.
+# The report of check-compat.py prints the line with its mark.
+# Each entry is marked REAL BREAK (a document that was
 # valid is rejected) or FALSE ALARM (none can be), with the evidence.
 # A waiver is how a KNOWN narrowing stays visible instead of being hidden by
 # weakening the gate. Every entry must say what was checked and why it stands.
@@ -293,7 +296,7 @@
 # closed, and embedded-logic requires "sql" and is closed. Checked with no pattern:
 # without properties, VALID under both. With {}, {"sql": "x"}, {"model": "m"},
 # {"model": "m", "sql": "x"}, "str", [] or 5, rejected by 0.7.6 already.
-0.7.6->0.8.0 /$defs/build/dependentRequired/properties dependentRequired-members-added
+0.7.6->0.8.0 /$defs/build/dependentRequired/properties dependentRequired-members-added sha256:ebbee8ee5a4e
 
 # ---------------------------------------------------------------------------
 # 0.7.6 -> 0.8.0  --  FALSE ALARM. A contract with an output that has no
@@ -301,4 +304,4 @@
 # have "requiredExtensions". No such contract was valid as 0.7.6, which required
 # both members, so the condition holds for none of them. The cases of
 # tests/0.7.6 without these members are all refused by 0.7.6.
-0.7.6->0.8.0 /if conditional-added
+0.7.6->0.8.0 /if conditional-added sha256:52c418c5ac35

@@ -45,6 +45,12 @@ history nobody can change. ``<kind>`` is the finding's kind with hyphens for
 spaces (``pattern-changed``), so a waiver does not cover a later change of
 another kind at the same place. A waiver that matches no finding is an error.
 
+A published schema does not change any more, but the one in work does. So a waiver
+for the version in work also names the rule it is about, as a mark at the end of
+the line: ``sha256:`` and the first 12 digits of a hash. The report prints the line
+with its mark. When the rule changes, the mark does not fit, and the finding counts
+again.
+
 The idea that a result that cannot be proven is reported as unknown, never as
 compatible, comes from jsoncompat (https://github.com/ostrowr/jsoncompat, MIT).
 No code was copied.
@@ -53,6 +59,7 @@ No code was copied.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -139,13 +146,14 @@ MAX_COMPARISONS = 50_000
 
 
 class Finding:
-    __slots__ = ("pointer", "kind", "detail", "breaking")
+    __slots__ = ("pointer", "kind", "detail", "breaking", "about")
 
-    def __init__(self, pointer: str, kind: str, detail: str, breaking: bool) -> None:
+    def __init__(self, pointer: str, kind: str, detail: str, breaking: bool, about: Any = None) -> None:
         self.pointer = pointer or "<root>"
         self.kind = kind
         self.detail = detail
         self.breaking = breaking
+        self.about = about
 
     @property
     def slug(self) -> str:
@@ -1187,6 +1195,7 @@ def empirical(old_version: str, new_version: str) -> List[Finding]:
                         "previously-valid contract now rejected",
                         errors[0].message[:180],
                         True,
+                        sorted([[str(part) for part in e.absolute_path], str(e.validator)] for e in errors),
                     )
                 )
     return findings
@@ -1197,9 +1206,26 @@ def empirical(old_version: str, new_version: str) -> List[Finding]:
 # --------------------------------------------------------------------------
 
 
-def load_waivers() -> Dict[str, Set[Tuple[str, str]]]:
-    """``{"<from>-><to>": {(pointer, kind slug), ...}}``."""
-    waived: Dict[str, Set[Tuple[str, str]]] = {}
+def mark(finding: Finding, new: Any) -> str:
+    """A short hash of the new rule that a finding is about, without its texts."""
+    about = finding.about
+    if about is None:
+        node, above, step = new, None, ""
+        for step in finding.pointer.split("/")[1:]:
+            above = node
+            if isinstance(node, list):
+                node = node[int(step)] if step.isdigit() and int(step) < len(node) else None
+            else:
+                node = node.get(step) if isinstance(node, dict) else None
+        if step == "if" and isinstance(above, dict):  # a condition is one rule with what follows from it
+            node = {key: above.get(key) for key in ("if", "then", "else")}
+        about = finding.detail if node is None else node
+    return "sha256:" + hashlib.sha256(_norm(about).encode()).hexdigest()[:12]
+
+
+def load_waivers() -> Dict[str, Dict[Tuple[str, str], Set[str]]]:
+    """``{"<from>-><to>": {(pointer, kind slug): {mark, ...}}}``. Without a mark, the mark is empty."""
+    waived: Dict[str, Dict[Tuple[str, str], Set[str]]] = {}
     if not WAIVERS.is_file():
         return waived
     lines = []
@@ -1211,11 +1237,13 @@ def load_waivers() -> Dict[str, Set[Tuple[str, str]]]:
         # A pointer can hold spaces (an empirical finding is named after its
         # case), so the pair is the first word and the kind is the last one.
         pair, _, rest = line.partition(" ")
-        pointer, _, slug = rest.strip().rpartition(" ")
+        rest, _, last = rest.strip().rpartition(" ")
+        given = last if last.startswith("sha256:") else ""
+        pointer, _, slug = rest.rpartition(" ") if given else (rest, "", last)
         old, _, new = pair.partition("->")
         if not (pointer and VERSION_RE.fullmatch(old) and VERSION_RE.fullmatch(new)):
-            die(f"{WAIVERS.name}: expected '<from>-><to> <pointer> <kind>', got {line!r}")
-        waived.setdefault(pair, set()).add((pointer.strip(), slug))
+            die(f"{WAIVERS.name}: expected '<from>-><to> <pointer> <kind>', and for a version in work a mark, got {line!r}")
+        waived.setdefault(pair, {}).setdefault((pointer.strip(), slug), set()).add(given)
     if lines != sorted(lines):
         die(f"{WAIVERS.name} must be sorted; run `sort -o {WAIVERS} {WAIVERS}`")
     return waived
@@ -1264,16 +1292,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     for old_v, new_v in pairs:
         findings: List[Finding] = []
-        compare(load(old_v), load(new_v), "", findings)
+        new = load(new_v)
+        compare(load(old_v), new, "", findings)
         findings += empirical(old_v, new_v)
 
         key = f"{old_v}->{new_v}"
-        allow = waived.get(key, set())
-        breaking = [f for f in findings if f.breaking and (f.pointer, f.slug) not in allow]
-        waived_here = [f for f in findings if f.breaking and (f.pointer, f.slug) in allow]
+        allow = waived.get(key, {})
+        can_change = not (SCHEMA_DIR / f"fluid-schema-{new_v}.json").is_file()
+
+        def covered(finding: Finding) -> bool:
+            marks = allow.get((finding.pointer, finding.slug), set())
+            return ("" in marks and not can_change) or bool(marks - {""} and mark(finding, new) in marks)
+
+        breaking = [f for f in findings if f.breaking and not covered(f)]
+        waived_here = [f for f in findings if f.breaking and covered(f)]
         additive = [f for f in findings if not f.breaking]
-        used = {(f.pointer, f.slug) for f in waived_here}
-        stale += [f"{key} {pointer} {slug}" for pointer, slug in sorted(allow - used)]
+        seen = {(f.pointer, f.slug) for f in findings if f.breaking}
+        stale += [f"{key} {pointer} {slug}" for pointer, slug in sorted(set(allow) - seen)]
         if breaking:
             broke = True
 
@@ -1294,6 +1329,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             )
             for f in breaking:
                 print(f)
+                if (f.pointer, f.slug) in allow:
+                    print(f"      {WAIVERS.name} has a line for this place, but it is not about this rule")
+                if can_change:
+                    print(f"      as a waiver: {key} {f.pointer} {f.slug} {mark(f, new)}")
             if args.show_additive:
                 for f in additive:
                     print(f)

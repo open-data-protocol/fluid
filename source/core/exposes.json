@@ -208,7 +208,7 @@
         },
         "mcp": {
           "$ref": "#/$defs/exposeMcp",
-          "description": "Declares that AI agents can consume this expose over the Model Context Protocol (MCP), with settings for this expose. When the block is present and not empty, `policy.agentPolicy.allowedModels` and `allowedUseCases` are enforced at every read over MCP."
+          "description": "Declares that AI agents can consume this expose over the Model Context Protocol (MCP), with settings for this expose. Without this block, or with an empty one, the expose is not served over MCP. `policy.agentPolicy.allowedModels` and `allowedUseCases` are enforced at every read over MCP."
         },
         "extensions": {
           "$ref": "#/$defs/extensions"
@@ -373,7 +373,10 @@
         "type": {
           "type": "string",
           "pattern": "[^ \t\n\r]",
-          "description": "The type of the column, as the platform writes it. Any text that is not blank is valid.",
+          "not": {
+            "pattern": "[\\x00-\\x08\\x0e-\\x1b\\x7f]"
+          },
+          "description": "The type of the column, as the platform writes it. Any text that is not blank and has no control character is valid. So the text can hold anything, also a part of a statement. A tool that writes it into a statement first reads it as a type of the platform, and refuses what is not one.",
           "examples": [
             "string",
             "integer",

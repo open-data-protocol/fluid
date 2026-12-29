@@ -146,7 +146,7 @@
     "openName": {
       "$ref": "#/$defs/oneLine",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
-      "description": "The name of something that this specification does not define, such as a platform or a format. It begins with a letter or a digit and goes on with letters, digits, '.', '_' and '-'. The examples at each place are names in use today. Another name is valid too."
+      "description": "The name of something that this specification does not define, such as a platform or a format. It begins with a letter or a digit and goes on with letters, digits, '.', '_' and '-'. The examples at each place are names in use today. Another name is valid too. A tool takes a name exactly as it is written, so `GCP` is not `gcp`. It stops where it needs a name that it does not know, and does not guess."
     },
     "oneLine": {
       "type": "string",

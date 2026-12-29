@@ -69,6 +69,12 @@
         "token": { "$ref": "#/$defs/noSecret" }
       }
     },
+    "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params": {
+      "properties": {
+        "key": { "$ref": "#/$defs/useEnvironment" },
+        "salt": { "$ref": "#/$defs/useEnvironment" }
+      }
+    },
     "/$defs/airflowOrchestration/properties/dagId": {
       "type": "string",
       "maxLength": 250,
@@ -113,6 +119,10 @@
         }
       ],
       "description": "This is not the address of a secret in a form that is known for env, file, vault, aws-sm, gcp-sm or azure-kv. Write the store and the place, such as env://DB_PASSWORD, and never the secret itself."
+    },
+    "useEnvironment": {
+      "not": {},
+      "description": "A salt or a key does not stand in a contract. Name the environment variable that holds it, with saltEnv or keyEnv."
     },
     "useSecretRef": {
       "not": {},
