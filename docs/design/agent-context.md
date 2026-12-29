@@ -1,6 +1,6 @@
 # What an agent has to know: design draft
 
-**Status: draft for discussion.** Nothing on this page is released, and all of it can change. It describes the shared extension `agent-context-draft1`, which is planned for [FLUID 0.8](/fluid/design/0.8). Comments are welcome as a [GitHub issue](https://github.com/open-data-protocol/fluid/issues).
+**Status: draft for discussion.** Nothing on this page is released, and all of it can change. It describes the shared extension `agent-context-draft1`, which comes with the first preview of [FLUID 0.8](/fluid/design/0.8). Comments are welcome as a [GitHub issue](https://github.com/open-data-protocol/fluid/issues).
 
 An agent can read a table and still give a wrong answer. It adds up prices in different currencies, or it counts a battery of -1 percent as a real measurement. A person who knows the data does not make these mistakes. This extension gives that knowledge a place in the contract, in fields that a tool can check and in words for the rest. People and reports need the same facts. An agent needs them most, because it does not ask back.
 

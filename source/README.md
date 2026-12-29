@@ -197,8 +197,8 @@ One pull request publishes a preview:
    to the [versions page](../docs/schema/versions.md).
 
 After the merge, a maintainer makes a release on GitHub with the tag
-`v0.8.0-preview.1`. Immutable releases must be on in the settings of the repository, so
-that nobody can move the tag. Whoever builds a tool copies the files from this tag and
+`v0.8.0-preview.1`. Immutable releases are on in the settings of the repository, so
+nobody can move the tag afterwards. Whoever builds a tool copies the files from this tag and
 compares them with `scripts/published.json`.
 
 The next pull request gives the source and the cases the next number:
