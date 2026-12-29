@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "governance-access",
   "description": "The optional accessPolicy, governance, and retention blocks: the accessPolicy grants array (required principal, permissions enum, uniqueItems), the governance lakeFormation block (ARN-pattern admins, tag-definition value arrays), and the retention block's ISO-8601 duration fields -- plus each block's closed property set.",
   "cases": [
     {
       "description": "accessPolicy grant carrying only the required principal",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -35,7 +35,7 @@
     {
       "description": "accessPolicy grant exercising the full permissions enum range plus resources and conditions",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -68,7 +68,7 @@
     {
       "description": "accessPolicy grant missing its principal",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -97,7 +97,7 @@
     {
       "description": "accessPolicy grant permission value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -126,7 +126,7 @@
     {
       "description": "accessPolicy grant permissions array with a repeated value",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -155,7 +155,7 @@
     {
       "description": "accessPolicy grant principal given as a number instead of a string",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -184,7 +184,7 @@
     {
       "description": "accessPolicy grant permissions given as a bare string instead of an array",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -213,7 +213,7 @@
     {
       "description": "accessPolicy carrying an unrecognized member alongside grants",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -243,7 +243,7 @@
     {
       "description": "accessPolicy grant carrying an unrecognized member alongside principal",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -272,7 +272,7 @@
     {
       "description": "governance lakeFormation block with admins and tag definitions",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -301,7 +301,7 @@
     {
       "description": "governance carrying an unrecognized member instead of lakeFormation",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -328,7 +328,7 @@
     {
       "description": "lakeFormation block carrying an unrecognized member alongside admins",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -358,7 +358,7 @@
     {
       "description": "lakeFormation admin entry that is not an IAM ARN",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -387,7 +387,7 @@
     {
       "description": "lakeFormation admins given as a bare string instead of an array",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -416,7 +416,7 @@
     {
       "description": "lakeFormation admins array with a repeated ARN",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -448,7 +448,7 @@
     {
       "description": "lakeFormation tag definition with no allowed values",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -477,7 +477,7 @@
     {
       "description": "lakeFormation tag definition value given as a string instead of an array",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -506,7 +506,7 @@
     {
       "description": "lakeFormation tag definition with a repeated allowed value",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -535,7 +535,7 @@
     {
       "description": "retention block setting all four durations",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -564,7 +564,7 @@
     {
       "description": "retention block setting only runLogs with an hours-and-minutes duration",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -590,7 +590,7 @@
     {
       "description": "retention duration given as a number instead of a string",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -617,7 +617,7 @@
     {
       "description": "retention duration missing the leading ISO-8601 designator",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -644,7 +644,7 @@
     {
       "description": "retention block carrying an unrecognized member",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

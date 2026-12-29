@@ -40,8 +40,9 @@ const jsonFiles = (folder) => readdirSync(folder).filter((name) => name.endsWith
 
 const casesIn = (group, version) => group.cases.map((c) => ({ ...c, id: `${version}/${group.group}/${c.description}` }))
 
+// All numbered previews of a version share its folder, which has the cases for the newest one.
 function casesOf(version) {
-  const folder = join(TESTS, version)
+  const folder = join(TESTS, version.split('-preview.')[0])
   if (!existsSync(folder)) stop(`no cases for ${version}`)
   return jsonFiles(folder).flatMap((name) => casesIn(read(join(folder, name)), version))
 }

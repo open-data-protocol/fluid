@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "bitol-fields",
   "description": "Optional Bitol-shaped fields added in 0.7.6: metadata.team (a roster, each member needing only a username), the root description as a string or as {purpose, usage, limitations}, consumes[].contractId and contractVersion, binding.location.host and binding.serialization for Kafka, and the ODCS-shaped quality rules on a column.",
   "cases": [
     {
       "description": "metadata.team names a team and a roster whose member carries every field",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -56,7 +56,7 @@
     {
       "description": "metadata.team with a member that carries only the required username",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -101,7 +101,7 @@
     {
       "description": "metadata.team with a name and no members",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -142,7 +142,7 @@
     {
       "description": "metadata.team carries a member outside its closed set",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -191,7 +191,7 @@
     {
       "description": "metadata.team is a string, not an object",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -236,7 +236,7 @@
     {
       "description": "metadata.team.name is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -283,7 +283,7 @@
     {
       "description": "metadata.team.members is an object, not an array",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -332,7 +332,7 @@
     {
       "description": "a team member omits the required username",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -384,7 +384,7 @@
     {
       "description": "a team member carries a property outside its closed set",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -437,7 +437,7 @@
     {
       "description": "a team member is a string, not an object",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -486,7 +486,7 @@
     {
       "description": "a team member's username is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -537,7 +537,7 @@
     {
       "description": "a team member's name is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -589,7 +589,7 @@
     {
       "description": "a team member's role is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -641,7 +641,7 @@
     {
       "description": "a team member's email is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -693,7 +693,7 @@
     {
       "description": "root description as a plain string",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -732,7 +732,7 @@
     {
       "description": "root description as an object with purpose, usage and limitations",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -775,7 +775,7 @@
     {
       "description": "root description is a number: neither a string nor the object",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -820,7 +820,7 @@
     {
       "description": "root description object carries a member outside its closed set",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -868,7 +868,7 @@
     {
       "description": "root description object: purpose is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -915,7 +915,7 @@
     {
       "description": "root description object: usage is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -962,7 +962,7 @@
     {
       "description": "root description object: limitations is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1009,7 +1009,7 @@
     {
       "description": "a consumes entry names the upstream's own contract id and the exact version built against",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1056,7 +1056,7 @@
     {
       "description": "consumes[].contractId is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1107,7 +1107,7 @@
     {
       "description": "consumes[].contractVersion is not a semantic version",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1158,7 +1158,7 @@
     {
       "description": "a Kafka binding location names the bootstrap servers as host",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1195,7 +1195,7 @@
     {
       "description": "binding.location.host is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1238,7 +1238,7 @@
     {
       "description": "binding.serialization declares json values with json keys",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1278,7 +1278,7 @@
     {
       "description": "binding.serialization declares avro values with avro keys",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1318,7 +1318,7 @@
     {
       "description": "binding.serialization declares protobuf values with protobuf keys",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1358,7 +1358,7 @@
     {
       "description": "binding.serialization declares xml values with xml keys",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1398,7 +1398,7 @@
     {
       "description": "binding.serialization declares avro-confluent values with avro-confluent keys",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1438,7 +1438,7 @@
     {
       "description": "binding.serialization declares json-confluent values with json-confluent keys",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1478,7 +1478,7 @@
     {
       "description": "binding.serialization.value is a name that 0.7.6 did not know",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1517,7 +1517,7 @@
     {
       "description": "binding.serialization.key is a name that 0.7.6 did not know",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1556,7 +1556,7 @@
     {
       "description": "binding.serialization carries a member outside its closed set",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1603,7 +1603,7 @@
     {
       "description": "binding.serialization is a string, not an object",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1646,7 +1646,7 @@
     {
       "description": "column quality rules in ODCS shape: library, sql, text and custom",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1719,7 +1719,7 @@
     {
       "description": "column quality is an object, not an array",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1766,7 +1766,7 @@
     {
       "description": "a quality rule is an empty object",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1813,7 +1813,7 @@
     {
       "description": "a quality rule is a string, not an object",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1860,7 +1860,7 @@
     {
       "description": "a quality rule id with a character outside the id pattern",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1909,7 +1909,7 @@
     {
       "description": "a quality rule id is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1958,7 +1958,7 @@
     {
       "description": "a quality rule type is outside its enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2007,7 +2007,7 @@
     {
       "description": "a quality rule metric is outside the five ODCS library metrics",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2057,7 +2057,7 @@
     {
       "description": "a quality rule dimension is outside its enum",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2106,7 +2106,7 @@
     {
       "description": "quality rule arguments is an array, not an object",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2158,7 +2158,7 @@
     {
       "description": "a quality rule query is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2207,7 +2207,7 @@
     {
       "description": "a quality rule engine is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2256,7 +2256,7 @@
     {
       "description": "a quality rule severity is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2305,7 +2305,7 @@
     {
       "description": "a quality rule unit is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -2354,7 +2354,7 @@
     {
       "description": "a quality rule description is a number",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

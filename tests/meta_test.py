@@ -443,6 +443,10 @@ def _load_script(name: str, folder: Path = REPO / "scripts"):
     return module
 
 
+def _folder(version: str) -> str:
+    return _load_script("schema_versions").corpus_folder(version)
+
+
 def _breaking(compat, old: Any, new: Any) -> List[str]:
     found: List[Any] = []
     compat.compare(old, new, "", found)
@@ -908,21 +912,21 @@ def versions_are_read_or_refused() -> None:
         (root / "schema" / f"fluid-schema-{version}.json").write_text(json.dumps(schema))
 
     root = sandbox()
-    numbered(root, "0.8.0-preview.1")
+    numbered(root, "0.9.0-preview.1")
     r = run(root, "scripts/check-compat.py")
     check(
         "a numbered preview that is a copy of 0.7.6 passes, and 0.7.7 is not its base",
-        r.returncode == 0 and "0.7.6->0.8.0-preview.1: compatible" in r.stdout and "0.7.7->" not in r.stdout,
+        r.returncode == 0 and "0.7.6->0.9.0-preview.1: compatible" in r.stdout and "0.7.7->0.9.0" not in r.stdout,
         f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
     )
-    numbered(root, "0.8.0-preview.2", maxItems=50)
+    numbered(root, "0.9.0-preview.2", maxItems=50)
     r = run(root, "scripts/check-compat.py")
     check(
         "a numbered preview that breaks something is compared with 0.7.6",
-        r.returncode == 1 and "0.7.6->0.8.0-preview.2: BREAKS" in r.stdout,
+        r.returncode == 1 and "0.7.6->0.9.0-preview.2: BREAKS" in r.stdout,
         f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}",
     )
-    _add_waiver(root / "scripts" / "compat-waivers.txt", "0.7.6->0.8.0-preview.2 /properties/exposes maxItems-tightened")
+    _add_waiver(root / "scripts" / "compat-waivers.txt", "0.7.6->0.9.0-preview.2 /properties/exposes maxItems-tightened")
     r = run(root, "scripts/check-compat.py")
     check("reads a waiver line for a numbered preview", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
 
@@ -937,7 +941,7 @@ def versions_are_read_or_refused() -> None:
     # the drift check and both generators read a numbered preview that is listed as synced
     for name in ("generate-schema-diffs.py", "generate-docs.py"):
         shutil.copy(REPO / name, root / name)
-    edit_json(record, lambda doc: doc["synced"].append("0.8.0-preview.1") or doc)
+    edit_json(record, lambda doc: doc["synced"].append("0.9.0-preview.1") or doc)
     release, manager = _fake_release(root)
     drift_args = ("--source-dir", str(release), "--schema-manager", str(manager))
     r = run(root, "scripts/check-schema-drift.py", *drift_args)
@@ -949,22 +953,22 @@ def versions_are_read_or_refused() -> None:
     drift = _load_script("check-schema-drift")
     check(
         "the drift check reads a numbered preview as a preview version",
-        drift.parse_preview('PREVIEW_VERSIONS = frozenset({"0.8.0-preview.1"})') == {"0.8.0-preview.1"},
+        drift.parse_preview('PREVIEW_VERSIONS = frozenset({"0.9.0-preview.1"})') == {"0.9.0-preview.1"},
     )
     r = run(root, "generate-schema-diffs.py")
     index = (root / "schema-diffs" / "README.md")
     check(
         "the schema diff generator compares each numbered preview with 0.7.6",
         r.returncode == 0
-        and all(f"(diff-0.7.6-to-0.8.0-preview.{n}.md)" in index.read_text() for n in (1, 2))
+        and all(f"(diff-0.7.6-to-0.9.0-preview.{n}.md)" in index.read_text() for n in (1, 2))
         and "diff-0.7.7-to" not in index.read_text(),
         f"exit={r.returncode} {r.stderr[-300:]}",
     )
-    (root / "schema-diffs" / "diff-0.7.7-to-0.8.0-preview.1.md").write_text("written before the base changed")
+    (root / "schema-diffs" / "diff-0.7.7-to-0.9.0-preview.1.md").write_text("written before the base changed")
     r = run(root, "generate-schema-diffs.py", "--check")
     check(
         "the schema diff generator names a diff that it does not write any more",
-        r.returncode == 1 and "diff-0.7.7-to-0.8.0-preview.1.md" in r.stdout,
+        r.returncode == 1 and "diff-0.7.7-to-0.9.0-preview.1.md" in r.stdout,
         f"exit={r.returncode} {r.stdout[-200:]}",
     )
     r = run(root, "generate-docs.py", "--print-latest-stable")
@@ -974,8 +978,8 @@ def versions_are_read_or_refused() -> None:
         f"exit={r.returncode} {r.stderr[-300:]}",
     )
     docs = _load_script("generate-docs", REPO)
-    pages = docs.page_versions({"synced": ["0.8.0"], "frozen": {"specs/0.8.0-preview.1/fluid-spec.html": ""}})
-    check("the docs generator reads the page of a numbered preview", pages == ["0.8.0-preview.1", "0.8.0"], f"pages={pages}")
+    pages = docs.page_versions({"synced": ["0.9.0"], "frozen": {"specs/0.9.0-preview.1/fluid-spec.html": ""}})
+    check("the docs generator reads the page of a numbered preview", pages == ["0.9.0-preview.1", "0.9.0"], f"pages={pages}")
     shutil.rmtree(release, ignore_errors=True)
 
     # ... and each refuses a name it cannot read
@@ -1184,7 +1188,8 @@ def source_gate_is_load_bearing() -> None:
     check("exits 2 on a usage error", build("--nope").returncode == 2)
 
     # the checks use what the source makes
-    wrong = root / "tests" / work / "version.json"
+    folder = work.split("-preview.")[0]
+    wrong = root / "tests" / folder / "version.json"
     saved = wrong.read_text()
     edit_json(wrong, lambda d: {**d, "cases": d["cases"] + [{"description": "META wrong", "contract": {}, "valid": True}]})
     r = run(root, "conformance/run.py", "--version", work)
@@ -1199,7 +1204,7 @@ def source_gate_is_load_bearing() -> None:
             f"exit={r.returncode} {r.stderr[-400:]}",
         )
 
-    corpus = root / "tests" / work
+    corpus = root / "tests" / folder
     corpus.rename(root / "away")
     ends_with_2(f"the run needs a corpus for {work}", "conformance/run.py", ["-q"], f"no corpus for {work}")
     (root / "away").rename(corpus)
@@ -1280,6 +1285,15 @@ def source_gate_is_load_bearing() -> None:
         _source_edit("contract.json", lambda d: d.update({"title": "changed"})),
         ["does not change", "new version"],
     )
+
+    # the next preview uses the same corpus folder, and the published one stays covered by the gate
+    following = "0.8.0-preview.2"
+    for path in (source / "contract.json", *(root / "tests" / folder).glob("*.json"), *(root / "tests" / "optional" / folder).glob("*.json"), *(root / "tests" / "extensions").glob("*.json")):
+        path.write_text(path.read_text().replace(work, following).replace(r"0-preview\\.1", r"0-preview\\.2"))
+    version_cases = root / "tests" / folder / "version.json"
+    edit_json(version_cases, lambda d: {**d, "cases": [c for c in d["cases"] if "the next preview" not in c["description"]]})
+    r = run(root, "conformance/run.py")
+    check("two previews share one corpus folder, which is for the newest", r.returncode == 0, f"exit={r.returncode} {r.stdout[-400:]} {r.stderr[-300:]}")
     shutil.rmtree(root, ignore_errors=True)
 
 
@@ -1414,7 +1428,7 @@ def advice_source_gate_is_load_bearing() -> None:
     check("takes a column type with a hyphen and a dot", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
     (source / "register.json").write_bytes(pristine["register.json"])
 
-    coverage = run(root, "conformance/mutation_coverage.py", "--version", core["$id"].rsplit("-", 1)[1][:-5], "--group", "advice-rules", "--pointer-filter", "airflowTask/properties/taskId")
+    coverage = run(root, "conformance/mutation_coverage.py", "--version", core["$id"].split("fluid-schema-")[1][:-5], "--group", "advice-rules", "--pointer-filter", "airflowTask/properties/taskId")
     check("mutation coverage runs with cases that declare advice", "Traceback" not in coverage.stderr and coverage.returncode == 0, f"exit={coverage.returncode} {coverage.stderr[-300:]}")
     check("exits 2 on a usage error", build("--nope").returncode == 2)
     shutil.rmtree(root, ignore_errors=True)
@@ -1487,7 +1501,7 @@ def every_advice_rule_has_a_case() -> None:
     validator = Draft202012Validator(schema)
 
     seen: set = set()
-    for path in sorted((REPO / "tests" / version).glob("*.json")):
+    for path in sorted((REPO / "tests" / _folder(version)).glob("*.json")):
         for case in json.loads(path.read_text())["cases"]:
             if not case["valid"]:
                 continue
@@ -1509,7 +1523,7 @@ def runners_notice_a_wrong_advice() -> None:
 
     root = sandbox()
     work = _load_script("build_schema", root / "scripts").version_in_work()
-    file = root / "tests" / work / "advice-rules.json"
+    file = root / "tests" / _folder(work) / "advice-rules.json"
     pristine = file.read_text()
     secret = "not-a-real-password"
     written = "a password written in the connection"
@@ -1787,7 +1801,7 @@ def rules_of_consistency_have_cases() -> None:
     root = sandbox()
     work = _load_script("build_schema", root / "scripts").version_in_work()
     rules = root / "conformance" / "consistency.py"
-    file = root / "tests" / work / "consistency.json"
+    file = root / "tests" / _folder(work) / "consistency.json"
     pristine, cases = rules.read_text(), file.read_text()
 
     def corpus() -> subprocess.CompletedProcess:

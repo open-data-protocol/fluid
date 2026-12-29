@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "metadata",
   "description": "Format-assertion cases for the metadata object: `format` is an annotation, not an assertion, in JSON Schema Draft 2020-12, so an implementation may legitimately accept these documents. These cases exist for implementations that opt into asserting owner.email and metadata.createdAt.",
   "cases": [
     {
       "description": "owner email is not a well-formed email address",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -31,7 +31,7 @@
     {
       "description": "createdAt holds a bare date with no time component",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

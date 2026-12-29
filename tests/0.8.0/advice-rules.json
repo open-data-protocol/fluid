@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
+  "corpusVersion": "0.8.0-preview.1",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
   "group": "advice-rules",
   "description": "Advice from the other rules, such as the form of the address of a secret. Every contract here is valid. No value here is a real secret.",
   "cases": [
     {
       "description": "secret addresses of each known store and of one other store",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -124,7 +124,7 @@
     {
       "description": "secret addresses in a form that no store has",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -266,7 +266,7 @@
     {
       "description": "a secret of the deployment that is not an address",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -349,7 +349,7 @@
     {
       "description": "a secret of the schema registry that is not an address",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -435,7 +435,7 @@
     {
       "description": "a secret address in the connection with a user and a password",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -518,7 +518,7 @@
     {
       "description": "a variable for the password in the connection",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -603,7 +603,7 @@
     {
       "description": "a password written in the connection",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -687,7 +687,7 @@
     {
       "description": "a number as a password in the connection",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -770,7 +770,7 @@
     {
       "description": "the other form of a placeholder for the password",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -854,7 +854,7 @@
     {
       "description": "the other form of a placeholder for a key",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -933,7 +933,7 @@
     {
       "description": "the same placeholder with a key as its default value",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1017,7 +1017,7 @@
     {
       "description": "a number as a key",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1101,7 +1101,7 @@
     {
       "description": "a variable for the token of the deployment",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1184,7 +1184,7 @@
     {
       "description": "a variable for a key with a line break after it",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1267,7 +1267,7 @@
     {
       "description": "a key beside a variable",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1351,7 +1351,7 @@
     {
       "description": "a variable with a key as its default value",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1435,7 +1435,7 @@
     {
       "description": "a secret address with a token in front of the host",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1518,7 +1518,7 @@
     {
       "description": "a secret address with a password that has a slash",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1601,7 +1601,7 @@
     {
       "description": "variables for each other secret in the connection",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1700,7 +1700,7 @@
     {
       "description": "values written for each other secret in the connection",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1888,7 +1888,7 @@
     {
       "description": "ids of Airflow with 250 characters",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1937,7 +1937,7 @@
     {
       "description": "a DAG id with 251 characters",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1991,7 +1991,7 @@
     {
       "description": "a task id with 251 characters",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2045,7 +2045,7 @@
     {
       "description": "version 3 of the Iceberg table format",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2086,7 +2086,7 @@
     {
       "description": "version 4 of the Iceberg table format",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2132,7 +2132,7 @@
     {
       "description": "a column restriction with a principal, columns and access",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2183,7 +2183,7 @@
     {
       "description": "a column restriction without access",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2238,7 +2238,7 @@
     {
       "description": "a salt written in the contract",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2294,7 +2294,7 @@
     {
       "description": "a key written in the contract",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2350,7 +2350,7 @@
     {
       "description": "the names of the variables for a salt and a key",
       "contract": {
-        "fluidVersion": "0.8.0",
+        "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
