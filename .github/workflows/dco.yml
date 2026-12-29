@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2025 The FLUID Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# Each commit of a pull request is signed off by its author: a line
+# "Signed-off-by: Name <email>" that names the author of the commit. With it the
+# author states the Developer Certificate of Origin (https://developercertificate.org/).
+#
+# Merge commits and bots are left out. So are commits from before SINCE, the day
+# from which the project asks for it.
+name: DCO
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    name: sign-off
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Every commit is signed off by its author
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          SINCE: "2027-01-01T00:00:00Z"
+        run: |
+          set -euo pipefail
+          since=$(date -d "$SINCE" +%s)
+          bad=0
+          for c in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            author=$(git log -1 --format='%an <%ae>' "$c")
+            title=$(git log -1 --format='%h %s' "$c")
+            case "$author" in *"[bot]"*) echo "bot  $title"; continue ;; esac
+            if [ "$(git log -1 --format=%ct "$c")" -lt "$since" ]; then echo "old  $title"; continue; fi
+            if git log -1 --format=%B "$c" | grep -qixF "Signed-off-by: $author"; then
+              echo "ok   $title"
+            else
+              echo "::error::$title has no line 'Signed-off-by: $author'. Add it with: git commit --amend -s, or for several commits: git rebase --signoff origin/main"
+              bad=1
+            fi
+          done
+          exit $bad

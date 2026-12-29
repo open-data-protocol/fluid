@@ -219,9 +219,10 @@ Contributions are accepted under this repository's
 [Apache License 2.0](LICENSE), as its section 5 provides. By opening a pull
 request you certify that you wrote the contribution or otherwise have the right
 to submit it under that licence — the
-[Developer Certificate of Origin](https://developercertificate.org/). Sign your
-commits with `git commit -s` if you would like that certification recorded
-explicitly.
+[Developer Certificate of Origin](https://developercertificate.org/). Sign each
+commit off with `git commit -s`, which records that. The check `sign-off` asks for it
+from 1 January 2027 on. For commits you already have, run
+`git rebase --signoff origin/main`.
 
 There is no contributor licence agreement. A CLA on a specification would signal
 reserved relicensing rights, which is not the intent — see
