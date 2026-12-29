@@ -192,6 +192,87 @@
       ]
     },
     {
+      "description": "the least number of children in a relationship",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "semantics": {
+              "name": "trips",
+              "entities": [
+                {
+                  "name": "trip",
+                  "type": "primary",
+                  "expr": "trip_id"
+                }
+              ],
+              "relationships": [
+                {
+                  "name": "trips_to_stations",
+                  "to": "stations",
+                  "fromColumns": [
+                    "station_id"
+                  ],
+                  "toColumns": [
+                    "station_id"
+                  ],
+                  "cardinality": "many_to_one",
+                  "joinType": "left",
+                  "minChildren": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/semantics/relationships/0",
+          "keyword": "additionalProperties",
+          "detail": "minChildren"
+        }
+      ]
+    },
+    {
       "description": "an output of kind data_profile",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",

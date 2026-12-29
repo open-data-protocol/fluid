@@ -93,6 +93,13 @@
         ]
       },
       {
+        "name": "Least number of children",
+        "why": "New, and a check on the data: it does not change how two outputs are joined.",
+        "members": [
+          "/$defs/semanticRelationship/properties/minChildren"
+        ]
+      },
+      {
         "name": "Data profiles",
         "why": "New, with one implementation.",
         "members": [
