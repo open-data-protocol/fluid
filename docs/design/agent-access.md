@@ -21,6 +21,7 @@ An agent is a program that uses a language model and decides by itself which dat
 | A server takes only tokens that were made for it | [MCP](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization), [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707) |
 | A card, which can be signed, describes an agent that offers a service | [A2A 1.0](https://a2a-protocol.org/latest/specification/) |
 | Access for agents is one kind of output, with MCP as its protocol | [ODPS 4.2](https://opendataproducts.org/v4.2/) |
+| A query has a time limit, and a query that takes longer can be ended in the database | The library that is tested in [Two Missing Facts](https://arxiv.org/abs/2609.22259v2), a study by Qing Ye |
 | The contract holds instructions for agents, as text | [ODCS 3.2](https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/docs/context.md) |
 
 ODPS means the Open Data Product Specification, and ODCS the Open Data Contract Standard.
