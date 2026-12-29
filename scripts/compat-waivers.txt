@@ -3,7 +3,10 @@
 # One "<from>-><to> <pointer> <kind>" per line, sorted, '#' for comments.
 # <kind> is the finding's kind with hyphens for spaces, so a waiver covers that
 # kind of finding at that pointer and no other kind. A waiver that matches no
-# finding is an error. Each entry is marked REAL BREAK (a document that was
+# finding is an error. A waiver for the version in work ends with a mark, which is a
+# hash of the new rule: the rule can still change, and then somebody looks again.
+# The report of check-compat.py prints the line with its mark.
+# Each entry is marked REAL BREAK (a document that was
 # valid is rejected) or FALSE ALARM (none can be), with the evidence.
 # A waiver is how a KNOWN narrowing stays visible instead of being hidden by
 # weakening the gate. Every entry must say what was checked and why it stands.
@@ -67,18 +70,6 @@
 # without properties, VALID under both; with {}, {"sql": "x"}, {"model": "m"},
 # {"model": "m", "sql": "x"}, "str", [] or 5, rejected by 0.7.2 already.
 0.7.2->0.7.3 /$defs/build/allOf/3 allOf-branch-added
-
-# ---------------------------------------------------------------------------
-# 0.7.2 -> 0.7.3  --  FALSE ALARM. A widening, not a narrowing.
-#
-# $defs/identifier: ^[a-z0-9_]...$ -> ^[A-Za-z0-9_]...$ (uppercase admitted).
-# Regex containment is undecidable in general, so the gate reports any changed
-# pattern as breaking and asks for a decision rather than guessing.
-#
-# Verified exhaustively: 11,110 strings up to length 4 over the alphabet
-# "abz09_.-AZ" were generated; every string the 0.7.2 pattern accepts, the
-# 0.7.3 pattern also accepts. Zero counterexamples.
-0.7.2->0.7.3 /$defs/identifier pattern-changed
 
 # ---------------------------------------------------------------------------
 # 0.7.2 -> 0.7.3  --  REAL BREAK, INTENTIONAL: the version gate, as for
@@ -180,9 +171,8 @@
 # refused it in the other. The same change made dagId optional
 # ($defs/airflowOrchestration no longer requires it), which only widens.
 #
-# Regex containment is undecidable in general, so the gate reports any changed
-# pattern as breaking, and reports minLength and maxLength as tightened because
-# 0.7.6 had neither. The decision rests on two facts.
+# The gate reports the pattern and both lengths, because an id of 251 characters
+# was valid. The decision rests on two facts.
 #   - Every string the old pattern accepts uses only characters the new one
 #     allows, so the patterns alone narrow nothing under ECMA-262. Checked on
 #     66,430 strings: every string of up to 5 characters over the 9 symbols
@@ -249,8 +239,8 @@
 # digits, underscores, spaces, commas, quotes and hyphens. Every other type
 # keeps that character set.
 #
-# Regex containment is undecidable in general, so the gate reports any changed
-# pattern as breaking and asks for a decision. This one rests on comparing the
+# The gate does not judge a new pattern with (?i), which ECMA-262 does not have. It
+# reports the change and asks for a decision. This one rests on comparing the
 # two patterns on 1,195,741 strings: every string of up to 5 characters (6
 # after "enum(") over the 9 symbols  a 0 - space , ' " . )  after each of the
 # 10 prefixes "enum(", "ENUM (", "varchar(", "decimal(", "timestamp with time
@@ -298,3 +288,20 @@
 # 0.7.6 -> 0.7.7: REAL BREAK. The corpus case with the vault reference that has
 # no #field, see secretRef above.
 0.7.6->0.7.7 acquisition/streaming CDC acquisition reaching every sub-block: source, sink, delivery, schema evolution, quality gates and anomalies, cost budget, catalog, concurrency lock, lineage, kafka-connect (schema registry + streaming sink + managed deployment), and debezium previously-valid-contract-now-rejected
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.8.0  --  FALSE ALARM. A build with "properties" must name its
+# "pattern". Without the name it was never valid as 0.7.6: all four conditions of
+# $defs/build applied to it at once, hybrid-reference requires "model" and is
+# closed, and embedded-logic requires "sql" and is closed. Checked with no pattern:
+# without properties, VALID under both. With {}, {"sql": "x"}, {"model": "m"},
+# {"model": "m", "sql": "x"}, "str", [] or 5, rejected by 0.7.6 already.
+0.7.6->0.8.0 /$defs/build/dependentRequired/properties dependentRequired-members-added sha256:ebbee8ee5a4e
+
+# ---------------------------------------------------------------------------
+# 0.7.6 -> 0.8.0  --  FALSE ALARM. A contract with an output that has no
+# "contract", or with an embedded-logic build whose properties have no "sql", must
+# have "requiredExtensions". No such contract was valid as 0.7.6, which required
+# both members, so the condition holds for none of them. The cases of
+# tests/0.7.6 without these members are all refused by 0.7.6.
+0.7.6->0.8.0 /if conditional-added sha256:52c418c5ac35

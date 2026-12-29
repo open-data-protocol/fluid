@@ -1,0 +1,160 @@
+// SPDX-FileCopyrightText: 2025 The FLUID Authors
+// SPDX-License-Identifier: Apache-2.0
+
+// Runs the conformance cases in JavaScript, with the validator Ajv.
+//
+//     npm ci --prefix conformance
+//     python3 scripts/build_schema.py --out /tmp/fluid
+//     python3 scripts/build_advice.py --out /tmp/fluid
+//     node conformance/run.mjs /tmp/fluid              # every schema in this folder
+//     node conformance/run.mjs /tmp/fluid --self-test  # the runner must be able to fail
+//
+// conformance/run.py is the runner to use. This one shows that a validator in
+// another language gives the same results: the same verdict for each case, and for
+// a refused contract each declared error, at the same place and with the same
+// keyword. A valid case can also name the problems of its contract and the advice
+// for it, and both runners compare these too. It starts with 0.8, because Ajv cannot
+// load the earlier schemas. The optional cases are left out.
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import Ajv from 'ajv/dist/2020.js'
+import { problems } from './consistency.mjs'
+
+const TESTS = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'tests')
+
+function stop(message) {
+  console.error(`run.mjs: ${message}`)
+  process.exit(2)
+}
+
+function read(file) {
+  return JSON.parse(readFileSync(file, 'utf8'))
+}
+
+function casesOf(version) {
+  const folder = join(TESTS, version)
+  if (!existsSync(folder)) stop(`no cases for ${version}`)
+  return readdirSync(folder)
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+    .flatMap((name) => {
+      const group = read(join(folder, name))
+      return group.cases.map((c) => ({ ...c, id: `${version}/${group.group}/${c.description}` }))
+    })
+}
+
+// The errors in the words of the corpus. Ajv names each member that is not allowed
+// in an error of its own, and the corpus names them together.
+function errorsOf(validate, contract) {
+  if (validate(contract)) return []
+  const extra = {}
+  for (const e of validate.errors) {
+    if (e.keyword === 'additionalProperties') (extra[e.schemaPath + e.instancePath] ??= []).push(e.params.additionalProperty)
+  }
+  return validate.errors.map((e) => ({
+    pointer: e.instancePath,
+    keyword: e.keyword,
+    detail: e.keyword === 'required' ? e.params.missingProperty : extra[e.schemaPath + e.instancePath]?.sort().join(', '),
+  }))
+}
+
+// The advice for a contract. Only a rule with a text for people is advice; the
+// others are parts of one. The same place and keyword count once.
+function adviceOf(advise, contract) {
+  if (advise(contract)) return []
+  const given = advise.errors.filter((e) => e.parentSchema?.description)
+  return [...new Set(given.map((e) => JSON.stringify([e.instancePath, e.keyword])))]
+}
+
+// What differs between two complete lists, or an empty text.
+function difference(what, given, declared) {
+  const missing = declared.filter((one) => !given.includes(one))
+  const extra = given.filter((one) => !declared.includes(one))
+  if (!missing.length && !extra.length) return ''
+  return `the ${what} is not as declared, missing: ${missing.join(' ')}, not declared: ${extra.join(' ')}`
+}
+
+const pairs = (list, second) => list.map((one) => JSON.stringify([one.pointer, one[second]]))
+
+// What a tool says about a valid contract beyond the schema: the problems, then the advice.
+function beyondTheSchema(advise, c) {
+  const found = difference('consistency', pairs(problems(c.contract), 'rule'), pairs(c.problems ?? [], 'rule'))
+  if (found || !c.advice) return found
+  return difference('advice', adviceOf(advise, c.contract), pairs(c.advice, 'keyword'))
+}
+
+// Why a case does not come out as the corpus says, or an empty text.
+function problem(validate, advise, c) {
+  const errors = errorsOf(validate, c.contract)
+  if (c.valid) {
+    if (errors.length) return `valid in the corpus, refused here: ${JSON.stringify(errors.slice(0, 3))}`
+    return beyondTheSchema(advise, c)
+  }
+  if (!errors.length) return 'refused in the corpus, valid here'
+  const missing = c.errors.filter((want) => !errors.some((e) => Object.entries(want).every(([k, v]) => e[k] === v)))
+  return missing.length ? `declared but not found: ${JSON.stringify(missing)}, found: ${JSON.stringify(errors.slice(0, 3))}` : ''
+}
+
+function selfTest(validate, advise, cases) {
+  const good = cases.find((c) => c.valid)
+  const bad = cases.find((c) => !c.valid)
+  const broken = {
+    'a valid contract, called refused': { ...good, valid: false, errors: bad.errors },
+    'a refused contract, called valid': { ...bad, valid: true },
+    'another keyword': { ...bad, errors: [{ ...bad.errors[0], keyword: 'maxItems' }] },
+    'another place': { ...bad, errors: [{ ...bad.errors[0], pointer: '/nowhere' }] },
+  }
+  const inconsistent = cases.find((c) => c.problems)
+  if (inconsistent) {
+    broken['a problem that the case does not name'] = { ...inconsistent, problems: inconsistent.problems.slice(1) }
+    broken['a problem that is not there'] = { ...good, problems: [{ pointer: '/nowhere', rule: 'output-id' }] }
+  }
+  const advised = cases.find((c) => c.advice?.length)
+  if (advised) {
+    broken['advice that the case does not name'] = { ...advised, advice: advised.advice.slice(1) }
+    broken['advice that nobody gives'] = { ...advised, advice: [...advised.advice, { pointer: '/nowhere', keyword: 'enum' }] }
+  }
+  for (const [name, c] of Object.entries(broken)) {
+    if (!problem(validate, advise, c)) stop(`the runner does not notice: ${name}`)
+  }
+  console.log(`run.mjs: notices ${Object.keys(broken).length} kinds of mistakes`)
+}
+
+const [folder, flag] = process.argv.slice(2)
+if (!folder || (flag && flag !== '--self-test')) stop('usage: node conformance/run.mjs <folder with schemas> [--self-test]')
+const schemas = readdirSync(folder).filter((name) => /^fluid-schema-.+\.json$/.test(name)).sort()
+if (!schemas.length) stop(`no fluid-schema-<version>.json in ${folder}`)
+
+let failed = 0
+for (const name of schemas) {
+  const version = name.slice('fluid-schema-'.length, -'.json'.length)
+  // Ajv stops at a keyword it does not know. `format` is an annotation in FLUID.
+  const ajv = new Ajv({ allErrors: true, strict: false, strictSchema: true, validateFormats: false })
+  const validate = ajv.compile(read(join(folder, name)))
+  const cases = casesOf(version)
+  if (!cases.length) stop(`no cases for ${version}`)
+  let advise
+  if (cases.some((c) => c.advice)) {
+    const file = join(folder, `fluid-advice-${version}.json`)
+    if (!existsSync(file)) stop(`cases of ${version} declare advice, and there is no fluid-advice-${version}.json in ${folder}`)
+    // verbose gives each error the rule it comes from, with its description.
+    advise = new Ajv({ allErrors: true, strict: false, strictSchema: true, validateFormats: false, verbose: true }).compile(read(file))
+  }
+  if (flag) {
+    selfTest(validate, advise, cases)
+    continue
+  }
+  let wrong = 0
+  for (const c of cases) {
+    const why = problem(validate, advise, c)
+    if (why) {
+      wrong += 1
+      console.log(`FAIL  ${c.id}\n      ${why}`)
+    }
+  }
+  failed += wrong
+  console.log(`${version} in JavaScript: ${cases.length} cases, ${cases.length - wrong} as expected`)
+}
+process.exit(failed ? 1 : 0)

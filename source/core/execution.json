@@ -28,8 +28,9 @@
           ],
           "properties": {
             "engine": {
-              "type": "string",
-              "enum": [
+              "$ref": "#/$defs/openName",
+              "description": "The orchestrator that runs the build.",
+              "examples": [
                 "airflow",
                 "dagster",
                 "prefect",
@@ -79,7 +80,7 @@
             "timetable",
             "continuous"
           ],
-          "description": "NEW in v0.7.6: continuous, for a build that runs as a long-lived job on its own platform, such as an engine: flink job on the Flink Kubernetes Operator or AWS Managed Service for Apache Flink, or a kafka-connect or debezium connector. The platform keeps the job running, so no scheduler starts runs: fluid generate schedule, fluid schedule-sync and the fluid apply DAGs leave the build out. A continuous trigger takes no other trigger, so cron, schedule, datasets, event and timetable are refused next to it, as Databricks Jobs refuses a continuous trigger next to any other."
+          "description": "continuous is for a build that runs as a long-lived job on its own platform, such as an `engine: flink` job on the Flink Kubernetes Operator or Amazon Managed Service for Apache Flink, or a kafka-connect or debezium connector. The platform keeps the job running, so no scheduler starts runs. A continuous trigger takes no other trigger: cron, schedule, datasets, event and timetable are refused next to it."
         },
         "schedule": {
           "type": "string"
@@ -92,7 +93,7 @@
         },
         "datasets": {
           "type": "array",
-          "description": "NEW in v0.7.0: Can reference data products directly via exposeRef for strong typing and auto-URI generation. Backward compatible with raw URIs.",
+          "description": "The datasets that trigger the build. An entry is a raw dataset URI, or a reference to an expose of a data product, which is strongly typed and from which the URI is derived.",
           "items": {
             "oneOf": [
               {
@@ -101,7 +102,7 @@
               },
               {
                 "type": "object",
-                "description": "NEW in v0.7.0: Data product reference with strong typing",
+                "description": "A strongly typed reference to a data product.",
                 "required": [
                   "productId",
                   "exposeId"
@@ -232,8 +233,9 @@
           }
         },
         "platform": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The platform that the build runs on.",
+          "examples": [
             "gcp",
             "aws",
             "azure",
@@ -245,7 +247,9 @@
             "snowflake",
             "athena",
             "glue",
-            "redshift"
+            "redshift",
+            "fabric",
+            "palantir-foundry"
           ]
         },
         "executor": {
@@ -295,8 +299,9 @@
       "additionalProperties": false,
       "properties": {
         "type": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The channel that the message goes to.",
+          "examples": [
             "email",
             "slack",
             "webhook",

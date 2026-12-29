@@ -3,7 +3,7 @@
   "$defs": {
     "semanticModel": {
       "type": "object",
-      "description": "NEW in v0.7.2: Semantic model definition for an exposed interface. Maps physical columns to business concepts (entities, measures, dimensions, metrics) enabling AI agents and BI tools to generate correct queries without semantic hallucination. Compatible with dbt MetricFlow, Snowflake Semantic Views, and OSI-aligned formats.",
+      "description": "Semantic model of an exposed interface. It maps physical columns to business concepts (entities, measures, dimensions, metrics), so that AI agents and BI tools can generate correct queries. Compatible with dbt MetricFlow, Snowflake Semantic Views and OSI-aligned formats.",
       "additionalProperties": false,
       "properties": {
         "name": {

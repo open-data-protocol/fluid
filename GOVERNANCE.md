@@ -27,6 +27,22 @@ specification-shaped document attached. The corpus in [`tests/`](tests/) is what
 makes "FLUID-conformant" mean something independent, and forge-cli is
 implementation #1 under test — never the referee.
 
+## The register of names
+
+From 0.8 on (in work), a contract can use a name that this project has not heard of,
+such as a new platform. [`source/register.json`](source/register.json) lists the
+names that are known. A name that is missing there is valid too.
+
+- Anyone can ask for an entry with a pull request.
+  [source/README.md](source/README.md#registering-a-name) says what it needs.
+- The maintainers decide, and answer within 14 days.
+- They refuse an entry only when the thing has no public documentation, or is
+  already registered under another name. They give the reason in the pull request.
+- A name stays in the register and keeps its meaning.
+
+All maintainers work for the same company today, as the next section says. The rules
+above leave little to decide, so that this matters less.
+
 ## Vendor neutrality
 
 FLUID already lives in a vendor-neutral organization. The maintainers are

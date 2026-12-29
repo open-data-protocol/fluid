@@ -99,7 +99,7 @@
       "errors": [{ "pointer": "/build", "keyword": "additionalProperties", "detail": "priority" }]
     },
     {
-      "description": "build.engine matches neither the fixed enum nor the adapter-qualified dbt- pattern",
+      "description": "build.engine is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -124,8 +124,7 @@
           "properties": { "model": "stg_customers" }
         }
       },
-      "valid": false,
-      "errors": [{ "pointer": "/build/engine", "keyword": "anyOf" }]
+      "valid": true
     },
     {
       "description": "hybrid-reference build's properties omit the required model",
@@ -275,7 +274,7 @@
       "errors": [{ "pointer": "/build/properties", "keyword": "required", "detail": "sql" }]
     },
     {
-      "description": "embedded-logic build's language falls outside its enum",
+      "description": "embedded-logic build's language is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -300,8 +299,7 @@
           "properties": { "sql": "SELECT 1", "language": "javascript" }
         }
       },
-      "valid": false,
-      "errors": [{ "pointer": "/build/properties/language", "keyword": "enum" }]
+      "valid": true
     },
     {
       "description": "embedded-logic build's properties carry a hybrid-reference field (model) that its own closed set does not admit",

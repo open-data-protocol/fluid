@@ -22,6 +22,8 @@ path = [
     "README.md",
     "SECURITY.md",
     "conformance/known-failures.txt",
+    "conformance/package-lock.json",
+    "conformance/package.json",
     "docs/**.md",
     "docs/.vuepress/public/*.ico",
     "docs/.vuepress/public/*.png",

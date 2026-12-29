@@ -58,6 +58,9 @@
               "labels": {
                 "$ref": "#/$defs/labels",
                 "description": "Environment-specific expose labels."
+              },
+              "extensions": {
+                "$ref": "#/$defs/extensions"
               }
             }
           }
@@ -69,6 +72,9 @@
         "labels": {
           "$ref": "#/$defs/labels",
           "description": "Environment configuration labels."
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
         }
       }
     }

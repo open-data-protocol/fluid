@@ -410,7 +410,7 @@
       ]
     },
     {
-      "description": "an onBreach notification declares a delivery type outside the supported set",
+      "description": "an onBreach notification goes to a channel that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -431,10 +431,7 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        { "pointer": "/exposes/0/observability/onBreach/0/type", "keyword": "enum" }
-      ]
+      "valid": true
     },
     {
       "description": "an onBreach notification declares a severity outside the supported set",
@@ -497,7 +494,7 @@
       ]
     },
     {
-      "description": "an alert dispatcher channel declares a kind outside the supported set",
+      "description": "an alert dispatcher channel is of a kind that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -520,10 +517,7 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        { "pointer": "/exposes/0/observability/alert/channels/0/kind", "keyword": "enum" }
-      ]
+      "valid": true
     },
     {
       "description": "the default SLI trio carries a throughput field the closed schema does not define",

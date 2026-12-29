@@ -26,35 +26,29 @@
           "description": "Build pattern: hybrid-reference (dbt-style), embedded-logic (raw SQL/code), multi-stage (complex pipelines), or acquisition (source-aligned ingestion from external systems)."
         },
         "engine": {
-          "type": "string",
-          "anyOf": [
-            {
-              "enum": [
-                "dbt",
-                "sql",
-                "python",
-                "spark",
-                "glue",
-                "custom",
-                "duckdb",
-                "airbyte",
-                "meltano",
-                "dlt",
-                "kafka-connect",
-                "debezium",
-                "flink"
-              ]
-            },
-            {
-              "pattern": "^dbt-[a-z0-9]+([_-][a-z0-9]+)*$"
-            }
-          ],
+          "$ref": "#/$defs/openName",
+          "description": "The engine that runs the build. An adapter of dbt is written dbt-<adapter>, such as dbt-glue or dbt-snowflake. The engines duckdb, airbyte, meltano, dlt, kafka-connect and debezium bring in data and go with the pattern acquisition. For flink, the SQL is in properties.sql with the language flink_sql, and the settings of the job are in properties.parameters.",
           "default": "dbt",
-          "description": "Build/ingestion engine. Transformation engines: dbt, sql, python, spark, glue, custom. Adapter-qualified dbt engines (dbt-<adapter>, e.g. dbt-glue, dbt-snowflake, dbt-bigquery) are accepted too and route through the dbt build runner, which derives the adapter from the suffix. Ingestion engines (acquisition pattern only): duckdb (zero-infra files/JDBC), airbyte (350+ SaaS), meltano (Singer 600+ taps), dlt (Python-native), kafka-connect (streaming), debezium (CDC). AWS Glue: glue (Spark ETL jobs managed by Glue). NEW in v0.7.6: flink (Apache Flink jobs, usually long-running streaming SQL with properties.language: flink_sql). forge-cli validates and plans a flink build but ships no runner for it: the platform that runs the job, such as the Flink Kubernetes Operator or AWS Managed Service for Apache Flink, executes it. Put deployment settings under properties.parameters, for example parallelism and upgradeMode, as the Flink Kubernetes Operator's job spec names them, and flinkConfiguration."
+          "examples": [
+            "dbt",
+            "sql",
+            "python",
+            "spark",
+            "glue",
+            "custom",
+            "duckdb",
+            "airbyte",
+            "meltano",
+            "dlt",
+            "kafka-connect",
+            "debezium",
+            "flink",
+            "lakeflow"
+          ]
         },
         "capabilities": {
           "type": "array",
-          "description": "Capabilities the build asks for (acquisition pattern). Validation enforces capabilities ⊆ runner.declared_capabilities.",
+          "description": "The capabilities that the build asks for, for the acquisition pattern. The engine of the build must support every one of them.",
           "items": {
             "type": "string",
             "enum": [
@@ -125,6 +119,9 @@
         },
         "labels": {
           "$ref": "#/$defs/labels"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
         }
       },
       "allOf": [
@@ -134,7 +131,10 @@
               "pattern": {
                 "const": "hybrid-reference"
               }
-            }
+            },
+            "required": [
+              "pattern"
+            ]
           },
           "then": {
             "properties": {
@@ -150,12 +150,30 @@
               "pattern": {
                 "const": "embedded-logic"
               }
-            }
+            },
+            "required": [
+              "pattern"
+            ]
           },
           "then": {
             "properties": {
               "properties": {
                 "$ref": "#/$defs/embeddedLogicPattern"
+              }
+            },
+            "$comment": "An extension of the build can stand in for its sql.",
+            "if": {
+              "required": [
+                "extensions"
+              ]
+            },
+            "else": {
+              "properties": {
+                "properties": {
+                  "required": [
+                    "sql"
+                  ]
+                }
               }
             }
           }
@@ -166,7 +184,10 @@
               "pattern": {
                 "const": "multi-stage"
               }
-            }
+            },
+            "required": [
+              "pattern"
+            ]
           },
           "then": {
             "properties": {
@@ -182,7 +203,10 @@
               "pattern": {
                 "const": "acquisition"
               }
-            }
+            },
+            "required": [
+              "pattern"
+            ]
           },
           "then": {
             "properties": {
@@ -192,7 +216,12 @@
             }
           }
         }
-      ]
+      ],
+      "dependentRequired": {
+        "properties": [
+          "pattern"
+        ]
+      }
     },
     "buildProperties": {
       "type": "object",
@@ -208,7 +237,7 @@
         },
         "target": {
           "type": "string",
-          "description": "dbt profile target to run against. Forwarded to dbt as `--target <name>` by the build runner (allowlisted against the profile's real targets; falls back to the profile default when the requested target is unavailable)."
+          "description": "The dbt profile target to run against, as in `dbt --target`. When the profile does not have it, the default target of the profile is used."
         },
         "select": {
           "oneOf": [
@@ -222,7 +251,7 @@
               }
             }
           ],
-          "description": "dbt node selector(s) forwarded to `dbt --select`. Accepts a single selector string or an array of selector strings; the build runner drops flag-like values (those starting with '-')."
+          "description": "One dbt node selector, or a list of them, as in `dbt --select`. A value that starts with '-' is not used."
         },
         "models": {
           "oneOf": [
@@ -245,8 +274,9 @@
         "materializations": {
           "type": "object",
           "additionalProperties": {
-            "type": "string",
-            "enum": [
+            "$ref": "#/$defs/openName",
+            "description": "How the result of the model is kept.",
+            "examples": [
               "table",
               "view",
               "incremental",
@@ -274,8 +304,9 @@
           "type": "string"
         },
         "language": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The language that the logic is written in.",
+          "examples": [
             "sql",
             "flink_sql",
             "pyspark",
@@ -294,14 +325,11 @@
         "labels": {
           "$ref": "#/$defs/labels"
         }
-      },
-      "required": [
-        "sql"
-      ]
+      }
     },
     "multiStagePattern": {
       "type": "object",
-      "description": "NEW in v0.5.5: Multi-stage orchestration pattern.",
+      "description": "Several stages in one build. Each stage has a pattern of its own and can depend on other stages.",
       "additionalProperties": false,
       "properties": {
         "stages": {
@@ -381,7 +409,7 @@
         },
         "outputs": {
           "type": "array",
-          "description": "List of exposeIds materialized by this step. VALIDATION: Tools must validate that every output exists in exposes[].exposeId.",
+          "description": "The outputs that this step makes, by `exposeId`. Each one must exist in `exposes`.",
           "items": {
             "$ref": "#/$defs/identifier"
           }

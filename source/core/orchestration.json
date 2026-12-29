@@ -8,8 +8,9 @@
       ],
       "properties": {
         "engine": {
-          "type": "string",
-          "enum": [
+          "$ref": "#/$defs/openName",
+          "description": "The orchestrator that runs the product.",
+          "examples": [
             "airflow",
             "dagster",
             "prefect",
@@ -44,13 +45,10 @@
     },
     "airflowOrchestration": {
       "type": "object",
-      "required": [
-        "dagId"
-      ],
       "properties": {
         "dagId": {
-          "type": "string",
-          "pattern": "^[a-z0-9_][a-z0-9_.-]*[a-z0-9_]$|^[a-z0-9_]$"
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^[A-Za-z0-9_.-]+$"
         },
         "dagConfig": {
           "type": "object",
@@ -136,7 +134,7 @@
             },
             "errorHandling": {
               "type": "object",
-              "description": "NEW in v0.7.0: Enhanced error categorization and handling",
+              "description": "How errors of a task are categorized and handled.",
               "properties": {
                 "strategy": {
                   "type": "string",
@@ -263,12 +261,12 @@
       ],
       "properties": {
         "taskId": {
-          "type": "string",
-          "pattern": "^[a-z0-9_][a-z0-9_.-]*[a-z0-9_]$|^[a-z0-9_]$"
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^[A-Za-z0-9_.-]+$"
         },
         "type": {
           "type": "string",
-          "description": "NEW in v0.7.0: Simplified task type taxonomy. Replaces 'operator' field (backward compatible). Types: provider_action (NEW!), fluid_validate, fluid_plan, fluid_apply, fluid_execute, fluid_verify, fluid_dq_check, bash, python, sensor, or provider-specific operators.",
+          "description": "The type of the task, one of the values listed here. It replaces the `operator` field, which still works.",
           "enum": [
             "provider_action",
             "fluid_validate",
@@ -293,11 +291,11 @@
         },
         "operator": {
           "type": "string",
-          "description": "DEPRECATED in v0.7.0: Use 'type' instead. Maintained for backward compatibility with v0.6.1 contracts. Maps to 'type' automatically (FluidExecuteOperator → fluid_execute, BashOperator → bash)."
+          "description": "Deprecated: use `type`. It still works, and each value stands for one type, such as FluidExecuteOperator for fluid_execute and BashOperator for bash."
         },
         "provider": {
           "type": "string",
-          "description": "NEW in v0.7.0: Provider name when type=provider_action. Examples: aws, gcp, azure, snowflake, databricks.",
+          "description": "The provider when `type` is provider_action. Examples: aws, gcp, azure, snowflake, databricks.",
           "enum": [
             "aws",
             "gcp",
@@ -311,9 +309,9 @@
           ]
         },
         "action": {
-          "type": "string",
+          "$ref": "#/$defs/oneLine",
           "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$",
-          "description": "NEW in v0.7.0: Provider action when type=provider_action. Format: service.operation (e.g., s3.ensure_bucket, table.ensure, kinesis.create_stream).",
+          "description": "The action of the provider when `type` is provider_action. The format is service.operation (e.g., s3.ensure_bucket, table.ensure, kinesis.create_stream).",
           "examples": [
             "s3.ensure_bucket",
             "table.ensure",
@@ -325,7 +323,7 @@
         },
         "buildStepRef": {
           "type": "string",
-          "description": "NEW in v0.7.0: Reference to transformation step in builds[].transformations[]. Links orchestration tasks to build steps for clearer mapping."
+          "description": "Reference to a transformation step in builds[].transformations[]. It links the task to that step."
         },
         "dependencies": {
           "type": "array",
@@ -339,7 +337,7 @@
         },
         "produces": {
           "type": "array",
-          "description": "NEW in v0.7.0: Declares what exposes[] this task produces. Enables automatic dataset registration and lineage tracking.",
+          "description": "The exposes[] that this task produces. It allows datasets to be registered and lineage to be tracked.",
           "items": {
             "type": "object",
             "required": [
@@ -370,7 +368,7 @@
         },
         "dataProductDependencies": {
           "type": "array",
-          "description": "NEW in v0.7.0: Tasks can declare dependencies on other data products with version constraints and freshness requirements.",
+          "description": "Other data products that the task depends on, with version constraints and freshness requirements.",
           "items": {
             "type": "object",
             "required": [
@@ -517,15 +515,15 @@
             "trackActual": {
               "type": "boolean",
               "default": false,
-              "description": "NEW in v0.7.0: Track actual costs vs estimate"
+              "description": "Whether the actual cost is tracked against the estimate."
             },
             "alertThreshold": {
               "type": "number",
-              "description": "NEW in v0.7.0: Alert if actual > threshold * estimate (e.g., 1.5 = 150%)"
+              "description": "Alert when the actual cost is more than this number times the estimate (e.g., 1.5 = 150%)."
             },
             "budget": {
               "type": "object",
-              "description": "NEW in v0.7.0: Budget enforcement",
+              "description": "The budget and what happens when it is exceeded.",
               "properties": {
                 "monthly": {
                   "type": "number"
@@ -561,7 +559,7 @@
           }
         },
         {
-          "description": "NEW in v0.7.0: Validate provider_action tasks have required fields",
+          "description": "A task of type provider_action needs `provider`, `action` and `params`.",
           "if": {
             "properties": {
               "type": {
@@ -577,8 +575,7 @@
               "provider",
               "action",
               "params"
-            ],
-            "errorMessage": "Tasks with type=provider_action must specify provider, action, and params"
+            ]
           }
         },
         {
@@ -590,14 +587,20 @@
                   "type": {
                     "const": "fluid_execute"
                   }
-                }
+                },
+                "required": [
+                  "type"
+                ]
               },
               {
                 "properties": {
                   "operator": {
                     "pattern": "FluidExecute"
                   }
-                }
+                },
+                "required": [
+                  "operator"
+                ]
               }
             ]
           },
@@ -629,14 +632,20 @@
                   "type": {
                     "const": "bash"
                   }
-                }
+                },
+                "required": [
+                  "type"
+                ]
               },
               {
                 "properties": {
                   "operator": {
                     "pattern": "Bash"
                   }
-                }
+                },
+                "required": [
+                  "operator"
+                ]
               }
             ]
           },
@@ -668,14 +677,20 @@
                   "type": {
                     "const": "python"
                   }
-                }
+                },
+                "required": [
+                  "type"
+                ]
               },
               {
                 "properties": {
                   "operator": {
                     "pattern": "Python"
                   }
-                }
+                },
+                "required": [
+                  "operator"
+                ]
               }
             ]
           },

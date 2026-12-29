@@ -20,14 +20,14 @@
         },
         "contractId": {
           "type": "string",
-          "description": "NEW in v0.7.6: The upstream contract's OWN id, for an upstream that has one of its own — a product not built with FLUID, registered in a catalog under an id FLUID did not derive. The canonical-port builder already prefers an explicit contractId over the derived `<productId>.<exposeId>`; until now `consumes[]` was closed, so there was no way to supply it and the derived id was exported as if the upstream answered to it."
+          "description": "The upstream contract's own id, for an upstream that has one, such as a product not built with FLUID that a catalog lists under its own id. When the member is missing, the id is derived as `<productId>.<exposeId>`."
         },
         "versionConstraint": {
           "$ref": "#/$defs/semverRange"
         },
         "contractVersion": {
           "$ref": "#/$defs/semver",
-          "description": "NEW in v0.7.6: The exact upstream contract version this product was built and tested against, within `versionConstraint`. Exported as the ODPS `inputPorts[].version`, and as the version of the matching `outputPorts[].inputContracts[]` entry. Without it the export derives the range's lower bound; for a range it cannot read it falls back to 1.0.0, because ODPS v1.0.0 requires a version on every input port and the field cannot simply be omitted. `versionConstraint` stays the range this product accepts; this is the single version its exported lineage claims. `fluid validate` does not check that it falls inside `versionConstraint`.",
+          "description": "The exact version of the upstream contract that this product was built and tested against. It is the single version that the lineage of this product states. It lies inside `versionConstraint`, the range that this product accepts. The schema cannot check that.",
           "examples": [
             "2.1.0"
           ]
@@ -83,9 +83,12 @@
           "description": "Cross-mesh only. Id of the federated workspace that owns this upstream, as declared in federation/upstreams.yaml. Set it when the upstream lives in another mesh rather than this workspace; omit it for a local upstream, which is resolved by walking the workspace."
         },
         "upstreamDigest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$",
-          "description": "Cross-mesh only. The contract digest this product was composed against, as sha256:<64 hex>. `fluid apply` re-fetches the upstream's live digest and compares: a mismatch means the upstream changed since composition. Required whenever upstreamWorkspace is set."
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^(sha256:[0-9a-f]{64}|sha384:[0-9a-f]{96}|sha512:[0-9a-f]{128})$",
+          "description": "Only for an input from another mesh, and required when upstreamWorkspace is set. The digest of the contract that this product was built against: the algorithm, a colon and the hash in small hexadecimal letters. A tool compares it with the digest of the contract today. When they differ, the input has changed since."
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
         }
       },
       "dependentRequired": {

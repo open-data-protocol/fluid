@@ -80,6 +80,55 @@ not require — today, `format` assertion (see "Format assertion" below).
 | `pointer` | RFC 6901 pointer to the failing instance location. `""` is the root. |
 | `keyword` | The JSON Schema keyword that must fail: `required`, `enum`, `pattern`, `type`, `additionalProperties`, `minItems`, … |
 | `detail` | For `required`, the missing property. For `additionalProperties`, the offending one. |
+| `problems` | Only from 0.8 on and when `valid` is true. The problems of a contract that is not consistent. See below. |
+| `advice` | Optional, and only when `valid` is true. The advice that the contract gets. See below. |
+
+### Consistency
+
+From 0.8 on, five rules say what a JSON Schema cannot. They apply to a contract that
+the schema accepts:
+
+| `rule` | The problem | `pointer` |
+|---|---|---|
+| `output-id` | Two outputs have the same `exposeId`, in the contract or in the overrides for one environment | The later `exposeId` |
+| `build-id` | Two builds have the same `id` | The later `id` |
+| `build-output` | A build, or one of its `transformations`, names an output that the contract does not have | The name in `outputs` |
+| `unused-extension` | A required extension is not used anywhere in the contract | The name in `requiredExtensions` |
+| `open-gap` | An extension stands in for a missing `contract` or `sql`, and none of the extensions there is required | The `extensions` at that place |
+
+A contract with a problem is not consistent, and a tool treats that as an error.
+`problems` names all of them. A valid case without `problems` has none, and the
+runner checks that too.
+
+The rules are a part of 0.8, like its schema. A tool goes by the `fluidVersion` of the
+contract: one that says 0.7.6 is checked without them. The runners go by the folder of
+the case.
+
+The rules look at the contract as it is written. A tool that applies the changes for
+an environment checks the result once more. The outputs of a stage in a multi-stage
+build are not looked at, because a stage can make something that only a later stage
+reads. `conformance/consistency.py` and `conformance/consistency.mjs` have the rules as
+code.
+
+### Advice
+
+Advice is about a contract that is valid. It comes from a second schema, which
+`scripts/build_advice.py` makes (see [`source/`](../source/README.md)). Only the
+version in work has advice.
+
+```json
+{
+  "description": "a column type with a typing error",
+  "contract": { "...": "..." },
+  "valid": true,
+  "advice": [{ "pointer": "/exposes/0/contract/schema/0/type", "keyword": "anyOf" }]
+}
+```
+
+The list is complete: every advice that the contract gets is in it, and an empty
+list says that it gets none. A case without `advice` says nothing about it. Each
+object has exactly `pointer` and `keyword`. A failed rule counts only when the
+rule has a `description`. The same pointer and keyword count once.
 
 Three rules make the assertions portable and durable:
 
@@ -120,6 +169,17 @@ a schema, or, without `--version`, no corpus for the version in work or for one
 that `scripts/schema-versions.json` names as `latestStable` or `preview`.
 `conformance/mutation_coverage.py` likewise exits 2 instead of giving a
 percentage of nothing.
+
+The cases of 0.8.0 also run in JavaScript, with the validator Ajv. Both languages
+must give the same verdict, the same declared errors, the same problems and the same
+advice:
+
+```bash
+npm ci --prefix conformance
+python3 scripts/build_schema.py --out /tmp/fluid
+python3 scripts/build_advice.py --out /tmp/fluid
+node conformance/run.mjs /tmp/fluid
+```
 
 Against the reference implementation, which is implementation #1 under test and
 never the referee:
@@ -219,15 +279,17 @@ when its member is absent, so a task that omits `operator` (or `type`) matches
 every rule's `if`, and its `params` must then satisfy all three `then` clauses.
 Observed: `{taskId, type: "bash", params: {bash_command}}` is rejected (it lacks
 `contract_path`), while the same task with `operator: "BashOperator"` added, or
-without `params`, is accepted. Whether that is intended is not specified.
+without `params`, is accepted. Whether that is intended is not specified. In 0.8.0,
+which is in work, each condition also requires the member it tests.
 
 ### An inline regex flag in `$defs/column`
 
-From 0.7.2 on, the second `anyOf` branch of `$defs/column/properties/type`
+From 0.7.2 to 0.7.7, the second `anyOf` branch of `$defs/column/properties/type`
 begins with `(?i)`. ECMA-262, the regular-expression dialect JSON Schema names
 for `pattern`, has no inline flags, so whether an implementation treats the
 pattern as case-insensitive, rejects it, or matches it literally is
-implementation-defined. 0.7.1 does not use the flag.
+implementation-defined. 0.7.1 does not use the flag, and 0.8.0, which is in work,
+does not have the pattern.
 
 ## Measuring what the corpus is worth
 

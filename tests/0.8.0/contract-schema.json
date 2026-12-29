@@ -311,7 +311,7 @@
       ]
     },
     {
-      "description": "column type is not a recognized SQL or FLUID type",
+      "description": "column type is one that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -346,13 +346,7 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/contract/schema/0/type",
-          "keyword": "anyOf"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "column missing the required name",

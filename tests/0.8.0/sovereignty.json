@@ -177,7 +177,7 @@
       "valid": true
     },
     {
-      "description": "jurisdiction value not in the enum",
+      "description": "jurisdiction is a country that 0.7.6 did not list",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -200,8 +200,7 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [{ "pointer": "/sovereignty/jurisdiction", "keyword": "enum" }]
+      "valid": true
     },
     {
       "description": "enforcementMode value not in the enum",
@@ -232,7 +231,7 @@
       "errors": [{ "pointer": "/sovereignty/enforcementMode", "keyword": "enum" }]
     },
     {
-      "description": "transferMechanisms carries a mechanism outside the enum",
+      "description": "transferMechanisms carries a mechanism that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -257,11 +256,10 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [{ "pointer": "/sovereignty/transferMechanisms/0", "keyword": "enum" }]
+      "valid": true
     },
     {
-      "description": "regulatoryFramework carries a framework outside the enum",
+      "description": "regulatoryFramework carries a framework that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -285,8 +283,7 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [{ "pointer": "/sovereignty/regulatoryFramework/0", "keyword": "enum" }]
+      "valid": true
     },
     {
       "description": "dataResidency given as a string instead of a boolean",

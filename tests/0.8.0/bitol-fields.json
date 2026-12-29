@@ -1476,7 +1476,7 @@
       "valid": true
     },
     {
-      "description": "binding.serialization.value is outside its enum",
+      "description": "binding.serialization.value is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -1512,16 +1512,10 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/binding/serialization/value",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
-      "description": "binding.serialization.key is outside its enum",
+      "description": "binding.serialization.key is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -1557,13 +1551,7 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/binding/serialization/key",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "binding.serialization carries a member outside its closed set",

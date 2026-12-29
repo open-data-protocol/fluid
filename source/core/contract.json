@@ -62,11 +62,25 @@
     "extensions": {
       "type": "object",
       "additionalProperties": true,
-      "description": "Vendor / plugin-namespaced configuration. Each plugin claims a single sub-key (e.g. customScaffold, customCatalog) and validates its own schema there via the fluid_build.extension_validators entry-point."
+      "description": "Extensions that belong to the contract as a whole. New extensions follow the rules of the definition extensions. This place accepts more, because 0.7.6 accepted any name and any value here."
+    },
+    "requiredExtensions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/extensionName"
+      },
+      "description": "The extensions that must not be ignored. A tool that does not know one of them must not act on this contract: it runs no build, creates, changes and deletes nothing, publishes nothing and gives no access.",
+      "examples": [
+        [
+          "com.example.costs"
+        ]
+      ]
     },
     "fluidVersion": {
-      "type": "string",
-      "pattern": "^0\\.(7\\.[3-6]|8\\.(0|[1-9][0-9]*))(?![\\s\\S])",
+      "$ref": "#/$defs/oneLine",
+      "pattern": "^0\\.(7\\.[3-6]|8\\.(0|[1-9][0-9]*))$",
       "description": "The version of FLUID the contract is written for. The third number of 0.8 is only for corrections, so this schema accepts every 0.8.x. It also accepts 0.7.3 to 0.7.6, because every contract that is valid as 0.7.6 is valid as 0.8.",
       "examples": [
         "0.8.0"
@@ -89,11 +103,11 @@
       "minLength": 1
     },
     "description": {
-      "description": "NEW in v0.7.6: Either a plain string — unchanged meaning, it becomes `purpose` on export — or the structured object. While this was a string, an export of a valid contract could only ever carry `description.purpose`: `usage` and `limitations` had no home a contract could declare, so every ODCS and ODPS export left them empty. `fluid odps import` restores the object to the root `description` when the schema version the imported contract declares accepts an object, and also keeps a verbatim copy in `extensions.odps.metadata.description` so the ODPS leg stays an exact fixed point. All three fields therefore survive a FLUID → ODPS → FLUID cycle and reach both the ODCS and the ODPS export afterwards. Importing against a version whose root `description` is a string still roots `purpose` alone, with the object recoverable from that bucket.",
+      "description": "What the data product is. A plain string is its purpose. The object form has `purpose`, `usage` and `limitations`, which correspond to the description fields of ODCS and ODPS.",
       "oneOf": [
         {
           "type": "string",
-          "description": "Prose description. Exported as `description.purpose`."
+          "description": "A plain text. It is the purpose of the data product, like `purpose` in the object form."
         },
         {
           "$ref": "#/$defs/descriptionObject"
@@ -121,7 +135,7 @@
       "properties": {
         "provenance": {
           "type": "object",
-          "description": "Generation envelope injected by `fluid forge` / `fluid init` — records how, when and by which tool/command the contract was generated. Machine-written (not user-authored); additive metadata that does not affect the data product's semantic contract.",
+          "description": "A record of how the contract was generated: when, and by which tool, version and command. A tool writes it, not a person. It does not change the meaning of the data product.",
           "properties": {
             "schema_version": {
               "type": "integer",
@@ -155,7 +169,7 @@
         },
         "layer": {
           "type": "string",
-          "description": "Data layer label (e.g., Bronze/Silver/Gold). Free-form. When set together with `productType`, the two MUST be consistent under the canonical mapping (Bronze↔SDP, Silver↔ADP, Gold↔CDP)."
+          "description": "The data layer, such as Bronze, Silver or Gold. Any text is valid. When `productType` is set too, both must agree: Bronze goes with SDP, Silver with ADP and Gold with CDP."
         },
         "productType": {
           "type": "string",
@@ -164,7 +178,7 @@
             "ADP",
             "CDP"
           ],
-          "description": "NEW in v0.7.3: Data Mesh data-product type. SDP = Source-Aligned Data Product (raw ingestion from external systems; corresponds to Bronze). ADP = Aggregated Data Product (cross-source joined / domain-modelled; corresponds to Silver). CDP = Consumption-Aligned Data Product (analytics- or product-shaped; corresponds to Gold). Either `metadata.layer` or `metadata.productType` is sufficient — the validator infers the missing one. When both are present they MUST agree."
+          "description": "Data Mesh data product type. SDP = Source-Aligned Data Product (raw ingestion from external systems; corresponds to Bronze). ADP = Aggregated Data Product (joined across sources or modelled by domain; corresponds to Silver). CDP = Consumption-Aligned Data Product (shaped for analytics or for a product; corresponds to Gold). Either `metadata.layer` or `metadata.productType` is enough: the other one follows from it. When both are present they must agree."
         },
         "classification": {
           "type": "string",
@@ -174,11 +188,11 @@
             "confidential",
             "restricted"
           ],
-          "description": "NEW in v0.7.3: Data classification label propagated to catalog + access policy enforcement."
+          "description": "The classification label of the product, for catalogs and access policies."
         },
         "experimental": {
           "type": "array",
-          "description": "NEW in v0.7.3: Feature gates the contract opts into (e.g., 'acquisition' while Bronze acquisition is in beta).",
+          "description": "Names of the experimental features that the contract opts into, such as 'acquisition'.",
           "items": {
             "type": "string"
           },
@@ -207,7 +221,7 @@
         "team": {
           "type": "object",
           "additionalProperties": false,
-          "description": "NEW in v0.7.6: The team behind this product, as a roster rather than a single contact. `metadata.owner` holds one team name and one mailbox and carries no role, so a product with a data owner, a steward and two engineers had nowhere to say so and the exported ODCS/ODPS team block came out empty. The field names are Bitol's, so an imported team round-trips without a translation. Optional: a contract without it exports exactly as it does today.",
+          "description": "The team behind this product: its name, and its members with their roles. `metadata.owner` holds one team name and one mailbox and has no role. The field names are those of Bitol. The member is optional.",
           "properties": {
             "name": {
               "type": "string",
@@ -270,7 +284,7 @@
     },
     "builds": {
       "type": "array",
-      "description": "NEW in v0.5.5: Multiple build configurations for multi-modal data products (e.g., batch + streaming, SQL + ML).",
+      "description": "Several builds for one data product, for example batch and streaming, or SQL and machine learning.",
       "items": {
         "$ref": "#/$defs/build"
       }
@@ -293,7 +307,7 @@
     },
     "environments": {
       "type": "object",
-      "description": "Optional environment-specific overrides (dev, staging, prod).",
+      "description": "What differs in an environment, such as dev or prod. An object changes member by member. An output is found by its exposeId. Anything else, such as a list, is replaced by what is given here.",
       "additionalProperties": {
         "$ref": "#/$defs/environmentConfig"
       }
@@ -306,7 +320,7 @@
     },
     "sovereignty": {
       "$ref": "#/$defs/sovereignty",
-      "description": "NEW in v0.7.1: Jurisdiction and data residency requirements for compliance enforcement."
+      "description": "Where the data must stay, and which laws apply to it."
     },
     "accessPolicy": {
       "$ref": "#/$defs/accessPolicy",
@@ -318,11 +332,11 @@
     },
     "retention": {
       "$ref": "#/$defs/retention",
-      "description": "NEW in v0.7.3: Retention durations for run state, run logs, lineage events, and DLQ records. Honored by the retention sweeper invoked from policy-apply."
+      "description": "How long run state, run logs, lineage events and dead-letter queue (DLQ) records are kept before they are removed."
     },
     "consumers": {
       "type": "array",
-      "description": "NEW in v0.7.6: Declared downstream consumers of this data product — the business artifacts built on it (dashboards, notebooks, analyses, ML apps). Shape follows dbt exposures so existing dbt exposure definitions map field-for-field. Purely declarative and additive: consumers never affect plan/apply. RESERVED, not yet consumed — no code reads this key today; it is carried verbatim into plan.json and the contract COMMENT so it survives round-trip, and is intended to feed lineage terminal nodes and impact statements ('Affects: Revenue dashboard') in a later release.",
+      "description": "The declared consumers of this data product: what is built on it, such as dashboards, notebooks, analyses and ML apps. The shape follows dbt exposures, so existing exposure definitions map field for field. The list only declares: it does not change what is planned or deployed. It is meant for lineage and impact statements, such as 'Affects: Revenue dashboard'.",
       "items": {
         "$ref": "#/$defs/consumerRef"
       }
@@ -333,7 +347,85 @@
     },
     "packaging": {
       "$ref": "#/$defs/packaging",
-      "description": "NEW in v0.7.6: Contract-wide packaging default — declarative container ownership (isolated = this product creates and owns its infrastructure containers; shared = containers are pre-existing, platform-owned pools the product writes into but does not own). Overridable per exposure via binding.packaging. An ABSENT block means legacy behavior: the IaC emit is byte-identical to pre-packaging releases."
+      "description": "Packaging default for the whole contract: who owns the containers. isolated: this product creates and owns them. shared: they already exist as pools of the platform that the product writes into but does not own. `binding.packaging` overrides it for one expose. When the block is absent, the contract does not say who owns them."
     }
+  },
+  "$comment": "An output without a contract, and an embedded-logic build whose properties have no sql, are complete only with an extension. So the contract must say which extensions a tool has to know.",
+  "if": {
+    "anyOf": [
+      {
+        "required": [
+          "exposes"
+        ],
+        "properties": {
+          "exposes": {
+            "contains": {
+              "not": {
+                "required": [
+                  "contract"
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "required": [
+          "build"
+        ],
+        "properties": {
+          "build": {
+            "required": [
+              "pattern",
+              "properties"
+            ],
+            "properties": {
+              "pattern": {
+                "const": "embedded-logic"
+              },
+              "properties": {
+                "not": {
+                  "required": [
+                    "sql"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "required": [
+          "builds"
+        ],
+        "properties": {
+          "builds": {
+            "contains": {
+              "required": [
+                "pattern",
+                "properties"
+              ],
+              "properties": {
+                "pattern": {
+                  "const": "embedded-logic"
+                },
+                "properties": {
+                  "not": {
+                    "required": [
+                      "sql"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "then": {
+    "required": [
+      "requiredExtensions"
+    ]
   }
 }

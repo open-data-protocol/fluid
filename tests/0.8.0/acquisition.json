@@ -1117,7 +1117,7 @@
       ]
     },
     {
-      "description": "source reader format outside the recognized set",
+      "description": "source reader format is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -1165,13 +1165,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/build/properties/source/reader/format",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "source watermark carrying an unrecognized member alongside strategy",
@@ -1292,7 +1286,7 @@
       ]
     },
     {
-      "description": "sink format outside the recognized set",
+      "description": "sink format is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -1340,13 +1334,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/build/properties/sink/format",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "sink catalog lakekeeper (recognized from 0.7.6)",
@@ -1451,7 +1439,7 @@
       "valid": true
     },
     {
-      "description": "sink catalog outside the recognized set",
+      "description": "sink catalog is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -1499,13 +1487,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/build/properties/sink/catalog",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "sink catalogAuth oauth2 names the client-credentials variable, token endpoint, scope and audience (0.7.6)",
@@ -2740,7 +2722,7 @@
       ]
     },
     {
-      "description": "delivery dlq sink format outside the recognized set",
+      "description": "delivery dlq sink format is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -2792,13 +2774,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/build/properties/delivery/dlq/sink/format",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "delivery dlq maxRecordsBeforeAbort below zero",
@@ -4679,7 +4655,7 @@
       ]
     },
     {
-      "description": "catalog register target outside the recognized set",
+      "description": "catalog register target is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -4729,13 +4705,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/build/properties/catalog/register/0",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "catalog documentation outside the recognized set",
@@ -5272,7 +5242,7 @@
       ]
     },
     {
-      "description": "airbyte deployment managed target outside the recognized set",
+      "description": "airbyte deployment managed target is a name that 0.7.6 did not know",
       "contract": {
         "fluidVersion": "0.8.0",
         "kind": "DataProduct",
@@ -5325,13 +5295,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/build/properties/airbyte/deployment/managed/target",
-          "keyword": "enum"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "airbyte deployment managed profile outside the recognized set",
