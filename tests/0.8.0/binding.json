@@ -2,7 +2,7 @@
   "corpusVersion": "0.8.0",
   "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0.json",
   "group": "binding",
-  "description": "The binding object embedded in every expose: its required platform/format/location members, the platform and format enums, the closed bindingLocation property set (including the v0.7.5 Confluent Tableflow, Iceberg catalog-profile, Redshift Serverless and Kinesis fields), icebergConfig's own structure -- writeVersion/fileFormat enums, its closed property set, and the partitionSpec/sortOrder arrays' per-entry required fields and enums -- and the v0.7.5 vector output port: platform pgvector, format pgvector_table, and vectorConfig's closed property set, required dimensions and its inclusive 1..16000 bounds, its vectorType/indexType/distanceMetric enums, and the closed hnsw/ivfflat parameter objects with their minimums. Also documents that the schema does not cross-validate platform against format or location fields against platform.",
+  "description": "The binding object embedded in every expose: its required platform/format/location members, the platform and format enums, the closed bindingLocation property set (including the v0.7.5 Confluent Tableflow, Iceberg catalog-profile, Redshift Serverless and Kinesis fields), icebergConfig's own structure -- writeVersion/fileFormat enums, its closed property set, and the partitionSpec/sortOrder arrays' per-entry required fields and enums -- and the v0.7.5 vector output port: platform pgvector, format pgvector_table, and vectorConfig's closed property set, required dimensions and its inclusive 1..16000 bounds, its vectorType/indexType/distanceMetric enums, and the closed hnsw/ivfflat parameter objects with their minimums. Also documents that the schema does not cross-validate platform against format or location fields against platform. From 0.8 on, a location can name a workspace and a branch.",
   "cases": [
     {
       "description": "binding carrying only the three required members",
@@ -2074,6 +2074,419 @@
         {
           "pointer": "/exposes/0/binding/location/partitionBy/0",
           "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an output in a workspace of Microsoft Fabric",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "fabric",
+              "format": "iceberg",
+              "location": {
+                "workspace": "mobility",
+                "database": "lake",
+                "schema": "gold",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": []
+    },
+    {
+      "description": "an output on a branch in Palantir Foundry",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "palantir-foundry",
+              "format": "iceberg",
+              "location": {
+                "catalog": "main",
+                "namespace": "mobility",
+                "table": "trips",
+                "branch": "feature/new-prices"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": []
+    },
+    {
+      "description": "an environment with a workspace and a branch of its own",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "fabric",
+              "format": "iceberg",
+              "location": {
+                "workspace": "mobility",
+                "database": "lake",
+                "schema": "gold",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "dev": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "fabric",
+                  "format": "iceberg",
+                  "location": {
+                    "workspace": "11111111-2222-4333-8444-555555555555",
+                    "database": "lake",
+                    "schema": "gold",
+                    "table": "trips",
+                    "branch": "dev"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": []
+    },
+    {
+      "description": "a workspace that is a number",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "fabric",
+              "format": "iceberg",
+              "location": {
+                "workspace": 7,
+                "database": "lake",
+                "schema": "gold",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/binding/location/workspace",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "a workspace that is blank",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "fabric",
+              "format": "iceberg",
+              "location": {
+                "workspace": " ",
+                "database": "lake",
+                "schema": "gold",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/binding/location/workspace",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a workspace with a line break",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "fabric",
+              "format": "iceberg",
+              "location": {
+                "workspace": "main\n",
+                "database": "lake",
+                "schema": "gold",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/binding/location/workspace",
+          "keyword": "not"
+        }
+      ]
+    },
+    {
+      "description": "a branch that is a number",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "fabric",
+              "format": "iceberg",
+              "location": {
+                "workspace": "mobility",
+                "database": "lake",
+                "schema": "gold",
+                "table": "trips",
+                "branch": 7
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/binding/location/branch",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "a branch that is blank",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "fabric",
+              "format": "iceberg",
+              "location": {
+                "workspace": "mobility",
+                "database": "lake",
+                "schema": "gold",
+                "table": "trips",
+                "branch": " "
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/binding/location/branch",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a branch with a line break",
+      "contract": {
+        "fluidVersion": "0.8.0",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "fabric",
+              "format": "iceberg",
+              "location": {
+                "workspace": "mobility",
+                "database": "lake",
+                "schema": "gold",
+                "table": "trips",
+                "branch": "main\n"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/binding/location/branch",
+          "keyword": "not"
         }
       ]
     }
