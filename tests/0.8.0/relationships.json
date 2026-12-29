@@ -72,8 +72,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -171,8 +170,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -277,8 +275,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -381,8 +378,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -485,8 +481,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -591,8 +586,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -699,7 +693,6 @@
                     "city"
                   ],
                   "asOf": "started_at",
-                  "minChildren": 0,
                   "on": "x"
                 }
               ],
@@ -806,8 +799,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -912,8 +904,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -1016,8 +1007,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -1120,8 +1110,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -1227,8 +1216,7 @@
                     "city",
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -1331,8 +1319,7 @@
                   "cardinality": "many_to_one",
                   "joinType": "left",
                   "sharedColumns": [],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -1366,112 +1353,6 @@
         {
           "pointer": "/exposes/0/semantics/relationships/0/sharedColumns",
           "keyword": "minItems"
-        }
-      ]
-    },
-    {
-      "description": "fewer than no children",
-      "contract": {
-        "fluidVersion": "0.8.0-preview.1",
-        "kind": "DataProduct",
-        "id": "bike_trips",
-        "name": "Bike trips",
-        "metadata": {
-          "owner": {
-            "team": "bike-data"
-          }
-        },
-        "exposes": [
-          {
-            "exposeId": "trips",
-            "kind": "table",
-            "contract": {
-              "schema": [
-                {
-                  "name": "trip_id",
-                  "type": "string"
-                },
-                {
-                  "name": "station_id",
-                  "type": "string"
-                },
-                {
-                  "name": "minutes",
-                  "type": "integer"
-                },
-                {
-                  "name": "started_at",
-                  "type": "timestamp"
-                }
-              ]
-            },
-            "binding": {
-              "platform": "postgres",
-              "format": "postgres_table",
-              "location": {
-                "schema": "public",
-                "table": "trips"
-              }
-            },
-            "semantics": {
-              "name": "trips",
-              "entities": [
-                {
-                  "name": "trip",
-                  "type": "primary",
-                  "expr": "trip_id"
-                }
-              ],
-              "relationships": [
-                {
-                  "name": "trips_to_stations",
-                  "to": "stations",
-                  "fromColumns": [
-                    "station_id"
-                  ],
-                  "toColumns": [
-                    "station_id"
-                  ],
-                  "cardinality": "many_to_one",
-                  "joinType": "left",
-                  "sharedColumns": [
-                    "city"
-                  ],
-                  "asOf": "started_at",
-                  "minChildren": -1
-                }
-              ],
-              "dimensions": [
-                {
-                  "name": "valid_from",
-                  "type": "time",
-                  "typeParams": {
-                    "validityParams": {
-                      "isStart": true
-                    }
-                  }
-                },
-                {
-                  "name": "valid_to",
-                  "type": "time",
-                  "typeParams": {
-                    "validityParams": {
-                      "isEnd": true,
-                      "openEnd": null,
-                      "chain": "nextStart"
-                    }
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/semantics/relationships/0/minChildren",
-          "keyword": "minimum"
         }
       ]
     },
@@ -1543,8 +1424,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "",
-                  "minChildren": 0
+                  "asOf": ""
                 }
               ],
               "dimensions": [
@@ -1649,8 +1529,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -1757,8 +1636,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [
@@ -1863,8 +1741,7 @@
                   "sharedColumns": [
                     "city"
                   ],
-                  "asOf": "started_at",
-                  "minChildren": 0
+                  "asOf": "started_at"
                 }
               ],
               "dimensions": [

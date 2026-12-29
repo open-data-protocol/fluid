@@ -432,12 +432,6 @@
           "type": "string",
           "minLength": 1,
           "description": "A DATE or TIMESTAMP column of this expose; the relationship reaches the version valid on it."
-        },
-        "minChildren": {
-          "type": "integer",
-          "minimum": 0,
-          "default": 0,
-          "description": "The least number of rows of the declaring expose (the many side) that each row of the target expose has. 0 (the default) allows a target row with none, 1 says every target row has at least one (every parent has a child). Against a target with a validity window the count is over the declaring rows linked to the entity. A one_to_one relationship takes at most 1."
         }
       },
       "examples": [
