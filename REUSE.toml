@@ -30,7 +30,6 @@ path = [
     "docs/.vuepress/public/*.png",
     "docs/.vuepress/public/how-to/*.html",
     "favicon.ico",
-    "front-cover.png",
     "interop/odps/**.md",
     "interop/odps/cases/**.tgz",
     "interop/odps/cases/**.yaml",
@@ -52,7 +51,6 @@ path = [
     "source/README.md",
     "tests/**.json",
     "tests/README.md",
-    "why-fluid.pdf",
 ]
 SPDX-FileCopyrightText = "2025 The FLUID Authors"
 SPDX-License-Identifier = "Apache-2.0"
