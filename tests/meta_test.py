@@ -1499,6 +1499,8 @@ def _advice_mistakes(example: str) -> List[Tuple[str, Callable[[Path], None], Li
         ),
         ("a name in names and in words", _listed("words", "airflow"), ["'airflow'", "in names and in words"]),
         ("a name with a form the core refuses", _listed("names", "two words"), ["'two words'", "core accepts"]),
+        ("a name that is for tests", _listed("names", "Example-db"), ["'Example-db'", "never registered"]),
+        ("an extension that is for tests", _listed("names", "com.example.costs", kinds=["extension"]), ["'com.example.costs'", "never registered"]),
         ("an unknown kind", _listed("names", "meta-x", kinds=["nothing"]), ["'meta-x'", "kinds must be"]),
         ("a kind that no place takes", register(lambda d: d["kinds"].update({"orphan": "x"})), ["no place takes", "'orphan'"]),
         (
@@ -1667,6 +1669,7 @@ def every_advice_rule_has_a_case() -> None:
     validator = Draft202012Validator(schema)
 
     seen: set = set()
+    made_up: set = set()
     for path in sorted((REPO / "tests" / _folder(version)).glob("*.json")):
         for case in json.loads(path.read_text())["cases"]:
             if not case["valid"]:
@@ -1676,11 +1679,17 @@ def every_advice_rule_has_a_case() -> None:
                     way = _way_to(schema, schema, "", list(error.absolute_schema_path), error.schema)
                     assert way is not None, f"no way to {list(error.absolute_schema_path)}"
                     seen.update(way)
+                    made_up.update(way if "tool" in case else ())
     wanted = set(own["places"]) | set(own["rules"])
     check(
         "every place and every rule of advice.json gives advice in a case",
         len(wanted) > 30 and not wanted - seen,
         f"{len(wanted)} wanted, none for {sorted(wanted - seen)}",
+    )
+    check(
+        "every place that takes a new name has one that is made up, for tools",
+        len(own["places"]) > 20 and not set(own["places"]) - made_up,
+        f"none for {sorted(set(own['places']) - made_up)}",
     )
 
 
@@ -1744,6 +1753,11 @@ def runners_notice_a_wrong_advice() -> None:
         ("advice with a pointer of another form", {"advice": [{"pointer": "x", "keyword": "enum"}]}, "must be a list"),
         ("the same advice twice", {"advice": [nobody, nobody]}, "twice"),
         ("advice for a contract that is not valid", {"valid": False, "errors": [{"keyword": "type"}]}, "cannot declare advice"),
+        ("a tool without what it stops", {"tool": {"unknown": ["/id"]}}, "exactly 'unknown' and 'stops'"),
+        ("a tool that stops something else", {"tool": {"unknown": ["/id"], "stops": ["delete"]}}, "list of run, publish, access"),
+        ("a tool with nothing that is unknown", {"tool": {"unknown": [], "stops": []}}, "at least one pointer"),
+        ("a tool with a place that is no pointer", {"tool": {"unknown": ["nonsense"], "stops": []}}, "no pointer to a place"),
+        ("a tool with a place that is not there", {"tool": {"unknown": ["/exposes/7"], "stops": []}}, "nothing at '/exposes/7'"),
     ):
         change(written, **members)
         refused(label, words, "--version", work)

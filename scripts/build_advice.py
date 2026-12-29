@@ -92,6 +92,8 @@ def register(core: Dict[str, Any]) -> Dict[str, Any]:
             where = f"{file}: {name!r}"
             if not form.fullmatch(name):
                 raise SourceError(f"{where}: not a name that the core accepts")
+            if name.lower().startswith(("example", "com.example.")):
+                raise SourceError(f"{where}: a name that begins with example or com.example. is for tests, so it is never registered")
             if part == "words" and name in doc["names"]:
                 raise SourceError(f"{where}: is in names and in words")
             _exactly(where, entry, keys)

@@ -85,6 +85,7 @@ not require — today, `format` assertion (see "Format assertion" below).
 | `detail` | For `required`, the missing property. For `additionalProperties`, the offending one. |
 | `problems` | Only from 0.8 on and when `valid` is true. The problems of a contract that is not consistent. See below. |
 | `advice` | Optional, and only when `valid` is true. The advice that the contract gets. See below. |
+| `tool` | Optional. What a tool does with a contract that has something it cannot know. See below. |
 
 ### Consistency
 
@@ -132,6 +133,35 @@ The list is complete: every advice that the contract gets is in it, and an empty
 list says that it gets none. A case without `advice` says nothing about it. Each
 object has exactly `pointer` and `keyword`. A failed rule counts only when the
 rule has a `description`. The same pointer and keyword count once.
+
+### Tools
+
+A validator is not the only tool. Others read a contract, write it, or act on it. The
+cases in `0.8.0/made-up-names.json` are for them. Each contract has one thing that a
+tool cannot know. Most often it is a made-up name, at one of the places that take new
+names. It begins with `example` or `com.example.`, and no register will ever have it.
+A tool never treats these names in a special way.
+
+```json
+"tool": { "unknown": ["/builds/0/engine"], "stops": ["run"] }
+```
+
+| Member | A tool that | does this |
+|---|---|---|
+| `unknown`: places in the contract | reads contracts | It says for each place that it does not know what stands there |
+| | writes contracts | It keeps what stands there as it is |
+| `stops`: some of `run`, `publish` and `access` | runs a build, publishes the product or gives access | It does not do what is in the list, and says why. It may do the rest |
+
+`run` means to run a build, `publish` to create or announce an output, and `access` to
+let somebody read it. A tool needs a name when it cannot do the action right without it.
+So an unknown engine stops the build and not the access. An unknown extension stops
+nothing, unless the contract requires it. An unknown law stops a deployment when a
+violation would block it, because the tool cannot tell whether there is one.
+
+The runners here only check that these cases are in order. To check a tool, read each
+contract with it, write it again, and try each action. A place for new names stops
+working when nobody uses it ([RFC 9170](https://www.rfc-editor.org/rfc/rfc9170)), and
+these cases use every place from the first day.
 
 ### Shared extensions
 

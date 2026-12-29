@@ -80,6 +80,7 @@ from consistency import RULES, SINCE, problems  # noqa: E402
 from schema_versions import corpus_folder, version_key, versions_in  # noqa: E402
 
 EXTENSIONS = "extensions"  # the folder in tests/ with the cases for shared extensions
+ACTIONS = ("run", "publish", "access")  # what a tool can do with a contract, in the member tool of a case
 
 SCHEMA_URI_TEMPLATE = (
     "https://open-data-protocol.github.io/fluid/schema/fluid-schema-{version}.json"
@@ -230,6 +231,8 @@ def load_corpus(
             for member, second in (("problems", "rule"), ("advice", "keyword")):
                 if member in case:
                     _check_complete_list(f"{path}: case {desc!r}", case, member, second)
+            if "tool" in case:
+                _check_tool(f"{path}: case {desc!r}", case)
             if "problems" in case and not has_rules(version):
                 raise CorpusError(f"{path}: case {desc!r} declares problems, and {version} has no rules of consistency")
             cases.append(
@@ -265,6 +268,27 @@ def _check_complete_list(where: str, case: Dict[str, Any], member: str, second: 
     unknown = sorted({item["rule"] for item in listed} - set(RULES)) if member == "problems" else []
     if unknown:
         raise CorpusError(f"{where}: {unknown[0]!r} is no rule of consistency")
+
+
+def _check_tool(where: str, case: Dict[str, Any]) -> None:
+    """``tool`` says what a tool does with a contract that has something it cannot know."""
+    tool = case["tool"]
+    if not isinstance(tool, dict) or set(tool) != {"unknown", "stops"}:
+        raise CorpusError(f"{where}: 'tool' must have exactly 'unknown' and 'stops'")
+    if not isinstance(tool["stops"], list) or tool["stops"] != [action for action in ACTIONS if action in tool["stops"]]:
+        raise CorpusError(f"{where}: 'stops' must be a list of {', '.join(ACTIONS)}, in this order")
+    if not isinstance(tool["unknown"], list) or not tool["unknown"]:
+        raise CorpusError(f"{where}: 'unknown' must be a list with at least one pointer")
+    for pointer in tool["unknown"]:
+        if not isinstance(pointer, str) or not pointer.startswith("/"):
+            raise CorpusError(f"{where}: {pointer!r} is no pointer to a place in the contract")
+        node: Any = case["contract"]
+        for step in pointer.split("/")[1:]:
+            step = step.replace("~1", "/").replace("~0", "~")
+            try:
+                node = node[int(step)] if isinstance(node, list) else node[step]
+            except (KeyError, IndexError, ValueError, TypeError) as exc:
+                raise CorpusError(f"{where}: there is nothing at {pointer!r}") from exc
 
 
 def has_rules(version: str) -> bool:

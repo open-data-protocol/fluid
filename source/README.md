@@ -94,6 +94,9 @@ The rules, which [GOVERNANCE.md](../GOVERNANCE.md#the-register-of-names) explain
   register, and `foundry` is not.
 - One thing has one name. Types of a column are the exception: `int` and `integer`
   are both listed.
+- A name that begins with `example` or `com.example.`, in small or capital letters, is
+  never registered. Such names are for examples and for
+  [tests of tools](../tests/README.md#tools).
 
 Then run the checks:
 
