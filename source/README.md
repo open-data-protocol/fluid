@@ -117,7 +117,7 @@ the rules for both.
    field, and what a tool does with it.
 2. **Write its schema** as `extensions/<name>.json`. It is one JSON Schema for a whole
    contract that the core accepts, and it also refuses the extension in every place
-   where it does not belong. The file has
+   where it does not belong. `agent-context-draft1.json` shows how. The file has
    - a `title` with the name and the edition, such as `example-draft1, edition 1`,
    - a `$comment` that begins with `Owner:` and says who looks after the extension.
 3. **Add cases** as `tests/extensions/<name>.json`.

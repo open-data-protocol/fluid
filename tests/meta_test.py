@@ -1849,7 +1849,15 @@ def _extension_mistakes(name: str) -> List[Tuple[str, Callable[[Path], None], Li
 
 
 # Parts of a shared extension that no case can miss, because of the core or for later.
-NO_CASE_CAN_NOTICE: Dict[str, set] = {}
+NO_CASE_CAN_NOTICE: Dict[str, set] = {
+    "agent-context-draft1": {
+        # The core refuses an output that has neither a contract nor an extension.
+        "/properties/exposes/items/allOf/0/if required",
+        # An environment has no other place for extensions today.
+        "/properties/environments/additionalProperties additionalProperties",
+        "/properties/environments/additionalProperties/additionalProperties $ref",
+    },
+}
 
 
 def _parts_of(rule: Dict[str, Any]) -> List[Tuple[str, Any]]:
