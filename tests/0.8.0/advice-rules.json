@@ -231,35 +231,35 @@
       "advice": [
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/0/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/1/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/2/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/3/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/4/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/5/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/6/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/7/ref",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
@@ -342,7 +342,7 @@
       "advice": [
         {
           "pointer": "/build/properties/kafka-connect/deployment/auth/secretRef",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
@@ -428,7 +428,7 @@
       "advice": [
         {
           "pointer": "/build/properties/kafka-connect/schema_registry/auth/secretRef",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
@@ -511,7 +511,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/secretRef",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
@@ -596,7 +596,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/password",
-          "keyword": "not"
+          "id": "secret-without-reference"
         }
       ]
     },
@@ -680,7 +680,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/password",
-          "keyword": "not"
+          "id": "secret-without-reference"
         }
       ]
     },
@@ -763,7 +763,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/password",
-          "keyword": "not"
+          "id": "secret-without-reference"
         }
       ]
     },
@@ -847,7 +847,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/password",
-          "keyword": "not"
+          "id": "secret-without-reference"
         }
       ]
     },
@@ -1010,7 +1010,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
@@ -1094,7 +1094,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
@@ -1177,7 +1177,7 @@
       "advice": [
         {
           "pointer": "/build/properties/kafka-connect/deployment/auth/token",
-          "keyword": "not"
+          "id": "secret-without-reference"
         }
       ]
     },
@@ -1260,7 +1260,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
@@ -1344,7 +1344,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
@@ -1428,7 +1428,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
@@ -1511,7 +1511,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/secretRef",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
@@ -1594,7 +1594,7 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/secretRef",
-          "keyword": "anyOf"
+          "id": "unknown-secret-address"
         }
       ]
     },
@@ -1797,91 +1797,91 @@
       "advice": [
         {
           "pointer": "/build/properties/source/connection/access_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/access_token",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/accessKey",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/accessToken",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/api_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/apiKey",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/client_secret",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/clientSecret",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/passphrase",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/passwd",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/Password",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/private_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/privateKey",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/pwd",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/refresh_token",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/refreshToken",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/secret",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/secret_access_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/secret_key",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/secretAccessKey",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/secretKey",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         },
         {
           "pointer": "/build/properties/source/connection/token",
-          "keyword": "anyOf"
+          "id": "secret-in-contract"
         }
       ]
     },
@@ -1984,7 +1984,7 @@
       "advice": [
         {
           "pointer": "/orchestration/airflow/dagId",
-          "keyword": "maxLength"
+          "id": "airflow-id-length"
         }
       ]
     },
@@ -2038,7 +2038,7 @@
       "advice": [
         {
           "pointer": "/orchestration/airflow/tasks/0/taskId",
-          "keyword": "maxLength"
+          "id": "airflow-id-length"
         }
       ]
     },
@@ -2125,7 +2125,7 @@
       "advice": [
         {
           "pointer": "/exposes/0/binding/icebergConfig/writeVersion",
-          "keyword": "maximum"
+          "id": "iceberg-version"
         }
       ]
     },
@@ -2231,7 +2231,7 @@
       "advice": [
         {
           "pointer": "/exposes/0/policy/authz/columnRestrictions/0",
-          "keyword": "required"
+          "id": "restriction-without-effect"
         }
       ]
     },
@@ -2287,7 +2287,7 @@
       "advice": [
         {
           "pointer": "/exposes/0/policy/privacy/masking/0/params/salt",
-          "keyword": "not"
+          "id": "salt-or-key-in-contract"
         }
       ]
     },
@@ -2343,7 +2343,7 @@
       "advice": [
         {
           "pointer": "/exposes/0/policy/privacy/masking/0/params/key",
-          "keyword": "not"
+          "id": "salt-or-key-in-contract"
         }
       ]
     },

@@ -1524,6 +1524,9 @@ def _advice_mistakes(example: str) -> List[Tuple[str, Callable[[Path], None], Li
         ("a place that the core does not have", advice(lambda d: d["places"].update({"/$defs/noSuch": {"kind": "platform"}})), ["/$defs/noSuch", "no open name here"]),
         ("a rule at a place that the core does not have", advice(lambda d: d["rules"].update({"/$defs/noSuch": {}})), ["/$defs/noSuch", "no such place"]),
         ("a rule without a description", advice(lambda d: d["rules"][airflow].pop("description") and None), [airflow, "no description"]),
+        ("a rule without an id", advice(lambda d: d["rules"][airflow].pop("title") and None), ["needs a title", "id of the advice"]),
+        ("an id of another form", advice(lambda d: d["rules"][airflow].update({"title": "Airflow id"})), ["needs a title", "id of the advice"]),
+        ("one id for two texts", advice(lambda d: d["rules"][airflow].update({"title": "unknown-name"})), ["'unknown-name'", "has two texts"]),
         ("a rule that refers to nothing", advice(lambda d: d["rules"].update({airflow: {"$ref": "#/$defs/noSuch"}})), ["'noSuch'", "nobody defines"]),
         (
             "a pattern with a part that is not simple",
@@ -1554,7 +1557,7 @@ def _advice_mistakes(example: str) -> List[Tuple[str, Callable[[Path], None], Li
         ),
         (
             "a description beside if",
-            advice(lambda d: d["rules"].update({airflow: {"if": {"minLength": 9}, "then": {"maxLength": 99, "description": "x"}, "description": "x"}})),
+            advice(lambda d: d["rules"].update({airflow: {"if": {"minLength": 9}, "then": {"maxLength": 99, "title": "x", "description": "x"}, "title": "x", "description": "x"}})),
             [airflow, "one step below"],
         ),
         ("a definition with a name of the core", advice(lambda d: d["$defs"].update({"identifier": {}})), ["'identifier'", "also in the core"]),
@@ -1702,7 +1705,7 @@ def runners_notice_a_wrong_advice() -> None:
     pristine = file.read_text()
     secret = "not-a-real-password"
     written = "a password written in the connection"
-    nobody = {"pointer": "/nowhere", "keyword": "enum"}
+    nobody = {"pointer": "/nowhere", "id": "unknown-name"}
 
     node = shutil.which("node")
     with_node = bool(node) and (root / "conformance" / "node_modules").is_dir()
@@ -1724,7 +1727,7 @@ def runners_notice_a_wrong_advice() -> None:
 
     for label, advice, words in (
         ("advice that a case does not name", [], "not declared"),
-        ("advice that a case names and nobody gives", [{"pointer": "/build/properties/source/connection/password", "keyword": "not"}, nobody], "declared but missing"),
+        ("advice that a case names and nobody gives", [{"pointer": "/build/properties/source/connection/password", "id": "secret-without-reference"}, nobody], "declared but missing"),
     ):
         change(written, advice=advice)
         r = run(root, "conformance/run.py", "--version", work)
@@ -1748,9 +1751,9 @@ def runners_notice_a_wrong_advice() -> None:
 
     for label, members, words in (
         ("advice that is no list", {"advice": {}}, "must be a list"),
-        ("advice with another member", {"advice": [{**nobody, "detail": "x"}]}, "exactly 'pointer' and 'keyword'"),
-        ("advice without a keyword", {"advice": [{"pointer": ""}]}, "exactly 'pointer' and 'keyword'"),
-        ("advice with a pointer of another form", {"advice": [{"pointer": "x", "keyword": "enum"}]}, "must be a list"),
+        ("advice with another member", {"advice": [{**nobody, "detail": "x"}]}, "exactly 'pointer' and 'id'"),
+        ("advice without an id", {"advice": [{"pointer": ""}]}, "exactly 'pointer' and 'id'"),
+        ("advice with a pointer of another form", {"advice": [{"pointer": "x", "id": "unknown-name"}]}, "must be a list"),
         ("the same advice twice", {"advice": [nobody, nobody]}, "twice"),
         ("advice for a contract that is not valid", {"valid": False, "errors": [{"keyword": "type"}]}, "cannot declare advice"),
         ("a tool without what it stops", {"tool": {"unknown": ["/id"]}}, "exactly 'unknown' and 'stops'"),

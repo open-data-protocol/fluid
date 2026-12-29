@@ -81,12 +81,12 @@ function errorsOf(validate, contract) {
   }))
 }
 
-// The advice for a contract. Only a rule with a text for people is advice; the
-// others are parts of one. The same place and keyword count once.
+// The advice for a contract. Only a rule with a text for people is advice, and its
+// title is the id; the others are parts of one. The same place and id count once.
 function adviceOf(advise, contract) {
   if (advise(contract)) return []
   const given = advise.errors.filter((e) => e.parentSchema?.description)
-  return [...new Set(given.map((e) => JSON.stringify([e.instancePath, e.keyword])))]
+  return [...new Set(given.map((e) => JSON.stringify([e.instancePath, e.parentSchema.title])))]
 }
 
 // What differs between two complete lists, or an empty text.
@@ -103,7 +103,7 @@ const pairs = (list, second) => list.map((one) => JSON.stringify([one.pointer, o
 function beyondTheSchema(advise, c) {
   const found = difference('consistency', pairs(problems(c.contract), 'rule'), pairs(c.problems ?? [], 'rule'))
   if (found || !c.advice) return found
-  return difference('advice', adviceOf(advise, c.contract), pairs(c.advice, 'keyword'))
+  return difference('advice', adviceOf(advise, c.contract), pairs(c.advice, 'id'))
 }
 
 // Why a case does not come out as the corpus says, or an empty text.
@@ -140,7 +140,7 @@ function selfTest(validate, advise, cases) {
   const advised = cases.find((c) => c.advice?.length)
   if (advised) {
     broken['advice that the case does not name'] = { ...advised, advice: advised.advice.slice(1) }
-    broken['advice that nobody gives'] = { ...advised, advice: [...advised.advice, { pointer: '/nowhere', keyword: 'enum' }] }
+    broken['advice that nobody gives'] = { ...advised, advice: [...advised.advice, { pointer: '/nowhere', id: 'unknown-name' }] }
   }
   const extended = cases.find((c) => c.own && !c.valid)
   if (extended) {

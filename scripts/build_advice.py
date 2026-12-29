@@ -43,13 +43,15 @@ UNKNOWN_NAME = (
 )
 UNKNOWN_TYPE = "This type does not begin with a type name from the register. It is valid. Check the spelling, or register the name."
 COLUMN_TYPE = "columnType"
+# The title of a rule is the id of its advice, such as unknown-name.
+ID = re.compile("[a-z]+(-[a-z]+)*")
 
 # The keywords that lead from one place to another, one schema each.
 ONE = ("items", "additionalProperties", "propertyNames", "then", "else")
 # The keywords of a rule in advice.json. Python and JavaScript report each of them at
 # the same place and with the same name. Another one needs a look at both first.
 CAN_FAIL = {"enum", "const", "pattern", "minLength", "maxLength", "minimum", "maximum", "required", "not", "anyOf"}
-AGREED = CAN_FAIL | {"$ref", "$comment", "description", "type", "properties", "allOf", "if", *ONE}
+AGREED = CAN_FAIL | {"$ref", "$comment", "title", "description", "type", "properties", "allOf", "if", *ONE}
 # Every object in JavaScript has these members, also when nobody wrote them.
 OBJECT_HAS = {
     "constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "toString", "valueOf", "__proto__",
@@ -130,9 +132,10 @@ def _rule_for(kind: str, names: List[str], unless: Optional[str]) -> Dict[str, A
                 {"pattern": f"^[ \t\n\r]*({name})[ \t\n\r(<\\[]"},
                 {"$ref": ONE_LINE, "pattern": f"^[ \t]*({name})$"},
             ],
+            "title": "unknown-type",
             "description": UNKNOWN_TYPE,
         }
-    rule = {"enum": names, "description": UNKNOWN_NAME}
+    rule = {"enum": names, "title": "unknown-name", "description": UNKNOWN_NAME}
     return {"type": "string", "if": {"not": {"pattern": unless}}, "then": rule} if unless else rule
 
 
@@ -263,6 +266,8 @@ def _counted(schema: Dict[str, Any], node: Any, where: str, helpers: Set[str], o
             raise SourceError(f"{ADVICE.name}: {where} refers to {name!r} of the core, which has no text to show; write it inside of anyOf")
         if (CAN_FAIL | ({"type"} if own else set())) & set(node) and not node.get("description"):
             raise SourceError(f"{ADVICE.name}: the rule at {where} has no description to show")
+        if node.get("description") and not ID.fullmatch(str(node.get("title"))):
+            raise SourceError(f"{ADVICE.name}: the rule at {where} needs a title in small letters and hyphens, which is the id of the advice")
         if {"if", "propertyNames"} & set(node) and node.get("description"):
             raise SourceError(f"{ADVICE.name}: {where} has if or propertyNames, so the description belongs one step below")
     elif name:
@@ -312,7 +317,7 @@ def build_advice() -> Tuple[Dict[str, Any], Dict[str, Any], str]:
                     if name not in definitions:
                         raise SourceError(f"{ADVICE.name}: a rule refers to {name!r}, which nobody defines")
                     helpers.add(name)
-                    made[name] = {key: value for key, value in definitions[name].items() if key != "description"}
+                    made[name] = {key: value for key, value in definitions[name].items() if key not in ("title", "description")}
                     todo.append(made[name])
     unused = sorted(set(made) - used)
     if unused:
@@ -322,7 +327,7 @@ def build_advice() -> Tuple[Dict[str, Any], Dict[str, Any], str]:
         "$schema": core["$schema"],
         "title": f"Advice for FLUID {version}, edition {own['edition']}, with edition {doc['edition']} of the register",
         "description": "For contracts that are valid. What this schema refuses is advice, and the contract stays valid. "
-        "Show the description of the rule and not the message of the validator, which can repeat a secret. "
+        "Show the description of the rule and not the message of the validator, which can repeat a secret. The title of the rule is the id of the advice. "
         "A failed rule without a description is a part of a larger one.",
         **root,
         "$defs": {name: made[name] for name in sorted(made)},
@@ -340,6 +345,10 @@ def build_advice() -> Tuple[Dict[str, Any], Dict[str, Any], str]:
         _counted(schema, rule, place, helpers, True)
     for place, rule in [("", root), *((f"/$defs/{name}", made[name]) for name in sorted(set(made) - helpers))]:
         _counted(schema, rule, place, helpers, False)
+    texts: Dict[str, str] = {}
+    for place, rule in rules_in(schema, ""):
+        if place and rule.get("description") and texts.setdefault(rule["title"], rule["description"]) != rule["description"]:
+            raise SourceError(f"{ADVICE.name}: at {place}: the id {rule['title']!r} has two texts, and one id is one advice")
     words = keywords()
     for place, rule in rules_in(schema, ""):
         doubt = doubt_about(rule, words)
@@ -371,7 +380,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     own = read_json(ADVICE)
     print(
         f"register, edition {doc['edition']}: {len(doc['names'])} names and {len(doc['words'])} words of {len(doc['kinds'])} kinds\n"
-        f"advice for {version}, edition {own['edition']}: {len(own['places'])} places for names, {len(own['rules'])} more rules"
+        f"advice for {version}, edition {own['edition']}: {len(own['places'])} places for names, {len(own['rules'])} more rules\n"
+        f"ids: {', '.join(sorted({rule['title'] for place, rule in rules_in(advice, '') if place and rule.get('description')}))}"
     )
     return 0
 

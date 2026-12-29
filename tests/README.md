@@ -125,14 +125,16 @@ version in work has advice.
   "description": "a column type with a typing error",
   "contract": { "...": "..." },
   "valid": true,
-  "advice": [{ "pointer": "/exposes/0/contract/schema/0/type", "keyword": "anyOf" }]
+  "advice": [{ "pointer": "/exposes/0/contract/schema/0/type", "id": "unknown-type" }]
 }
 ```
 
 The list is complete: every advice that the contract gets is in it, and an empty
 list says that it gets none. A case without `advice` says nothing about it. Each
-object has exactly `pointer` and `keyword`. A failed rule counts only when the
-rule has a `description`. The same pointer and keyword count once.
+object has exactly `pointer` and `id`. A failed rule counts only when the rule has a
+`description`. Its `title` is the id. The same pointer and id count once.
+
+A tool can group its messages by the id, or translate them, without reading their text.
 
 ### Tools
 

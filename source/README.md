@@ -27,7 +27,8 @@ Two more files are about **advice**. A contract that gets advice is still valid.
 `scripts/build_advice.py` makes one JSON Schema from these two files and `core/`.
 A tool checks a contract against the core first, and then against the advice. It
 shows the `description` of a rule that fails. It does not show the message of the
-validator, because that message can repeat a secret.
+validator, because that message can repeat a secret. The `title` of the rule is the id
+of the advice, such as `unknown-name`. A tool can use it to group or translate messages.
 
 `extensions/` holds the **shared extensions**, one file for each. An extension is an
 optional part of a contract, with a schema of its own.
@@ -149,8 +150,9 @@ Validators in every language must give the same result. So the script stops at:
 The same list holds for a shared extension. Its schema can use `oneLine` too, as an
 exact copy of the definition in the core.
 
-A rule in `advice.json` follows the same list, and needs a `description` with the
-text for people. The description stands beside the keyword that fails, and not
+A rule in `advice.json` follows the same list. It needs a `description` with the text
+for people and a `title` with the id, in small letters and hyphens. One id has one
+text. The description stands beside the keyword that fails, and not
 inside `anyOf`, `not` or `if`: some validators report the parts of a choice, and
 others do not. For the same reason, only the keywords that Python and JavaScript
 report in the same way are used.

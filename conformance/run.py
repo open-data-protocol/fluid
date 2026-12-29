@@ -228,7 +228,7 @@ def load_corpus(
                     "errors -- an invalid case must say WHY, or it passes for "
                     "any reason at all"
                 )
-            for member, second in (("problems", "rule"), ("advice", "keyword")):
+            for member, second in (("problems", "rule"), ("advice", "id")):
                 if member in case:
                     _check_complete_list(f"{path}: case {desc!r}", case, member, second)
             if "tool" in case:
@@ -419,9 +419,9 @@ def _result(case: Dict[str, Any], rules: bool, advisor: Any) -> Dict[str, Any]:
             return outcome
     if "advice" not in case or advisor is None:  # mutation_coverage.py asks only about the schema
         return {"ok": True}
-    # Only a rule with a text for people is advice. The others are parts of one.
-    given = {(_pointer(e), e.validator) for e in advisor.iter_errors(contract) if isinstance(e.schema, dict) and e.schema.get("description")}
-    return _compare("advice", given, case["advice"], "keyword")
+    # Only a rule with a text for people is advice, and its title is the id. The others are parts of one.
+    given = {(_pointer(e), e.schema["title"]) for e in advisor.iter_errors(contract) if isinstance(e.schema, dict) and e.schema.get("description")}
+    return _compare("advice", given, case["advice"], "id")
 
 
 def run_case(case: Dict[str, Any], validators: Dict[bool, Any], rules: bool = False, advisor: Any = None) -> Dict[str, Any]:

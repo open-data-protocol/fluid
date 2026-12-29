@@ -47,19 +47,19 @@
       "advice": [
         {
           "pointer": "/exposes/0/binding/platform",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/exposes/0/binding/format",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/exposes/0/binding/serialization/key",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/exposes/0/binding/serialization/value",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -171,23 +171,23 @@
       "advice": [
         {
           "pointer": "/builds/0/engine",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/builds/0/properties/materializations/trips",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/builds/0/execution/runtime/platform",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/builds/0/execution/orchestration/engine",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/builds/0/execution/notifications/0/type",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -303,7 +303,7 @@
       "advice": [
         {
           "pointer": "/build/properties/language",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -429,27 +429,27 @@
       "advice": [
         {
           "pointer": "/build/properties/source/reader/format",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/build/properties/sink/format",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/build/properties/sink/catalog",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/build/properties/delivery/dlq/sink/format",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/build/properties/catalog/register/0",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/target",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -586,23 +586,23 @@
       "advice": [
         {
           "pointer": "/machineLearning/framework",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/sovereignty/regulatoryFramework/0",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/sovereignty/transferMechanisms/0",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/orchestration/engine",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/packaging/containers",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -716,11 +716,11 @@
       "advice": [
         {
           "pointer": "/exposes/0/observability/alert/channels/0/kind",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/exposes/0/observability/onBreach/0/type",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -821,7 +821,7 @@
       "advice": [
         {
           "pointer": "/packaging/containers",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -881,11 +881,11 @@
       "advice": [
         {
           "pointer": "/environments/prod/exposes/0/binding/platform",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/environments/prod/exposes/0/binding/format",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -990,7 +990,7 @@
       "advice": [
         {
           "pointer": "/environments/prod/extensions",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -1185,7 +1185,7 @@
       "advice": [
         {
           "pointer": "/exposes/0/contract/schema/0/type",
-          "keyword": "anyOf"
+          "id": "unknown-type"
         }
       ]
     },
@@ -1228,7 +1228,7 @@
       "advice": [
         {
           "pointer": "/exposes/0/contract/schema/0/type",
-          "keyword": "anyOf"
+          "id": "unknown-type"
         }
       ]
     },
@@ -1271,7 +1271,7 @@
       "advice": [
         {
           "pointer": "/exposes/0/contract/schema/0/type",
-          "keyword": "anyOf"
+          "id": "unknown-type"
         }
       ]
     },
@@ -1352,7 +1352,7 @@
       "advice": [
         {
           "pointer": "/exposes/0/contract/schema/0/type",
-          "keyword": "anyOf"
+          "id": "unknown-type"
         }
       ]
     },
@@ -1447,7 +1447,7 @@
       "advice": [
         {
           "pointer": "/build/engine",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -1584,11 +1584,11 @@
       "advice": [
         {
           "pointer": "/extensions",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/requiredExtensions/0",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -1637,11 +1637,11 @@
       "advice": [
         {
           "pointer": "/extensions",
-          "keyword": "enum"
+          "id": "unknown-name"
         },
         {
           "pointer": "/requiredExtensions/0",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     },
@@ -1687,7 +1687,7 @@
       "advice": [
         {
           "pointer": "/exposes/0/extensions",
-          "keyword": "enum"
+          "id": "unknown-name"
         }
       ]
     }
