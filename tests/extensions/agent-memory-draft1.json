@@ -4561,7 +4561,7 @@
       "valid": true
     },
     {
-      "description": "the same change, applied",
+      "description": "erasure is a word, after the change for the environment is applied",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",
         "kind": "DataProduct",

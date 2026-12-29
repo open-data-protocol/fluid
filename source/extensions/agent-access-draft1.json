@@ -101,7 +101,7 @@
             "secondsPerCall": {
               "type": "integer",
               "minimum": 1,
-              "description": "The longest time that all queries of one call run together. Then the tool ends the query in the database, and does not only stop waiting for it."
+              "description": "The longest time that all queries of one call run together. When this time is over, the tool ends the query in the database, and does not only stop waiting for it."
             }
           }
         }

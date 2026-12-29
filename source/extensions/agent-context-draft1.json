@@ -289,7 +289,7 @@
         "type": "string",
         "pattern": "[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f\u00ad\u180e\u200b\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]"
       },
-      "description": "No control character except a tab and a line break, and none of most characters that nobody sees or that turn the order of the others around. A person who checks the contract would miss them, and an agent reads them all the same. The tag characters from U+E0000 on are not covered, because some languages cannot load such a pattern, so a tool leaves them out."
+      "description": "No control character except a tab and a line break, and none of most characters that nobody sees or that turn the order of the others around. A person who checks the contract would miss them, and an agent reads them all the same. The characters from U+E0000 to U+E0FFF are not covered, because some languages cannot load such a pattern. A tool refuses an entry with one of them."
     },
     "oneLine": {
       "type": "string",

@@ -72,29 +72,29 @@ exposes:
 | `columns.expiresAt` | When this one memory must no longer be used |
 | `keptApartBy` | Columns whose values keep memories apart, such as the customer or the team |
 | `unverified.expiresAfter` | How long a memory may be used that nobody has confirmed. It counts from `recordedAt` and needs `verified` |
-| `erasure.within` | The longest time until all memories with this person as `subject` are deleted, and what the tool made from them. It begins when the owner of the product accepts the request. It needs `subject`. For other products and for backups, see rules 8 and 9 |
+| `erasure.within` | The longest time until the tool has deleted all memories with this person as `subject`, and everything it made from them. It begins when the owner of the product accepts the request. It needs `subject`. For other products and for backups, see rules 8 and 9 |
 
-`columns` names at least one column. Each name must be a column of the output. `verified` is a boolean column, and the dates are columns with a date or a timestamp. JSON Schema cannot compare two places in a contract, so a tool checks this, and does not act when a column is missing or has another type. An environment can change these values. The tool checks the contract after it has applied the changes for the environment. An override whose `exposeId` is missing or names no output of the contract is an error, and the tool refuses this environment.
+`columns` names at least one column. Each name in `columns` and `keptApartBy` must be a column of the output. `verified` is a boolean column, and the dates are columns with a date or a timestamp. JSON Schema cannot compare two places in a contract, so a tool checks this, and does not act when a column is missing or has another type. An environment can change these values. The tool checks the contract after it has applied the changes for the environment. An override whose `exposeId` is missing or names no output of the contract is an error, and the tool refuses this environment.
 
 ### What a tool does
 
 **When it writes a memory**
 
-1. An agent writes or ends only memories whose values in `keptApartBy` belong to the party it acts for. When the contract names `source`, each memory has one outside the agent. An answer of the agent itself is not a source. When it names `subject`, a memory about a person names this person.
-2. A new memory is not verified. It becomes verified when a person confirms it, or a different source that the operator of the tool accepts. The tool sets `verified` and `recordedAt` itself, and never takes them from the agent.
+1. An agent writes or ends only memories whose values in `keptApartBy` belong to the party it acts for. When the contract names `source`, each memory has a source. An answer of the agent itself is not a source. When it names `subject`, a memory about a person names this person.
+2. A new memory is not verified. It becomes verified when a person confirms it, or a different source that the operator of the tool accepts. The tool sets `verified` and `recordedAt` itself, and never takes them from the agent. A new build keeps the first `recordedAt` of each memory, so no time limit starts again.
 3. A memory that is not verified never replaces or ends a verified one. Both are given, each with its state, until the newer one is confirmed. When the contract names `validUntil`, a replaced memory is not overwritten. It gets an end.
 
 **When it gives a memory to an agent**
 
-4. With `keptApartBy`, the agent gets only memories that belong to the party it acts for. The extension for [access by agents](/fluid/design/agent-access) says how a tool knows this party, and the operator says which values belong to it. With several columns, the combination counts and not each column alone. A party that is not known gets nothing, and a memory with an empty value goes to nobody. Without `keptApartBy`, this rule holds no memory back.
+4. With `keptApartBy`, the agent gets only memories that belong to the party it acts for. The extension for [access by agents](/fluid/design/agent-access) says how a tool knows this party, and the operator says which values belong to it. With several columns, the combination counts and not each column alone. A party that is not known gets nothing, and a memory with an empty value goes to nobody. Without `keptApartBy`, this rule does not apply.
 5. Anything but true in `verified` means not verified. When a limit counts from `recordedAt`, and this is empty or lies in the future, the memory has expired. A memory that has expired is not given. The earliest end counts: `expiresAt`, the time for unverified memories, or `lifecycle.retention`, which begins at `recordedAt`. A fact that is not true now, because its time is over or has not begun, is given only when the agent asks for that time.
-6. The source, the dates and whether the memory is verified go with it. So the agent can weigh it, and a person can check it later. What a tool makes from memories, such as a summary, follows the same rules: it never mixes values of `keptApartBy`, it ends with the earliest of its memories, and it is verified only when all of them are.
+6. The source, the dates and whether the memory is verified go with it. So the agent can weigh it, and a person can check it later. What a tool makes from memories, such as a summary, follows the same rules. It never mixes values of `keptApartBy`. It ends when the first of its memories ends. It is verified only when all of them are.
 
 **When everything about a person must go**
 
 7. All memories with this person as `subject` are deleted, within `erasure.within` when the contract names it. What the tool made from them is deleted too, or made again without them: search indexes, summaries, older versions and histories.
 8. The request goes on to every product that reads this output. The tool finds them in the `consumes` of the contracts it knows, and the record names those that did not report the deletion. Each of them has to ask its own readers. The product that the memories come from needs a request of its own.
-9. The record says when and how much was deleted, and holds none of the content. It is kept in every case, also with `auditRequired: false`. A protected list says who it was about and when, as long as a backup or a source could bring the memories back. It is kept outside the backups. After a restore or a new build, everything from before the deletion is deleted again. In a new build, the date of the source counts and not the date of writing. What has no date counts as from before.
+9. The record says when and how much was deleted, and holds none of the content. It is kept in every case, also with `auditRequired: false`. A protected list says who it was about and when, as long as a backup or a source could bring the memories back. The list is kept outside the backups. After a restore or a new build, everything about that person from before the deletion is deleted again. In a new build, the date of the source counts and not the date of writing. What has no date counts as from before.
 
 The rules hold for a tool that knows this extension. Someone who reads the table directly is not stopped by them. Whether a request to delete must be met is a question of law, and no contract answers it.
 
@@ -103,9 +103,9 @@ The rules hold for a tool that knows this extension. Someone who reads the table
 - The core stays as it is. `sensitivity` marks personal data, `policy` says who may read and what for, `accessPolicy` who may write, `consumes` which product the memories come from, and `builds` how they are taken out of it.
 - All rules apply, and the stricter one wins. A row filter of the core also holds for memories. A column that a reader may not see is left out, even when it is the source, and the tool says so.
 - The policy of the input counts too. When its `agentPolicy` says `canStore: false`, no memory is made from it.
-- A retention without `recordedAt` can only be kept by the platform, with `lifecycle.expire: true`. When neither is there, the tool cannot keep the promise and refuses.
+- Without `recordedAt`, only the platform can keep a retention, so the contract needs `lifecycle.expire: true`. When both are missing, the tool cannot keep the retention and refuses.
 - A contract that relies on these rules lists the extension in `requiredExtensions`. Otherwise a tool that does not know it can ignore it.
-- The [advice](/fluid/design/0.8#what-a-check-says) of 0.8 reports a memory without `source`, personal data without `subject`, `subject` without `keptApartBy`, and `keptApartBy` without `issuers` in the extension for access by agents.
+- The [advice](/fluid/design/0.8#what-a-check-says) of 0.8 will report a memory without `source`, personal data without `subject`, `subject` without `keptApartBy`, and `keptApartBy` without `issuers` in the extension for access by agents.
 
 ### In today's tools
 

@@ -88,7 +88,7 @@ exposes:
 
 A verified query reads outputs of this contract, by their `exposeId`. It names no table. So it stays the same when an environment has its tables somewhere else. All outputs that it reads are on one platform, because it is written in the SQL of that platform.
 
-A text has at most 4,000 characters, and a query 10,000. The schema refuses control characters, and most characters that nobody sees or that turn the order of a text around. An agent reads them all the same, and a person who checks the contract would miss them. The tag characters from U+E0000 on are not covered, because some languages cannot load such a pattern. A tool leaves them out before it gives a text to an agent.
+A text has at most 4,000 characters, and a query 10,000. The schema refuses control characters, and most characters that nobody sees or that turn the order of a text around. An agent reads them all the same, and a person who checks the contract would miss them. It does not refuse the characters from U+E0000 to U+E0FFF, because some languages cannot load such a pattern. The tool refuses them, see rule 6.
 
 ### What a tool does
 
@@ -105,7 +105,7 @@ A text has at most 4,000 characters, and a query 10,000. The schema refuses cont
 
 **When it checks a contract**
 
-6. Each column and each metric exists, an `id` is used once, and a value has one meaning. A required column has no meaning for `null`. The semantic model uses no total that `aggregations` leaves out. A tool names the entry that fails, and gives this entry to nobody.
+6. Each column and each metric exists, an `id` is used once, and a value has one meaning. A required column has no meaning for `null`. The semantic model uses no total that `aggregations` leaves out. No text, query or name holds a character from U+E0000 to U+E0FFF. A tool names the entry that fails, and gives this entry to nobody.
 
 These rules cannot stop a model from following a harmful text. So a change to these texts is checked like a change to code.
 

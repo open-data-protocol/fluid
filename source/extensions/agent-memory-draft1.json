@@ -178,7 +178,7 @@
           "properties": {
             "within": {
               "$ref": "#/$defs/duration",
-              "description": "The longest time until all memories about this person are deleted, and what the tool made from them."
+              "description": "The longest time until the tool has deleted all memories about this person, and everything it made from them."
             }
           }
         }
