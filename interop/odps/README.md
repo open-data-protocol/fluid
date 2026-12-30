@@ -65,19 +65,19 @@ cd fluid/interop/odps/example
 **1. Write the ODPS document from the FLUID contract.** The options are what the publisher adds.
 
 ```bash
-fluid odps export bike-trips.fluid.yaml --spec odps-4.3-draft --out my.odps.yaml \
+fluid odps export bike-trips.fluid.yaml --spec odps-4.3-draft --out my.odps.json \
   --visibility organisation --product-status draft --product-type "derived data" \
   --contract-url https://example.org/contracts/bike-trips.fluid.yaml \
   --odcs-url trips=https://example.org/contracts/trips.odcs.yaml \
   --build bike-trips.tgz --build-url https://example.org/builds/bike-trips.tgz
 ```
 
-`my.odps.yaml` says the same as [`bike-trips.odps.yaml`](example/bike-trips.odps.yaml). Forge also lists what stays in the FLUID contract only, such as the columns.
+`my.odps.json` says, as JSON, the same as [`bike-trips.odps.yaml`](example/bike-trips.odps.yaml). Forge also lists what stays in the FLUID contract only, such as the columns.
 
 **2. Check the build archive against the ODPS document.**
 
 ```bash
-fluid plan bike-trips.tgz --odps my.odps.yaml
+fluid plan bike-trips.tgz --odps my.odps.json
 ```
 
 The first line is `odps_contract_verified`, and then comes a plan with four steps. Forge plans here and builds nothing. It also notes that no `provenance.json` lies
@@ -88,7 +88,7 @@ beside the archive. That is fine for this example.
 ```bash
 sed 's/City bike trips/City bike trips 2/' bike-trips.fluid.yaml > changed.fluid.yaml
 fluid bundle changed.fluid.yaml --format tgz --out changed.tgz
-fluid plan changed.tgz --odps my.odps.yaml
+fluid plan changed.tgz --odps my.odps.json
 ```
 
 Now Forge stops with `odps_contract_checksum_mismatch` and names both checksums.
