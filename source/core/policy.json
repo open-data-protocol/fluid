@@ -199,7 +199,7 @@
                   },
                   "strategy": {
                     "type": "string",
-                    "description": "hash: lowercase hex SHA-256 of salt || value, deterministic so joins work (64 hex characters). mask: every character but the first params.keepFirst and the last params.keepLast replaced by '*', length preserved. tokenize: HMAC-SHA256 token, 32 hex characters, the same token that the tokenize_pii preLand hook makes. encrypt: AES-GCM, written as 'aesgcm:v1:' + base64url(nonce || ciphertext || tag) with the column name as associated data; reversible with the key, not deterministic. k_anonymity: accepted by the schema but refused at landing: it is a property of a whole table over its quasi-identifiers, not of one value.",
+                    "description": "hash: lowercase hex SHA-256 of salt || value, deterministic so joins work (64 hex characters). mask: every character but the first params.keepFirst and the last params.keepLast replaced by '*', length preserved. tokenize: HMAC-SHA256 token, 32 hex characters. encrypt: AES-GCM, written as 'aesgcm:v1:' + base64url(nonce || ciphertext || tag) with the column name as associated data; reversible with the key, not deterministic. k_anonymity: accepted by the schema but refused at landing: it is a property of a whole table over its quasi-identifiers, not of one value.",
                     "enum": [
                       "mask",
                       "hash",
@@ -217,12 +217,12 @@
                         "$ref": "#/$defs/oneLine",
                         "pattern": "^[A-Z_][A-Z0-9_]{0,127}$",
                         "default": "FLUID_PII_HASH_SECRET",
-                        "description": "For hash only. The environment variable that holds the salt, at least 16 bytes. When it is unset or empty, the build is refused: an unsalted SHA-256 of a phone number is reversed by trying every number of the numbering plan."
+                        "description": "For hash only. The environment variable that holds the salt, at least 16 bytes. Begin its name with FLUID_PII_, such as FLUID_PII_MEMBERS_SALT: the environment also holds other secrets, so a tool can refuse any other name. When it is unset, empty or too short, the build is refused: an unsalted SHA-256 of a phone number is reversed by trying every number of the numbering plan."
                       },
                       "keyEnv": {
                         "$ref": "#/$defs/oneLine",
                         "pattern": "^[A-Z_][A-Z0-9_]{0,127}$",
-                        "description": "For tokenize and encrypt. The environment variable that holds the key. For tokenize the default is FLUID_PII_TOKENIZATION_KEY and the key needs at least 32 bytes. For encrypt the default is FLUID_PII_ENCRYPTION_SECRET_KEY and the value is the base64 of an AES key of 16, 24 or 32 bytes (openssl rand -base64 32). When it is unset or empty, the build is refused."
+                        "description": "For tokenize and encrypt. The environment variable that holds the key. Begin its name with FLUID_PII_, such as FLUID_PII_MEMBERS_KEY: the environment also holds other secrets, so a tool can refuse any other name. For tokenize the default is FLUID_PII_TOKENIZATION_KEY and the key needs at least 32 bytes. For encrypt the default is FLUID_PII_ENCRYPTION_SECRET_KEY and the value is the base64 of an AES key of 16, 24 or 32 bytes (openssl rand -base64 32). When it is unset, empty or not usable, the build is refused."
                       },
                       "keepFirst": {
                         "type": "integer",
@@ -517,7 +517,7 @@
               },
               "resources": {
                 "type": "array",
-                "description": "Resources this grant applies to. JSONPath expressions referencing exposes[] items. If omitted, applies to all exposed resources.",
+                "description": "The exposes that this grant is about, as JSONPath expressions over `exposes[]`. Without this member, the grant is about every expose. An empty list names no expose, so the grant gives no access, and a tool warns.",
                 "items": {
                   "type": "string"
                 },
@@ -526,7 +526,8 @@
                     "$.exposes[?(@.exposeId=='customer_table')]"
                   ],
                   [
-                    "$.exposes[?(@.kind=='table')]"
+                    "$.exposes[?(@.exposeId=='customer_table')]",
+                    "$.exposes[?(@.exposeId=='order_table')]"
                   ]
                 ]
               },

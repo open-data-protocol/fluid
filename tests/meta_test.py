@@ -1444,6 +1444,31 @@ def a_valid_contract_stays_valid_with_one_member_less() -> None:
         check(f"what {version} accepts is valid as {work}, also without one member", len(valid) > 300 and not refused, f"{sum(valid.values())} contracts, refused: {refused[:3]}")
 
 
+def what_0_7_7_replaced_is_not_in_0_8() -> None:
+    """0.8 began with the texts of 0.7.6. Where 0.7.7 says something else, the old words must be gone."""
+    print("\nwords that 0.7.7 replaced:")
+
+    compat, builder = _load_script("check-compat"), _load_script("build_schema")
+
+    def said(node: Any, word: str, at: str = "") -> Iterator[Tuple[str, Any]]:
+        if isinstance(node, dict):
+            if isinstance(node.get(word), (str, bool, int)):
+                yield at, node[word]
+            for name, value in node.items():
+                yield from said(value, word, f"{at}/{name}")
+        elif isinstance(node, list):
+            for n, value in enumerate(node):
+                yield from said(value, word, f"{at}/{n}")
+
+    # What 0.7.7 adds there is about the audience and the clearance of a consumer, which are experimental.
+    may_stay = {"/$defs/consumerRef/properties/exposeIds"}
+    for word in ("description", "default"):
+        old, new, core = (dict(said(s, word)) for s in (compat.load("0.7.6"), compat.load("0.7.7"), builder.build()))
+        replaced = {at for at, value in old.items() if new.get(at) != value}
+        left = sorted(at for at in replaced - may_stay if at in core and core[at] == old[at])
+        check(f"0.8 has no {word} that 0.7.7 replaced", bool(replaced) and not left, f"{len(replaced)} replaced, still there: {left}")
+
+
 def experimental_parts_are_outside_the_promise() -> None:
     print("\nexperimental parts:")
 
@@ -3273,6 +3298,7 @@ if __name__ == "__main__":
         source_gate_is_load_bearing()
         advice_covers_what_only_0_7_7_refuses()
         a_valid_contract_stays_valid_with_one_member_less()
+        what_0_7_7_replaced_is_not_in_0_8()
         experimental_parts_are_outside_the_promise()
         a_publication_keeps_its_promises()
         a_shared_extension_can_wait()
