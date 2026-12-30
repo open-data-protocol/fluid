@@ -644,7 +644,7 @@
           "properties": {
             "enabled": {
               "type": "boolean",
-              "description": "Whether such records are kept in the dead-letter queue.",
+              "description": "Whether such records are kept in the dead-letter queue. When it is switched off, a record that fails a check with the severity error stops the run, unless `quality.onError` is best_effort. So no record is dropped silently.",
               "default": true
             },
             "sink": {
@@ -752,7 +752,7 @@
       "properties": {
         "gates": {
           "type": "array",
-          "description": "The checks that a record or a run has to pass before the data is stored.",
+          "description": "Checks on a record or on a run, made before the data is stored.",
           "items": {
             "type": "object",
             "additionalProperties": true,
@@ -763,7 +763,7 @@
             "properties": {
               "rule": {
                 "type": "string",
-                "description": "What is checked. not_null: the columns have a value. unique: no value comes twice. regex: the text matches the `pattern`. range: the value lies between `min` and `max`. row_count_anomaly: the number of rows is not unusual. freshness: the data is new enough.",
+                "description": "What is checked. not_null: the columns have a value. unique: no value comes twice. regex: the text matches the `pattern`. range: the value lies between `min` and `max`. row_count_anomaly: the number of rows is not unusual. freshness: the data is new enough. unique, regex and range look only at values that are there, so a record without a value passes them. To require a value, add not_null.",
                 "enum": [
                   "not_null",
                   "unique",
@@ -811,7 +811,7 @@
               },
               "severity": {
                 "type": "string",
-                "description": "How serious a failure is: info, warn or error, from the least to the most.",
+                "description": "How serious a failure is. With error, `onError` says what happens. With warn and info, the failure is only reported, and the data is still stored.",
                 "enum": [
                   "info",
                   "warn",
@@ -823,7 +823,7 @@
         },
         "onError": {
           "type": "string",
-          "description": "What happens when a record does not pass a check. route_to_dlq: the record goes to the dead-letter queue, and the run goes on. abort_run: the run stops. best_effort: the run goes on. The specification does not say what happens to the record.",
+          "description": "What happens when a record does not pass a check with the severity error. route_to_dlq: the record goes to the dead-letter queue, and the run goes on. When the queue is switched off, the run stops. abort_run: the run stops. best_effort: like route_to_dlq, but the run also goes on when the queue is switched off. It then reports how many records it dropped. The specification does not say yet what route_to_dlq does when a check on a whole run fails.",
           "enum": [
             "route_to_dlq",
             "abort_run",
