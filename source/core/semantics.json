@@ -119,7 +119,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "The name of that dimension, as in `dimensions`, such as snapshot_date."
+                    "description": "The name of that dimension, as in `dimensions`, such as snapshot_date. It is a dimension of the type time."
                   },
                   "windowChoice": {
                     "type": "string",
