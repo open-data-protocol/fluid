@@ -80,13 +80,21 @@ not require — today, `format` assertion (see "Format assertion" below).
 |---|---|
 | `contract` | A complete FLUID document. Not a fragment. |
 | `valid` | Whether a conformant implementation accepts it. |
-| `errors` | Required when `valid` is false. Why it must be rejected. |
+| `errors` | Required when `valid` is false. Why it must be rejected. From 0.8 on, a case names everything that the JSON Schema complains about. See below. |
 | `pointer` | RFC 6901 pointer to the failing instance location. `""` is the root. |
 | `keyword` | The JSON Schema keyword that must fail: `required`, `enum`, `pattern`, `type`, `additionalProperties`, `minItems`, … |
 | `detail` | For `required`, the missing property. For `additionalProperties`, the offending one. |
 | `problems` | Only from 0.8 on and when `valid` is true. The problems of a contract that is not consistent. See below. |
 | `advice` | Optional, and only when `valid` is true. The advice that the contract gets. See below. |
 | `tool` | Optional. What a tool does with a contract that has something it cannot know. See below. |
+
+### Messages
+
+A person who makes one mistake must read about that mistake only. So from 0.8 on,
+`errors` names every place and every keyword that the schema complains about, and
+`meta_test.py` fails when one is missing. Two rules with the same keyword at one place
+count once. A runner asks for less: each listed error must be among the errors that it
+finds, because other validators can report more than one error for a rule.
 
 ### Consistency
 

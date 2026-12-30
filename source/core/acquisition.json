@@ -491,6 +491,7 @@
               "$ref": "#/$defs/oneLine",
               "pattern": "^https?://[^ \t\n\r/?#@]+([/?#][^ \t\n\r]*)?$",
               "not": {
+                "type": "string",
                 "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^[ \t\n\r]*env:"
               },
               "description": "For `type` oauth2: the token endpoint of the identity provider, such as <keycloak>/realms/<realm>/protocol/openid-connect/token for a Keycloak realm. It is an absolute URL that starts with http:// or https:// in lowercase. It has no user:password@ part: the client id and secret go in the variable that `credentialEnv` names. It is required: without it, Iceberg would send the credential to the catalog's own v1/oauth/tokens."
@@ -499,6 +500,7 @@
               "type": "string",
               "minLength": 1,
               "not": {
+                "type": "string",
                 "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^[ \t\n\r]*env:"
               },
               "description": "For `type` oauth2: the OAuth2 scope to request. Iceberg's default scope, catalog, is not one that most identity providers know."
@@ -507,6 +509,7 @@
               "type": "string",
               "minLength": 1,
               "not": {
+                "type": "string",
                 "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^[ \t\n\r]*env:"
               },
               "description": "type oauth2, optional: sent as the audience parameter on the token request."
@@ -515,6 +518,7 @@
               "type": "string",
               "minLength": 1,
               "not": {
+                "type": "string",
                 "pattern": "\\$\\{|[\\x00-\\x1f\\x7f]|^[ \t\n\r]*env:"
               },
               "description": "type oauth2, optional: sent as the resource parameter on the token request."

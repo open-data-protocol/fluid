@@ -438,6 +438,10 @@
         {
           "pointer": "/exposes/0/binding/platform",
           "keyword": "not"
+        },
+        {
+          "pointer": "/exposes/0/binding/platform",
+          "keyword": "pattern"
         }
       ]
     },
@@ -2781,6 +2785,49 @@
                 {
                   "name": "trip_id",
                   "type": 5
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/contract/schema/0/type",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "a column type must have a value",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": null
                 }
               ]
             },

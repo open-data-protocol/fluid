@@ -45,6 +45,7 @@ from xml.etree import ElementTree
 REPO = Path(__file__).resolve().parent.parent
 PYTHON = sys.executable
 sys.path.insert(0, str(REPO / "scripts"))  # the scripts import schema_versions from there
+sys.path.insert(0, str(REPO / "conformance"))  # run.py imports consistency from there
 
 RESULTS: List[Tuple[bool, str]] = []
 
@@ -1849,6 +1850,53 @@ def every_advice_rule_has_a_case() -> None:
     )
 
 
+def _messages_no_case_names(schema: Dict[str, Any], version: str) -> List[str]:
+    """What ``schema`` says about the refused contracts of ``version`` beside the errors that the cases name."""
+    from jsonschema import Draft202012Validator
+
+    runner = _load_script("run", REPO / "conformance")
+    validator = Draft202012Validator(schema)
+    found = []
+    for path in sorted((REPO / "tests" / _folder(version)).glob("*.json")):
+        for case in json.loads(path.read_text())["cases"]:
+            for error in validator.iter_errors(case["contract"]) if not case["valid"] else ():
+                if not any(runner._matches(named, [runner._observed(error)]) for named in case["errors"]):
+                    found.append(f"{path.name}, {case['description']}: {error.message[-120:]}")
+    return found
+
+
+def one_mistake_gives_one_message() -> None:
+    print("\nmessages about refused contracts:")
+    builder = _load_script("build_schema")
+    version = builder.version_in_work()
+    found = _messages_no_case_names(builder.build(), version)
+    check("each refused case names everything the schema complains about", not found, "; ".join(found[:3]))
+
+    outputs = ["if", "anyOf", 0, "properties", "exposes"]
+    build = ["if", "anyOf", 1, "properties", "build"]
+    builds = ["if", "anyOf", 2, "properties", "builds"]
+    for name, place, part in (
+        ("outputs that are no list look like a gap", outputs, "type"),
+        ("an output without an extension looks like a gap", [*outputs, "contains", "required"], "extensions"),
+        ("an output of any kind looks like a gap", [*outputs, "contains", "properties"], "kind"),
+        ("a build that is only a word looks like a gap", build, "type"),
+        ("a build without an extension looks like a gap", [*build, "required"], "extensions"),
+        ("builds that are no list look like a gap", builds, "type"),
+        ("a build in the list that is only a word looks like a gap", [*builds, "contains"], "type"),
+        ("a build in the list without an extension looks like a gap", [*builds, "contains", "required"], "extensions"),
+        ("a number is told that it has a control character", ["$defs", "columnType", "not"], "type"),
+    ):
+        schema = builder.build()
+        node = schema
+        for step in place:
+            node = node[step]
+        if isinstance(node, list):
+            node.remove(part)
+        else:
+            del node[part]
+        check(f"notices when {name}", bool(_messages_no_case_names(schema, version)))
+
+
 def runners_notice_a_wrong_advice() -> None:
     print("\nrunners and the advice of a case:")
 
@@ -3125,6 +3173,7 @@ if __name__ == "__main__":
         advice_source_gate_is_load_bearing()
         register_keeps_the_names_of_076()
         every_advice_rule_has_a_case()
+        one_mistake_gives_one_message()
         runners_notice_a_wrong_advice()
         shared_extensions_are_checked()
         rules_of_consistency_have_cases()

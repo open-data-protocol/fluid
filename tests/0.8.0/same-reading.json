@@ -3265,6 +3265,266 @@
       "valid": true
     },
     {
+      "description": "the address of a token endpoint is a text and not a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "build": {
+          "pattern": "acquisition",
+          "engine": "kafka-connect",
+          "properties": {
+            "source": {
+              "kind": "postgres",
+              "mode": "cdc"
+            },
+            "sink": {
+              "format": "iceberg",
+              "catalog": "rest",
+              "catalogAuth": {
+                "type": "oauth2",
+                "credentialEnv": "CATALOG_CREDENTIAL",
+                "oauth2ServerUri": 42,
+                "scope": "catalog",
+                "audience": "the catalog",
+                "resource": "https://catalog.example.org/env:x"
+              }
+            }
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/build/properties/sink/catalogAuth/oauth2ServerUri",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "a scope is a text and not a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "build": {
+          "pattern": "acquisition",
+          "engine": "kafka-connect",
+          "properties": {
+            "source": {
+              "kind": "postgres",
+              "mode": "cdc"
+            },
+            "sink": {
+              "format": "iceberg",
+              "catalog": "rest",
+              "catalogAuth": {
+                "type": "oauth2",
+                "credentialEnv": "CATALOG_CREDENTIAL",
+                "oauth2ServerUri": "https://login.example.org/token",
+                "scope": 42,
+                "audience": "the catalog",
+                "resource": "https://catalog.example.org/env:x"
+              }
+            }
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/build/properties/sink/catalogAuth/scope",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an audience is a text and not a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "build": {
+          "pattern": "acquisition",
+          "engine": "kafka-connect",
+          "properties": {
+            "source": {
+              "kind": "postgres",
+              "mode": "cdc"
+            },
+            "sink": {
+              "format": "iceberg",
+              "catalog": "rest",
+              "catalogAuth": {
+                "type": "oauth2",
+                "credentialEnv": "CATALOG_CREDENTIAL",
+                "oauth2ServerUri": "https://login.example.org/token",
+                "scope": "catalog",
+                "audience": 42,
+                "resource": "https://catalog.example.org/env:x"
+              }
+            }
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/build/properties/sink/catalogAuth/audience",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "a resource is a text and not a number",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "build": {
+          "pattern": "acquisition",
+          "engine": "kafka-connect",
+          "properties": {
+            "source": {
+              "kind": "postgres",
+              "mode": "cdc"
+            },
+            "sink": {
+              "format": "iceberg",
+              "catalog": "rest",
+              "catalogAuth": {
+                "type": "oauth2",
+                "credentialEnv": "CATALOG_CREDENTIAL",
+                "oauth2ServerUri": "https://login.example.org/token",
+                "scope": "catalog",
+                "audience": "the catalog",
+                "resource": 42
+              }
+            }
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/build/properties/sink/catalogAuth/resource",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
       "description": "a build that has properties names its pattern",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",
@@ -3401,6 +3661,11 @@
           "pointer": "/build/properties",
           "keyword": "additionalProperties",
           "detail": "sql"
+        },
+        {
+          "pointer": "/build/properties",
+          "keyword": "required",
+          "detail": "model"
         }
       ]
     },
@@ -5341,6 +5606,10 @@
         {
           "pointer": "/build/properties/sink/catalogAuth/credentialEnv",
           "keyword": "not"
+        },
+        {
+          "pointer": "/build/properties/sink/catalogAuth/credentialEnv",
+          "keyword": "pattern"
         }
       ]
     },

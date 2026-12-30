@@ -634,6 +634,7 @@
       "type": "string",
       "pattern": "[^ \t\n\r]",
       "not": {
+        "type": "string",
         "pattern": "[\\x00-\\x08\\x0e-\\x1b\\x7f]"
       },
       "description": "The type of the column, as the platform writes it. Any text that is not blank and has no control character is valid. So the text can hold anything, also a part of a statement. A tool that writes it into a statement first reads it as a type of the platform, and refuses what is not one.",

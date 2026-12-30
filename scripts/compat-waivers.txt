@@ -365,12 +365,11 @@
 0.7.6->0.8.0 /$defs/exposePolicy/properties/authz/properties/columnRestrictions/items/dependentSchemas/tag dependentSchemas-added sha256:859721f4ec67
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.8.0  --  FALSE ALARM. A contract with an output that has no
-# "contract", or with an embedded-logic build whose properties have no "sql", must
-# have "requiredExtensions". No such contract was valid as 0.7.6, which required
-# both members, so the condition holds for none of them. The cases of
-# tests/0.7.6 without these members are all refused by 0.7.6.
-0.7.6->0.8.0 /if conditional-added sha256:52c418c5ac35
+# 0.7.6 -> 0.8.0  --  FALSE ALARM. A contract must have "requiredExtensions" when an
+# extension stands in for the "contract" of an output or for the "sql" of a build. An
+# output or a build with "extensions" was never valid as 0.7.6, whose closed objects
+# refuse that member, so the condition holds for no contract of 0.7.6.
+0.7.6->0.8.0 /if conditional-added sha256:b3c13f06ea2b
 
 # ---------------------------------------------------------------------------
 # 0.7.7 -> 0.8.0  --  FALSE ALARM. The rule accepts every reference that begins with a
@@ -400,9 +399,9 @@
 # Each of them begins with the name of a type, so it is not blank. No part of the
 # patterns takes a control character that 0.8 refuses: a quoted level takes none at all.
 # Checked with 22,802 random texts that 0.7.7 accepts: 0.8 accepts them all.
-0.7.7->0.8.0 /$defs/column/properties/type pattern-added sha256:c0ca91eca504
-0.7.7->0.8.0 /$defs/column/properties/type type-constraint-added sha256:c0ca91eca504
-0.7.7->0.8.0 /$defs/column/properties/type/not not-added sha256:d87e7c88af5f
+0.7.7->0.8.0 /$defs/column/properties/type pattern-added sha256:06d53b434ffb
+0.7.7->0.8.0 /$defs/column/properties/type type-constraint-added sha256:06d53b434ffb
+0.7.7->0.8.0 /$defs/column/properties/type/not not-added sha256:748c909e7b64
 
 # ---------------------------------------------------------------------------
 # 0.7.7 -> 0.8.0  --  FALSE ALARM. 0.7.7 requires "contract" too, unless the kind is
@@ -417,9 +416,9 @@
 # ---------------------------------------------------------------------------
 # 0.7.7 -> 0.8.0  --  FALSE ALARM. The type of a nested column has the same rules as the
 # type of a column above, in both versions.
-0.7.7->0.8.0 /$defs/nestedType/properties/type pattern-added sha256:c0ca91eca504
-0.7.7->0.8.0 /$defs/nestedType/properties/type type-constraint-added sha256:c0ca91eca504
-0.7.7->0.8.0 /$defs/nestedType/properties/type/not not-added sha256:d87e7c88af5f
+0.7.7->0.8.0 /$defs/nestedType/properties/type pattern-added sha256:06d53b434ffb
+0.7.7->0.8.0 /$defs/nestedType/properties/type type-constraint-added sha256:06d53b434ffb
+0.7.7->0.8.0 /$defs/nestedType/properties/type/not not-added sha256:748c909e7b64
 
 # ---------------------------------------------------------------------------
 # 0.7.7 -> 0.8.0  --  FALSE ALARM. No reference to $defs/secretRef is left. The three
@@ -427,9 +426,8 @@
 0.7.7->0.8.0 /$defs/secretRef definition-removed sha256:8a9bab35e31c
 
 # ---------------------------------------------------------------------------
-# 0.7.7 -> 0.8.0  --  FALSE ALARM. A contract with an output that has no "contract", or
-# with an embedded-logic build whose properties have no "sql", must have
-# "requiredExtensions". Without an experimental part, no such contract is valid as 0.7.7:
-# it requires contract unless the kind is data_profile, and sql unless the build has a
-# stream or a package.
-0.7.7->0.8.0 /if conditional-added sha256:52c418c5ac35
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. A contract must have "requiredExtensions" when an
+# extension stands in for the "contract" of an output or for the "sql" of a build. An
+# output or a build with "extensions" is never valid as 0.7.7, whose closed objects refuse
+# that member, so the condition holds for no contract of 0.7.7.
+0.7.7->0.8.0 /if conditional-added sha256:b3c13f06ea2b
