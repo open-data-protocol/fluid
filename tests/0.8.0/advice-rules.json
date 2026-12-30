@@ -101,6 +101,22 @@
                     {
                       "name": "s6",
                       "ref": "doppler://demo/crm"
+                    },
+                    {
+                      "name": "s7",
+                      "ref": "file:///run/secrets/..data/crm"
+                    },
+                    {
+                      "name": "s8",
+                      "ref": "aws-sm://arn:aws:secretsmanager:eu-central-1:123456789012:secret:demo"
+                    },
+                    {
+                      "name": "s9",
+                      "ref": "azure-kv://demo-vault/crm?version=0123456789abcdef0123456789abcdef"
+                    },
+                    {
+                      "name": "s10",
+                      "ref": "op://vault/item/field"
                     }
                   ]
                 },
@@ -219,6 +235,46 @@
                     {
                       "name": "s7",
                       "ref": "db.example.invalid"
+                    },
+                    {
+                      "name": "s8",
+                      "ref": "file:///run/../etc/crm"
+                    },
+                    {
+                      "name": "s9",
+                      "ref": "file:///run//crm"
+                    },
+                    {
+                      "name": "s10",
+                      "ref": "file:///run/secrets/"
+                    },
+                    {
+                      "name": "s11",
+                      "ref": "vault://secret//crm#password"
+                    },
+                    {
+                      "name": "s12",
+                      "ref": "vault://secret/../crm#password"
+                    },
+                    {
+                      "name": "s13",
+                      "ref": "aws-sm://demo/crm?version=1"
+                    },
+                    {
+                      "name": "s14",
+                      "ref": "azure-kv://v/crm"
+                    },
+                    {
+                      "name": "s15",
+                      "ref": "azure-kv://demo-vault/crm?version=1"
+                    },
+                    {
+                      "name": "s16",
+                      "ref": "file:///run/crm\tkey"
+                    },
+                    {
+                      "name": "s17",
+                      "ref": "my_store://demo/crm"
                     }
                   ]
                 }
@@ -259,6 +315,46 @@
         },
         {
           "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/7/ref",
+          "id": "unknown-secret-address"
+        },
+        {
+          "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/8/ref",
+          "id": "unknown-secret-address"
+        },
+        {
+          "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/9/ref",
+          "id": "unknown-secret-address"
+        },
+        {
+          "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/10/ref",
+          "id": "unknown-secret-address"
+        },
+        {
+          "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/11/ref",
+          "id": "unknown-secret-address"
+        },
+        {
+          "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/12/ref",
+          "id": "unknown-secret-address"
+        },
+        {
+          "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/13/ref",
+          "id": "unknown-secret-address"
+        },
+        {
+          "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/14/ref",
+          "id": "unknown-secret-address"
+        },
+        {
+          "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/15/ref",
+          "id": "unknown-secret-address"
+        },
+        {
+          "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/16/ref",
+          "id": "unknown-secret-address"
+        },
+        {
+          "pointer": "/build/properties/kafka-connect/deployment/managed/secrets/17/ref",
           "id": "unknown-secret-address"
         }
       ]

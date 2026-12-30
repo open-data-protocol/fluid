@@ -199,14 +199,22 @@
       "type": "string",
       "anyOf": [
         { "$ref": "#/$defs/oneLine", "pattern": "^env://[A-Za-z_][A-Za-z0-9_]*$" },
-        { "$ref": "#/$defs/oneLine", "pattern": "^file:///[^ #?]+$" },
-        { "$ref": "#/$defs/oneLine", "pattern": "^(vault|openbao)://[^ #?/]+/[^ #?]+#[A-Za-z0-9_.@-]+(\\?version=[1-9][0-9]*)?$" },
-        { "$ref": "#/$defs/oneLine", "pattern": "^(aws-sm|aws)://[A-Za-z0-9/_+=.@:-]+(#[A-Za-z0-9_.@-]+)?(\\?version=[A-Za-z0-9-]+)?$" },
-        { "$ref": "#/$defs/oneLine", "pattern": "^(gcp-sm|gcp)://projects/[a-z0-9-]+/secrets/[A-Za-z0-9_-]+(/versions/([1-9][0-9]*|latest))?$" },
-        { "$ref": "#/$defs/oneLine", "pattern": "^(azure-kv|azure)://[A-Za-z0-9-]+/[A-Za-z0-9-]+(\\?version=[0-9a-f]+)?$" },
         {
           "$ref": "#/$defs/oneLine",
-          "pattern": "^[a-z][a-z0-9+.-]*://[^ #?@]+(#[A-Za-z0-9_.@-]+)?(\\?version=[A-Za-z0-9._-]+)?$",
+          "pattern": "^file:///[^#?\\x00-\\x20\\x7f-\\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$",
+          "not": { "$ref": "#/$defs/oneLine", "pattern": "^file://[^#?]*/(\\.\\.?)?(/|$)" }
+        },
+        {
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^(vault|openbao)://[A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_@=+-][A-Za-z0-9_.@=+/-]*#[A-Za-z0-9_.@-]+(\\?version=[1-9][0-9]*)?$",
+          "not": { "pattern": "^[a-z]+://[^#]*/[/.#]" }
+        },
+        { "$ref": "#/$defs/oneLine", "pattern": "^(aws-sm|aws)://(arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+|[A-Za-z0-9/_+=.@-]{1,512})(#[A-Za-z0-9_.@-]+)?(\\?version=[A-Za-z0-9-]{32,64})?$" },
+        { "$ref": "#/$defs/oneLine", "pattern": "^(gcp-sm|gcp)://projects/[a-z0-9-]+/secrets/[A-Za-z0-9_-]{1,255}(/versions/([1-9][0-9]*|latest))?$" },
+        { "$ref": "#/$defs/oneLine", "pattern": "^(azure-kv|azure)://[A-Za-z0-9-]{3,24}/[A-Za-z0-9-]{1,127}(\\?version=[0-9a-f]{32})?$" },
+        {
+          "$ref": "#/$defs/oneLine",
+          "pattern": "^[a-z][a-z0-9+.-]*://[^#?@\\x00-\\x20\\x7f-\\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+(#[A-Za-z0-9_.@-]+)?(\\?version=[A-Za-z0-9._-]+)?$",
           "not": { "pattern": "^(env|file|vault|openbao|aws-sm|aws|gcp-sm|gcp|azure-kv|azure)://" }
         }
       ],

@@ -1346,6 +1346,57 @@ def source_gate_is_load_bearing() -> None:
     shutil.rmtree(root, ignore_errors=True)
 
 
+def advice_covers_what_only_0_7_7_refuses() -> None:
+    """docs/design/0.8.md promises it, under "Compatibility": what 0.7.7 made stricter gets advice in 0.8."""
+    print("\nadvice for what only 0.7.7 refuses:")
+
+    from jsonschema import Draft202012Validator as Validator
+
+    root = sandbox()
+    before, stricter = (Validator(json.loads((REPO / "schema" / f"fluid-schema-{v}.json").read_text())) for v in ("0.7.6", "0.7.7"))
+    builder = _load_script("build_schema", root / "scripts")
+    work = builder.version_of_the_source()
+    core = Validator(builder.build())
+    r = run(root, "scripts/build_advice.py", "--out", "out")
+    check("the advice is made for this test", r.returncode == 0, r.stderr[-300:])
+    advice = Validator(json.loads((root / "out" / f"fluid-advice-{work}.json").read_text()))
+    seen, silent = 0, []
+    for path in sorted(REPO.glob("tests/0.[78].*/*.json")):
+        for case in json.loads(path.read_text())["cases"]:
+            contract = case["contract"]
+            if not isinstance(contract, dict) or stricter.is_valid({**contract, "fluidVersion": "0.7.7"}) or not before.is_valid({**contract, "fluidVersion": "0.7.6"}):
+                continue
+            seen += 1
+            contract = {**contract, "fluidVersion": work}
+            # The core refuses a line break at the end of an id, which a validator in Python overlooks in 0.7.6.
+            if core.is_valid(contract) and advice.is_valid(contract):
+                silent.append(f"{path.name}: {case['description']}")
+    check("each case that only 0.7.7 refuses gets advice", seen > 100 and not silent, f"{seen} cases, without advice: {silent[:3]}")
+
+    # The same for each reference to a secret: every short text, and the limits of each store.
+    old = Validator(stricter.schema["$defs"]["secretRef"])
+    definitions = json.loads((root / "source" / "advice.json").read_text())["$defs"]
+    new = Validator({"$defs": {**definitions, "oneLine": core.schema["$defs"]["oneLine"]}, "$ref": "#/$defs/secretReference"})
+    texts = [
+        head + "".join(tail)
+        for head, letters in {"file:": "/.a#? ", "vault:": "/.a#@ ", "openbao://a/b": "/.#a?", "op:": "/.a:@#", "env:": "/A1- ", "X:": "/a", "aws-sm:": "/a.#:"}.items()
+        for size in range(6)
+        for tail in itertools.product(letters, repeat=size)
+    ]
+    ends = ("", "#f", "#", "?version=1", "?version=01", "#f?version=1", "?version=" + "a" * 32, "?version=" + "a" * 31, "?version=" + "a" * 65)
+    limits = ["vault://s/d", "aws://" + "a" * 512, "aws://" + "a" * 513, "aws-sm://arn:aws:secretsmanager:eu-central-1:123456789012:secret:a", "azure-kv://ab/s", "azure-kv://abc/s"]
+    limits += ["azure://" + "a" * 24 + "/s", "azure://" + "a" * 25 + "/s", "azure://abc/" + "a" * 128, "gcp-sm://projects/p/secrets/" + "a" * 255, "gcp://projects/p/secrets/" + "a" * 256]
+    limits += ["gcp-sm://projects/p/secrets/s/versions/latest", "gcp-sm://projects/p/secrets/s/versions/0", "file:///run/..data/x", "op://me@v/i", "op://me:pw@v/i"]
+    limits += [place + sign + "b" for place in ("file:///a", "op://a") for sign in ("\t", "\x1f", "\x7f", "\u00a0", "\u3000")] + ["a_b://x", "vault://.s/d"]
+    texts += [text + end for text in limits for end in ends]
+    silent = [text for text in texts if new.is_valid(text) and not old.is_valid(text)]
+    check("each reference to a secret that 0.7.7 refuses gets advice", len(texts) > 10000 and not silent, f"{len(silent)} of {len(texts)} get none: {silent[:3]}")
+    # 0.7.7 lets a token stand before an @. The advice does not, because it can be the secret itself.
+    louder = [text for text in texts if old.is_valid(text) and not new.is_valid(text)]
+    check("a reference that 0.7.7 accepts gets none, except with an @ before the place", louder and all("@" in text for text in louder), f"{[text for text in louder if '@' not in text][:3]}")
+    shutil.rmtree(root, ignore_errors=True)
+
+
 def experimental_parts_are_outside_the_promise() -> None:
     print("\nexperimental parts:")
 
@@ -3173,6 +3224,7 @@ if __name__ == "__main__":
         rules_for_texts_are_compared_as_a_whole()
         versions_are_read_or_refused()
         source_gate_is_load_bearing()
+        advice_covers_what_only_0_7_7_refuses()
         experimental_parts_are_outside_the_promise()
         a_publication_keeps_its_promises()
         a_shared_extension_can_wait()
