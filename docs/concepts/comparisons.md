@@ -14,7 +14,7 @@ This page covers four open specifications that describe data products or data co
 | [Open Data Product Specification](https://opendataproducts.org/v4.2/) | ODPS | [Open Data Product Initiative](https://github.com/Open-Data-Product-Initiative), a Linux Foundation project | 4.2, October 2026 | Tells consumers what a product offers: purpose, access, quality, service levels, licence and price |
 | [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/) | ODCS | [Bitol](https://bitol.io/), a project of [LF AI & Data](https://lfaidata.foundation/projects/bitol/) | 3.2.0, September 2026 | Describes data in detail, as an agreement between its producer and its consumers: schema, quality, service levels, roles |
 | [Open Data Product Standard](https://bitol-io.github.io/open-data-product-standard/latest/) | also ODPS | Bitol | 1.1.0, September 2026 | Describes a product by its input and output ports, and can link each port to a data contract |
-| [FLUID](/fluid/schema/anatomy) | | [open-data-protocol](https://github.com/open-data-protocol) | 0.7.6, the latest stable version | Declares how a product and its outputs are built and run, together with their schema and policies |
+| [FLUID](/fluid/schema/anatomy) | | [open-data-protocol](https://github.com/open-data-protocol) | 0.7.7, the latest stable version | Declares how a product and its outputs are built and run, together with their schema and policies |
 
 All four are published under the Apache License 2.0.
 
@@ -24,7 +24,7 @@ All four are published under the Apache License 2.0.
 
 The names in the table are the parts of each document that hold the answer. A dash means that the specification does not ask the question, or leaves it to another document.
 
-| Question | ODPS 4.2 | ODCS 3.2 | Open Data Product Standard 1.1 | FLUID 0.7.6 |
+| Question | ODPS 4.2 | ODCS 3.2 | Open Data Product Standard 1.1 | FLUID 0.7.7 |
 |---|---|---|---|---|
 | What is the product? | `details` | – | `name`, `description`, `domain` | `name`, `description`, `domain` |
 | Which outputs does it have, and how are they reached? | `dataAccess` | `servers` | `outputPorts` | `exposes`, each with a `binding` |
@@ -65,6 +65,6 @@ The table follows the published JSON Schemas of the versions named above, as of 
 - [ODPS 4.2](https://opendataproducts.org/v4.2/schema/odps.json) and the [4.3 development draft](https://github.com/Open-Data-Product-Initiative/semantics/tree/main/drafts/semantics)
 - [ODCS 3.2.0](https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json)
 - [Open Data Product Standard 1.1.0](https://github.com/bitol-io/open-data-product-standard/blob/v1.1.0/schema/odps-json-schema-v1.1.0.json)
-- [FLUID 0.7.6](https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.6.json)
+- [FLUID 0.7.7](https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.7.json)
 
 If something here is wrong or out of date, please [open an issue](https://github.com/open-data-protocol/fluid/issues).

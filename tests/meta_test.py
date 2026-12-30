@@ -88,6 +88,11 @@ def edit_json(path: Path, mutate: Callable[[Any], Any]) -> None:
     path.write_text(json.dumps(mutate(doc), indent=2))
 
 
+def with_an_old_preview(root: Path) -> None:
+    """Up to 0.7.7, a version was a preview first, under the number it kept. The tests still need one of this kind."""
+    edit_json(root / "scripts" / "schema-versions.json", lambda d: {**d, "latestStable": "0.7.6", "preview": ["0.7.7"]})
+
+
 # --------------------------------------------------------------------------
 # the conformance runner must fail on a broken corpus
 # --------------------------------------------------------------------------
@@ -220,9 +225,9 @@ def conformance_refuses_to_judge_nothing() -> None:
         f"exit={r.returncode} {r.stdout[-200:]}",
     )
 
-    record = json.loads((REPO / "scripts" / "schema-versions.json").read_text())
-    for label, version in (("latestStable", record["latestStable"]), ("preview", record["preview"][0])):
+    for label, version in (("latestStable", "0.7.6"), ("preview", "0.7.7")):
         root = sandbox()
+        with_an_old_preview(root)
         shutil.rmtree(root / "tests" / version)
         r = run(root, "conformance/run.py", "-q")
         check(
@@ -932,6 +937,7 @@ def versions_are_read_or_refused() -> None:
         (root / versions.schema_path(version)).write_text(json.dumps(schema))
 
     root = sandbox()
+    with_an_old_preview(root)
     numbered(root, "0.9.0-preview.1")
     r = run(root, "scripts/check-compat.py")
     check(
@@ -1508,7 +1514,7 @@ def experimental_parts_are_outside_the_promise() -> None:
     root = sandbox()
     work = _load_script("build_schema", root / "scripts").version_of_the_source()
 
-    # 0.7.7 is not the last stable version, and still each part of it that is not experimental has to stay
+    # each part of 0.7.7 that is not experimental has to stay
     _source_edit("contract.json", lambda d: d["properties"].pop("version") and None)(root / "source" / "core")
     r = run(root, "scripts/check-compat.py")
     check(
@@ -2990,6 +2996,7 @@ def drift_gate_is_load_bearing() -> None:
         )
 
     root = sandbox()
+    with_an_old_preview(root)
     release, manager = _fake_release(root)
     r = drift(root, release, manager)
     check("an identical release passes", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")

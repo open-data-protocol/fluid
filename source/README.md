@@ -40,7 +40,7 @@ in both places. Each name exists only once.
 
 ## What it holds today
 
-All of 0.7.6, and the parts of the 0.7.7 preview that are not experimental.
+All of 0.7.6, and the parts of 0.7.7 that are not experimental.
 [`scripts/experimental-parts.json`](../scripts/experimental-parts.json) lists the
 experimental ones, with the reason for each.
 

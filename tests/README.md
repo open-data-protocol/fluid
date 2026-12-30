@@ -32,8 +32,8 @@ Each schema version that has a directory here is run by `conformance/run.py`;
 versions without one are not part of the corpus. Today these are:
 
 - 0.7.5
-- 0.7.6, the latest stable version
-- 0.7.7, a preview (see `scripts/schema-versions.json`)
+- 0.7.6
+- 0.7.7, the latest stable version
 - 0.8.0, which is in work. Its schema is not published. The runner makes it from
   [`source/`](../source/README.md). All numbered previews of 0.8.0 share this directory,
   and its cases are for the newest one
@@ -41,8 +41,8 @@ versions without one are not part of the corpus. Today these are:
 The 0.7.6 directory carries every 0.7.5 group, ported unchanged apart from the
 version strings, plus groups for what 0.7.6 adds. The 0.7.7 directory carries
 every 0.7.6 group the same way, plus groups for what 0.7.7 adds. The 0.8.0
-directory also starts from the 0.7.6 groups, because 0.8 builds on the latest
-stable version. It has groups for what 0.8 takes from the 0.7.7 preview, and
+directory also starts from the 0.7.6 groups, because 0.8 keeps all of
+0.7.6. It has groups for what 0.8 takes from 0.7.7, and
 `experimental-parts.json` for what it does not take. When 0.8 changes a rule, the
 case about it changes in the same pull request.
 

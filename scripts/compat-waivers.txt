@@ -87,7 +87,7 @@
 0.7.5->0.7.6 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/saltEnv property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, DELIBERATE, in a PREVIEW. secretRef.
+# 0.7.6 -> 0.7.7: REAL BREAK, DELIBERATE. secretRef.
 #
 # secretRef of acquisitionSource.connection was a string matching
 # ^[a-z][a-z0-9_+.-]*://.+ , and in acquisitionDeployment.auth and the
@@ -105,13 +105,14 @@
 # "gcp-sm://p/s", "azure-kv://v/s" (the vault name is too short), "op://a b",
 # and "MY_SECRET" in the two auth blocks.
 #
-# Why it stands: 0.7.7 is a preview, a contract reaches it only by declaring
-# "0.7.7", and the change comes from the reference implementation's
+# Why it stands: it protects secrets. A reference in another form cannot be read, or
+# holds the secret itself. The change comes from the reference implementation's
 # "secret references end to end" work. The 0.7.7 corpus (tests/0.7.7/
 # acquisition.json) was updated to the new grammar. docs/schema/changelog.md and
 # docs/releases/0.7.7.md say the pair is not purely additive.
 #
-# Re-examine when 0.7.7 is promoted: a stable version may not narrow.
+# Examined again when 0.7.7 became stable: it stays. It protects secrets, it was in
+# the preview, and the release notes name it. GOVERNANCE.md allows that.
 #
 # The same new $defs/secretRef is behind the two other secretRef entries below
 # (deployment auth and schema registry auth), each proved with "x" or the
@@ -119,7 +120,7 @@
 0.7.6->0.7.7 /$defs/acquisitionDeployment/properties/auth/properties/secretRef/anyOf anyOf-added
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. token was a member an open object
+# 0.7.6 -> 0.7.7: REAL BREAK. token was a member an open object
 # took with any value. deployment.auth.token 5 is VALID under 0.7.6 and
 # REJECTED by 0.7.7 (type).
 0.7.6->0.7.7 /$defs/acquisitionDeployment/properties/auth/properties/token property-added-to-an-open-object
@@ -129,7 +130,7 @@
 0.7.6->0.7.7 /$defs/acquisitionPattern/properties/kafka-connect/properties/schema_registry/properties/auth/properties/secretRef/anyOf anyOf-added
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. password was a member an open
+# 0.7.6 -> 0.7.7: REAL BREAK. password was a member an open
 # object took with any value. source.connection.password 5 is VALID under
 # 0.7.6 and REJECTED by 0.7.7 (type).
 0.7.6->0.7.7 /$defs/acquisitionSource/properties/connection/properties/password property-added-to-an-open-object
@@ -139,13 +140,13 @@
 0.7.6->0.7.7 /$defs/acquisitionSource/properties/connection/properties/secretRef/anyOf anyOf-added
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. poolPerOutputTable was a member an
+# 0.7.6 -> 0.7.7: REAL BREAK. poolPerOutputTable was a member an
 # open object took with any value. orchestration.airflow.poolPerOutputTable
 # "yes" is VALID under 0.7.6 and REJECTED by 0.7.7 (type).
 0.7.6->0.7.7 /$defs/airflowOrchestration/properties/poolPerOutputTable property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. taskRunner was a member an open
+# 0.7.6 -> 0.7.7: REAL BREAK. taskRunner was a member an open
 # object took with any value. orchestration.airflow.taskRunner "kubernetes" is
 # VALID under 0.7.6 and REJECTED by 0.7.7 (type).
 0.7.6->0.7.7 /$defs/airflowOrchestration/properties/taskRunner property-added-to-an-open-object
@@ -158,7 +159,7 @@
 0.7.6->0.7.7 /$defs/binding/allOf/2 allOf-branch-added
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. registry was a member an open
+# 0.7.6 -> 0.7.7: REAL BREAK. registry was a member an open
 # object took with any value. binding.properties.registry "none" is VALID
 # under 0.7.6 and REJECTED by 0.7.7 (type).
 0.7.6->0.7.7 /$defs/binding/properties/properties/properties/registry property-added-to-an-open-object
@@ -188,37 +189,38 @@
 0.7.6->0.7.7 /$defs/dqRule/allOf/0 allOf-branch-added
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. spark was a member an open object
+# 0.7.6 -> 0.7.7: REAL BREAK. spark was a member an open object
 # took with any value. parameters.spark "cluster-1" is VALID under 0.7.6 and
 # REJECTED by 0.7.7 (type).
 0.7.6->0.7.7 /$defs/embeddedLogicPattern/properties/parameters/properties/spark property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. maintenance was a member an open
+# 0.7.6 -> 0.7.7: REAL BREAK. maintenance was a member an open
 # object took with any value. exposes[].iceberg.maintenance "weekly" is VALID
 # under 0.7.6 and REJECTED by 0.7.7 (type).
 0.7.6->0.7.7 /$defs/expose/properties/iceberg/properties/maintenance property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. A column restriction must now have
+# 0.7.6 -> 0.7.7: REAL BREAK. A column restriction must now have
 # columns or a tag. {"principal": "group:a", "access": "deny"} is VALID under
 # 0.7.6 and REJECTED by 0.7.7 (oneOf). It restricts nothing.
 0.7.6->0.7.7 /$defs/exposePolicy/properties/authz/properties/columnRestrictions/items/oneOf cannot-judge-oneOf
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. Seven masking parameters were members
+# 0.7.6 -> 0.7.7: REAL BREAK. Seven masking parameters were members
 # an open object took with any value. Each of these is VALID under 0.7.6 and
 # REJECTED by 0.7.7: family 5 (type), maxDays 7, maxPercent 5, minDays 1 and
 # minPercent 1 (minimum), secretEnv "S" and secretKeyring "s" (pattern).
 0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/family property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. The environment variables that hold a
+# 0.7.6 -> 0.7.7: REAL BREAK. The environment variables that hold a
 # key or a salt must now start with FLUID_PII_. keyEnv "PII_KEY" and saltEnv
 # "PII_SALT" are VALID under 0.7.6 and REJECTED by 0.7.7 (pattern). The reason:
 # the environment also holds other credentials, and a contract could name one.
 #
-# Re-examine when 0.7.7 is promoted: a stable version may not narrow.
+# Examined again when 0.7.7 became stable: it stays, for the same reasons as
+# secretRef above.
 0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/keyEnv pattern-changed
 
 # ---------------------------------------------------------------------------
@@ -238,7 +240,7 @@
 0.7.6->0.7.7 /$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params/properties/secretKeyring property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. computeClass was a member an open
+# 0.7.6 -> 0.7.7: REAL BREAK. computeClass was a member an open
 # object took with any value. execution.runtime.resources.computeClass 5 is
 # VALID under 0.7.6 and REJECTED by 0.7.7 (type).
 0.7.6->0.7.7 /$defs/runtime/properties/resources/properties/computeClass property-added-to-an-open-object

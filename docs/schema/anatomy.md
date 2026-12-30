@@ -1,6 +1,8 @@
 # Schema Anatomy
 
-A FLUID contract is one YAML file. This page walks **every top-level block** of the latest stable schema, **0.7.6**, in the order you'd typically author them, with a one-paragraph "what / when / why" for each and a link into the generated reference doc for the field-by-field details.
+A FLUID contract is one YAML file. This page walks **every top-level block** of **0.7.6**, in the order you'd typically author them, with a one-paragraph "what / when / why" for each and a link into the generated reference doc for the field-by-field details.
+
+The latest stable version, 0.7.7, adds three top-level members: `version`, for the contract as a whole, and `alerts` and `privacy`, which are [experimental](/fluid/releases/0.7.7#experimental-parts).
 
 > 📋 If you just want a one-line-per-field table, see the [**Cheatsheet**](/fluid/schema/cheatsheet).
 > 🟢 If you want a copy-pasteable minimal example, see the [**Minimal Valid Contract**](/fluid/schema/minimal-contract).
@@ -236,7 +238,7 @@ build:
       mode: incremental_dedup                  # full_refresh | incremental_append | incremental_dedup | incremental_merge | cdc | streaming
       cursor_field: updated_at
       connection:
-        secretRef: "vault://pg-prod-readonly"  # must be a URI (<scheme>://…), e.g. vault://, env://
+        secretRef: "vault://secret/pg-prod#password"  # must be a URI (<scheme>://…), e.g. vault://, env://
       streams: [public.customers, public.orders]
     sink:
       format: bigquery_table                   # iceberg | delta | parquet | csv | json | snowflake_table | bigquery_table | redshift_table | duckdb_table

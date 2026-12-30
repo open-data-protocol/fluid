@@ -79,8 +79,8 @@ pip-compile --generate-hashes --strip-extras \
     --output-file=scripts/requirements-docs.lock scripts/requirements-docs.txt
 ```
 
-A page is labelled by its schema's own `title`. The title of 0.7.7 does not say
-that it is a preview. `docs/schema/versions.md` says which state a version has.
+A page is labelled by its schema's own `title`. The title of a preview says that it is
+one.
 
 One of these files does not come from the renderer. json-schema-for-humans
 1.5.1 writes jQuery 3.4.1, which has known security advisories (CVE-2020-11022

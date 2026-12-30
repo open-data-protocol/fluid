@@ -1,6 +1,6 @@
 # FLUID 0.8: four ideas on one page
 
-**Status: draft for discussion.** This page explains the [design draft of FLUID 0.8](/fluid/design/0.8). Nothing on it is released. Write contracts for 0.7.6, the [latest stable version](/fluid/schema/versions).
+**Status: draft for discussion.** This page explains the [design draft of FLUID 0.8](/fluid/design/0.8). Nothing on it is released. Write contracts for 0.7.7, the [latest stable version](/fluid/schema/versions).
 
 A contract describes a data product in one file. In FLUID 0.8, everything around it has one of four places:
 

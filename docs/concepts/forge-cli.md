@@ -21,11 +21,11 @@ fluid --version
 
 ## Which FLUID versions it supports
 
-The JSON Schemas up to 0.7.7 are authored in forge-cli and published here. The schema of 0.8, which is in work, is written here (see [CONTRIBUTING.md](https://github.com/open-data-protocol/fluid/blob/main/CONTRIBUTING.md#where-the-schema-is-written)). As of data-product-forge 0.27.0:
+The JSON Schemas up to 0.7.7 are authored in forge-cli and published here. The schema of 0.8, which is in work, is written here (see [CONTRIBUTING.md](https://github.com/open-data-protocol/fluid/blob/main/CONTRIBUTING.md#where-the-schema-is-written)). As of data-product-forge 0.59.0:
 
 - It **bundles** the schemas for 0.7.1 to 0.7.7 and validates a contract against the schema of the `fluidVersion` it declares (`fluid validate --list-versions` lists them).
-- **0.7.6 is its default** — the newest stable version, and the one the contracts it builds declare. (`fluid init --quickstart` still writes its static customer-360 example at `fluidVersion: 0.7.5`.)
-- **0.7.7 is a preview**: validated when a contract declares it, never chosen by default. See [Stable and preview versions](/fluid/schema/versions#stable-and-preview-versions).
+- **0.7.7 is its default** since forge-cli 0.59.0 — the newest stable version, and the one the contracts it builds declare.
+- **It never chooses a preview** on its own. It validates one when a contract declares it. See [Stable and preview versions](/fluid/schema/versions#stable-and-preview-versions).
 - For an older version it does not bundle, it fetches the schema from this repository and caches it (`--offline` restricts it to bundled and cached schemas).
 - Its bundled 0.7.1 is a different document from the published 0.7.1 under the same `$id`; see [Versions](/fluid/schema/versions#_0-7-1-two-documents-share-one-id).
 

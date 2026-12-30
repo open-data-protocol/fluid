@@ -5,7 +5,7 @@ Contract Standard (ODCS). ODPS 4.3 is not released and can change. FLUID appears
 
 | Specification | Version used here |
 |---|---|
-| FLUID | 0.7.6, the latest stable version |
+| FLUID | 0.7.6 |
 | ODPS | 4.3 development draft, [commit `c5bb79f`](https://github.com/Open-Data-Product-Initiative/semantics/tree/c5bb79f07658ec7f7a3cb13f3e27dd26df3e6de8/drafts/semantics) of 22 December 2026 |
 | ODCS | 3.1.0, as in the examples of the draft; the example is also checked against 3.2.0 |
 

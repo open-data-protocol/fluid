@@ -9,7 +9,7 @@ An AI agent must answer four questions before it uses a data product. A person c
 
 ## Four questions
 
-| Question | What goes wrong without an answer | Where FLUID 0.7.6 holds it |
+| Question | What goes wrong without an answer | Where FLUID 0.7.7 holds it |
 |---|---|---|
 | Which columns are personal or confidential, and how must they be treated? | The agent shows personal data in an answer | `exposes[].contract.schema[].sensitivity` and `exposes[].policy.privacy.masking` |
 | May I use this data for this task? | A model is trained on data that must not be used for training | `exposes[].policy.agentPolicy`: use cases, models and token limits |

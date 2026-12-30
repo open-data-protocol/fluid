@@ -1,9 +1,9 @@
 # Schema Cheatsheet
 
-One row per field of the latest stable schema, **0.7.6**: a one-line meaning, whether it is required, and the version it first appeared in. Rows marked 🧪 were added in **0.7.6**; a contract needs `fluidVersion: "0.7.6"` or later to use them. The preview, 0.7.7, adds nested columns and the build `stream` and `mapping`; they are in its [release notes](/fluid/releases/0.7.7), not in this sheet.
+One row per field of **0.7.6**: a one-line meaning, whether it is required, and the version it first appeared in. Rows marked 🧪 were added in **0.7.6**; a contract needs `fluidVersion: "0.7.6"` or later to use them. The latest stable version, 0.7.7, adds more fields. They are in its [release notes](/fluid/releases/0.7.7#what-is-new), and not in this sheet yet.
 
 > 🧭 For a guided tour with context per block, read the [**Schema Anatomy**](/fluid/schema/anatomy).
-> 📚 For the exhaustive field-by-field reference, see [`specs/0.7.6/fluid-spec.html`](/fluid/specs/0.7.6/fluid-spec.html) (stable) or [`specs/0.7.7/fluid-spec.html`](/fluid/specs/0.7.7/fluid-spec.html) (preview).
+> 📚 For the exhaustive field-by-field reference, see [`specs/0.7.7/fluid-spec.html`](/fluid/specs/0.7.7/fluid-spec.html).
 
 "Since" is the version from which the field has been in the schema without interruption; where a member of the same name existed earlier and was removed, the row says so. Contracts before 0.5.7 had a different overall shape (see the [Changelog](/fluid/schema/changelog#before-0-7-1-history-before-the-compatibility-promise)), so for those blocks the current *shape* is newer than the name.
 

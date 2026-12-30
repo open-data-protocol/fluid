@@ -12,7 +12,7 @@
   <a href="https://open-data-protocol.github.io/fluid/schema/anatomy">🧭 Schema Anatomy</a> ·
   <a href="https://open-data-protocol.github.io/fluid/examples/">🚀 Examples</a> ·
   <a href="https://open-data-protocol.github.io/fluid/concepts/comparisons">🔄 FLUID, ODPS and ODCS</a> ·
-  <a href="https://open-data-protocol.github.io/fluid/releases/0.7.6">✨ What's New</a>
+  <a href="https://open-data-protocol.github.io/fluid/releases/0.7.7">✨ What's New</a>
 </p>
 
 ---
@@ -23,7 +23,7 @@ FLUID is one YAML file that describes a data product end to end — **schema, bu
 
 ```mermaid
 flowchart LR
-    F["FLUID v0.7.6<br/>your .fluid.yml<br/>complete on its own"]
+    F["FLUID v0.7.7<br/>your .fluid.yml<br/>complete on its own"]
     FC["forge-cli<br/>compiler → IaC + DAGs"]
     BIT["ODCS · ODPS · Open Data Product Standard<br/>for catalogs and consumers"]
     F -.->|compile + deploy| FC
@@ -35,7 +35,7 @@ FLUID is **standalone** — the contract is complete on its own. Everything else
 ## Minimal valid contract
 
 ```yaml
-fluidVersion: "0.7.6"
+fluidVersion: "0.7.7"
 kind: DataProduct
 id: demo.bronze.hello_world
 name: Hello World
@@ -61,16 +61,16 @@ exposes:
 
 ## JSON Schema
 
-- **Latest stable: 0.7.6** — `https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.6.json`
-- **Preview: 0.7.7** — `https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.7.json`. A contract uses it only by declaring `fluidVersion: "0.7.7"`, and it can still change before it is promoted to stable. See **[Stable and preview versions](https://open-data-protocol.github.io/fluid/schema/versions#stable-and-preview-versions)** and **[What's new in 0.7.7](https://open-data-protocol.github.io/fluid/releases/0.7.7)**.
+- **Latest stable: 0.7.7** — `https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.7.json`
+- **Next: 0.8.0.** It appears in numbered previews. A **[design draft](https://open-data-protocol.github.io/fluid/design/0.8)** is open for comments.
 - A document is validated against the schema of the `fluidVersion` it declares. To use a field, declare the version that added it — see **[Choosing `fluidVersion`](https://open-data-protocol.github.io/fluid/schema/versions#choosing-fluidversion)**.
-- Editor support — add this line to a file that declares `fluidVersion: "0.7.6"` (use the URL matching the version the file declares):
+- Editor support — add this line to a file that declares `fluidVersion: "0.7.7"` (use the URL matching the version the file declares):
   ```yaml
-  # yaml-language-server: $schema=https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.6.json
+  # yaml-language-server: $schema=https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.7.json
   ```
 - All versions, diffs, and the generated HTML reference: **[Schema → Versions](https://open-data-protocol.github.io/fluid/schema/versions)**.
 
-0.7.6 adds to 0.7.5. A valid 0.7.5 contract stays valid when it declares `"0.7.6"`, except for a few masking parameters that now have a type ([the exceptions](https://open-data-protocol.github.io/fluid/schema/versions#contracts-that-a-later-version-refuses)). See **[What's New in 0.7.6](https://open-data-protocol.github.io/fluid/releases/0.7.6)**.
+0.7.7 adds to 0.7.6. A valid 0.7.6 contract stays valid when it declares `"0.7.7"`, except where 0.7.7 protects secrets or access, or where a member belongs to an experimental part ([the exceptions](https://open-data-protocol.github.io/fluid/schema/versions#contracts-that-a-later-version-refuses)). See **[What's New in 0.7.7](https://open-data-protocol.github.io/fluid/releases/0.7.7)**.
 
 ## Validate a contract
 

@@ -7,7 +7,7 @@
     "The rule for sorting: a part is experimental when it describes how one tool works, or when its meaning is not settled. When in doubt it is experimental. It can move into the core later, but nothing can leave the core."
   ],
   "0.7.7": {
-    "status": "proposed: 0.7.7 is a preview, and the maintainers decide this list when it becomes stable",
+    "status": "decided: these are the experimental parts of the stable version",
     "parts": [
       {
         "name": "Spark builds",
