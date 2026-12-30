@@ -108,8 +108,8 @@ The rules, which [GOVERNANCE.md](../GOVERNANCE.md#the-register-of-names) explain
 Then run the checks:
 
 ```bash
-python3 scripts/build_advice.py               # the register and the advice are in order
-python3 conformance/run.py --version 0.8.0    # every case gives the expected result
+python3 scripts/build_advice.py                         # the register and the advice are in order
+python3 conformance/run.py --version 0.8.0-preview.1    # every case gives the expected result
 ```
 
 ## Adding a shared extension
