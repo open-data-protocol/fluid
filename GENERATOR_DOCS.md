@@ -82,6 +82,20 @@ pip-compile --generate-hashes --strip-extras \
 A preview's page is labelled by its schema's own `title`; for 0.7.7 that reads
 "FLUID 0.7.7 — Preview: recursive streaming types".
 
+One of these files does not come from the renderer. json-schema-for-humans
+1.5.1 writes jQuery 3.4.1, which has known security advisories (CVE-2020-11022
+and CVE-2020-11023). The script puts
+`scripts/vendor/jquery-3.8.0.min.js` in its place and changes the name in the
+page. The file is `dist/jquery.min.js` of the npm package `jquery` 3.8.0, the
+same bytes as `https://code.jquery.com/jquery-3.8.0.min.js`, under the MIT
+licence. Its sha256 is in `offlineAssets`. Nothing is downloaded while the
+script runs.
+
+To move to a newer 3.x release, put the new file in `scripts/vendor/` and
+compare it with both sources. Then change the name in `generate-docs.py`,
+`offlineAssets`, `REUSE.toml`, `tests/meta_test.py` and this file, and render
+every page, the frozen ones too. Bootstrap 4.3.1 needs a jQuery below 4.
+
 A page loads nothing from a third-party host. The `js_offline` template writes
 the stylesheets, scripts and fonts a page needs beside it, in `css/`, `js/` and
 `font/`, and the page refers to them by relative path, so it works from any

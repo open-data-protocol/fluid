@@ -2984,13 +2984,13 @@ def unaccounted_files_gate_is_load_bearing() -> None:
         stray.unlink()
 
         # 6. a support file of an older page edited, and a support file missing from a synced page
-        support = root / "specs" / "0.7.1" / "js" / "jquery-3.4.1.min.js"
+        support = root / "specs" / "0.7.1" / "js" / "jquery-3.8.0.min.js"
         original = support.read_bytes()
         support.write_bytes(original + b" ")
         r = gate()
         check(
             "rejects a one-byte change to a support file of an older page",
-            r.returncode == 1 and "specs/0.7.1/js/jquery-3.4.1.min.js" in r.stderr,
+            r.returncode == 1 and "specs/0.7.1/js/jquery-3.8.0.min.js" in r.stderr,
             f"exit={r.returncode}",
         )
         support.write_bytes(original)

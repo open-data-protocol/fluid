@@ -99,11 +99,15 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "MIT"
 
-# jQuery 3.4.1, https://github.com/jquery/jquery
+# jQuery 3.8.0, https://github.com/jquery/jquery. The file in scripts/vendor/ is
+# the one that generate-docs.py puts beside each page.
 [[annotations]]
-path = "specs/*/js/jquery-3.4.1.min.js"
+path = [
+    "scripts/vendor/jquery-3.8.0.min.js",
+    "specs/*/js/jquery-3.8.0.min.js",
+]
 precedence = "override"
-SPDX-FileCopyrightText = "JS Foundation and other contributors, https://js.foundation/"
+SPDX-FileCopyrightText = "OpenJS Foundation and other contributors, https://openjsf.org/"
 SPDX-License-Identifier = "MIT"
 
 # The Overpass font.

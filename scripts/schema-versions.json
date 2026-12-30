@@ -6,7 +6,7 @@
     "check-schema-drift.py fails when this file disagrees with the release it compares against (a new bundled version, a preview promoted to stable), so editing it is part of every re-vendor, not a separate chore.",
     "upstream.ref and upstream.commit are the forge-cli release the synced schemas were vendored from, and the one check-schema-drift.py compares them with. It fetches by the commit, so the result does not change when forge-cli publishes or moves a tag. Moving to a newer release is a change to these two fields, reviewed in a pull request. commit is the peeled commit of the tag (git ls-remote <repo> refs/tags/<tag>^{}), not the annotated tag object.",
     "frozen maps every file under schema/ and specs/ that is NOT generated from a synced schema and is not a support file of a page to its sha256: the versions before 0.7.2, which are not synced, and the HTML pages of those versions. generate-docs.py --check verifies the hashes offline and fails on any file under schema/ or specs/ that is neither synced output, a support file nor listed here, so these cannot be edited, and nothing can be added beside them, unnoticed. Changing an entry is a deliberate edit to this file. An entry is a sha256, or an object with the sha256 and the reason the lock last changed.",
-    "offlineAssets lists the support files of a page, relative to specs/<version>/, with their sha256: the stylesheets, scripts and fonts that the offline page template writes beside the page. They are the same bytes in every version, so no page loads anything from a third-party host. Every page directory, synced or not, holds these files beside its page, and generate-docs.py --check also fails when a fresh render writes a different set."
+    "offlineAssets lists the support files of a page, relative to specs/<version>/, with their sha256: the stylesheets, scripts and fonts that the offline page template writes beside the page. They are the same bytes in every version, so no page loads anything from a third-party host. Every page directory, synced or not, holds these files beside its page, and generate-docs.py --check also fails when a fresh render writes a different set. The renderer's copy of jQuery is replaced by the file in scripts/vendor/, from the npm package jquery, under the MIT licence."
   ],
   "upstream": {
     "repository": "Agenticstiger/forge-cli",
@@ -32,7 +32,7 @@
     "font/qFdH35WCmI96Ajtm81GqU9vyww.woff2": "30eeeeeb722da466a655ea9b9bac1532e8e0b74e5bbbb0c0b07a834da9c0ca5e",
     "font/qFdH35WCmI96Ajtm81GrU9vyww.woff2": "dbde2db6bb7732d2f16fadd3f37a49427e43d33bd07eff47e115503e71e1c143",
     "js/bootstrap-4.3.1.min.js": "0a34a87842c539c1f4feec56bba982fd596b73500046a6e6fe38a22260c6577b",
-    "js/jquery-3.4.1.min.js": "0925e8ad7bd971391a8b1e98be8e87a6971919eb5b60c196485941c3c1df089a",
+    "js/jquery-3.8.0.min.js": "42c9beb67d11f78edb63796d0d9bfb074d0fc1a20b47ad72fcb7fb0f3dc6a6fe",
     "js/schema_doc.min.js": "165a29291d7d66653e46fd1ac5868f63e18f9d67c06ea9ebcb95d4830a528e68"
   },
   "frozen": {
@@ -46,24 +46,24 @@
     "schema/fluid-schema-0.7.1.json": "b9ed5f201a9462f3267e1ea2b51a4e51066540b965149849aacce2f0e20d9df5",
     "specs/0.2.0/fluid-schema-0.2.0.json": "3b48623e0e50db833ee55fdefe85b2b03791a84d88aad0d1985ba4c33cfe3c75",
     "specs/0.2.0/fluid-spec.html": {
-      "sha256": "06b7094cdb90a96eaae265aa729bc0aec21e1e839c724da627235f6136847d7d",
-      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer."
+      "sha256": "ddf89b3780d4482f89c875f6bbaa0af79e9e0feed2e87ef266de3d89973999b3",
+      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer. Rendered once more to load jQuery 3.8.0 in place of 3.4.1, which has known security advisories. Only the name of the script changed in the page."
     },
     "specs/0.3.0/fluid-spec.html": {
-      "sha256": "73ab7c42ead2a1be088a2d99b0d760ecbf2a405e75c0df7f0cdd122dc93c9514",
-      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer."
+      "sha256": "7d2d47fb05565987f7353cd35b1f1ec75e54b3ed5700849bf128f0d0bfdc362b",
+      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer. Rendered once more to load jQuery 3.8.0 in place of 3.4.1, which has known security advisories. Only the name of the script changed in the page."
     },
     "specs/0.4.0/fluid-spec.html": {
-      "sha256": "c339d4587707bb15e82935831131bb66be81aad68973a0efc34d6d604a3410bb",
-      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer."
+      "sha256": "f441596251a5e1b5820a178d8169911bb26bc4997ffab1aa48e7916d391253a0",
+      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer. Rendered once more to load jQuery 3.8.0 in place of 3.4.1, which has known security advisories. Only the name of the script changed in the page."
     },
     "specs/0.5.7/fluid-spec.html": {
-      "sha256": "06ada5283b3ced8ef2534d820e60f797fef3d5b2478c786b6188703207cea1c3",
-      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer."
+      "sha256": "89d4907077a74d60e41a7b6ab0c5ecec6ba41b850f11f6bb36fd7847086708d5",
+      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, and only the render date is gone from the footer. Rendered once more to load jQuery 3.8.0 in place of 3.4.1, which has known security advisories. Only the name of the script changed in the page."
     },
     "specs/0.7.1/fluid-spec.html": {
-      "sha256": "c7edaac52fa6ab3baf435eb66810322edcf7bbd2e60b73fc69f2b4e3a0a30493",
-      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, apart from one example value and the render date in the footer: the example document's fluidVersion read 0.5.7 in the earlier render and reads 0.7.1 now, as in the schema file."
+      "sha256": "a8f4465a5caae3797abaa2bac774e8e106c053a7b8d48dc12757aed749d60ae0",
+      "reason": "Rendered again with the offline page template: the page now loads its scripts, styles and fonts from this repository and not from third-party hosts. The visible text is unchanged, apart from one example value and the render date in the footer: the example document's fluidVersion read 0.5.7 in the earlier render and reads 0.7.1 now, as in the schema file. Rendered once more to load jQuery 3.8.0 in place of 3.4.1, which has known security advisories. Only the name of the script changed in the page."
     }
   }
 }

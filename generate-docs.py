@@ -33,7 +33,9 @@ The pages use the renderer's offline template, so a page loads nothing from a
 third-party host: its stylesheets, scripts and fonts are files in
 specs/<version>/css, js and font. They are the same files in every version;
 "offlineAssets" in scripts/schema-versions.json lists them with their sha256,
-and --check compares the file set of a fresh render with that list.
+and --check compares the file set of a fresh render with that list. jQuery is
+the one file that does not come from the renderer: the renderer's copy is old,
+so the file in scripts/vendor/ takes its place in every page directory.
 
 --check also accounts for every file under schema/ and specs/, offline. A file
 is either generated (schema/fluid-schema-<synced>.json, which the drift check
@@ -57,6 +59,7 @@ import filecmp
 import hashlib
 import json
 import re
+import shutil
 import sys
 import tempfile
 from pathlib import Path, PurePosixPath
@@ -73,6 +76,10 @@ VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
 REQUIREMENTS = REPO / "scripts" / "requirements-docs.txt"
 LOCK = REPO / "scripts" / "requirements-docs.lock"
 PAGE = "fluid-spec.html"
+# The renderer writes its own, older copy of jQuery. Each page gets this file in its place, from this repository.
+RENDERER_JQUERY = "js/jquery-3.4.1.min.js"
+JQUERY = "js/jquery-3.8.0.min.js"
+JQUERY_SOURCE = REPO / "scripts" / "vendor" / PurePosixPath(JQUERY).name
 # A page loads files from its own directory only. These find a load from another host: an absolute or
 # protocol-relative URL in a tag that fetches something, or in a stylesheet. They are a tripwire for the usual ways
 # a page pulls in a third-party file, not a sandbox: the pages are also checked byte for byte. White space is squeezed
@@ -230,6 +237,9 @@ def check_inventory(data: Dict) -> List[str]:
     synced_schemas = {f"schema/fluid-schema-{v}.json" for v in synced}
     problems: List[str] = []
 
+    if not JQUERY_SOURCE.is_file() or sha256_of(JQUERY_SOURCE) != assets.get(JQUERY):
+        problems.append(f"{JQUERY_SOURCE.relative_to(REPO).as_posix()}: missing, or differs from the sha256 of {JQUERY} in \"offlineAssets\"")
+
     ours = {rel: (v, digest) for v, files in published().items() for rel, digest in files.items()}
     for rel, (version, digest) in sorted(ours.items()):
         path = REPO / rel
@@ -313,7 +323,20 @@ def render(version: str, out_dir: Path) -> None:
         sys.exit(f"generate-docs: no schema for version {version}: {schema_file}")
     out_dir.mkdir(parents=True, exist_ok=True)
     config = GenerationConfiguration(template_name="js_offline", footer_show_time=False)
-    generate_from_filename(str(schema_file), str(out_dir / "fluid-spec.html"), config=config)
+    generate_from_filename(str(schema_file), str(out_dir / PAGE), config=config)
+    replace_jquery(out_dir)
+
+
+def replace_jquery(out_dir: Path) -> None:
+    """Put JQUERY in the place of the renderer's copy, in the directory and in the page."""
+    page = out_dir / PAGE
+    html = page.read_bytes()
+    old, new = (f'src="{name}"'.encode() for name in (RENDERER_JQUERY, JQUERY))
+    if html.count(old) != 1:
+        sys.exit(f"generate-docs: the rendered page does not load {RENDERER_JQUERY} exactly once; see replace_jquery")
+    page.write_bytes(html.replace(old, new))
+    (out_dir / RENDERER_JQUERY).unlink()
+    shutil.copyfile(JQUERY_SOURCE, out_dir / JQUERY)
 
 
 def main(argv: List[str] | None = None) -> int:
