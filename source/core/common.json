@@ -62,8 +62,8 @@
     },
     "isoDuration": {
       "$ref": "#/$defs/oneLine",
-      "pattern": "^P([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+S)?)?$",
-      "description": "ISO-8601 duration (e.g., P1D, PT15M, P2Y6M).",
+      "pattern": "^P([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\\.[0-9]+)?S)?)?$",
+      "description": "A length of time as in ISO 8601, such as P1D, PT15M or P2Y6M. Seconds can have a fraction: PT0.2S is 200 milliseconds.",
       "minLength": 2
     },
     "sensitivityLevel": {
