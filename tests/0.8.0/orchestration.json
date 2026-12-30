@@ -7857,6 +7857,65 @@
       ]
     },
     {
+      "description": "a sensor for an object in Google Cloud Storage has the name of Airflow, or the older name that Airflow does not have",
+      "valid": true,
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "customer_profiles",
+        "name": "Customer Profiles",
+        "metadata": {
+          "owner": {
+            "team": "customer-analytics"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "profiles_table",
+            "kind": "table",
+            "binding": {
+              "platform": "gcp",
+              "format": "bigquery_table",
+              "location": {
+                "project": "acme-prod",
+                "dataset": "customers",
+                "table": "profiles"
+              }
+            },
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "orchestration": {
+          "engine": "airflow",
+          "airflow": {
+            "tasks": [
+              {
+                "taskId": "load",
+                "type": "custom"
+              }
+            ],
+            "sensors": [
+              {
+                "taskId": "wait_for_file",
+                "sensorType": "GCSObjectExistenceSensor"
+              },
+              {
+                "taskId": "wait_for_other_file",
+                "sensorType": "GCSObjectSensor"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "description": "a sensor's sensorType names a value outside the enum",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",

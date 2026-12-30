@@ -8,7 +8,7 @@
       "properties": {
         "rules": {
           "type": "array",
-          "description": "The quality rules. Each one is measured by itself.",
+          "description": "The quality rules. Each one is measured by itself. A tool reports a rule that it cannot check as not checked, never as passed, and the run goes on.",
           "items": {
             "$ref": "#/$defs/dqRule"
           }
@@ -59,7 +59,7 @@
         },
         "type": {
           "type": "string",
-          "description": "What is measured. completeness: the share of rows in which the column has a value. uniqueness: the number of different values, divided by the number of rows in which the column has a value. valid_values: of the rows in which the column has a value, the share in which that value is allowed. The column says what is allowed, with a type such as enum('a','b') or with its validationRules. accuracy: the share of rows that are right. The description of the rule says when a row is right. freshness: the age of the newest value in a column that holds a time. schema: the output has the columns of the contract, with their types. It may have more columns. anomaly_detection: the number of rows, with the selector *, or each value of a column, against the limit in threshold. Without a limit, the tool decides what is unusual. drift_detection: whether the values of a column are distributed as they were before.",
+          "description": "What is measured. completeness: the share of rows in which the column has a value. uniqueness: the number of different values, divided by the number of rows in which the column has a value. valid_values: of the rows in which the column has a value, the share in which that value is allowed. The column says what is allowed, with a type such as enum('a','b') or with its validationRules. accuracy: the share of rows that are right. The description of the rule says when a row is right. freshness: the age of the newest value in the column that `selector` names. schema: the output has the columns of the contract, with their types. It may have more columns. anomaly_detection: the number of rows, with the selector *, or each value of a column, against the limit in threshold. Without a limit, the tool decides what is unusual. When it has no method for that, the rule is not checked. drift_detection: whether the values of a column are distributed as they were before.",
           "enum": [
             "freshness",
             "completeness",
@@ -73,7 +73,7 @@
         },
         "selector": {
           "type": "string",
-          "description": "What the rule looks at: the name of a column, several names with commas between them, or * for the whole output. With several columns, uniqueness is about the combination of their values, accuracy is about the row, and completeness and valid_values hold for each column. For the other types, name one column. A tool may understand other forms."
+          "description": "What the rule looks at: the name of a column, several names with commas between them, or * for the whole output. With several columns, uniqueness is about the combination of their values, accuracy is about the row, and completeness and valid_values hold for each column. For freshness, name the column that holds the time. Without one, the rule is not checked. For the other types, name one column. A tool may understand other forms."
         },
         "threshold": {
           "type": "number",
@@ -93,7 +93,7 @@
         },
         "window": {
           "$ref": "#/$defs/isoDuration",
-          "description": "For freshness: the highest age of the newest value, such as PT6H. Without it, the rule has no limit. For anomaly_detection: the earlier period to compare with, such as P30D. For the other types: the period that the rule is about, such as P7D for the last seven days. The rule does not say which column holds the time. A tool that cannot apply the period says so and does not report a pass."
+          "description": "For freshness: the highest age of the newest value, such as PT6H. Without it, the rule has no limit and is not checked. For anomaly_detection: the earlier period to compare with, such as P30D. For the other types: the period that the rule is about, such as P7D for the last seven days. For these types, the rule does not say which column holds the time. When a tool cannot apply the period, the rule is not checked."
         },
         "severity": {
           "type": "string",
@@ -107,7 +107,7 @@
         },
         "description": {
           "type": "string",
-          "description": "What the rule says, in words. For accuracy, these words say when a row is right. A tool that cannot check them says so and does not report a pass."
+          "description": "What the rule says, in words. For accuracy, these words say when a row is right. When a tool cannot check them, the rule is not checked."
         },
         "tags": {
           "$ref": "#/$defs/tags",

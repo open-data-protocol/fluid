@@ -521,14 +521,14 @@
           "properties": {
             "requiredRoles": {
               "type": "array",
-              "description": "The roles that a person needs for this task. This member states them. Whether they are enforced depends on the tool.",
+              "description": "The roles that a person needs for this task. A tool that cannot check them says so.",
               "items": {
                 "type": "string"
               }
             },
             "approvalRequired": {
               "type": "boolean",
-              "description": "Whether somebody has to approve the task before it runs. Whether the run waits for that depends on the tool."
+              "description": "Whether somebody has to approve the task before it runs. A tool that cannot wait for the approval stops, and creates nothing that runs the task without it."
             },
             "approvers": {
               "type": "array",
@@ -800,13 +800,14 @@
         },
         "sensorType": {
           "type": "string",
-          "description": "What the sensor waits for. FileSensor: a file. ExternalTaskSensor: a task, a group of tasks or a run of another DAG. TimeSensor: a time of the day. HttpSensor: the right answer from a web address. S3KeySensor: an object in Amazon S3. GCSObjectSensor: an object in Google Cloud Storage. custom: something else.",
+          "description": "What the sensor waits for. FileSensor: a file. ExternalTaskSensor: a task, a group of tasks or a run of another DAG. TimeSensor: a time of the day. HttpSensor: the right answer from a web address. S3KeySensor: an object in Amazon S3. GCSObjectExistenceSensor: an object in Google Cloud Storage. GCSObjectSensor: the same. Airflow has no sensor with this name, and it stays valid for older contracts. custom: something else.",
           "enum": [
             "FileSensor",
             "ExternalTaskSensor",
             "TimeSensor",
             "HttpSensor",
             "S3KeySensor",
+            "GCSObjectExistenceSensor",
             "GCSObjectSensor",
             "custom"
           ]
@@ -817,7 +818,7 @@
         },
         "pokInterval": {
           "type": "integer",
-          "description": "How long to wait between two checks, in seconds.",
+          "description": "How long to wait between two checks, in seconds. Airflow calls this poke_interval. The spelling here is a mistake that stays, so that older contracts are still valid.",
           "minimum": 1,
           "default": 60
         },
