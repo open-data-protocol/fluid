@@ -48,7 +48,8 @@
                 "description": "Column expression. Defaults to entity name if omitted."
               },
               "description": {
-                "type": "string"
+                "type": "string",
+                "description": "What the entity stands for, in words."
               }
             }
           }
@@ -69,7 +70,8 @@
                 "description": "Measure name (e.g., 'total_amount', 'order_count')."
               },
               "description": {
-                "type": "string"
+                "type": "string",
+                "description": "What the measure means, in words."
               },
               "agg": {
                 "type": "string",
@@ -116,7 +118,8 @@
                 "description": "Dimension over which this measure cannot be naively aggregated (e.g., account balances).",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The name of that dimension, as in `dimensions`, such as snapshot_date."
                   },
                   "windowChoice": {
                     "type": "string",
@@ -164,7 +167,8 @@
                 "description": "SQL expression. Defaults to dimension name if omitted."
               },
               "description": {
-                "type": "string"
+                "type": "string",
+                "description": "What the dimension stands for, in words."
               },
               "typeParams": {
                 "type": "object",

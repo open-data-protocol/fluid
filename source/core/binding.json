@@ -3,6 +3,7 @@
   "$defs": {
     "binding": {
       "type": "object",
+      "description": "Where the output is: the platform, the format and the address.",
       "additionalProperties": false,
       "required": [
         "platform",
@@ -248,7 +249,8 @@
           }
         },
         "location": {
-          "$ref": "#/$defs/bindingLocation"
+          "$ref": "#/$defs/bindingLocation",
+          "description": "The address of the output on its platform, such as the database, the schema and the table."
         },
         "tags": {
           "$ref": "#/$defs/tags",
@@ -358,7 +360,8 @@
           }
         },
         "extensions": {
-          "$ref": "#/$defs/extensions"
+          "$ref": "#/$defs/extensions",
+          "description": "Extensions that belong to this binding."
         }
       },
       "allOf": [

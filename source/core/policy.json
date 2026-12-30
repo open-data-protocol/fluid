@@ -3,10 +3,12 @@
   "$defs": {
     "exposePolicy": {
       "type": "object",
+      "description": "Who may use the output and how, and how its data is protected.",
       "additionalProperties": false,
       "properties": {
         "authn": {
           "type": "string",
+          "description": "How a user or a program has to prove who it is. This member states it and does not set it up. oidc: with OpenID Connect. oauth2: with an access token of OAuth 2.0. api_key: with a key that it sends along. none: no proof is needed. custom: in another way. iam: with the identity service of the cloud platform. jwt: with a signed token, a JSON Web Token.",
           "enum": [
             "oidc",
             "oauth2",
@@ -19,16 +21,19 @@
         },
         "authz": {
           "type": "object",
+          "description": "Who may read and write the output, and which columns and rows.",
           "additionalProperties": false,
           "properties": {
             "readers": {
               "type": "array",
+              "description": "Who may read the output, such as group:analysts. Whoever `accessPolicy` lets read is a reader too. Whether a name here gives access by itself depends on the tool and the platform.",
               "items": {
                 "type": "string"
               }
             },
             "writers": {
               "type": "array",
+              "description": "Who may write the output, such as the service account of a pipeline. Whether a name here gives access by itself depends on the tool and the platform.",
               "items": {
                 "type": "string"
               }
@@ -164,7 +169,8 @@
                     "description": "One SQL boolean expression over the expose's columns, e.g. consent_data_analytics = true AND is_suppressed = false."
                   },
                   "description": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "What the filter is for, in words."
                   }
                 }
               }
@@ -173,6 +179,7 @@
         },
         "privacy": {
           "type": "object",
+          "description": "How columns are treated before they are stored, which only some builds can do (see `masking`), and a condition for the rows.",
           "additionalProperties": false,
           "properties": {
             "masking": {
@@ -187,7 +194,8 @@
                 ],
                 "properties": {
                   "column": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The name of the column to treat."
                   },
                   "strategy": {
                     "type": "string",
@@ -245,6 +253,7 @@
             },
             "rowLevelPolicy": {
               "type": "object",
+              "description": "A condition on the rows of the whole output. It names no principal. Do not count on it alone, because many tools cannot apply it. To limit the rows that a certain principal reads, use `rowFilters` under `authz`.",
               "additionalProperties": false,
               "required": [
                 "expression"
@@ -276,6 +285,7 @@
         },
         "classification": {
           "type": "string",
+          "description": "How sensitive the data of the output is, from Public, the least sensitive, to Restricted, the most sensitive.",
           "enum": [
             "Public",
             "Internal",
