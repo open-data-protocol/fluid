@@ -15,5 +15,6 @@ Everything you need to read, write, and validate a FLUID contract. **The latest 
 
 - **JSON Schema (0.7.7, stable):** [`/fluid/schema/fluid-schema-0.7.7.json`](/fluid/schema/fluid-schema-0.7.7.json) — point your validator here.
 - **Generated HTML reference (0.7.7):** [`/fluid/specs/0.7.7/fluid-spec.html`](/fluid/specs/0.7.7/fluid-spec.html) — every type, enum and validation rule, rendered from the schema.
+- **Preview (0.8.0-preview.1):** [`fluid-schema-0.8.0-preview.1.json`](/fluid/schema/fluid-schema-0.8.0-preview.1.json) · [`specs/0.8.0-preview.1/fluid-spec.html`](/fluid/specs/0.8.0-preview.1/fluid-spec.html).
 
 Validate a document against the schema of the `fluidVersion` it declares. For older versions, see [**Versions**](/fluid/schema/versions).

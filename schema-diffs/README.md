@@ -17,8 +17,9 @@ This directory contains human-readable diffs between each version of the FLUID s
 - [0.7.4 → 0.7.5](diff-0.7.4-to-0.7.5.md)
 - [0.7.5 → 0.7.6](diff-0.7.5-to-0.7.6.md)
 - [0.7.6 → 0.7.7](diff-0.7.6-to-0.7.7.md)
+- [0.7.7 → 0.8.0-preview.1](diff-0.7.7-to-0.8.0-preview.1.md)
 
 ---
 
-**Versions tracked:** 14
-**Diff files generated:** 13
+**Versions tracked:** 15
+**Diff files generated:** 14

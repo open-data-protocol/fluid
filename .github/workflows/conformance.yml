@@ -180,14 +180,13 @@ jobs:
       # test, never the referee. Installing latest-stable here is deliberate:
       # it is how the Command Center installs it, so a divergence between the
       # standard and the engine surfaces on this repo's PRs rather than in a
-      # customer's container.
+      # customer's container. An installation that fails, fails this job: else
+      # nobody would see that the check did not run. The release also has to know
+      # every version that is published here, a preview too.
       - name: install the reference implementation
         run: pip install data-product-forge
-        continue-on-error: true
-        id: install_forge
 
       - name: check the reference implementation against the corpus
-        if: steps.install_forge.outcome == 'success'
         run: python3 conformance/check_reference.py
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

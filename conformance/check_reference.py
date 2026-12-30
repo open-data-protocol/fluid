@@ -24,8 +24,18 @@ first; the others plug in the same way.
     python3 conformance/check_reference.py
     python3 conformance/check_reference.py --junit reference.xml
 
-Exit 0 when the implementation's verdict matches the corpus on every case,
-1 on any disagreement, 2 if the implementation is not installed.
+A contract is right when the case says it is valid and names no ``problems``, as in
+``check_tool.py``.
+
+The installed release has to know every published version. When a numbered preview is
+missing there, all other cases run, and then the check fails. A preview can be published
+before a release reads it. Then name it: ``--without 0.8.0-preview.2``. That works only as
+long as the release really lacks it, and only for a preview. The version in work is left
+out, and the check says so.
+
+Exit 0 when the implementation's verdict matches the corpus on every case, 1 on any
+disagreement or when a published preview is missing, 2 if the implementation is not
+installed or an option is wrong.
 
 A disagreement is not automatically an implementation bug. It can equally mean
 the corpus is wrong, or that the implementation deliberately applies semantic
@@ -46,10 +56,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run import (  # noqa: E402
     CorpusError,
     discover_versions,
+    is_right,
     load_corpus,
     write_junit,
 )
 from build_schema import SourceError, version_in_work  # noqa: E402  (run adds scripts/ to the path)
+from schema_versions import published  # noqa: E402
 
 
 def load_reference():
@@ -88,6 +100,7 @@ def verdict(manager, contract: Dict[str, Any], version: str) -> Dict[str, Any]:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--version", action="append", dest="versions", metavar="X.Y.Z")
+    ap.add_argument("--without", action="append", default=[], metavar="X.Y.Z-preview.N", help="a published preview that no release reads yet")
     ap.add_argument("--junit", type=Path, metavar="PATH")
     args = ap.parse_args(argv)
 
@@ -96,16 +109,36 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 2
 
     versions = args.versions
+    known = list(getattr(manager, "BUNDLED_VERSIONS", []))
+    missing: Dict[str, int] = {}  # a published preview that the release lacks, and the number of its cases
+    for version in args.without:
+        why = "only a published preview can be left out" if "-preview." not in version or version not in published() else "this release has it" if version in known else ""
+        if why:
+            print(f"check_reference: --without {version}: {why}", file=sys.stderr)
+            return 2
     if not versions:
         try:
             versions = discover_versions()
             work = version_in_work()
+            missing = {
+                version: len(load_corpus(version, include_optional=True))
+                for version in versions
+                if "-preview." in version and version != work and version not in args.without and known and version not in known
+            }
         except (CorpusError, SourceError) as exc:
             print(f"check_reference: {exc}", file=sys.stderr)
             return 2
-        if work in versions:
-            versions.remove(work)
-            print(f"{work} is in work and no release has it, so it is left out (--version {work} runs it)")
+        for version in published():
+            if "-preview." in version and version not in versions:
+                print(f"{version} has its cases in the release v{version}, so they do not run here")
+        for version in list(versions):
+            if version == work:
+                print(f"{version} is in work and no release has it, so it is left out (--version {version} runs it)")
+            elif version in args.without:
+                print(f"{version} is published and this release does not have it, so it is left out as you asked")
+            elif version not in missing:
+                continue
+            versions.remove(version)
     results: List[Dict[str, Any]] = []
     disagreements: List[str] = []
     unimplemented: List[str] = []
@@ -122,7 +155,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for case in cases:
             test_id = f"{version}/{case['id']}"
             got = verdict(manager, case["contract"], version)
-            agrees = got["valid"] == case["valid"]
+            agrees = got["valid"] == is_right(case)
             optional = bool(case.get("optional"))
             detail = ""
             if not agrees and optional:
@@ -141,7 +174,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 )
                 continue
             if not agrees:
-                expected = "VALID" if case["valid"] else "INVALID"
+                expected = "VALID" if is_right(case) else "VALID, AND NOT CONSISTENT" if case["valid"] else "INVALID"
                 actual = "VALID" if got["valid"] else "INVALID"
                 detail = (
                     f"corpus says {expected}, {version} reference implementation "
@@ -178,7 +211,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         write_junit(args.junit, results)
         print(f"  junit: {args.junit}")
 
-    return 1 if disagreements else 0
+    for version, count in missing.items():
+        print(
+            f"\nMISSING  {version}\n"
+            f"  It is published, and the installed reference implementation does not know it.\n"
+            f"  That one knows {', '.join(known)}.\n"
+            f"  So none of its {count} cases ran. Install a release that reads it. If there is none yet,\n"
+            f"  say so with --without {version}"
+        )
+
+    return 1 if disagreements or missing else 0
 
 
 if __name__ == "__main__":

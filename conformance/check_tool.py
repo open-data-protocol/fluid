@@ -50,7 +50,7 @@ from typing import Any, Dict, List, Optional, Sequence, Set
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from consistency import RULES  # noqa: E402
-from run import CorpusError, discover_versions, load_corpus, write_junit  # noqa: E402
+from run import CorpusError, cases_are_here, discover_versions, is_right, load_corpus, write_junit  # noqa: E402
 from schema_versions import versions_here  # noqa: E402  (run adds scripts/ to the path)
 
 SHOWN = 20  # wrong or missing answers that are printed
@@ -158,10 +158,6 @@ def ask(command: Sequence[str], contract: Any, as_json: bool, timeout: float, ru
         return {"answer": None if code is None else ANSWERS.get(code), "did": did, "said": last_line(output)}
     finally:
         shutil.rmtree(folder, ignore_errors=True)
-
-
-def is_right(case: Dict[str, Any]) -> bool:
-    return case["valid"] and not case.get("problems")
 
 
 def of_another_version(case: Dict[str, Any], version: str) -> bool:
@@ -272,6 +268,7 @@ def judge(argv: Optional[Sequence[str]]) -> int:
         except ImportError:
             return stop("PyYAML is not installed. Run pip install pyyaml, or use --json.")
     try:
+        cases_are_here(args.version)
         versions = discover_versions()
         if args.version not in versions:
             return stop(f"there are no cases for version {args.version}. There are cases for: {', '.join(versions)}")

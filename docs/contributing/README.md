@@ -6,7 +6,7 @@ FLUID is an open specification, licensed under the [Apache License 2.0](https://
 
 ## Where the schema is written
 
-From 0.8 on, the JSON Schema is written in this repository, in [`source/`](https://github.com/open-data-protocol/fluid/blob/main/source/README.md), and a change to it is a pull request here. 0.8 is in work: the [design draft](/fluid/design/0.8) says what it is about.
+From 0.8 on, the JSON Schema is written in this repository, in [`source/`](https://github.com/open-data-protocol/fluid/blob/main/source/README.md), and a change to it is a pull request here. 0.8.0 appears in numbered [previews](/fluid/schema/versions#stable-and-preview-versions), and the [design draft](/fluid/design/0.8) says what it is about.
 
 To add a known name, such as a platform, to the register of 0.8, see [Registering a name](https://github.com/open-data-protocol/fluid/blob/main/source/README.md#registering-a-name).
 

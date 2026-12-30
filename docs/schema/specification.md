@@ -531,7 +531,7 @@ A task of the type `provider_action` requires `provider`, `action` and `params`.
 
 ### 1.8 What 0.7.7 leaves open
 
-0.7.7 names some things and does not define them. A tool decides. Three examples: what the types of quality rules measure (all but `condition`), what a rule says about an output without rows, and what the severity `warn` changes in an acquisition build. The design draft of 0.8 [defines them](/fluid/design/0.8#smaller-changes). This page does not take these definitions over, because they are not part of 0.7.7.
+0.7.7 names some things and does not define them. A tool decides. Three examples: what the types of quality rules measure (all but `condition`), what a rule says about an output without rows, and what the severity `warn` changes in an acquisition build. The first preview of 0.8.0 defines them: see [what gets a meaning](/fluid/releases/from-0.7.7-to-0.8.0#what-gets-a-meaning) and [fields that were unclear](/fluid/releases/from-0.7.7-to-0.8.0#fields-that-were-unclear). This page does not take these definitions over, because they are not part of 0.7.7.
 
 ---
 

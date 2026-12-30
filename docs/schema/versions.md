@@ -3,10 +3,11 @@
 Every published version of the FLUID JSON Schema. Point your validator at a version's JSON Schema; read its generated HTML reference for the field-by-field detail.
 
 - **Latest stable: 0.7.7.** Use it for new contracts. Some of its parts are [experimental](/fluid/design/0.8#what-0-8-takes-from-0-7-7): they work, and a later version can change or move them.
-- **Next: 0.8.0.** It appears in numbered previews, and it has no date. A [design draft](/fluid/design/0.8) is open for comments. Nothing in it is released.
+- **Preview: 0.8.0-preview.1.** The first preview of 0.8.0, for trying out. This preview never changes, and the next one can be different. See the [release notes](/fluid/releases/0.8.0-preview.1) and [From 0.7.7 to 0.8.0](/fluid/releases/from-0.7.7-to-0.8.0). 0.8.0 itself has no date.
 
 | Version | Status | JSON Schema | HTML Reference |
 |---|---|---|---|
+| **0.8.0-preview.1** | **Preview** | [`fluid-schema-0.8.0-preview.1.json`](/fluid/schema/fluid-schema-0.8.0-preview.1.json) | [`0.8.0-preview.1/fluid-spec.html`](/fluid/specs/0.8.0-preview.1/fluid-spec.html) |
 | **0.7.7** | **Stable (latest)** | [`fluid-schema-0.7.7.json`](/fluid/schema/fluid-schema-0.7.7.json) | [`0.7.7/fluid-spec.html`](/fluid/specs/0.7.7/fluid-spec.html) |
 | 0.7.6 | Stable | [`fluid-schema-0.7.6.json`](/fluid/schema/fluid-schema-0.7.6.json) | [`0.7.6/fluid-spec.html`](/fluid/specs/0.7.6/fluid-spec.html) |
 | 0.7.5 | Stable | [`fluid-schema-0.7.5.json`](/fluid/schema/fluid-schema-0.7.5.json) | [`0.7.5/fluid-spec.html`](/fluid/specs/0.7.5/fluid-spec.html) |
@@ -42,7 +43,7 @@ For what changed between any two versions, see the [**Changelog**](/fluid/schema
 
 ### How the reference implementation treats a preview (non-normative)
 
-[`data-product-forge`](/fluid/concepts/forge-cli) validates a contract against the version it declares. For a new contract it takes its newest *stable* version, which is 0.7.7 since forge-cli 0.59.0. It never chooses a preview on its own. This describes one implementation. The standard's rule is only the one in [Validation semantics](/fluid/schema/specification#validation-semantics): a document is validated against the schema of the version it declares.
+[`data-product-forge`](/fluid/concepts/forge-cli) validates a contract against the version it declares. For a new contract it takes its newest *stable* version, which is 0.7.7 since forge-cli 0.59.0. It never chooses a preview on its own. From forge-cli `0.58.0` on, it supports `0.8.0-preview.1` when a contract names it. This describes one implementation. The standard's rule is only the one in [Validation semantics](/fluid/schema/specification#validation-semantics): a document is validated against the schema of the version it declares.
 
 ---
 

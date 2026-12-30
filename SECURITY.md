@@ -24,6 +24,7 @@ if you are unsure it qualifies.
 
 | Schema version | Supported |
 |---|---|
+| The newest preview of 0.8.0. A fix comes with the next preview | ✅ |
 | 0.7.7, latest stable | ✅ |
 | 0.7.6 | ✅ |
 | 0.7.5 | ✅ |

@@ -62,7 +62,7 @@ exposes:
 ## JSON Schema
 
 - **Latest stable: 0.7.7** — `https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.7.json`
-- **Next: 0.8.0.** It appears in numbered previews. A **[design draft](https://open-data-protocol.github.io/fluid/design/0.8)** is open for comments.
+- **Preview: 0.8.0-preview.1**, the first preview of 0.8.0, for trying out — `https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json`. See **[what is new](https://open-data-protocol.github.io/fluid/releases/0.8.0-preview.1)** and the **[design draft](https://open-data-protocol.github.io/fluid/design/0.8)**.
 - A document is validated against the schema of the `fluidVersion` it declares. To use a field, declare the version that added it — see **[Choosing `fluidVersion`](https://open-data-protocol.github.io/fluid/schema/versions#choosing-fluidversion)**.
 - Editor support — add this line to a file that declares `fluidVersion: "0.7.7"` (use the URL matching the version the file declares):
   ```yaml

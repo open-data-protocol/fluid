@@ -21,12 +21,12 @@ fluid --version
 
 ## Which FLUID versions it supports
 
-The JSON Schemas up to 0.7.7 are authored in forge-cli and published here. The schema of 0.8, which is in work, is written here (see [CONTRIBUTING.md](https://github.com/open-data-protocol/fluid/blob/main/CONTRIBUTING.md#where-the-schema-is-written)). As of data-product-forge 0.59.0:
+The JSON Schemas up to 0.7.7 are authored in forge-cli and published here. The schema of 0.8 is written here (see [CONTRIBUTING.md](https://github.com/open-data-protocol/fluid/blob/main/CONTRIBUTING.md#where-the-schema-is-written)). As of data-product-forge 0.59.0:
 
-- It **bundles** the schemas for 0.7.1 to 0.7.7 and validates a contract against the schema of the `fluidVersion` it declares (`fluid validate --list-versions` lists them).
+- It **bundles** the schemas for 0.7.1 to 0.7.7 and for `0.8.0-preview.1`, and validates a contract against the schema of the `fluidVersion` it declares (`fluid validate --list-versions` lists them).
 - **0.7.7 is its default** since forge-cli 0.59.0 — the newest stable version, and the one the contracts it builds declare.
-- **It never chooses a preview** on its own. It validates one when a contract declares it. See [Stable and preview versions](/fluid/schema/versions#stable-and-preview-versions).
-- For an older version it does not bundle, it fetches the schema from this repository and caches it (`--offline` restricts it to bundled and cached schemas).
+- **It never chooses a preview** on its own. From version `0.58.0` on, it supports `0.8.0-preview.1` when a contract names it: [try it on your computer](/fluid/releases/from-0.7.7-to-0.8.0#try-it-on-your-computer). See [Stable and preview versions](/fluid/schema/versions#stable-and-preview-versions).
+- **It refuses** a contract for a version before 0.7, and for a version that it does not know. A newer version needs a newer release of forge-cli.
 - Its bundled 0.7.1 is a different document from the published 0.7.1 under the same `$id`; see [Versions](/fluid/schema/versions#_0-7-1-two-documents-share-one-id).
 
 `fluid validate` also applies rules the schema cannot express — for example, a `confluent` binding must use `format: iceberg` and name its environment, cluster, bucket and role. Those are the implementation's own checks: a document can be schema-valid and still be refused by `fluid validate`.
@@ -60,6 +60,8 @@ This repository's [`conformance/check_reference.py`](https://github.com/open-dat
 pip install data-product-forge
 python3 conformance/check_reference.py
 ```
+
+It runs on every pull request, with the newest release. It also fails when that release does not know a version that is published here, a preview too.
 
 ## Learn more
 

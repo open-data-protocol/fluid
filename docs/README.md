@@ -66,6 +66,7 @@ exposes:
 - **[Concepts](/fluid/concepts/)** — contracts for AI agents, and how FLUID, ODPS and ODCS fit together.
 - **[Schema Reference](/fluid/schema/anatomy)** — every top-level block, a cheatsheet, and the full specification.
 - **[What's New in 0.7.7](/fluid/releases/0.7.7)** — the latest stable version: nested columns, relationships and validity windows in the semantic model, Kafka streams and record mappings, a column restriction by tag, and a version for the contract.
+- **[The first preview of 0.8.0](/fluid/releases/0.8.0-preview.1)** — for trying out: new names without a new version, extensions in more places, and advice for valid contracts.
 - **[What's New in 0.7.6](/fluid/releases/0.7.6)** — packaging modes, declared consumers, cross-mesh pins, row filters and masked columns, Flink builds, and a continuous trigger.
 - **[See the deck](/fluid/deck/)** — the FLUID story in slides.
 - **[Contributing & governance](/fluid/contributing/)** — how the standard is maintained, and how to take part.

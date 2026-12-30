@@ -2760,6 +2760,51 @@
       ]
     },
     {
+      "description": "an output without a kind misses its kind and its contract, also with an extension",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "com.example.costs": {
+                "costCentre": "4711"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0",
+          "keyword": "required",
+          "detail": "kind"
+        },
+        {
+          "pointer": "/exposes/0",
+          "keyword": "required",
+          "detail": "contract"
+        }
+      ]
+    },
+    {
       "description": "a build that is only a word is not read as a gap for an extension",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",

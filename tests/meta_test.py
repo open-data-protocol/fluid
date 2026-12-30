@@ -1658,6 +1658,73 @@ def experimental_parts_are_outside_the_promise() -> None:
 # --------------------------------------------------------------------------
 
 
+def the_reference_check_wants_every_published_version() -> None:
+    print("\nthe check against the reference implementation:")
+
+    root = sandbox()
+    preview = _load_script("build_schema", root / "scripts").version_of_the_source()
+    few = root / "tests" / _folder(preview) / "consistency.json"
+    cases = json.loads(few.read_text())
+    broken = next(case for case in cases["cases"] if case["valid"] and case.get("problems"))
+    for path in (root / "tests").glob("[0-9]*/*.json"):
+        if path.name != "envelope.json":
+            path.unlink()
+    shutil.rmtree(root / "tests" / "optional")
+    few.write_text(json.dumps({**cases, "cases": [broken]}))
+    *older, stable = sorted(path.name for path in (root / "tests").glob("[0-9]*") if path.name != _folder(preview))
+    made_up = root / "conformance" / "fluid_build"
+    made_up.mkdir()
+    (made_up / "__init__.py").write_text("")
+
+    def answers(known: Sequence[str], *args: str, consistent: bool = True) -> subprocess.CompletedProcess:
+        """The check with a made-up implementation that has these versions, and is right about them."""
+        (made_up / "schema_manager.py").write_text(
+            f"""import json
+from pathlib import Path
+from types import SimpleNamespace
+
+from consistency import SINCE, problems
+from jsonschema import Draft202012Validator
+from schema_versions import schema_path, version_key
+
+SCHEMAS = {{v: json.loads(Path(schema_path(v)).read_text()) for v in {list(known)!r}}}
+
+
+class FluidSchemaManager:
+    BUNDLED_VERSIONS = list(SCHEMAS)
+
+    def validate_contract(self, contract, schema_version):
+        right = schema_version in SCHEMAS and Draft202012Validator(SCHEMAS[schema_version]).is_valid(contract)
+        if right and {consistent!r} and version_key(schema_version)[:2] >= SINCE:
+            right = not problems(contract)
+        return SimpleNamespace(is_valid=right, errors=[])
+"""
+        )
+        return run(root, "conformance/check_reference.py", *args)
+
+    def says(name: str, r: subprocess.CompletedProcess, code: int, *words: str) -> None:
+        said = r.stdout + r.stderr
+        check(name, r.returncode == code and "Traceback" not in said and all(word in said for word in words), f"exit={r.returncode} {said[-600:]}")
+
+    says("leaves out the version in work", answers([*older, stable]), 0, f"{preview} is in work", "0 disagree")
+    says("refuses to leave out a version that is not published", answers([*older, stable], "--without", preview), 2, "only a published preview")
+    published = run(root, "scripts/publish.py")
+    check("publishes the version for this test", published.returncode == 0, published.stderr[-300:])
+    lacks = answers([*older, stable])
+    says("fails when the release lacks a published preview, after all other cases", lacks, 1, " 0 disagree", f"MISSING  {preview}", "cases ran", f"--without {preview}")
+    says("leaves out a published preview when somebody asks for it", answers([*older, stable], "--without", preview), 0, f"{preview} is published", "as you asked")
+    says("does not leave out a preview that the release has", answers([*older, stable, preview], "--without", preview), 2, "this release has it")
+    says("never leaves out a stable version", answers(older, "--without", stable), 2, "only a published preview")
+    says("fails for a stable version that the release lacks", answers([*older, preview]), 1, f"DISAGREEMENT  {stable}/")
+    says("runs a preview that the release has", answers([*older, stable, preview]), 0, " 0 disagree")
+    says("wants a contract refused that is not consistent", answers([*older, stable, preview], consistent=False), 1, f"DISAGREEMENT  {preview}/consistency/{broken['description']}", "AND NOT CONSISTENT")
+    says("runs a preview that somebody asks for", answers([*older, stable], "--version", preview), 1, f"DISAGREEMENT  {preview}/")
+    r = run(root, "scripts/publish.py", "--next")
+    check("goes on to the next preview for this test", r.returncode == 0, r.stderr[-300:])
+    says("says where the cases of an earlier preview are", answers([*older, stable, preview]), 0, f"{preview} has its cases in the release v{preview}")
+    shutil.rmtree(root, ignore_errors=True)
+
+
 def a_publication_keeps_its_promises() -> None:
     print("\npublishing:")
 
@@ -1694,6 +1761,10 @@ def a_publication_keeps_its_promises() -> None:
     contract = root / "contract.json"
     contract.write_text(json.dumps(next(c["contract"] for c in json.loads((root / "tests" / _folder(first) / "version.json").read_text())["cases"] if c["valid"] and c["contract"]["fluidVersion"] == first)))
     says("the example tool finds the published schema", run(root, "conformance/example_tool.py", str(contract)), 0, "right")
+    cases = root / "tests" / first.partition("-")[0]
+    cases.rename(root / "away")
+    says("a published preview still needs its cases", run(root, "conformance/run.py", "-q"), 2, f"no corpus for {first}")
+    (root / "away").rename(cases)
 
     def lock() -> str:
         return run(root, "generate-docs.py", "--check-files").stderr
@@ -1745,6 +1816,9 @@ def a_publication_keeps_its_promises() -> None:
     says("starts the next preview", publish("--next"), 0, f"are for {base}-preview.{int(number) + 1} now")
     second = _load_script("build_schema", root / "scripts").version_of_the_source()
     says("starts it only when the last one is published", publish("--next"), 1, "not published yet")
+    for program, more in (("run.py", ()), ("check_tool.py", ("--", PYTHON, "tool.py"))):
+        r = run(root, f"conformance/{program}", "--version", first, *more)
+        says(f"{program} says where the cases of a published preview are", r, 2, f"the cases of {first} are in the release v{first}")
     says("two previews share one folder of cases, which is for the newest", run(root, "conformance/run.py", "-q", "--version", second), 0)
     says("both previews are compared with the last stable version", run(root, "scripts/check-compat.py"), 0, f"0.7.6->{second}: compatible")
     says("the next preview begins with everything in order", publish("--check"), 0)
@@ -2182,7 +2256,7 @@ def _messages_no_case_names(schema: Dict[str, Any], version: str) -> List[str]:
 def one_mistake_gives_one_message() -> None:
     print("\nmessages about refused contracts:")
     builder = _load_script("build_schema")
-    version = builder.version_in_work()
+    version = builder.version_of_the_source()
     found = _messages_no_case_names(builder.build(), version)
     check("each refused case names everything the schema complains about", not found, "; ".join(found[:3]))
 
@@ -3618,6 +3692,7 @@ if __name__ == "__main__":
         a_valid_contract_stays_valid_with_one_member_less()
         what_0_7_7_replaced_is_not_in_0_8()
         experimental_parts_are_outside_the_promise()
+        the_reference_check_wants_every_published_version()
         a_publication_keeps_its_promises()
         the_site_has_each_schema_at_its_address()
         a_shared_extension_can_wait()

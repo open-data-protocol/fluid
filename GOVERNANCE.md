@@ -30,7 +30,7 @@ implementation #1 under test — never the referee.
 
 ## The register of names
 
-From 0.8 on (in work), a contract can use a name that this project has not heard of,
+From 0.8 on, a contract can use a name that this project has not heard of,
 such as a new platform. [`source/register.json`](source/register.json) lists the
 names that are known. A name that is missing there is valid too.
 
@@ -105,7 +105,7 @@ or earlier, as recorded in
 - **Numbered preview.** From 0.8.0 on, a preview has a number, such as
   `0.8.0-preview.1`, and its own address. A published one never changes: a change
   makes the next one. A contract uses it only by naming it in `fluidVersion`. The
-  reference implementation supports the newest one.
+  reference implementation supports at most the newest one.
 - **Earlier.** Versions below the latest stable remain vendored. The
   compatibility rule above covers them from 0.7.1 on.
 

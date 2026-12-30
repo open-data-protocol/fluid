@@ -34,9 +34,10 @@ versions without one are not part of the corpus. Today these are:
 - 0.7.5
 - 0.7.6
 - 0.7.7, the latest stable version
-- 0.8.0, which is in work. Its schema is not published. The runner makes it from
-  [`source/`](../source/README.md). All numbered previews of 0.8.0 share this directory,
-  and its cases are for the newest one
+- 0.8.0, which appears in numbered previews. All of them share this directory, and its
+  cases are for the preview that [`source/`](../source/README.md) is written for. The
+  cases of an earlier preview are in its release, such as `v0.8.0-preview.1`. The runner
+  makes a schema that is not published yet from the source
 
 The 0.7.6 directory carries every 0.7.5 group, ported unchanged apart from the
 version strings, plus groups for what 0.7.6 adds. The 0.7.7 directory carries
@@ -126,8 +127,8 @@ code.
 ### Advice
 
 Advice is about a contract that is valid. It comes from a second schema, which
-`scripts/build_advice.py` makes (see [`source/`](../source/README.md)). Only the
-version in work has advice.
+`scripts/build_advice.py` makes (see [`source/`](../source/README.md)). The versions
+up to 0.7.7 have none.
 
 ```json
 {
@@ -228,7 +229,7 @@ python3 conformance/run.py --list              # print test ids
 The runner exits 0 when every case behaves as the corpus says, 1 when one does
 not, and 2 when it could not judge: a malformed corpus, a run that selects no
 case (a `--group` that matches nothing, for example), a source that does not make
-a schema, or, without `--version`, no corpus for the version in work or for one
+a schema, or, without `--version`, no corpus for the version of the source or for one
 that `scripts/schema-versions.json` names as `latestStable` or `preview`.
 `conformance/mutation_coverage.py` likewise exits 2 instead of giving a
 percentage of nothing.
@@ -251,6 +252,9 @@ never the referee:
 pip install data-product-forge
 python3 conformance/check_reference.py
 ```
+
+It fails when the release does not know a published version. A preview can be published
+before a release reads it: then `--without 0.8.0-preview.2` leaves it out, by name.
 
 And to prove the gates can actually fail:
 
@@ -343,7 +347,7 @@ every rule's `if`, and its `params` must then satisfy all three `then` clauses.
 Observed: `{taskId, type: "bash", params: {bash_command}}` is rejected (it lacks
 `contract_path`), while the same task with `operator: "BashOperator"` added, or
 without `params`, is accepted. Whether that is intended is not specified. In 0.7.7
-and in 0.8.0, which is in work, each condition also requires the member it tests.
+and in 0.8.0, each condition also requires the member it tests.
 
 ### An inline regex flag in `$defs/column`
 
@@ -351,8 +355,8 @@ From 0.7.2 to 0.7.6, the second `anyOf` branch of `$defs/column/properties/type`
 begins with `(?i)`. ECMA-262, the regular-expression dialect JSON Schema names
 for `pattern`, has no inline flags, so whether an implementation treats the
 pattern as case-insensitive, rejects it, or matches it literally is
-implementation-defined. 0.7.1 and 0.7.7 do not use the flag, and 0.8.0, which is in
-work, does not have the pattern.
+implementation-defined. 0.7.1 and 0.7.7 do not use the flag, and 0.8.0 does not have
+the pattern.
 
 ## Measuring what the corpus is worth
 
@@ -375,8 +379,9 @@ from the denominator; counting them would blame the corpus for a gap it cannot
 close, and they are findings about the *schema* instead.
 
 Today: **41.0%** for 0.7.5 (432 of 1053 falsifiable constraints, 123
-redundant), **45.7%** for 0.7.6 (570 of 1248, 135 redundant) and **46.6%**
-for 0.7.7 (942 of 2020, 157 redundant). The gate
+redundant), **45.7%** for 0.7.6 (570 of 1248, 135 redundant), **46.6%** for
+0.7.7 (942 of 2020, 157 redundant) and **48.1%** for 0.8.0-preview.1 (619 of 1286,
+112 redundant). The gate
 applies to the lowest. Most of what remains is `type` constraints, which need a
 wrong-typed value for every property in the schema; `--format json` lists the
 unpinned enums, required members, closed objects and bounds.

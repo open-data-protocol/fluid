@@ -27,7 +27,7 @@ contract there, so that only the schema of the extension decides.
 
 A run that judges nothing is not a pass: it exits 2 when no case is selected,
 when a version named ``latestStable`` or ``preview`` in
-``scripts/schema-versions.json``, or the version in work, has no case to run,
+``scripts/schema-versions.json``, or the version of the source, has no case to run,
 and when a corpus folder has no schema.
 
 Exit code is 0 only when every case behaves as the corpus says it must, and
@@ -76,7 +76,7 @@ sys.path.insert(0, str(REPO / "scripts"))  # the scripts import schema_versions 
 
 from build_schema import SourceError, build, extensions, version_in_work, version_of_the_source  # noqa: E402
 from consistency import RULES, SINCE, problems  # noqa: E402
-from schema_versions import corpus_folder, schema_path, version_key, versions_here  # noqa: E402
+from schema_versions import corpus_folder, published, schema_path, version_key, versions_here  # noqa: E402
 
 EXTENSIONS = "extensions"  # the folder in tests/ with the cases for shared extensions
 ACTIONS = ("run", "publish", "access")  # what a tool can do with a contract, in the member tool of a case
@@ -126,16 +126,30 @@ def discover_versions() -> List[str]:
 
 
 def required_versions() -> List[str]:
-    """The versions people are told to use, and the one in work: each must have a corpus."""
-    work = _in_work()
+    """The versions people are told to use, and the one of the source: each must have a corpus."""
+    try:
+        source = version_of_the_source()
+    except SourceError as exc:
+        raise CorpusError(str(exc)) from exc
     try:
         record = json.loads(VERSIONS_FILE.read_text())
-        named = {record["latestStable"], *record.get("preview", [])}
+        named = {record["latestStable"], *record.get("preview", []), source}
         # The folder of a numbered preview holds the cases of the newest one only.
-        newest = {corpus_folder(v): v for v in sorted(named | ({work} if work else set()), key=version_key)}
+        newest = {corpus_folder(v): v for v in sorted(named, key=version_key)}
         return sorted(newest.values(), key=version_key)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise CorpusError(f"cannot read {VERSIONS_FILE.name}: {exc!r}") from exc
+
+
+def cases_are_here(version: str) -> None:
+    """All previews of a version share one folder, and its cases go on with the source. A published preview has its own in its release."""
+    if "-preview." in version and version in published() and version != version_of_the_source():
+        raise CorpusError(f"the cases of {version} are in the release v{version}. The ones here are for {version_of_the_source()}")
+
+
+def is_right(case: Dict[str, Any]) -> bool:
+    """Whether a tool has to accept the contract: its schema does, and it breaks no rule of consistency."""
+    return case["valid"] and not case.get("problems")
 
 
 def missing_corpora(versions: Sequence[str]) -> List[str]:
@@ -560,13 +574,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     try:
         versions = args.versions or discover_versions()
+        for version in versions:
+            cases_are_here(version)
         if not versions:
             raise CorpusError("no corpus directories found under tests/")
         known = set(load_known_failures())
         missing = [] if args.versions else missing_corpora(versions)
         if missing:
             raise CorpusError(
-                f"no corpus for {', '.join(missing)}, named in {VERSIONS_FILE.name} or in work"
+                f"no corpus for {', '.join(missing)}, named in {VERSIONS_FILE.name} or in the source"
             )
     except CorpusError as exc:
         print(f"conformance: {exc}", file=sys.stderr)

@@ -7,7 +7,7 @@ request — it is the rule that most often surprises people.
 
 | Version | Written in | To change it |
 |---|---|---|
-| From 0.8 on (in work) | [`source/`](source/), in this repository | Open a pull request here. [source/README.md](source/README.md) has the steps |
+| From 0.8 on | [`source/`](source/), in this repository | Open a pull request here. [source/README.md](source/README.md) has the steps |
 | Up to 0.7.7 | [`forge-cli`](https://github.com/Agenticstiger/forge-cli), the reference implementation | Propose the change there. The rest of this section says why |
 
 To add a known name, such as a platform, to the register of 0.8, see [Registering a name](source/README.md#registering-a-name).

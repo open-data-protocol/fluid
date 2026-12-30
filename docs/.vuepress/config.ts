@@ -92,6 +92,7 @@ export default defineUserConfig({
           { text: 'Changelog', link: '/schema/changelog' },
           { text: 'JSON Schema 0.7.7 (stable)', link: 'https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.7.json', target: '_blank' },
           { text: 'Reference 0.7.7 (HTML)', link: 'https://open-data-protocol.github.io/fluid/specs/0.7.7/fluid-spec.html', target: '_blank' },
+          { text: 'Preview: 0.8.0-preview.1', link: '/releases/0.8.0-preview.1' },
         ],
       },
       { text: 'Examples', link: '/examples/' },
@@ -166,6 +167,8 @@ export default defineUserConfig({
           text: "What's New",
           children: [
             '/releases/README.md',
+            '/releases/0.8.0-preview.1.md',
+            '/releases/from-0.7.7-to-0.8.0.md',
             '/releases/0.7.7.md',
             '/releases/0.7.6.md',
             '/releases/0.7.5.md',
