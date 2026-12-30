@@ -498,7 +498,7 @@ def write_junit(path: Path, results: List[Dict[str, Any]]) -> None:
         name="fluid-conformance",
         tests=str(len(results)),
         failures=str(sum(1 for r in results if r["status"] == "fail")),
-        skipped=str(sum(1 for r in results if r["status"] == "knownfail")),
+        skipped=str(sum(1 for r in results if r["status"] in ("knownfail", "skip"))),
     )
     for r in results:
         case = ET.SubElement(
@@ -507,8 +507,8 @@ def write_junit(path: Path, results: List[Dict[str, Any]]) -> None:
         if r["status"] == "fail":
             failure = ET.SubElement(case, "failure", message=r["detail"][:200])
             failure.text = r["detail"]
-        elif r["status"] == "knownfail":
-            ET.SubElement(case, "skipped", message="known failure")
+        elif r["status"] in ("knownfail", "skip"):
+            ET.SubElement(case, "skipped", message="known failure" if r["status"] == "knownfail" else "optional, does not count")
     path.parent.mkdir(parents=True, exist_ok=True)
     ET.ElementTree(suite).write(path, encoding="utf-8", xml_declaration=True)
 

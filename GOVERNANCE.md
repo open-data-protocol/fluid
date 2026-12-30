@@ -132,7 +132,7 @@ can leave the core.
 0.8.0 has no date. It becomes stable when
 
 1. the reference implementation and at least one tool that the maintainers did not
-   write can read and check a 0.8 contract,
+   write can [read and check a 0.8 contract](https://open-data-protocol.github.io/fluid/guide/test-your-tool),
 2. people outside this project have reviewed it, and
 3. two previews in a row have broken no contract.
 

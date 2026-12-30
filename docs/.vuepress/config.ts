@@ -116,6 +116,7 @@ export default defineUserConfig({
           children: [
             '/guide/README.md',
             '/guide/quickstart.md',
+            '/guide/test-your-tool.md',
             '/guide/why-fluid.md',
             '/guide/in-an-mcp-world.md',
             '/guide/faq.md',
