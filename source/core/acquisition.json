@@ -10,16 +10,20 @@
       ],
       "properties": {
         "source": {
-          "$ref": "#/$defs/acquisitionSource"
+          "$ref": "#/$defs/acquisitionSource",
+          "description": "Where the data comes from, and how it is read."
         },
         "sink": {
-          "$ref": "#/$defs/acquisitionSink"
+          "$ref": "#/$defs/acquisitionSink",
+          "description": "The form in which the data is stored. The `binding` of the output says where."
         },
         "delivery": {
-          "$ref": "#/$defs/acquisitionDelivery"
+          "$ref": "#/$defs/acquisitionDelivery",
+          "description": "What is promised about the delivery of the records, and what happens to records that cannot be stored."
         },
         "schemaEvolution": {
-          "$ref": "#/$defs/acquisitionSchemaEvolution"
+          "$ref": "#/$defs/acquisitionSchemaEvolution",
+          "description": "What happens when the schema of the source changes. When `policy` and a member such as `onTypeChange` say different things, the stricter one counts."
         },
         "preLand": {
           "type": "array",
@@ -35,33 +39,41 @@
           }
         },
         "quality": {
-          "$ref": "#/$defs/acquisitionQuality"
+          "$ref": "#/$defs/acquisitionQuality",
+          "description": "Checks on the records before they are stored, and signs that something is wrong."
         },
         "cost": {
-          "$ref": "#/$defs/acquisitionCost"
+          "$ref": "#/$defs/acquisitionCost",
+          "description": "A budget for the build, and who pays for it."
         },
         "catalog": {
-          "$ref": "#/$defs/acquisitionCatalog"
+          "$ref": "#/$defs/acquisitionCatalog",
+          "description": "The catalogs that list the output."
         },
         "concurrency": {
-          "$ref": "#/$defs/acquisitionConcurrency"
+          "$ref": "#/$defs/acquisitionConcurrency",
+          "description": "What happens when two runs would run at the same time."
         },
         "lineage": {
           "type": "object",
+          "description": "Whether the build reports where the data comes from and where it goes.",
           "additionalProperties": false,
           "properties": {
             "emit": {
               "type": "boolean",
+              "description": "Whether the build reports its lineage.",
               "default": true
             }
           }
         },
         "duckdb": {
           "type": "object",
+          "description": "Settings for DuckDB, when it is the engine.",
           "additionalProperties": true,
           "properties": {
             "extensions": {
               "type": "array",
+              "description": "The DuckDB extensions that the build needs, such as httpfs.",
               "items": {
                 "type": "string"
               }
@@ -70,64 +82,81 @@
         },
         "airbyte": {
           "type": "object",
+          "description": "Settings for Airbyte, when it is the engine.",
           "additionalProperties": true,
           "properties": {
             "connector_image": {
-              "type": "string"
+              "type": "string",
+              "description": "The image of the source connector, such as airbyte/source-postgres."
             },
             "version": {
-              "type": "string"
+              "type": "string",
+              "description": "The version of the connector image, such as 3.4.10."
             },
             "normalization": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Whether Airbyte also turns the raw records into tables with columns."
             },
             "image_signature": {
-              "$ref": "#/$defs/acquisitionImageSignature"
+              "$ref": "#/$defs/acquisitionImageSignature",
+              "description": "How the image of the connector is checked before it runs."
             },
             "deployment": {
-              "$ref": "#/$defs/acquisitionDeployment"
+              "$ref": "#/$defs/acquisitionDeployment",
+              "description": "Where the engine runs."
             }
           }
         },
         "meltano": {
           "type": "object",
+          "description": "Settings for Meltano, when it is the engine.",
           "additionalProperties": true,
           "properties": {
             "tap": {
-              "type": "string"
+              "type": "string",
+              "description": "The name of the tap, such as tap-postgres. A tap is the program that reads the source."
             },
             "project_dir": {
-              "type": "string"
+              "type": "string",
+              "description": "The folder of the Meltano project."
             },
             "deployment": {
-              "$ref": "#/$defs/acquisitionDeployment"
+              "$ref": "#/$defs/acquisitionDeployment",
+              "description": "Where the engine runs."
             }
           }
         },
         "dlt": {
           "type": "object",
+          "description": "Settings for dlt, when it is the engine.",
           "additionalProperties": true,
           "properties": {
             "source_module": {
-              "type": "string"
+              "type": "string",
+              "description": "The Python file with the source, relative to the folder of the contract."
             },
             "pipeline_name": {
-              "type": "string"
+              "type": "string",
+              "description": "The name of the dlt pipeline. dlt keeps its state under this name."
             }
           }
         },
         "kafka-connect": {
           "type": "object",
+          "description": "Settings for Kafka Connect, when it is the engine.",
           "additionalProperties": true,
           "properties": {
             "connector_class": {
-              "type": "string"
+              "type": "string",
+              "description": "The Java class of the source connector, such as io.confluent.connect.jdbc.JdbcSourceConnector."
             },
             "connector_name": {
-              "type": "string"
+              "type": "string",
+              "description": "The name of the source connector in Kafka Connect."
             },
             "tasks_max": {
               "type": "integer",
+              "description": "How many tasks the source connector can run at the same time, at most.",
               "minimum": 1,
               "default": 1
             },
@@ -143,27 +172,33 @@
                 },
                 "auth": {
                   "type": "object",
+                  "description": "How the connector signs in to the schema registry.",
                   "additionalProperties": false,
                   "properties": {
                     "secretRef": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "A reference to the secret for the schema registry, such as env://REGISTRY_CREDENTIALS. It is never the secret itself."
                     }
                   }
                 }
               }
             },
             "sink_connector_name": {
-              "type": "string"
+              "type": "string",
+              "description": "The name of the sink connector in Kafka Connect. It writes the records from Kafka into the table."
             },
             "sink_connector_config": {
               "type": "object",
+              "description": "The configuration of the sink connector, written by hand. Each member has the name of a setting of the connector.",
               "additionalProperties": true
             },
             "image_signature": {
-              "$ref": "#/$defs/acquisitionImageSignature"
+              "$ref": "#/$defs/acquisitionImageSignature",
+              "description": "How the image of the connector is checked before it runs."
             },
             "deployment": {
-              "$ref": "#/$defs/acquisitionDeployment"
+              "$ref": "#/$defs/acquisitionDeployment",
+              "description": "Where the engine runs."
             },
             "iceberg_sink_enabled": {
               "type": "boolean",
@@ -190,25 +225,32 @@
               "properties": {
                 "commitIntervalMs": {
                   "type": "integer",
+                  "description": "How long to wait between two commits to the table, in milliseconds. A record can be read only after a commit.",
                   "minimum": 1
                 },
                 "routeField": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The field of the record that says into which table the record goes."
                 },
                 "dynamicEnabled": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether the value of `routeField` is the name of the table. In the Apache Iceberg sink, a record for a table that does not exist is skipped, unless the sink creates the table (`autoCreate`)."
                 },
                 "autoCreate": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether the sink creates a table that does not exist yet."
                 },
                 "evolveSchema": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether the sink changes the table when the records have new fields."
                 },
                 "upsertMode": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether a record is to replace the row with the same key. Not every sink can do this. The Apache Iceberg sink has no such setting."
                 },
                 "controlTopic": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The Kafka topic that the tasks of the sink use to agree on a commit."
                 }
               }
             }
@@ -216,13 +258,16 @@
         },
         "debezium": {
           "type": "object",
+          "description": "Settings for Debezium, when it is the engine.",
           "additionalProperties": true,
           "properties": {
             "connector_class": {
-              "type": "string"
+              "type": "string",
+              "description": "The Java class of the connector, such as io.debezium.connector.postgresql.PostgresConnector."
             },
             "snapshot_mode": {
               "type": "string",
+              "description": "When Debezium first reads the tables as they are, before it follows the changes. initial: on the first start. schema_only: it reads only the structure of the tables and no rows. Newer versions of Debezium call it no_data. never: not at all. when_needed: on the first start, and again when it cannot go on from where it stopped. always: on each start.",
               "enum": [
                 "initial",
                 "schema_only",
@@ -232,7 +277,8 @@
               ]
             },
             "deployment": {
-              "$ref": "#/$defs/acquisitionDeployment"
+              "$ref": "#/$defs/acquisitionDeployment",
+              "description": "Where the engine runs."
             }
           }
         }
@@ -257,12 +303,15 @@
           "additionalProperties": true,
           "properties": {
             "uri": {
-              "type": "string"
+              "type": "string",
+              "description": "The address of the source as one text, such as a path or a web address. Do not put a secret into it."
             },
             "host": {
-              "type": "string"
+              "type": "string",
+              "description": "The name or the address of the server."
             },
             "port": {
+              "description": "The port of the server, such as 5432.",
               "oneOf": [
                 {
                   "type": "integer"
@@ -274,10 +323,12 @@
               ]
             },
             "database": {
-              "type": "string"
+              "type": "string",
+              "description": "The name of the database."
             },
             "instance_url": {
-              "type": "string"
+              "type": "string",
+              "description": "The web address of your own instance of a service, such as https://example.my.salesforce.com."
             },
             "secretRef": {
               "type": "string",
@@ -304,6 +355,7 @@
         },
         "mode": {
           "type": "string",
+          "description": "What a run reads, and what it does with the rows that are there already. full_refresh: it reads everything and replaces them. incremental_append: it reads only what is new and adds it. incremental_dedup: it reads only what is new, adds it and keeps one row for each key. incremental_merge: it reads only what is new, changes the rows with the same key and adds the others. cdc: it follows the changes in the log of the database. streaming: it reads the records as they arrive, without an end.",
           "enum": [
             "full_refresh",
             "incremental_append",
@@ -319,10 +371,12 @@
         },
         "watermark": {
           "type": "object",
+          "description": "How the build knows how far it has read, and how late a row may come.",
           "additionalProperties": false,
           "properties": {
             "strategy": {
               "type": "string",
+              "description": "What marks how far the build has read. high_water_mark: the highest value so far in the `cursor_field`. log_position: the place in the log of the source. lsn: the log sequence number of the database, as in Postgres.",
               "enum": [
                 "high_water_mark",
                 "log_position",
@@ -330,7 +384,8 @@
               ]
             },
             "allowedLateness": {
-              "$ref": "#/$defs/isoDuration"
+              "$ref": "#/$defs/isoDuration",
+              "description": "How much older than the newest row a row may be and still be on time, such as PT5M."
             }
           }
         },
@@ -343,6 +398,7 @@
         },
         "reader": {
           "type": "object",
+          "description": "How the files of the source are read.",
           "additionalProperties": true,
           "properties": {
             "format": {
@@ -359,6 +415,7 @@
             },
             "options": {
               "type": "object",
+              "description": "Options for reading the files, such as the separator of a CSV file. Which ones there are depends on the engine and the format.",
               "additionalProperties": true
             }
           }
@@ -401,6 +458,7 @@
         },
         "partitionBy": {
           "type": "array",
+          "description": "What the stored data is divided by: columns such as record_date, or functions of a column such as day(ingested_at). A query that needs only some of the parts reads less.",
           "items": {
             "type": "string"
           }
@@ -566,6 +624,7 @@
       "properties": {
         "guarantee": {
           "type": "string",
+          "description": "What happens to a record when something fails on the way. at_most_once: it can get lost, but it never arrives twice. at_least_once: it does not get lost, but it can arrive twice. exactly_once: it arrives once.",
           "enum": [
             "at_most_once",
             "at_least_once",
@@ -580,14 +639,17 @@
         },
         "dlq": {
           "type": "object",
+          "description": "The dead-letter queue: the place for records that cannot be stored.",
           "additionalProperties": false,
           "properties": {
             "enabled": {
               "type": "boolean",
+              "description": "Whether such records are kept in the dead-letter queue.",
               "default": true
             },
             "sink": {
               "type": "object",
+              "description": "Where and in which form these records are kept.",
               "additionalProperties": false,
               "properties": {
                 "format": {
@@ -600,17 +662,20 @@
                   ]
                 },
                 "location": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The folder or the address where these records are kept."
                 }
               }
             },
             "maxRecordsBeforeAbort": {
               "type": "integer",
+              "description": "How many records a run can put there, at most. With one more, the run stops.",
               "minimum": 0,
               "default": 10000
             },
             "alertOn": {
               "type": "array",
+              "description": "The reasons for which somebody gets a message. pii_classification_failed: the search for personal data failed. schema_violation: the record does not fit the schema. destination_write_failed: the record could not be written. quality_gate_failed: the record did not pass a check.",
               "items": {
                 "type": "string",
                 "enum": [
@@ -632,6 +697,7 @@
       "properties": {
         "policy": {
           "type": "string",
+          "description": "Which changes of the source are accepted. strict: none, and the run stops. discover_and_freeze: the first run takes the schema as it finds it, and a later change stops the run. evolve_safe: new columns are accepted. A changed type or a removed column needs an approval. evolve_all: all changes are accepted.",
           "enum": [
             "strict",
             "discover_and_freeze",
@@ -642,6 +708,7 @@
         },
         "onAddedColumn": {
           "type": "string",
+          "description": "What happens when the source has a new column. include: it is added here too. warn: there is a warning. fail: the run fails.",
           "enum": [
             "include",
             "warn",
@@ -650,6 +717,7 @@
         },
         "onRemovedColumn": {
           "type": "string",
+          "description": "What happens when a column of the source is gone. drop: it is removed here too. warn: there is a warning. fail: the run fails.",
           "enum": [
             "drop",
             "warn",
@@ -658,6 +726,7 @@
         },
         "onTypeChange": {
           "type": "string",
+          "description": "What happens when the type of a column has changed. cast: the values are converted. warn: there is a warning. fail: the run fails.",
           "enum": [
             "cast",
             "warn",
@@ -666,6 +735,7 @@
         },
         "sourceFingerprint": {
           "type": "string",
+          "description": "Whether a fingerprint of the schema of the source is kept. When it differs from the last one, the source has changed. required: a run needs it. optional: it is kept when that is possible. disabled: it is not kept.",
           "enum": [
             "required",
             "optional",
@@ -682,6 +752,7 @@
       "properties": {
         "gates": {
           "type": "array",
+          "description": "The checks that a record or a run has to pass before the data is stored.",
           "items": {
             "type": "object",
             "additionalProperties": true,
@@ -692,6 +763,7 @@
             "properties": {
               "rule": {
                 "type": "string",
+                "description": "What is checked. not_null: the columns have a value. unique: no value comes twice. regex: the text matches the `pattern`. range: the value lies between `min` and `max`. row_count_anomaly: the number of rows is not unusual. freshness: the data is new enough.",
                 "enum": [
                   "not_null",
                   "unique",
@@ -703,24 +775,30 @@
               },
               "columns": {
                 "type": "array",
+                "description": "The columns that the rule checks, such as for not_null.",
                 "items": {
                   "type": "string"
                 }
               },
               "column": {
-                "type": "string"
+                "type": "string",
+                "description": "The one column that the rule checks, such as for range or regex."
               },
               "pattern": {
-                "type": "string"
+                "type": "string",
+                "description": "For regex: the regular expression that the text has to match, such as '^[A-Z]{2}$'."
               },
               "min": {
-                "type": "number"
+                "type": "number",
+                "description": "For range: the lowest value that is allowed."
               },
               "max": {
-                "type": "number"
+                "type": "number",
+                "description": "For range: the highest value that is allowed."
               },
               "algorithm": {
                 "type": "string",
+                "description": "For row_count_anomaly. How the usual value is found, to compare with. ewma: an average in which newer runs count more. iqr: the range in which the middle half of the earlier values lies. A value far outside of it is unusual. exact: one exact value.",
                 "enum": [
                   "ewma",
                   "iqr",
@@ -728,10 +806,12 @@
                 ]
               },
               "sensitivity": {
-                "type": "number"
+                "type": "number",
+                "description": "For row_count_anomaly. How easily a difference counts as unusual. The specification does not define a scale, so its meaning depends on the tool."
               },
               "severity": {
                 "type": "string",
+                "description": "How serious a failure is: info, warn or error, from the least to the most.",
                 "enum": [
                   "info",
                   "warn",
@@ -743,6 +823,7 @@
         },
         "onError": {
           "type": "string",
+          "description": "What happens when a record does not pass a check. route_to_dlq: the record goes to the dead-letter queue, and the run goes on. abort_run: the run stops. best_effort: the run goes on. The specification does not say what happens to the record.",
           "enum": [
             "route_to_dlq",
             "abort_run",
@@ -752,6 +833,7 @@
         },
         "anomalies": {
           "type": "array",
+          "description": "Signs that something is wrong with a run, compared with earlier runs.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -762,6 +844,7 @@
             "properties": {
               "signal": {
                 "type": "string",
+                "description": "What is watched. record_count_drop: far fewer records than usual. record_count_surge: far more records than usual. bytes_per_record_outlier: records of an unusual size. latency_outlier: an unusual delay. dlq_rate_spike: a much larger share of the records than usual goes to the dead-letter queue. cursor_stalled: the build does not get any further in the source. schema_fingerprint_changed: the schema of the source has changed.",
                 "enum": [
                   "record_count_drop",
                   "record_count_surge",
@@ -774,6 +857,7 @@
               },
               "algorithm": {
                 "type": "string",
+                "description": "How the usual value is found, to compare with. ewma: an average in which newer runs count more. iqr: the range in which the middle half of the earlier values lies. A value far outside of it is unusual. exact: one exact value.",
                 "enum": [
                   "ewma",
                   "iqr",
@@ -781,10 +865,12 @@
                 ]
               },
               "sensitivity": {
-                "type": "number"
+                "type": "number",
+                "description": "How easily a difference counts as unusual. The specification does not define a scale, so its meaning depends on the tool."
               },
               "severity": {
                 "type": "string",
+                "description": "How serious the sign is: info, warn or error, from the least to the most.",
                 "enum": [
                   "info",
                   "warn",
@@ -803,14 +889,17 @@
       "properties": {
         "budget": {
           "type": "object",
+          "description": "How much the build may use.",
           "additionalProperties": false,
           "properties": {
             "monthly": {
               "type": "object",
+              "description": "The limits for one month.",
               "additionalProperties": false,
               "properties": {
                 "rows": {
                   "type": "integer",
+                  "description": "The number of rows.",
                   "minimum": 0
                 },
                 "bytes": {
@@ -819,12 +908,14 @@
                 },
                 "computeMinutes": {
                   "type": "integer",
+                  "description": "The computing time, in minutes.",
                   "minimum": 0
                 }
               }
             },
             "onExceed": {
               "type": "string",
+              "description": "What is to happen when a limit is exceeded. warn: there is a warning. abort: the run stops.",
               "enum": [
                 "warn",
                 "abort"
@@ -835,16 +926,20 @@
         },
         "chargeback": {
           "type": "object",
+          "description": "Who pays for the build.",
           "additionalProperties": true,
           "properties": {
             "team": {
-              "type": "string"
+              "type": "string",
+              "description": "The name of the team that pays."
             },
             "project": {
-              "type": "string"
+              "type": "string",
+              "description": "The name of the project that pays."
             },
             "costCenter": {
-              "type": "string"
+              "type": "string",
+              "description": "The cost center, such as ENG-1407."
             }
           }
         }
@@ -857,6 +952,7 @@
       "properties": {
         "register": {
           "type": "array",
+          "description": "The catalogs that are to list the output.",
           "items": {
             "$ref": "#/$defs/openName",
             "description": "A catalog that lists the output.",
@@ -872,6 +968,7 @@
         },
         "documentation": {
           "type": "string",
+          "description": "Who writes the documentation in the catalog. auto: a tool makes it from the contract. manual: people write it. none: there is none.",
           "enum": [
             "auto",
             "manual",
@@ -888,10 +985,12 @@
       "properties": {
         "lock": {
           "type": "object",
+          "description": "A lock that is to let only one run work at a time.",
           "additionalProperties": false,
           "properties": {
             "scope": {
               "type": "string",
+              "description": "What the lock holds for. product: only one run at a time, over all builds of the product. build: only one run of this build at a time.",
               "enum": [
                 "product",
                 "build"
@@ -899,10 +998,12 @@
               "default": "product"
             },
             "timeout": {
-              "$ref": "#/$defs/isoDuration"
+              "$ref": "#/$defs/isoDuration",
+              "description": "A time limit for the lock, such as PT1H."
             },
             "onContended": {
               "type": "string",
+              "description": "What a run does when another one holds the lock. abort: it stops. queue: it waits. replace: it takes the place of the other one.",
               "enum": [
                 "abort",
                 "queue",
@@ -921,16 +1022,19 @@
       "properties": {
         "verifier": {
           "type": "string",
+          "description": "The tool that checks the signature.",
           "enum": [
             "cosign"
           ],
           "default": "cosign"
         },
         "publicKey": {
-          "type": "string"
+          "type": "string",
+          "description": "The public key for the check, or a reference to it, such as k8s://acme/cosign-pub."
         },
         "slsaProvenance": {
           "type": "string",
+          "description": "Whether the image needs a proof of how it was built, in the SLSA format. required: an image without it is not to run. optional: it is checked when it is there. disabled: it is not checked.",
           "enum": [
             "required",
             "optional",
@@ -950,6 +1054,7 @@
       "properties": {
         "mode": {
           "type": "string",
+          "description": "Who runs the engine. embedded: it runs together with the tool that runs the build. bring-your-own: it runs already on a server of yours, see `server_url`. managed: the tool sets it up, see `managed`.",
           "enum": [
             "embedded",
             "bring-your-own",
@@ -963,15 +1068,18 @@
         },
         "auth": {
           "type": "object",
+          "description": "How the tool signs in to the server of the engine.",
           "additionalProperties": true,
           "properties": {
             "secretRef": {
-              "type": "string"
+              "type": "string",
+              "description": "A reference to the secret, such as env://AIRBYTE_TOKEN. It is never the secret itself."
             }
           }
         },
         "managed": {
           "type": "object",
+          "description": "How the tool sets up the engine, for the mode managed.",
           "additionalProperties": false,
           "required": [
             "target"
@@ -989,6 +1097,7 @@
             },
             "profile": {
               "type": "string",
+              "description": "The size of the engine. The specification does not define the sizes, so they depend on the tool.",
               "enum": [
                 "small",
                 "medium",
@@ -998,44 +1107,54 @@
             },
             "chart": {
               "type": "object",
+              "description": "The Helm chart that the engine is installed with.",
               "additionalProperties": true,
               "properties": {
                 "repo": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The address of the repository of the chart."
                 },
                 "name": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The name of the chart."
                 },
                 "version": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The version of the chart."
                 }
               }
             },
             "values_overlay": {
               "type": "object",
+              "description": "Values that replace the default values of the chart.",
               "additionalProperties": true
             },
             "secrets": {
               "type": "array",
+              "description": "The secrets that the engine needs.",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The name under which the engine finds the secret."
                   },
                   "ref": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "A reference to the secret, such as vault://airbyte/token. It is never the secret itself."
                   }
                 }
               }
             },
             "network": {
               "type": "object",
+              "description": "What the engine is allowed to reach over the network.",
               "additionalProperties": false,
               "properties": {
                 "egressAllowList": {
                   "type": "array",
+                  "description": "The addresses that the engine is allowed to reach. All others are to be blocked.",
                   "items": {
                     "type": "string"
                   }
