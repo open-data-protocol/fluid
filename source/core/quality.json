@@ -138,7 +138,7 @@
         },
         "latencyP95": {
           "$ref": "#/$defs/isoDuration",
-          "description": "95 of 100 requests are answered within this time, such as PT2S."
+          "description": "95 of 100 requests are answered within this time, such as PT2S, or PT0.2S for 200 milliseconds."
         },
         "completenessTarget": {
           "type": "number",
@@ -397,7 +397,7 @@
             },
             "threshold": {
               "$ref": "#/$defs/isoDuration",
-              "description": "The longest time, such as PT5S for a table."
+              "description": "The longest time, such as PT5S for a table or PT0.2S for an API."
             },
             "percentile": {
               "type": "number",
