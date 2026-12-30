@@ -485,6 +485,225 @@
       "errors": [{ "pointer": "/build/properties", "keyword": "additionalProperties", "detail": "priority" }]
     },
     {
+      "description": "a stage has its own sql and names no pattern",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "customer_profiles",
+        "name": "Customer Profiles",
+        "metadata": {
+          "owner": {
+            "team": "customer-analytics"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "profiles_table",
+            "kind": "table",
+            "binding": {
+              "platform": "gcp",
+              "format": "bigquery_table",
+              "location": {
+                "project": "acme-prod",
+                "dataset": "customers",
+                "table": "profiles"
+              }
+            },
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "build": {
+          "pattern": "multi-stage",
+          "engine": "spark",
+          "properties": {
+            "stages": [
+              {
+                "name": "transform",
+                "properties": {
+                  "sql": "SELECT customer_id FROM raw_customers"
+                },
+                "outputs": [
+                  "profiles_table"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "a stage has a model and names no pattern",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "customer_profiles",
+        "name": "Customer Profiles",
+        "metadata": {
+          "owner": {
+            "team": "customer-analytics"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "profiles_table",
+            "kind": "table",
+            "binding": {
+              "platform": "gcp",
+              "format": "bigquery_table",
+              "location": {
+                "project": "acme-prod",
+                "dataset": "customers",
+                "table": "profiles"
+              }
+            },
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "build": {
+          "pattern": "multi-stage",
+          "engine": "spark",
+          "properties": {
+            "stages": [
+              {
+                "name": "transform",
+                "properties": {
+                  "model": "customer_profiles"
+                },
+                "outputs": [
+                  "profiles_table"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "a stage has no properties and names no pattern",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "customer_profiles",
+        "name": "Customer Profiles",
+        "metadata": {
+          "owner": {
+            "team": "customer-analytics"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "profiles_table",
+            "kind": "table",
+            "binding": {
+              "platform": "gcp",
+              "format": "bigquery_table",
+              "location": {
+                "project": "acme-prod",
+                "dataset": "customers",
+                "table": "profiles"
+              }
+            },
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "build": {
+          "pattern": "multi-stage",
+          "engine": "spark",
+          "properties": {
+            "stages": [
+              {
+                "name": "transform",
+                "outputs": [
+                  "profiles_table"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "a stage has its own sql and names the pattern hybrid-reference",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "customer_profiles",
+        "name": "Customer Profiles",
+        "metadata": {
+          "owner": {
+            "team": "customer-analytics"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "profiles_table",
+            "kind": "table",
+            "binding": {
+              "platform": "gcp",
+              "format": "bigquery_table",
+              "location": {
+                "project": "acme-prod",
+                "dataset": "customers",
+                "table": "profiles"
+              }
+            },
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "build": {
+          "pattern": "multi-stage",
+          "engine": "spark",
+          "properties": {
+            "stages": [
+              {
+                "name": "transform",
+                "pattern": "hybrid-reference",
+                "properties": {
+                  "model": "customer_profiles",
+                  "sql": "SELECT customer_id FROM raw_customers"
+                },
+                "outputs": [
+                  "profiles_table"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
       "description": "acquisition build ingests from a minimal external source with no transformation",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",

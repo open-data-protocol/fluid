@@ -366,12 +366,11 @@
               },
               "pattern": {
                 "type": "string",
-                "description": "How the stage is built. hybrid-reference: by a model that is kept elsewhere, such as in a dbt project. embedded-logic: by logic that is written here.",
+                "description": "How the stage is built. hybrid-reference: by a model that is kept elsewhere, such as in a dbt project. embedded-logic: by logic that is written here. When `pattern` is missing, a stage that has `sql` in its `properties` counts as embedded-logic, even if it also has `model`. Any other stage counts as hybrid-reference.",
                 "enum": [
                   "hybrid-reference",
                   "embedded-logic"
-                ],
-                "default": "hybrid-reference"
+                ]
               },
               "properties": {
                 "$ref": "#/$defs/buildProperties",
