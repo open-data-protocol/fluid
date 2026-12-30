@@ -3,6 +3,7 @@
   "$defs": {
     "orchestration": {
       "type": "object",
+      "description": "The orchestrator that runs the data product, and its settings.",
       "required": [
         "engine"
       ],
@@ -21,6 +22,7 @@
         },
         "mode": {
           "type": "string",
+          "description": "Who writes the workflow for the orchestrator. generated: a tool writes it from the contract. manual: people write it. hybrid: a tool writes a part of it, and people write the rest.",
           "enum": [
             "generated",
             "manual",
@@ -30,21 +32,26 @@
         },
         "generateOnChange": {
           "type": "boolean",
+          "description": "Whether the workflow is generated again when the contract changes.",
           "default": true
         },
         "airflow": {
-          "$ref": "#/$defs/airflowOrchestration"
+          "$ref": "#/$defs/airflowOrchestration",
+          "description": "Settings for Airflow, when it is the orchestrator."
         },
         "dagster": {
-          "type": "object"
+          "type": "object",
+          "description": "Settings for Dagster, when it is the orchestrator."
         },
         "prefect": {
-          "type": "object"
+          "type": "object",
+          "description": "Settings for Prefect, when it is the orchestrator."
         }
       }
     },
     "airflowOrchestration": {
       "type": "object",
+      "description": "Settings for Airflow: the DAG, its tasks and what they have in common. A DAG is a workflow in Airflow.",
       "properties": {
         "dagId": {
           "description": "The id of the Airflow DAG: letters, digits, underscore, dot and dash. Airflow itself takes at most 250 characters.",
@@ -53,32 +60,41 @@
         },
         "dagConfig": {
           "type": "object",
+          "description": "Settings of the DAG as a whole.",
           "properties": {
             "description": {
-              "type": "string"
+              "type": "string",
+              "description": "What the DAG does, in words."
             },
             "schedule": {
-              "type": "string"
+              "type": "string",
+              "description": "The times when the DAG runs, as a cron expression or a named preset such as '@daily'. '0 5 * * *' is every day at 5:00."
             },
             "startDate": {
-              "type": "string"
+              "type": "string",
+              "description": "The earliest time that the schedule makes a run for, such as 2026-01-15. In Airflow 2, the first run starts one interval later."
             },
             "endDate": {
-              "type": "string"
+              "type": "string",
+              "description": "The last time that the schedule makes a run for, such as 2026-12-31. In Airflow 2, that run can start after this time."
             },
             "catchup": {
               "type": "boolean",
+              "description": "Whether Airflow also starts the runs that were missed since `startDate`.",
               "default": false
             },
             "maxActiveRuns": {
               "type": "integer",
+              "description": "How many runs of the DAG can be active at the same time, at most.",
               "minimum": 1
             },
             "dagRunTimeout": {
-              "$ref": "#/$defs/isoDuration"
+              "$ref": "#/$defs/isoDuration",
+              "description": "The longest time that a run of the DAG may take, such as PT2H."
             },
             "defaultArgs": {
-              "type": "object"
+              "type": "object",
+              "description": "Default arguments for the tasks, by their names in Airflow, such as `depends_on_past`. A setting of the task itself counts first."
             },
             "tags": {
               "type": "array",
@@ -88,13 +104,16 @@
               "description": "Airflow DAG tags (different from FLUID tags)"
             },
             "onSuccessCallback": {
-              "type": "string"
+              "type": "string",
+              "description": "The name of the function that Airflow calls when a run of the DAG succeeds."
             },
             "onFailureCallback": {
-              "type": "string"
+              "type": "string",
+              "description": "The name of the function that Airflow calls when a run of the DAG fails."
             },
             "slaCallback": {
-              "type": "string"
+              "type": "string",
+              "description": "The name of the function that Airflow calls when a task misses its SLA. Airflow 3 has no SLAs any more."
             }
           }
         },
@@ -104,25 +123,32 @@
           "properties": {
             "retries": {
               "type": "integer",
+              "description": "How many more attempts a task gets after its first run failed. The first run does not count: 3 is the first run and up to three more.",
               "minimum": 0
             },
             "retryDelay": {
-              "$ref": "#/$defs/isoDuration"
+              "$ref": "#/$defs/isoDuration",
+              "description": "How long to wait before the next attempt, such as PT5M."
             },
             "executionTimeout": {
-              "$ref": "#/$defs/isoDuration"
+              "$ref": "#/$defs/isoDuration",
+              "description": "The longest time that one attempt of a task may take, such as PT1H."
             },
             "pool": {
-              "type": "string"
+              "type": "string",
+              "description": "The Airflow pool of the tasks. A pool limits how many tasks run at the same time."
             },
             "queue": {
-              "type": "string"
+              "type": "string",
+              "description": "The queue that the tasks wait in. It matters when workers take their tasks from queues, as with the CeleryExecutor."
             },
             "priority": {
-              "type": "integer"
+              "type": "integer",
+              "description": "The priority weight of the tasks, for when not all of them can run at once. A higher weight goes first. By default, Airflow adds the weights of all the tasks that come later to the weight of a task."
             },
             "triggerRule": {
               "type": "string",
+              "description": "When a task runs, seen from the tasks that it depends on. all_success: all of them succeeded. all_failed: all of them failed. all_done: all of them have ended, in whatever way. one_success: at least one succeeded, and it does not wait for the others. one_failed: at least one failed, and it does not wait for the others. none_failed: none failed, so each one succeeded or was skipped. none_skipped: none was skipped.",
               "enum": [
                 "all_success",
                 "all_failed",
@@ -139,6 +165,7 @@
               "properties": {
                 "strategy": {
                   "type": "string",
+                  "description": "How the wait between two attempts changes. fixed: it stays the same. linear_backoff: it grows by the same amount each time. exponential_backoff: it is multiplied by the same factor each time, for example doubled.",
                   "enum": [
                     "fixed",
                     "exponential_backoff",
@@ -178,11 +205,13 @@
                 },
                 "onError": {
                   "type": "array",
+                  "description": "What else is done after an error, such as sending a message.",
                   "items": {
                     "type": "object",
                     "properties": {
                       "action": {
                         "type": "string",
+                        "description": "What is done. notify: somebody gets a message. create_incident: an incident is opened. log: the error is written to the log. custom: something else.",
                         "enum": [
                           "notify",
                           "create_incident",
@@ -191,10 +220,12 @@
                         ]
                       },
                       "channel": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Where the message goes, such as a Slack channel."
                       },
                       "severity": {
                         "type": "string",
+                        "description": "How serious the error is.",
                         "enum": [
                           "low",
                           "medium",
@@ -204,6 +235,7 @@
                       },
                       "when": {
                         "type": "string",
+                        "description": "When it is done. always: after each error. maxAttemptsExceeded: when the last attempt has failed too. nonRetryableError: after an error that is listed in `nonRetryableErrors`.",
                         "enum": [
                           "always",
                           "maxAttemptsExceeded",
@@ -219,6 +251,7 @@
         },
         "tasks": {
           "type": "array",
+          "description": "The tasks of the DAG.",
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/airflowTask"
@@ -226,12 +259,14 @@
         },
         "sensors": {
           "type": "array",
+          "description": "Tasks that wait until something is there or has happened, such as a file.",
           "items": {
             "$ref": "#/$defs/airflowSensor"
           }
         },
         "taskGroups": {
           "type": "array",
+          "description": "Groups of tasks. Airflow shows the tasks of a group together.",
           "items": {
             "type": "object",
             "required": [
@@ -239,13 +274,16 @@
             ],
             "properties": {
               "groupId": {
-                "type": "string"
+                "type": "string",
+                "description": "The id of the group."
               },
               "description": {
-                "type": "string"
+                "type": "string",
+                "description": "What the group is for, in words."
               },
               "tasks": {
                 "type": "array",
+                "description": "The tasks of the group.",
                 "items": {
                   "$ref": "#/$defs/airflowTask"
                 }
@@ -257,6 +295,7 @@
     },
     "airflowTask": {
       "type": "object",
+      "description": "One task of the DAG.",
       "required": [
         "taskId"
       ],
@@ -329,12 +368,14 @@
         },
         "dependencies": {
           "type": "array",
+          "description": "The ids of the tasks that this one depends on. They come before it.",
           "items": {
             "type": "string"
           }
         },
         "params": {
           "type": "object",
+          "description": "The settings of the task. Its `type` says which ones there are.",
           "additionalProperties": true
         },
         "produces": {
@@ -402,16 +443,20 @@
           "description": "Task-specific overrides for taskDefaults"
         },
         "doc": {
-          "type": "string"
+          "type": "string",
+          "description": "A note about the task, as plain text."
         },
         "docMd": {
-          "type": "string"
+          "type": "string",
+          "description": "A note about the task, in Markdown."
         },
         "uiColor": {
-          "type": "string"
+          "type": "string",
+          "description": "The background color of the task in Airflow, such as '#e8f7e4'."
         },
         "uiFgcolor": {
-          "type": "string"
+          "type": "string",
+          "description": "The color of the text of the task in Airflow, such as '#000000'."
         },
         "xcom": {
           "type": "object",
@@ -419,15 +464,20 @@
           "properties": {
             "push": {
               "type": "array",
+              "description": "The values that the task passes on to other tasks.",
               "items": {
                 "type": "object",
                 "properties": {
                   "key": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The name of the value. Another task uses it to find the value."
                   },
-                  "value": {},
+                  "value": {
+                    "description": "The value itself."
+                  },
                   "serializer": {
                     "type": "string",
+                    "description": "How the value is turned into bytes to store it. json: as JSON. pickle and cloudpickle: in the formats of these Python tools. custom: in another way. Airflow 3 itself does not use pickle for this any more.",
                     "enum": [
                       "json",
                       "pickle",
@@ -440,20 +490,25 @@
             },
             "pull": {
               "type": "array",
+              "description": "The values that the task takes from other tasks.",
               "items": {
                 "type": "object",
                 "properties": {
                   "key": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The name of the value to take."
                   },
                   "task_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The id of the task that passed the value on."
                   },
                   "dag_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The id of the DAG of that task, when it is another DAG."
                   },
                   "map_indexes": {
-                    "type": "array"
+                    "type": "array",
+                    "description": "Which copies of the task to take the value from, by their numbers, counted from 0. This is for a task that Airflow runs in several copies."
                   }
                 }
               }
@@ -466,15 +521,18 @@
           "properties": {
             "requiredRoles": {
               "type": "array",
+              "description": "The roles that a person needs for this task. This member states them. Whether they are enforced depends on the tool.",
               "items": {
                 "type": "string"
               }
             },
             "approvalRequired": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Whether somebody has to approve the task before it runs. Whether the run waits for that depends on the tool."
             },
             "approvers": {
               "type": "array",
+              "description": "Who can approve the task.",
               "items": {
                 "type": "string"
               }
@@ -487,32 +545,40 @@
           "properties": {
             "compute": {
               "type": "object",
+              "description": "The estimated cost of computing.",
               "properties": {
                 "units": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "The number of units, such as hours or credits."
                 },
                 "pricePerUnit": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "The price of one unit."
                 },
                 "currency": {
                   "type": "string",
+                  "description": "The currency of the price, such as EUR.",
                   "default": "USD"
                 }
               }
             },
             "storage": {
               "type": "object",
+              "description": "The estimated cost of storage.",
               "properties": {
                 "units": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "The number of units, such as gigabytes."
                 },
                 "pricePerUnit": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "The price of one unit."
                 }
               }
             },
             "total": {
-              "type": "number"
+              "type": "number",
+              "description": "The total estimated cost."
             },
             "trackActual": {
               "type": "boolean",
@@ -528,14 +594,17 @@
               "description": "The budget and what happens when it is exceeded.",
               "properties": {
                 "monthly": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "The budget for one month."
                 },
                 "stopOnExceed": {
                   "type": "boolean",
+                  "description": "Whether the task is to be stopped when the budget is exceeded.",
                   "default": false
                 },
                 "alertOnExceed": {
                   "type": "boolean",
+                  "description": "Whether somebody is to get a message when the budget is exceeded.",
                   "default": true
                 }
               }
@@ -719,16 +788,19 @@
     },
     "airflowSensor": {
       "type": "object",
+      "description": "A task that waits until something is there or has happened.",
       "required": [
         "taskId",
         "sensorType"
       ],
       "properties": {
         "taskId": {
-          "type": "string"
+          "type": "string",
+          "description": "The id of the sensor. Tasks that wait for it name it in `dependencies`."
         },
         "sensorType": {
           "type": "string",
+          "description": "What the sensor waits for. FileSensor: a file. ExternalTaskSensor: a task, a group of tasks or a run of another DAG. TimeSensor: a time of the day. HttpSensor: the right answer from a web address. S3KeySensor: an object in Amazon S3. GCSObjectSensor: an object in Google Cloud Storage. custom: something else.",
           "enum": [
             "FileSensor",
             "ExternalTaskSensor",
@@ -740,20 +812,24 @@
           ]
         },
         "params": {
-          "type": "object"
+          "type": "object",
+          "description": "The settings of the sensor, such as the path of the file. Its `sensorType` says which ones there are."
         },
         "pokInterval": {
           "type": "integer",
+          "description": "How long to wait between two checks, in seconds.",
           "minimum": 1,
           "default": 60
         },
         "timeout": {
           "type": "integer",
+          "description": "How long the sensor waits in all before it gives up, in seconds.",
           "minimum": 1,
           "default": 3600
         },
         "mode": {
           "type": "string",
+          "description": "What the sensor does between two checks. poke: it keeps its place on the worker. reschedule: it frees its place for other tasks, which is better for a long wait.",
           "enum": [
             "poke",
             "reschedule"
@@ -762,6 +838,7 @@
         },
         "dependencies": {
           "type": "array",
+          "description": "The ids of the tasks that come before the sensor.",
           "items": {
             "type": "string"
           }
