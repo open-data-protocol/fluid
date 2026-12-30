@@ -30,7 +30,7 @@ FLUID separates **interface** (what you get) from **implementation** (how it's b
 - **Data platform & domain teams** standardizing data products across a Data Mesh.
 - **Governance, security, and compliance** owners who need policy, sovereignty, and access expressed as code.
 - **AI / platform engineers** exposing data products to LLM agents and MCP gateways safely.
-- **Tool builders** writing FLUID-aware orchestrators, catalogs, and ingestion services.
+- **Tool builders** writing FLUID-aware orchestrators, catalogs, and ingestion services. Start with [Write a tool that reads FLUID](/fluid/guide/test-your-tool).
 
 ## Next steps
 

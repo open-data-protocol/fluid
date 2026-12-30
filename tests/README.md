@@ -166,6 +166,9 @@ contract with it, write it again, and try each action. A place for new names sto
 working when nobody uses it ([RFC 9170](https://www.rfc-editor.org/rfc/rfc9170)), and
 these cases use every place from the first day.
 
+To test a tool that reads and checks contracts, run `conformance/check_tool.py`.
+[Write a tool that reads FLUID](../docs/guide/test-your-tool.md) says how.
+
 ### Shared extensions
 
 `extensions/<name>.json` has the cases for the shared extension of that name. A tool

@@ -1985,7 +1985,9 @@
               "com.example.costs": {
                 "costCentre": "4711"
               },
-              "agent-access-draft1": {}
+              "agent-access-draft1": {
+                "onBehalfOf": "optional"
+              }
             }
           }
         ],

@@ -40,6 +40,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
+from xml.etree import ElementTree
 
 REPO = Path(__file__).resolve().parent.parent
 PYTHON = sys.executable
@@ -2204,6 +2205,162 @@ def rules_of_consistency_have_cases() -> None:
     shutil.rmtree(root, ignore_errors=True)
 
 
+# Tools to test check_tool.py with. {example} is the path of the example tool.
+TOOLS_UNDER_TEST = {
+    "yes": "",
+    "no": "import sys\nsys.exit(1)\n",
+    "two": "import sys\nsys.exit(2)\n",
+    "three": "import sys\nsys.exit(3)\n",
+    # Accepts only when there is nothing to read.
+    "stdin": "import sys\nsys.exit(3 if sys.stdin.read() else 0)\n",
+    # Makes a folder beside the contract, and is the example tool.
+    "folder": """import os, runpy, sys
+os.mkdir(os.path.join(os.path.dirname(sys.argv[-1]), "output"))
+sys.path.insert(0, os.path.dirname({example!r}))
+sys.argv = [{example!r}, *sys.argv[1:]]
+runpy.run_path({example!r}, run_name="__main__")
+""",
+    "noisy": "import sys\nprint('\\x1b[31mred\\x07\\x00 text\\x1b[0m')\nsys.exit(1)\n",
+    "slow": "import time\ntime.sleep(30)\n",
+    # Stops itself on one contract, and is the example tool for every other one.
+    "crash": """import json, os, runpy, signal, sys
+target, path = sys.argv[1], sys.argv[-1]
+if json.load(open(path)) == json.load(open(target)):
+    os.kill(os.getpid(), signal.SIGTERM)
+sys.path.insert(0, os.path.dirname({example!r}))
+sys.argv = [{example!r}, *sys.argv[2:]]
+runpy.run_path({example!r}, run_name="__main__")
+""",
+}
+
+
+def check_tool_judges_a_foreign_tool() -> None:
+    print("\ntest your tool:")
+
+    root = sandbox()
+    work = _load_script("build_schema", root / "scripts").version_in_work()
+    example = root / "conformance" / "example_tool.py"
+    schemas = root / "built"
+    run(root, "scripts/build_schema.py", "--out", str(schemas))
+    tools = {name: root / f"{name}.py" for name in TOOLS_UNDER_TEST}
+    for name, code in TOOLS_UNDER_TEST.items():
+        tools[name].write_text(code.replace("{example!r}", repr(str(example))))
+    cases = json.loads((root / "tests" / _folder(work) / "consistency.json").read_text())["cases"]
+    right = [c for c in cases if c["valid"] and not c.get("problems")]
+    wrong = [c for c in cases if c not in right]
+
+    def judge(*command: str, group: str = "consistency", options: Tuple[str, ...] = (), version: str = work) -> subprocess.CompletedProcess:
+        args = ["--version", version, "--group", group, "--jobs", "3", *options]
+        return run(root, "conformance/check_tool.py", *args, *(["--", *command] if command else []))
+
+    def told(r: subprocess.CompletedProcess) -> str:
+        return f"exit={r.returncode} {r.stdout[-400:]} {r.stderr[-300:]}"
+
+    def tool(name: str, *more: str) -> Tuple[str, ...]:
+        return (PYTHON, str(tools[name]), *more)
+
+    good = (PYTHON, str(example), "--schemas", str(schemas))
+
+    r = judge(*tool("yes"))
+    accepted = "your tool accepted it, and this contract is wrong: /" in r.stdout
+    check("a tool that accepts everything is red", r.returncode == 1 and accepted and "accepted every contract" in r.stdout, told(r))
+    r = judge(*tool("no"))
+    check("a tool that refuses everything is red, with a hint", r.returncode == 1 and "Your tool refused every contract" in r.stdout, told(r))
+    r = judge(*tool("three"))
+    check("a tool that never answers is exit 2", r.returncode == 2 and "exit code 3" in r.stderr, told(r))
+    r = judge(*tool("two"), group="version")
+    check("the exit code 2 is no answer, and no refusal", r.returncode == 2 and "did not answer a single case" in r.stderr, told(r))
+    command = [PYTHON, str(root / "conformance" / "check_tool.py"), "--version", work, "--group", "version", "--jobs", "3", "--", *tool("stdin")]
+    r = subprocess.run(command, input="text\n", capture_output=True, text=True, cwd=root, timeout=120)
+    check("a tool that reads stdin gets an end of file", r.returncode == 1 and bool(re.search(r"no answer: +0\n", r.stdout)), told(r))
+    r = judge(*tool("folder", "--schemas", str(schemas)), group="version")
+    check("a tool can write beside the contract", r.returncode == 0, told(r))
+    r = judge(*tool("slow"), group="version", options=("--timeout", "0.3"))
+    check("a tool that does not end is stopped", r.returncode == 2 and "did not end in 0.3 seconds" in r.stderr, told(r))
+
+    target = root / "target.json"
+    target.write_text(json.dumps(wrong[0]["contract"]))
+    r = judge(*tool("crash", str(target), "--schemas", str(schemas)), options=("--json",))
+    counted = f"wrong contracts refused:    {len(wrong) - 1} of {len(wrong)}" in r.stdout
+    alone = f"right contracts accepted:   {len(right)} of {len(right)}" in r.stdout and re.search(r"no answer: +1\n", r.stdout)
+    check("one crash is red, and it is no refusal", r.returncode == 1 and counted and bool(alone) and "SIGTERM" in r.stdout, told(r))
+
+    for group in ("consistency", "metadata"):
+        r = judge(*good, group=group)
+        check(f"the example tool is right for {group}", r.returncode == 0 and "Every answer in this group is right." in r.stdout, told(r))
+    r = judge(*good, group="version")
+    published = {path.stem[len("fluid-schema-") :] for path in (root / "schema").glob("fluid-schema-*.json")}
+    others = json.loads((root / "tests" / _folder(work) / "version.json").read_text())["cases"]
+    left = sum(str(c["contract"].get("fluidVersion")) in published for c in others)
+    counted = f"left out:                   {left} " in r.stdout and f"{work}, {len(others) - left} cases" in r.stdout
+    check("only contracts of another published version are left out", left > 0 and r.returncode == 0 and counted, told(r))
+    r = judge(PYTHON, str(example), "{}", "--schemas", str(schemas), group="version")
+    check("{} takes the path in the middle of a command", r.returncode == 0, told(r))
+
+    text = example.read_text()
+    line = "return [f\"{p['pointer']}: rule {p['rule']}\" for p in problems(contract)]"
+    assert line in text, "the line of the example tool that reports the rules"
+    example.write_text(text.replace(line, "return []"))
+    r = judge(*good)
+    check("the example tool without the five rules is red", r.returncode == 1 and "two outputs have the same exposeId" in r.stdout, told(r))
+    example.write_text(text)
+
+    for label, r, words in (
+        ("no command", run(root, "conformance/check_tool.py", "--version", work, "--"), "say which tool"),
+        ("no --", judge(), "say which tool"),
+        ("a program that is not there", judge("no-such-tool-anywhere"), "cannot start"),
+        ("an unknown version", judge(*tool("no"), version="9.9.9"), "There are cases for: "),
+        ("an unknown group", judge(*tool("no"), group="nothing"), "no case that counts"),
+    ):
+        check(f"exit 2 for {label}", r.returncode == 2 and words in r.stderr, told(r))
+
+    kept = root / "kept"
+    r = judge(*tool("noisy"), options=("--keep", str(kept), "--junit", str(root / "report.xml")))
+    printed = r.stdout + r.stderr
+    check("control characters do not reach the output", "last line: red text" in printed and not set(printed) & {"\x00", "\x07", "\x1b"}, told(r))
+    import yaml
+
+    contracts = [yaml.safe_load(path.read_text(encoding="utf-8")) for path in sorted(kept.glob("*.yaml"))]
+    check("--keep writes the contracts of the wrong answers", contracts == [c["contract"] for c in right], f"{len(contracts)} files, {told(r)}")
+    r = judge(*tool("noisy"), options=("--keep", str(kept)))
+    check("exit 2 for a folder of --keep with files", r.returncode == 2 and "has files already" in r.stderr, told(r))
+    r = judge(*tool("noisy"), options=("--junit", str(kept)))
+    check("exit 2 for a folder as --junit", r.returncode == 2 and "is a folder" in r.stderr, told(r))
+    empty = judge(PYTHON, str(example), "--schemas", str(kept), group="version")
+    check("the example tool without a schema file gives no answer", empty.returncode == 2 and "no schema file" in empty.stderr, told(empty))
+
+    required = json.loads((root / "tests" / "0.7.6" / "metadata.json").read_text())["cases"]
+    optional = json.loads((root / "tests" / "optional" / "0.7.6" / "metadata.json").read_text())["cases"]
+    r = judge(*tool("yes"), group="metadata", version="0.7.6", options=("--junit", str(root / "report.xml")))
+    suite = ElementTree.parse(root / "report.xml").getroot()
+    numbers = tuple(int(suite.attrib[name]) for name in ("tests", "failures", "skipped"))
+    wanted = (len(required) + len(optional), sum(not c["valid"] for c in required), sum(not c["valid"] for c in optional))
+    marked = len(suite.findall("testcase/skipped")) == wanted[2] > 0
+    check("--junit counts the failures, and the optional cases as skipped", numbers == wanted and marked, f"{numbers} {wanted} {told(r)}")
+
+    # The writer and the loader of the repository, in this process.
+    kit = _load_script("check_tool", REPO / "conformance")
+    changed = []
+    every = kit.load_corpus(work, include_optional=True)
+    from jsonschema import Draft202012Validator
+
+    shared = _load_script("build_schema").extensions()
+    empty_or_wrong = [
+        f"{case['id']}: {name}"
+        for case in every
+        if kit.is_right(case)
+        for name, schema in shared.items()
+        if f'"{name}":' in json.dumps(case["contract"]) and not Draft202012Validator(schema).is_valid(case["contract"])
+    ]
+    check("a right case fits the schema of each shared extension it uses", bool(shared) and not empty_or_wrong, f"{empty_or_wrong}")
+    for case in every:
+        path = kit.write_contract(root, case["contract"], as_json=False)
+        if json.dumps(yaml.safe_load(path.read_text(encoding="utf-8"))) != json.dumps(case["contract"]):
+            changed.append(case["id"])
+    check(f"the written YAML gives each contract of {work} back", bool(every) and not changed, f"{changed[:5]}")
+    shutil.rmtree(root, ignore_errors=True)
+
+
 # --------------------------------------------------------------------------
 # soundness: "no breaking finding" must mean that nothing valid became invalid
 # --------------------------------------------------------------------------
@@ -2971,6 +3128,7 @@ if __name__ == "__main__":
         runners_notice_a_wrong_advice()
         shared_extensions_are_checked()
         rules_of_consistency_have_cases()
+        check_tool_judges_a_foreign_tool()
         compat_gate_is_sound()
         drift_gate_is_load_bearing()
         drift_pin_is_load_bearing()
