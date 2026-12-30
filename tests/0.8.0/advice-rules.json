@@ -2515,6 +2515,317 @@
       ]
     },
     {
+      "description": "members of experimental parts of 0.7.7, where 0.7.6 accepts any member",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "double precision"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              },
+              "properties": {
+                "registry": {
+                  "auth": {
+                    "secretRef": "env://REGISTRY_PASSWORD"
+                  }
+                }
+              }
+            },
+            "policy": {
+              "privacy": {
+                "masking": [
+                  {
+                    "column": "trip_id",
+                    "strategy": "hash",
+                    "params": {
+                      "family": "x",
+                      "maxDays": 1,
+                      "maxPercent": 2,
+                      "minDays": 1,
+                      "minPercent": 1,
+                      "secretEnv": "FLUID_DISTORTION_SECRET",
+                      "secretKeyring": "distortion.x"
+                    }
+                  }
+                ]
+              }
+            },
+            "iceberg": {
+              "maintenance": {
+                "compaction": {}
+              }
+            }
+          }
+        ],
+        "builds": [
+          {
+            "id": "trips",
+            "pattern": "embedded-logic",
+            "engine": "spark",
+            "properties": {
+              "language": "sql",
+              "sql": "SELECT 1",
+              "parameters": {
+                "spark": {
+                  "mode": "batch"
+                }
+              }
+            },
+            "execution": {
+              "runtime": {
+                "resources": {
+                  "computeClass": "small"
+                }
+              }
+            }
+          }
+        ],
+        "orchestration": {
+          "engine": "airflow",
+          "airflow": {
+            "dagId": "trips",
+            "poolPerOutputTable": true,
+            "taskRunner": {
+              "type": "x"
+            }
+          }
+        }
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/builds/0/execution/runtime/resources/computeClass",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/builds/0/properties/parameters/spark",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/exposes/0/binding/properties/registry",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/exposes/0/iceberg/maintenance",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/family",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/maxDays",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/maxPercent",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/minDays",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/minPercent",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/secretEnv",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/exposes/0/policy/privacy/masking/0/params/secretKeyring",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/orchestration/airflow/poolPerOutputTable",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/orchestration/airflow/taskRunner",
+          "id": "experimental-part"
+        }
+      ]
+    },
+    {
+      "description": "the settings of a Kafka topic, an experimental part of 0.7.7",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "double precision"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "kafka",
+              "format": "kafka_topic",
+              "location": {
+                "topic": "trips"
+              },
+              "properties": {
+                "topic": {
+                  "partitions": 3
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/exposes/0/binding/properties/topic",
+          "id": "experimental-part"
+        }
+      ]
+    },
+    {
+      "description": "a member topic on a binding that is no Kafka topic",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "double precision"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "gcp",
+              "format": "pubsub_topic",
+              "location": {
+                "project": "bikes",
+                "topic": "trips"
+              },
+              "properties": {
+                "topic": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": []
+    },
+    {
+      "description": "a password in place of a reference, inside of an experimental part",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "double precision"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              },
+              "properties": {
+                "registry": {
+                  "auth": {
+                    "secretRef": "hunter2"
+                  }
+                }
+              }
+            },
+            "policy": {
+              "privacy": {
+                "masking": [
+                  {
+                    "column": "trip_id",
+                    "strategy": "tokenize",
+                    "params": {
+                      "saltEnv": "FLUID_PII_HASH_SECRET",
+                      "keyEnv": "FLUID_PII_TOKENIZATION_KEY"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/exposes/0/binding/properties/registry",
+          "id": "experimental-part"
+        },
+        {
+          "pointer": "/exposes/0/binding/properties/registry/auth/secretRef",
+          "id": "unknown-secret-address"
+        }
+      ]
+    },
+    {
       "description": "a limit for the values where a share of the rows is meant",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",

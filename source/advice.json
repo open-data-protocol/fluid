@@ -71,11 +71,48 @@
     },
     "/$defs/exposePolicy/properties/privacy/properties/masking/items/properties/params": {
       "properties": {
+        "family": { "$ref": "#/$defs/experimentalPart" },
         "key": { "$ref": "#/$defs/useEnvironment" },
         "keyEnv": { "$ref": "#/$defs/ownVariable" },
+        "maxDays": { "$ref": "#/$defs/experimentalPart" },
+        "maxPercent": { "$ref": "#/$defs/experimentalPart" },
+        "minDays": { "$ref": "#/$defs/experimentalPart" },
+        "minPercent": { "$ref": "#/$defs/experimentalPart" },
         "salt": { "$ref": "#/$defs/useEnvironment" },
-        "saltEnv": { "$ref": "#/$defs/ownVariable" }
+        "saltEnv": { "$ref": "#/$defs/ownVariable" },
+        "secretEnv": { "$ref": "#/$defs/experimentalPart" },
+        "secretKeyring": { "$ref": "#/$defs/experimentalPart" }
       }
+    },
+    "/$defs/embeddedLogicPattern/properties/parameters": {
+      "properties": { "spark": { "$ref": "#/$defs/experimentalPart" } }
+    },
+    "/$defs/binding/properties/properties": {
+      "properties": {
+        "registry": {
+          "allOf": [
+            { "$ref": "#/$defs/experimentalPart" },
+            { "properties": { "auth": { "properties": { "secretRef": { "$ref": "#/$defs/secretReference" } } } } }
+          ]
+        }
+      }
+    },
+    "/$defs/binding": {
+      "$comment": "On every other binding, topic is a member like any other.",
+      "if": {
+        "required": ["platform", "format"],
+        "properties": { "platform": { "const": "kafka" }, "format": { "const": "kafka_topic" } }
+      },
+      "then": { "properties": { "properties": { "properties": { "topic": { "$ref": "#/$defs/experimentalPart" } } } } }
+    },
+    "/$defs/expose/properties/iceberg": {
+      "properties": { "maintenance": { "$ref": "#/$defs/experimentalPart" } }
+    },
+    "/$defs/runtime/properties/resources": {
+      "properties": { "computeClass": { "$ref": "#/$defs/experimentalPart" } }
+    },
+    "/$defs/airflowOrchestration": {
+      "properties": { "poolPerOutputTable": { "$ref": "#/$defs/experimentalPart" }, "taskRunner": { "$ref": "#/$defs/experimentalPart" } }
     },
     "/$defs/airflowOrchestration/properties/dagId": {
       "type": "string",
@@ -147,6 +184,11 @@
       ],
       "title": "secret-in-contract",
       "description": "A contract does not carry a secret. Use secretRef, or a placeholder such as ${API_KEY}."
+    },
+    "experimentalPart": {
+      "not": {},
+      "title": "experimental-part",
+      "description": "0.7.7 has this member as an experimental part. 0.8 accepts it here, because 0.7.6 accepts any member in this object, but gives it no meaning. So a tool can ignore it."
     },
     "ownVariable": {
       "pattern": "^FLUID_PII_[A-Z0-9_]",
