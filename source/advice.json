@@ -99,6 +99,43 @@
       "anyOf": [{ "required": ["columns"], "properties": { "columns": { "minItems": 1 } } }, { "required": ["tag"] }],
       "title": "restriction-without-effect",
       "description": "Without a principal, an access, and columns or a tag, this entry restricts nothing."
+    },
+    "/$defs/dqRule": {
+      "anyOf": [
+        {
+          "not": {
+            "required": [
+              "type",
+              "threshold"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "completeness",
+                  "uniqueness",
+                  "valid_values",
+                  "accuracy"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "threshold": {
+              "minimum": 0,
+              "maximum": 1,
+              "not": {
+                "enum": [
+                  0
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "title": "share-out-of-range",
+      "description": "For this type, threshold is a share of the rows: more than 0 and at most 1. Write 99 percent as 0.99. A limit for the values themselves is written in the validationRules of the column."
     }
   },
   "$defs": {
