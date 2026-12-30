@@ -7,22 +7,27 @@
       "additionalProperties": false,
       "properties": {
         "trigger": {
-          "$ref": "#/$defs/trigger"
+          "$ref": "#/$defs/trigger",
+          "description": "What starts the build, such as a schedule or new data."
         },
         "runtime": {
-          "$ref": "#/$defs/runtime"
+          "$ref": "#/$defs/runtime",
+          "description": "Where the build runs, and what it needs there."
         },
         "retries": {
-          "$ref": "#/$defs/retryPolicy"
+          "$ref": "#/$defs/retryPolicy",
+          "description": "How many attempts there are when a run fails, and how long to wait between them."
         },
         "notifications": {
           "type": "array",
+          "description": "Who gets a message about a run, and when.",
           "items": {
             "$ref": "#/$defs/notification"
           }
         },
         "orchestration": {
           "type": "object",
+          "description": "The orchestrator that runs this build, and its settings.",
           "required": [
             "engine"
           ],
@@ -41,6 +46,7 @@
             },
             "mode": {
               "type": "string",
+              "description": "Who writes the workflow for the orchestrator. generated: a tool writes it from the contract. manual: people write it. hybrid: a tool writes a part of it, and people write the rest.",
               "enum": [
                 "generated",
                 "manual",
@@ -50,16 +56,20 @@
             },
             "generateOnChange": {
               "type": "boolean",
+              "description": "Whether the workflow is generated again when the contract changes.",
               "default": true
             },
             "airflow": {
-              "$ref": "#/$defs/airflowOrchestration"
+              "$ref": "#/$defs/airflowOrchestration",
+              "description": "Settings for Airflow, when it is the orchestrator."
             },
             "dagster": {
-              "type": "object"
+              "type": "object",
+              "description": "Settings for Dagster, when it is the orchestrator."
             },
             "prefect": {
-              "type": "object"
+              "type": "object",
+              "description": "Settings for Prefect, when it is the orchestrator."
             }
           }
         }
@@ -67,6 +77,7 @@
     },
     "trigger": {
       "type": "object",
+      "description": "What starts the build. `type` says which kind of start it is, and the other members hold its settings.",
       "properties": {
         "type": {
           "type": "string",
@@ -83,13 +94,16 @@
           "description": "continuous is for a build that runs as a long-lived job on its own platform, such as an `engine: flink` job on the Flink Kubernetes Operator or Amazon Managed Service for Apache Flink, or a kafka-connect or debezium connector. The platform keeps the job running, so no scheduler starts runs. A continuous trigger takes no other trigger: cron, schedule, datasets, event and timetable are refused next to it."
         },
         "schedule": {
-          "type": "string"
+          "type": "string",
+          "description": "The times when the build runs, as a cron expression or a named preset such as '@daily'. '0 5 * * *' is every day at 5:00. It means the same as `cron`, and one of the two is enough."
         },
         "event": {
-          "type": "string"
+          "type": "string",
+          "description": "The event that starts the build. Which events there are depends on the platform."
         },
         "condition": {
-          "type": "string"
+          "type": "string",
+          "description": "A condition for the start of the build, as text. How it is written depends on the tool."
         },
         "datasets": {
           "type": "array",
@@ -127,6 +141,7 @@
         },
         "datasetsOperator": {
           "type": "string",
+          "description": "How many of the `datasets` must be updated before the build starts. all: each of them. any: at least one of them.",
           "enum": [
             "any",
             "all"
@@ -139,6 +154,7 @@
         },
         "timezone": {
           "type": "string",
+          "description": "The time zone of the schedule, such as Europe/Zurich.",
           "default": "UTC"
         },
         "timetable": {
@@ -208,26 +224,33 @@
     },
     "runtime": {
       "type": "object",
+      "description": "Where the build runs, and what it needs there.",
       "properties": {
         "resources": {
           "type": "object",
+          "description": "What the build needs from the platform, such as processor cores and memory.",
           "properties": {
             "cpu": {
-              "type": "string"
+              "type": "string",
+              "description": "The number of processor cores, such as '2'."
             },
             "memory": {
-              "type": "string"
+              "type": "string",
+              "description": "The memory, such as '8Gi'."
             },
             "disk": {
-              "type": "string"
+              "type": "string",
+              "description": "The disk space, such as '20Gi'."
             }
           }
         },
         "timeout": {
-          "type": "string"
+          "type": "string",
+          "description": "The longest time that a run may take, such as PT30M."
         },
         "environment": {
           "type": "object",
+          "description": "Environment variables for the build, as pairs of a name and a value.",
           "additionalProperties": {
             "type": "string"
           }
@@ -254,6 +277,7 @@
         },
         "executor": {
           "type": "string",
+          "description": "The Airflow executor, which says where Airflow runs the tasks. LocalExecutor: on the machine of the scheduler. SequentialExecutor: there too, one task at a time. CeleryExecutor: on workers that take the tasks from a queue. KubernetesExecutor: each task in a pod of its own.",
           "enum": [
             "LocalExecutor",
             "CeleryExecutor",
@@ -273,13 +297,16 @@
     },
     "retryPolicy": {
       "type": "object",
+      "description": "What happens after a failure: how many attempts there are, and how long to wait between them.",
       "properties": {
         "maxAttempts": {
           "type": "integer",
+          "description": "The number of attempts, at most. The first run counts too: 3 is the first run and up to two more.",
           "minimum": 1
         },
         "backoffStrategy": {
           "type": "string",
+          "description": "How the wait between two attempts changes. fixed: it stays the same. linear: it grows by the same amount each time. exponential: it is multiplied by the same factor each time, for example doubled.",
           "enum": [
             "fixed",
             "exponential",
@@ -287,15 +314,18 @@
           ]
         },
         "initialDelay": {
-          "type": "string"
+          "type": "string",
+          "description": "How long to wait before the second attempt, such as PT60S."
         },
         "maxDelay": {
-          "type": "string"
+          "type": "string",
+          "description": "The longest wait between two attempts, such as PT10M."
         }
       }
     },
     "notification": {
       "type": "object",
+      "description": "A message about a run: how it is sent, to whom and when.",
       "additionalProperties": false,
       "properties": {
         "type": {
@@ -309,10 +339,12 @@
           ]
         },
         "target": {
-          "type": "string"
+          "type": "string",
+          "description": "Where the message goes, such as an email address or a Slack channel. The `type` says what is needed here."
         },
         "condition": {
           "type": "string",
+          "description": "When the message is sent. success: the run ended without a failure. failure: the run failed. always: in both cases.",
           "enum": [
             "success",
             "failure",

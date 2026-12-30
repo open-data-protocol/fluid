@@ -3,6 +3,7 @@
   "$defs": {
     "environmentConfig": {
       "type": "object",
+      "description": "What differs in one environment, such as dev or prod.",
       "additionalProperties": false,
       "properties": {
         "metadata": {
@@ -12,16 +13,20 @@
           "properties": {
             "owner": {
               "type": "object",
+              "description": "Who is responsible for the data product in this environment.",
               "additionalProperties": false,
               "properties": {
                 "team": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The name of the team that is responsible."
                 },
                 "email": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The email address of the owner."
                 },
                 "slack": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The Slack channel where the owner can be reached, such as '#bike-data'."
                 }
               }
             },
@@ -43,13 +48,16 @@
             "additionalProperties": false,
             "properties": {
               "exposeId": {
-                "$ref": "#/$defs/identifier"
+                "$ref": "#/$defs/identifier",
+                "description": "The output that differs in this environment, by its `exposeId`."
               },
               "binding": {
-                "$ref": "#/$defs/binding"
+                "$ref": "#/$defs/binding",
+                "description": "Where the output is in this environment, such as in another database."
               },
               "qos": {
-                "$ref": "#/$defs/exposeQoS"
+                "$ref": "#/$defs/exposeQoS",
+                "description": "The service levels of the output in this environment."
               },
               "tags": {
                 "$ref": "#/$defs/tags",
@@ -60,7 +68,8 @@
                 "description": "Environment-specific expose labels."
               },
               "extensions": {
-                "$ref": "#/$defs/extensions"
+                "$ref": "#/$defs/extensions",
+                "description": "Extensions that belong to the output in this environment."
               }
             }
           }
@@ -74,7 +83,8 @@
           "description": "Environment configuration labels."
         },
         "extensions": {
-          "$ref": "#/$defs/extensions"
+          "$ref": "#/$defs/extensions",
+          "description": "Extensions that belong to the contract in this environment."
         }
       }
     }

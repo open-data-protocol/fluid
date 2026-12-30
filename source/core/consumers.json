@@ -3,6 +3,7 @@
   "$defs": {
     "consumerRef": {
       "type": "object",
+      "description": "Something that is built on the data product, such as a dashboard or an application.",
       "additionalProperties": false,
       "required": [
         "name",
@@ -33,6 +34,7 @@
         },
         "owner": {
           "type": "object",
+          "description": "Who is responsible for this consumer.",
           "additionalProperties": false,
           "$comment": "Mirrors metadata.owner's vocabulary so 'owner' means one thing across the standard: team is the routable identity, email the contact. A dbt exposure's owner.name maps to team on import.",
           "properties": {
@@ -61,7 +63,8 @@
           "description": "How production-hardened the consumer is (dbt exposures semantics)."
         },
         "description": {
-          "type": "string"
+          "type": "string",
+          "description": "What the consumer is and what it is used for, in words."
         },
         "exposeIds": {
           "type": "array",
@@ -71,7 +74,8 @@
           "description": "Which output ports this consumer reads. Absent = all exposes."
         },
         "extensions": {
-          "$ref": "#/$defs/extensions"
+          "$ref": "#/$defs/extensions",
+          "description": "Extensions that belong to this consumer."
         }
       }
     }
