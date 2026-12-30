@@ -3,6 +3,7 @@
   "$defs": {
     "lifecycle": {
       "type": "object",
+      "description": "The state of the data product, how long its data is kept, and what consumers need to know about its end. An output can have a lifecycle of its own.",
       "additionalProperties": false,
       "properties": {
         "state": {
@@ -10,17 +11,21 @@
           "description": "Unified lifecycle state vocabulary."
         },
         "retention": {
-          "$ref": "#/$defs/isoDuration"
+          "$ref": "#/$defs/isoDuration",
+          "description": "How long the data of the product is kept, such as P7Y. This is a statement and deletes nothing. The lifecycle of an output has its own `retention`. With `expire: true` beside it, the data of that output is deleted when it is older."
         },
         "deprecationPolicy": {
           "type": "object",
+          "description": "What consumers need to know when the data product is going to end.",
           "additionalProperties": false,
           "properties": {
             "noticePeriod": {
-              "$ref": "#/$defs/isoDuration"
+              "$ref": "#/$defs/isoDuration",
+              "description": "How long before the end of the data product its consumers are told, such as P90D."
             },
             "contact": {
-              "type": "string"
+              "type": "string",
+              "description": "Who answers questions about the end of the data product, such as an email address or the name of a team."
             },
             "replacement": {
               "type": "string",
@@ -75,13 +80,16 @@
         },
         "deprecationPolicy": {
           "type": "object",
+          "description": "What consumers need to know when the output is going to end.",
           "additionalProperties": false,
           "properties": {
             "noticePeriod": {
-              "$ref": "#/$defs/isoDuration"
+              "$ref": "#/$defs/isoDuration",
+              "description": "How long before the end of the output its consumers are told, such as P90D."
             },
             "contact": {
-              "type": "string"
+              "type": "string",
+              "description": "Who answers questions about the end of the output, such as an email address or the name of a team."
             },
             "replacement": {
               "type": "string",
@@ -114,21 +122,26 @@
       "additionalProperties": false,
       "properties": {
         "runState": {
-          "$ref": "#/$defs/isoDuration"
+          "$ref": "#/$defs/isoDuration",
+          "description": "How long the records of past runs are kept, such as when a run started and how it ended. The default is P30D."
         },
         "runLogs": {
-          "$ref": "#/$defs/isoDuration"
+          "$ref": "#/$defs/isoDuration",
+          "description": "How long the logs of the runs are kept. The default is P90D."
         },
         "lineage": {
-          "$ref": "#/$defs/isoDuration"
+          "$ref": "#/$defs/isoDuration",
+          "description": "How long the lineage events are kept. They say which run read and wrote which data. The default is P365D."
         },
         "dlq": {
-          "$ref": "#/$defs/isoDuration"
+          "$ref": "#/$defs/isoDuration",
+          "description": "How long the records in the dead-letter queue are kept. These are records that were not loaded, for example because they failed a check, and were set aside. The default is P180D."
         }
       }
     },
     "schemaEvolution": {
       "type": "object",
+      "description": "How the schema of the data may change, and how a change is announced and approved.",
       "additionalProperties": false,
       "properties": {
         "strategy": {
@@ -152,6 +165,7 @@
         },
         "changePolicy": {
           "type": "object",
+          "description": "How a change of the schema is announced and approved.",
           "additionalProperties": false,
           "properties": {
             "changeWindowDays": {

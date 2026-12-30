@@ -42,6 +42,7 @@
         },
         "email": {
           "type": "string",
+          "description": "The email address of the member.",
           "format": "email"
         }
       }
@@ -115,22 +116,27 @@
     },
     "docs": {
       "type": "object",
+      "description": "Links to documentation, for people who use the data and for people who look after it.",
       "additionalProperties": false,
       "properties": {
         "homepage": {
           "type": "string",
+          "description": "The address of the main page of the documentation.",
           "format": "uri"
         },
         "runbook": {
           "type": "string",
+          "description": "The address of the page that says what to do when something goes wrong.",
           "format": "uri"
         },
         "dictionary": {
           "type": "string",
+          "description": "The address of the data dictionary, the page that explains the columns.",
           "format": "uri"
         },
         "changeLog": {
           "type": "string",
+          "description": "The address of the page that lists the changes.",
           "format": "uri"
         },
         "tags": {
