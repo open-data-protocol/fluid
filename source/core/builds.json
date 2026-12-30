@@ -23,7 +23,7 @@
             "acquisition"
           ],
           "default": "hybrid-reference",
-          "description": "Build pattern: hybrid-reference (dbt-style), embedded-logic (raw SQL/code), multi-stage (complex pipelines), or acquisition (source-aligned ingestion from external systems)."
+          "description": "Build pattern: hybrid-reference (dbt-style), embedded-logic (raw SQL/code), multi-stage (complex pipelines), or acquisition (source-aligned ingestion from external systems). It decides which properties the build has. A build without a pattern counts as hybrid-reference."
         },
         "engine": {
           "$ref": "#/$defs/openName",
@@ -223,16 +223,20 @@
           }
         }
       ],
-      "$comment": "A build with properties names its pattern, because the pattern decides which properties it has. This is a condition and not dependentRequired, because the program that makes the reference page takes a member with the name properties for a keyword there.",
+      "$comment": "A build without a pattern counts as hybrid-reference, as in 0.7.7.",
       "if": {
-        "required": [
-          "properties"
-        ]
+        "not": {
+          "required": [
+            "pattern"
+          ]
+        }
       },
       "then": {
-        "required": [
-          "pattern"
-        ]
+        "properties": {
+          "properties": {
+            "$ref": "#/$defs/hybridReferencePattern"
+          }
+        }
       }
     },
     "buildProperties": {

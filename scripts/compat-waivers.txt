@@ -254,13 +254,14 @@
 0.7.6->0.7.7 masking-aggparams/masking params name the salt and key environment variables and keep a prefix and suffix previously-valid-contract-now-rejected
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.8.0  --  FALSE ALARM. A build with "properties" must name its
-# "pattern". Without the name it was never valid as 0.7.6: all four conditions of
-# $defs/build applied to it at once, hybrid-reference requires "model" and is
-# closed, and embedded-logic requires "sql" and is closed. Checked with no pattern:
-# without properties, VALID under both. With {}, {"sql": "x"}, {"model": "m"},
-# {"model": "m", "sql": "x"}, "str", [] or 5, rejected by 0.7.6 already.
-0.7.6->0.8.0 /$defs/build/if conditional-added sha256:e0eab6f472b9
+# 0.7.6 -> 0.8.0  --  FALSE ALARM. A build without a "pattern" counts as
+# hybrid-reference. As 0.7.6, a build with "properties" and no pattern was never
+# valid: all four conditions of $defs/build applied to it at once, hybrid-reference
+# requires "model" and is closed, and embedded-logic requires "sql" and is closed.
+# Checked with no pattern: without properties, VALID under both. With {},
+# {"sql": "x"}, {"model": "m"}, {"model": "m", "sql": "x"}, "str", [] or 5,
+# rejected by 0.7.6 already.
+0.7.6->0.8.0 /$defs/build/if conditional-added sha256:5c4372ac0030
 
 # ---------------------------------------------------------------------------
 # 0.7.6 -> 0.8.0  --  FALSE ALARM. The rule applies only to a column restriction with
@@ -287,13 +288,12 @@
 0.7.7->0.8.0 /$defs/build/allOf/1/then/if conditional-added sha256:af802fbcacd9
 
 # ---------------------------------------------------------------------------
-# 0.7.7 -> 0.8.0  --  FALSE ALARM. A build with "properties" must name its "pattern".
-# Without the name it was never valid as 0.7.7: all four conditions of $defs/build
-# applied to it at once, hybrid-reference requires "model", and embedded-logic is closed
-# and has no "model". Checked with no pattern: without properties, VALID under both. With
-# {}, {"sql": "x"}, {"model": "m"}, {"model": "m", "sql": "x"}, "str", [] or 5, rejected
-# by 0.7.7 already.
-0.7.7->0.8.0 /$defs/build/if conditional-added sha256:e0eab6f472b9
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. A build without a "pattern" counts as
+# hybrid-reference in both. In 0.7.7, the condition of $defs/build for this pattern also
+# holds when the member is missing. Checked with no pattern: without properties and with
+# {"model": "m"}, VALID under both. With {}, {"sql": "x"}, {"model": "m", "sql": "x"},
+# "str", [] or 5, rejected by both.
+0.7.7->0.8.0 /$defs/build/if conditional-added sha256:5c4372ac0030
 
 # ---------------------------------------------------------------------------
 # 0.7.7 -> 0.8.0  --  FALSE ALARM. 0.7.7 requires "contract" too, unless the kind is

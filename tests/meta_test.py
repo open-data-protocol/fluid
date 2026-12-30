@@ -21,6 +21,7 @@ broken gate fails.
 from __future__ import annotations
 
 import contextlib
+import collections
 import copy
 import hashlib
 import http.client
@@ -39,7 +40,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 from xml.etree import ElementTree
 
 REPO = Path(__file__).resolve().parent.parent
@@ -1285,7 +1286,7 @@ def source_gate_is_load_bearing() -> None:
     again = "it is not about this rule"
     for name, change in (
         ("a condition", _source_edit("builds.json", lambda d: d["$defs"]["build"]["if"].update({"required": ["pattern"]}))),
-        ("what follows from it", _source_edit("builds.json", lambda d: d["$defs"]["build"]["then"]["required"].append("engine"))),
+        ("what follows from it", _source_edit("builds.json", lambda d: d["$defs"]["build"]["then"].update({"required": ["engine"]}))),
     ):
         change(source)
         r = run(root, *pair)
@@ -1395,6 +1396,52 @@ def advice_covers_what_only_0_7_7_refuses() -> None:
     louder = [text for text in texts if old.is_valid(text) and not new.is_valid(text)]
     check("a reference that 0.7.7 accepts gets none, except with an @ before the place", louder and all("@" in text for text in louder), f"{[text for text in louder if '@' not in text][:3]}")
     shutil.rmtree(root, ignore_errors=True)
+
+
+def a_valid_contract_stays_valid_with_one_member_less() -> None:
+    """The promise of docs/design/0.8.md, on more than the cases: valid ones again, each without one of its members.
+
+    A sample: at most two valid contracts for each member that is gone, and for the words beside it.
+    """
+    print("\nolder contracts with one member less:")
+
+    from jsonschema import Draft202012Validator as Validator
+
+    compat = _load_script("check-compat")
+    builder = _load_script("build_schema")
+    work, core = builder.version_of_the_source(), Validator(builder.build())
+
+    def less(node: Any, path: str = "") -> Iterator[Tuple[Any, str]]:
+        """The node without one member, and what is gone. Some words belong to it, because they decide which rules apply."""
+        if isinstance(node, dict):
+            beside = [f"{word}={node[word]}" for word in ("kind", "type", "pattern", "engine", "platform", "format") if isinstance(node.get(word), str)]
+            for name, value in node.items():
+                text = f"={value}" if isinstance(value, str) and len(value) < 30 else ""
+                yield {k: v for k, v in node.items() if k != name}, " ".join([f"{path}/{name}{text}", *beside])
+                for smaller, gone in less(value, f"{path}/{name}"):
+                    yield {**node, name: smaller}, gone
+        elif isinstance(node, list):
+            for n, value in enumerate(node):
+                for smaller, gone in less(value, path):
+                    yield [*node[:n], smaller, *node[n + 1 :]], gone
+
+    for version in ("0.7.6", "0.7.7"):
+        older = Validator(compat.without_parts(compat.load(version), compat.experimental_parts(version)))
+        tried, valid, refused = collections.Counter(), collections.Counter(), []
+        for path in sorted((REPO / "tests" / version).glob("*.json")):
+            for case in json.loads(path.read_text())["cases"]:
+                # A validator in Python overlooks a line break at the end of an id.
+                if not case["valid"] or "\\n\"" in json.dumps(case["contract"]):
+                    continue
+                for contract, gone in [(case["contract"], ""), *less(case["contract"])]:
+                    if "fluidVersion" not in contract or valid[gone] > 1 or tried[gone] > 4:
+                        continue
+                    tried[gone] += 1
+                    if older.is_valid({**contract, "fluidVersion": version}):
+                        valid[gone] += 1
+                        if not core.is_valid({**contract, "fluidVersion": work}):
+                            refused.append(f"{path.name}: {case['description'][:60]}, without {gone}")
+        check(f"what {version} accepts is valid as {work}, also without one member", len(valid) > 300 and not refused, f"{sum(valid.values())} contracts, refused: {refused[:3]}")
 
 
 def experimental_parts_are_outside_the_promise() -> None:
@@ -3225,6 +3272,7 @@ if __name__ == "__main__":
         versions_are_read_or_refused()
         source_gate_is_load_bearing()
         advice_covers_what_only_0_7_7_refuses()
+        a_valid_contract_stays_valid_with_one_member_less()
         experimental_parts_are_outside_the_promise()
         a_publication_keeps_its_promises()
         a_shared_extension_can_wait()
