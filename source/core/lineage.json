@@ -3,6 +3,7 @@
   "$defs": {
     "lineage": {
       "type": "object",
+      "description": "Where the data comes from and where it goes.",
       "additionalProperties": false,
       "properties": {
         "granularity": {
@@ -45,17 +46,21 @@
                   ],
                   "properties": {
                     "sourceField": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The name of the field in the input."
                     },
                     "targetField": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The name of the field in this data product."
                     },
                     "transformation": {
                       "type": "object",
+                      "description": "How the target field is made from the source field.",
                       "additionalProperties": false,
                       "properties": {
                         "type": {
                           "type": "string",
+                          "description": "The kind of transformation. direct_mapping: the value is taken as it is. aggregation: several values become one, such as a sum. calculation: the value comes from a formula. lookup: the value is found in other data with a key.",
                           "enum": [
                             "direct_mapping",
                             "aggregation",

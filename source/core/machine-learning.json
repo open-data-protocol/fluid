@@ -3,10 +3,12 @@
   "$defs": {
     "machineLearning": {
       "type": "object",
+      "description": "How the data product is used for machine learning.",
       "additionalProperties": false,
       "properties": {
         "enabled": {
           "type": "boolean",
+          "description": "Whether the data product is used for machine learning.",
           "default": false
         },
         "framework": {
@@ -22,6 +24,7 @@
         },
         "models": {
           "type": "array",
+          "description": "The models, with their features and how they are tested.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -32,13 +35,16 @@
             ],
             "properties": {
               "name": {
-                "type": "string"
+                "type": "string",
+                "description": "The name of the model."
               },
               "version": {
-                "$ref": "#/$defs/semver"
+                "$ref": "#/$defs/semver",
+                "description": "The version of the model, such as 2.1.0."
               },
               "type": {
                 "type": "string",
+                "description": "What the model does. classification: it puts things into classes. regression: it predicts a number. clustering: it finds groups of similar things. recommendation: it suggests things to somebody. other: anything else.",
                 "enum": [
                   "classification",
                   "regression",
@@ -48,7 +54,8 @@
                 ]
               },
               "algorithm": {
-                "type": "string"
+                "type": "string",
+                "description": "The algorithm of the model, such as random forest."
               },
               "features": {
                 "type": "array",
@@ -63,6 +70,7 @@
               },
               "validation": {
                 "type": "object",
+                "description": "How the model is tested: the metrics, and the values that they have to reach.",
                 "additionalProperties": false,
                 "properties": {
                   "metrics": {
