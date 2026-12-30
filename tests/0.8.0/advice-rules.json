@@ -2513,6 +2513,155 @@
           "id": "secret-variable-name"
         }
       ]
+    },
+    {
+      "description": "a limit for the values where a share of the rows is meant",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "not-negative",
+                    "type": "accuracy",
+                    "selector": "minutes",
+                    "threshold": 0,
+                    "operator": ">=",
+                    "severity": "error",
+                    "description": "No trip has a negative length."
+                  },
+                  {
+                    "id": "ninety-nine",
+                    "type": "completeness",
+                    "selector": "trip_id",
+                    "threshold": 99,
+                    "operator": ">=",
+                    "severity": "error"
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/exposes/0/contract/dq/rules/0",
+          "id": "share-out-of-range"
+        },
+        {
+          "pointer": "/exposes/0/contract/dq/rules/1",
+          "id": "share-out-of-range"
+        }
+      ]
+    },
+    {
+      "description": "shares of the rows, and limits that are no share",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                }
+              ],
+              "dq": {
+                "rules": [
+                  {
+                    "id": "length",
+                    "type": "accuracy",
+                    "selector": "minutes",
+                    "threshold": 0.999,
+                    "operator": ">=",
+                    "severity": "error",
+                    "description": "A trip is as long as the time between its start and its end."
+                  },
+                  {
+                    "id": "number",
+                    "type": "completeness",
+                    "selector": "trip_id",
+                    "threshold": 1,
+                    "operator": ">=",
+                    "severity": "error"
+                  },
+                  {
+                    "id": "once",
+                    "type": "uniqueness",
+                    "selector": "trip_id",
+                    "severity": "error"
+                  },
+                  {
+                    "id": "rows",
+                    "type": "anomaly_detection",
+                    "selector": "*",
+                    "threshold": 500,
+                    "operator": ">=",
+                    "severity": "error"
+                  }
+                ]
+              }
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true,
+      "advice": []
     }
   ]
 }

@@ -239,23 +239,26 @@ ODPS does not list columns. It points to a contract that does.
 
 ### Quality
 
-FLUID 0.7.6 names the parts of a quality rule and does not define how they are measured. This page reads a rule the way the reference implementation runs it. The
-same text is proposed for a later version of the specification.
+FLUID 0.7.6 names the parts of a quality rule and does not define how they are measured. This page reads a rule the way the reference implementation runs it. From
+0.8.0 on, [the schema defines them](https://github.com/open-data-protocol/fluid/blob/main/source/core/quality.json). The reference implementation follows them with its support
+for 0.8.0. Until then it differs in some points, above all for `accuracy` and for an output without rows.
 
 - `selector` can be a column or a condition. Only the bare name of a column is mapped here.
-- For `completeness` and `uniqueness`, `threshold` is a share from 0 to 1, and `operator` compares the measured share with it. Without them the rule asks for a
-  share of 1. `== 1` asks for the same as `>= 1`, because no share is above 1. For `accuracy` the threshold is a limit on the values; for `anomaly_detection`, on the values or the number of rows.
+- For `completeness`, `uniqueness` and `valid_values`, `threshold` is a share from 0 to 1, and `operator` compares the measured share with it. Without them the rule asks for a
+  share of 1. `== 1` asks for the same as `>= 1`, because no share is above 1. For `anomaly_detection` the threshold is a limit on the values or the number of rows.
+- For `accuracy`, the reference implementation reads the threshold as a limit on the values. From 0.8.0 on, it is the share of rows that are right by the words of the rule.
 - `completeness` measures the rows in which the column has a value, divided by all rows.
 - `uniqueness` measures the number of different values, divided by the rows in which the column has a value.
 - `freshness` measures the age of the newest value in a timestamp column. Its limit is `window`, not `threshold`.
-- What a rule means for an output without rows is open. The reference implementation fails `completeness` and passes `uniqueness` there.
+- What a rule means for an output without rows is open in 0.7.6. The reference implementation fails `completeness` and passes `uniqueness` there. From 0.8.0 on, only
+  `schema` and a rule about the number of rows are measured there. The others are not measured. That is not a pass, and it does not stop a run.
 
 | FLUID rule type | ODPS 4.3 draft, `dataQuality` dimension | ODCS 3.1, quality metric | Note |
 |---|---|---|---|
 | `completeness` | `completeness` (close) | `nullValues`, at most 1 minus the share, in percent (close) | ODPS does not say how the share is measured, so the text does. ODCS counts zero null values in an output without rows |
 | `uniqueness` | `uniqueness` (close) | `duplicateValues`, `mustBe: 0` (same) | In ODCS only for a share of 1. Below 1 it counts something else: duplicate rows |
 | `valid_values` | `conformity` (close) | `invalidValues` (close) | ODCS needs the values or a pattern. FLUID often holds them in a condition |
-| `accuracy` | | a `text` rule (close) | It is a limit on values. `accuracy` in ODPS compares data with its source |
+| `accuracy` | | a `text` rule (close) | The words of the rule say what is right. `accuracy` in ODPS compares data with its source |
 | `freshness` | | `latency` in `slaProperties`, with the column as `element` (close) | Only when the column holds the time the data was produced. The rule measures age at the time of the check, ODCS the delay until data is available |
 | `schema`, `anomaly_detection`, `drift_detection` | | a `text` rule (close) | |
 | `severity` | | `severity` (same) | `warn` becomes `warning` |
@@ -265,12 +268,12 @@ profile to an access profile is a pricing plan that refers to both.
 
 ### Service levels
 
-FLUID 0.7.6 names these fields and does not define them. The second column is how this page reads them; it is proposed for a later version of the specification.
+FLUID 0.7.6 names these fields and does not define them. The second column is how this page reads them. From 0.8.0 on, the schema says the same.
 
 | FLUID, `exposes[].qos` | Read as | ODPS 4.3 draft, `SLA` dimension | ODCS 3.1, `slaProperties` | Note |
 |---|---|---|---|---|
 | `availability` | The share of time in which the output can be read | `uptime` (close) | `availability` (same) | FLUID states no measurement period, and ODPS has no field for one |
-| `freshnessSLO` | The longest time since the output was last written, when it is read | | | An output that is rewritten every day from old data meets it. Publish it as ODCS `latency` only when the publisher confirms that the time counts from when the data was produced |
+| `freshnessSLO` | The longest time since the output was last written, when it is read | | | An output that is rewritten often enough from old data meets it. Publish it as ODCS `latency` only when the publisher confirms that the time counts from when the data was produced |
 | `latencyP95` | The time in which 95 of 100 requests are answered | `responseTime` (close) | | ODPS has no percentile |
 | `errorBudget` | An accepted share of errors. Of what is not stated | | | ODPS `errorRate` counts errors in the data. Publish it there only when the publisher confirms that meaning |
 | `completenessTarget` | The share of expected values that are present, over the whole output | `dataQuality` dimension `completeness` (close) | | Not about one column |
