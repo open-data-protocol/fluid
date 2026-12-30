@@ -11,7 +11,7 @@
   "upstream": {
     "repository": "Agenticstiger/forge-cli",
     "schemaDir": "fluid_build/schemas",
-    "previewSource": "fluid_build/schema_manager.py",
+    "previewSource": "fluid_build/_schema_versions.py",
     "ref": "v0.57.0",
     "commit": "d4693bcde896ddbc57423054d6d21c4bda6ec412"
   },

@@ -2713,6 +2713,11 @@ def drift_gate_is_load_bearing() -> None:
     r = drift(root, release, manager)
     check("catches a preview promoted to stable upstream", r.returncode == 1, f"exit={r.returncode}")
 
+    # Python writes an empty set as frozenset(), and that is no unreadable one
+    manager.write_text("PREVIEW_VERSIONS: FrozenSet[str] = frozenset()\n")
+    r = drift(root, release, manager)
+    check("reads an empty list of previews", r.returncode == 1 and "could not find" not in r.stderr, f"exit={r.returncode} {r.stderr[-200:]}")
+
     # 4. a schema manager it cannot read is an error, not a pass
     manager.write_text("PREVIEW = set()\n")
     r = drift(root, release, manager)
