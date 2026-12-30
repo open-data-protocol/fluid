@@ -3,6 +3,7 @@
   "$defs": {
     "expose": {
       "type": "object",
+      "description": "An output of the data product: what it is, what the publisher promises about it, and where it is.",
       "additionalProperties": false,
       "required": [
         "exposeId",
@@ -59,17 +60,20 @@
           "description": "Stable interface handle (used by consumers & build.outputs)."
         },
         "title": {
-          "type": "string"
+          "type": "string",
+          "description": "The name of the output, for people. Consumers and builds refer to its exposeId."
         },
         "description": {
           "type": "string",
           "description": "Detailed description of the exposed resource."
         },
         "version": {
-          "$ref": "#/$defs/semver"
+          "$ref": "#/$defs/semver",
+          "description": "The version of this output. The contract as a whole has a version of its own."
         },
         "kind": {
           "type": "string",
+          "description": "What the output is. table: rows that are stored. view: a query that is read like a table. api: a service that answers requests. file: one or more files. stream: records that keep coming. topic: a topic of a message broker. feature_store: features for machine learning. model: a trained model. vector: embeddings, for a search by similarity. graph: things and the links between them. time_series: values over time. other: anything else.",
           "enum": [
             "table",
             "view",
@@ -94,25 +98,32 @@
           "description": "Expose-level labels for metadata and automation."
         },
         "contract": {
-          "$ref": "#/$defs/exposeContract"
+          "$ref": "#/$defs/exposeContract",
+          "description": "What a consumer can rely on: the columns or the API, and the promises about quality and change. An output of the kind other can have an extension in its place."
         },
         "qos": {
-          "$ref": "#/$defs/exposeQoS"
+          "$ref": "#/$defs/exposeQoS",
+          "description": "The service levels that the publisher promises for this output, such as its availability."
         },
         "policy": {
-          "$ref": "#/$defs/exposePolicy"
+          "$ref": "#/$defs/exposePolicy",
+          "description": "Who may use this output and how, and how its data is protected."
         },
         "binding": {
-          "$ref": "#/$defs/binding"
+          "$ref": "#/$defs/binding",
+          "description": "Where the output is: the platform, the format and the address."
         },
         "lifecycle": {
-          "$ref": "#/$defs/exposeLifecycle"
+          "$ref": "#/$defs/exposeLifecycle",
+          "description": "The state of this output, how long its data is kept, and what consumers need to know about its end."
         },
         "observability": {
-          "$ref": "#/$defs/observability"
+          "$ref": "#/$defs/observability",
+          "description": "What is measured while this output is in use, and who gets a message when something is wrong."
         },
         "docs": {
-          "$ref": "#/$defs/docs"
+          "$ref": "#/$defs/docs",
+          "description": "Links to the documentation of this output."
         },
         "semantics": {
           "$ref": "#/$defs/semanticModel",
@@ -147,6 +158,7 @@
               "properties": {
                 "updateBehavior": {
                   "type": "string",
+                  "description": "What the crawler does when the schema has changed. UPDATE_IN_DATABASE: it changes the table in the catalog. LOG: it only writes the change to the log.",
                   "enum": [
                     "UPDATE_IN_DATABASE",
                     "LOG"
@@ -154,6 +166,7 @@
                 },
                 "deleteBehavior": {
                   "type": "string",
+                  "description": "What the crawler does when the data of a table is gone. LOG: it only writes that to the log. DELETE_FROM_DATABASE: it deletes the table from the catalog. DEPRECATE_IN_DATABASE: it marks the table as deprecated.",
                   "enum": [
                     "LOG",
                     "DELETE_FROM_DATABASE",
@@ -196,7 +209,8 @@
               "description": "Iceberg compaction settings.",
               "properties": {
                 "enabled": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether small files are put together into bigger ones."
                 },
                 "targetFileSizeMb": {
                   "type": "integer",
@@ -211,7 +225,8 @@
           "description": "Declares that AI agents can consume this expose over the Model Context Protocol (MCP), with settings for this expose. Without this block, or with an empty one, the expose is not served over MCP. `policy.agentPolicy.allowedModels` and `allowedUseCases` are enforced at every read over MCP."
         },
         "extensions": {
-          "$ref": "#/$defs/extensions"
+          "$ref": "#/$defs/extensions",
+          "description": "Extensions that belong to this output."
         }
       },
       "$comment": "An output of the kind other can have an extension in place of its contract.",
@@ -234,6 +249,7 @@
     },
     "exposeContract": {
       "type": "object",
+      "description": "What a consumer can rely on: the columns or the API, and the promises about quality and change. It has a schema or an openapiRef.",
       "additionalProperties": false,
       "properties": {
         "id": {
@@ -271,6 +287,7 @@
         },
         "guarantees": {
           "type": "object",
+          "description": "What the publisher promises about changes of this output.",
           "additionalProperties": false,
           "properties": {
             "compatibility": {
@@ -287,6 +304,7 @@
             },
             "evolution": {
               "type": "array",
+              "description": "Which changes a consumer has to expect, and which not. additive_columns, additive_fields and additive_endpoints: new ones can come. nullable_to_required_disallowed: what can be without a value today does not become required. field_removal_with_notice: a field is removed only after a notice. type_widening_allowed: a type can become wider, such as integer to bigint.",
               "items": {
                 "type": "string",
                 "enum": [
@@ -360,6 +378,7 @@
     },
     "column": {
       "type": "object",
+      "description": "A column of the output, or a field of a struct inside of a column.",
       "additionalProperties": false,
       "required": [
         "name",
@@ -368,16 +387,20 @@
       "properties": {
         "name": {
           "type": "string",
+          "description": "The name of the column, as a query uses it.",
           "minLength": 1
         },
         "type": {
-          "$ref": "#/$defs/columnType"
+          "$ref": "#/$defs/columnType",
+          "description": "The type of the values."
         },
         "required": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Whether there must be a value here, so that it is never null."
         },
         "description": {
-          "type": "string"
+          "type": "string",
+          "description": "What the column holds, in words."
         },
         "sensitivity": {
           "$ref": "#/$defs/sensitivityLevel",
@@ -404,6 +427,7 @@
             "properties": {
               "type": {
                 "type": "string",
+                "description": "What the rule is about. range: a lower limit, an upper limit or both. regex: a pattern that the text matches. enum: a list of the values that are allowed. custom: anything else.",
                 "enum": [
                   "range",
                   "regex",
@@ -412,10 +436,12 @@
                 ]
               },
               "constraint": {
-                "type": "string"
+                "type": "string",
+                "description": "What is allowed, written as the type of the rule needs it. range: '>= 0 AND <= 100'. regex: a regular expression, such as '^[A-Z]{2}$'. enum: the values with commas between them, such as 'LOW,MEDIUM,HIGH'. custom: a text that depends on the tool."
               },
               "message": {
-                "type": "string"
+                "type": "string",
+                "description": "What a person reads when a value breaks the rule."
               }
             }
           }
@@ -482,7 +508,8 @@
                 "description": "The data quality dimension the rule measures."
               },
               "description": {
-                "type": "string"
+                "type": "string",
+                "description": "What the rule says, in words."
               },
               "severity": {
                 "type": "string",
@@ -524,7 +551,8 @@
           "description": "The type of the values of a map."
         },
         "extensions": {
-          "$ref": "#/$defs/extensions"
+          "$ref": "#/$defs/extensions",
+          "description": "Extensions that belong to this column."
         }
       }
     },
@@ -535,6 +563,7 @@
       "properties": {
         "sampling": {
           "type": "object",
+          "description": "Limits for the sample rows that an agent can read.",
           "additionalProperties": false,
           "properties": {
             "maxRows": {
@@ -546,6 +575,7 @@
         },
         "classification": {
           "type": "object",
+          "description": "What an agent is told about how sensitive the data is.",
           "additionalProperties": false,
           "properties": {
             "dataClass": {
@@ -571,10 +601,12 @@
       ],
       "properties": {
         "type": {
-          "$ref": "#/$defs/columnType"
+          "$ref": "#/$defs/columnType",
+          "description": "The type of the element, the key or the value."
         },
         "required": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Whether each element, key or value must have a value, so that it is never null."
         },
         "fields": {
           "type": "array",

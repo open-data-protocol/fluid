@@ -69,7 +69,8 @@
           "uniqueItems": true
         },
         "repository": {
-          "type": "string"
+          "type": "string",
+          "description": "Where the code of the build is: a folder, seen from the folder of the contract, or the address of a Git repository."
         },
         "properties": {
           "$ref": "#/$defs/buildProperties",
@@ -94,10 +95,12 @@
             "additionalProperties": false,
             "properties": {
               "buildId": {
-                "$ref": "#/$defs/identifier"
+                "$ref": "#/$defs/identifier",
+                "description": "The id of the build that this one depends on."
               },
               "condition": {
                 "type": "string",
+                "description": "When this build may run. success: the other build ended without a failure. completion: the other build has ended, with or without a failure.",
                 "enum": [
                   "success",
                   "completion",
@@ -115,13 +118,16 @@
           }
         },
         "tags": {
-          "$ref": "#/$defs/tags"
+          "$ref": "#/$defs/tags",
+          "description": "Tags of the build, for finding and grouping."
         },
         "labels": {
-          "$ref": "#/$defs/labels"
+          "$ref": "#/$defs/labels",
+          "description": "Labels of the build, as pairs of a name and a value."
         },
         "extensions": {
-          "$ref": "#/$defs/extensions"
+          "$ref": "#/$defs/extensions",
+          "description": "Extensions that belong to this build."
         }
       },
       "allOf": [
@@ -239,7 +245,8 @@
       "additionalProperties": false,
       "properties": {
         "model": {
-          "type": "string"
+          "type": "string",
+          "description": "The model that makes the output, by its name or its path, such as a dbt model or a script."
         },
         "target": {
           "type": "string",
@@ -275,10 +282,12 @@
         },
         "vars": {
           "type": "object",
+          "description": "Values for variables that the build uses, such as the variables of dbt. Each member has the name of a variable.",
           "additionalProperties": true
         },
         "materializations": {
           "type": "object",
+          "description": "How the results are kept. Each member has the name of a model, or of a group of models such as staging.",
           "additionalProperties": {
             "$ref": "#/$defs/openName",
             "description": "How the result of the model is kept.",
@@ -291,10 +300,12 @@
           }
         },
         "tags": {
-          "$ref": "#/$defs/tags"
+          "$ref": "#/$defs/tags",
+          "description": "Tags of the model, for finding and grouping."
         },
         "labels": {
-          "$ref": "#/$defs/labels"
+          "$ref": "#/$defs/labels",
+          "description": "Labels of the model, as pairs of a name and a value."
         }
       },
       "required": [
@@ -307,7 +318,8 @@
       "additionalProperties": false,
       "properties": {
         "sql": {
-          "type": "string"
+          "type": "string",
+          "description": "The logic itself, as text. Most often it is a SQL statement. `language` says which language it is."
         },
         "language": {
           "$ref": "#/$defs/openName",
@@ -323,13 +335,16 @@
         },
         "parameters": {
           "type": "object",
+          "description": "Settings for the engine, such as those of a Flink job. Which ones there are depends on the engine.",
           "additionalProperties": true
         },
         "tags": {
-          "$ref": "#/$defs/tags"
+          "$ref": "#/$defs/tags",
+          "description": "Tags of the logic, for finding and grouping."
         },
         "labels": {
-          "$ref": "#/$defs/labels"
+          "$ref": "#/$defs/labels",
+          "description": "Labels of the logic, as pairs of a name and a value."
         }
       }
     },
@@ -340,15 +355,18 @@
       "properties": {
         "stages": {
           "type": "array",
+          "description": "The stages of the build.",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
               "name": {
-                "type": "string"
+                "type": "string",
+                "description": "The name of the stage. Another stage refers to it in dependsOn."
               },
               "pattern": {
                 "type": "string",
+                "description": "How the stage is built. hybrid-reference: by a model that is kept elsewhere, such as in a dbt project. embedded-logic: by logic that is written here.",
                 "enum": [
                   "hybrid-reference",
                   "embedded-logic"
@@ -356,58 +374,70 @@
                 "default": "hybrid-reference"
               },
               "properties": {
-                "$ref": "#/$defs/buildProperties"
+                "$ref": "#/$defs/buildProperties",
+                "description": "The settings of the stage, such as its SQL."
               },
               "dependsOn": {
                 "type": "array",
+                "description": "The names of the stages that this one needs. It runs after them.",
                 "items": {
                   "type": "string"
                 }
               },
               "outputs": {
                 "type": "array",
+                "description": "What the stage makes: an output of the product, by its exposeId, or a result for a later stage.",
                 "items": {
                   "$ref": "#/$defs/identifier"
                 }
               },
               "tags": {
-                "$ref": "#/$defs/tags"
+                "$ref": "#/$defs/tags",
+                "description": "Tags of the stage, for finding and grouping."
               },
               "labels": {
-                "$ref": "#/$defs/labels"
+                "$ref": "#/$defs/labels",
+                "description": "Labels of the stage, as pairs of a name and a value."
               }
             }
           }
         },
         "orchestration": {
           "type": "object",
+          "description": "How the stages run.",
           "properties": {
             "parallelism": {
               "type": "integer",
+              "description": "How many stages can run at the same time, at most.",
               "minimum": 1
             },
             "retryPolicy": {
-              "$ref": "#/$defs/retryPolicy"
+              "$ref": "#/$defs/retryPolicy",
+              "description": "How many attempts a stage that fails gets, and how long to wait between them."
             }
           }
         },
         "tags": {
-          "$ref": "#/$defs/tags"
+          "$ref": "#/$defs/tags",
+          "description": "Tags of the stages as a whole, for finding and grouping."
         },
         "labels": {
-          "$ref": "#/$defs/labels"
+          "$ref": "#/$defs/labels",
+          "description": "Labels of the stages as a whole, as pairs of a name and a value."
         }
       }
     },
     "transformation": {
       "type": "object",
+      "description": "One step of the older list `transformations`.",
       "additionalProperties": false,
       "required": [
         "name"
       ],
       "properties": {
         "name": {
-          "type": "string"
+          "type": "string",
+          "description": "The name of the step."
         },
         "model": {
           "type": "string",

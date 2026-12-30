@@ -247,7 +247,7 @@
         },
         "createdAt": {
           "type": "string",
-          "description": "The creation time, such as 2026-01-15T09:00:00Z.",
+          "description": "When the data product was created, such as 2024-03-15T09:00:00Z. The contract can be newer.",
           "format": "date-time"
         },
         "businessContext": {
