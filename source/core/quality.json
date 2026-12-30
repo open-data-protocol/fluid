@@ -3,27 +3,33 @@
   "$defs": {
     "dqSpec": {
       "type": "object",
+      "description": "What the publisher promises about the quality of the data in this output, and how it is watched.",
       "additionalProperties": false,
       "properties": {
         "rules": {
           "type": "array",
+          "description": "The quality rules. Each one is measured by itself.",
           "items": {
             "$ref": "#/$defs/dqRule"
           }
         },
         "monitoring": {
           "type": "object",
+          "description": "Watching the data between two builds, for example by the platform.",
           "additionalProperties": false,
           "properties": {
             "enabled": {
               "type": "boolean",
+              "description": "Whether the data is watched. The default is true.",
               "default": true
             },
             "window": {
-              "$ref": "#/$defs/isoDuration"
+              "$ref": "#/$defs/isoDuration",
+              "description": "The period of the data that one check covers, such as P1D for one day."
             },
             "owner": {
-              "type": "string"
+              "type": "string",
+              "description": "The team that looks after the quality of this output."
             }
           }
         },
@@ -39,6 +45,7 @@
     },
     "dqRule": {
       "type": "object",
+      "description": "One quality rule: what is measured, which value is good enough, and how serious a failure is. An output without rows leaves most rules nothing to measure. Only schema and a rule about the number of rows are measured then. Every other rule is not measured, and a tool says so: that is not a pass, and it does not stop a run. The same holds for a rule about the values of a column in which no row has one. Only completeness is measured there, because it counts the missing values.",
       "additionalProperties": false,
       "required": [
         "id",
@@ -47,10 +54,12 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Name of the rule. Use a name once in an output, so that a message can point to the rule."
         },
         "type": {
           "type": "string",
+          "description": "What is measured. completeness: the share of rows in which the column has a value. uniqueness: the number of different values, divided by the number of rows in which the column has a value. valid_values: of the rows in which the column has a value, the share in which that value is allowed. The column says what is allowed, with a type such as enum('a','b') or with its validationRules. accuracy: the share of rows that are right. The description of the rule says when a row is right. freshness: the age of the newest value in a column that holds a time. schema: the output has the columns of the contract, with their types. It may have more columns. anomaly_detection: the number of rows, with the selector *, or each value of a column, against the limit in threshold. Without a limit, the tool decides what is unusual. drift_detection: whether the values of a column are distributed as they were before.",
           "enum": [
             "freshness",
             "completeness",
@@ -63,13 +72,16 @@
           ]
         },
         "selector": {
-          "type": "string"
+          "type": "string",
+          "description": "What the rule looks at: the name of a column, several names with commas between them, or * for the whole output. With several columns, uniqueness is about the combination of their values, accuracy is about the row, and completeness and valid_values hold for each column. For the other types, name one column. A tool may understand other forms."
         },
         "threshold": {
-          "type": "number"
+          "type": "number",
+          "description": "The number that the measured value is compared with. For completeness, uniqueness, valid_values and accuracy it is a share from 0 to 1: 0.99 means 99 percent. Without it, the share has to be 1. A limit for the values themselves is written in the validationRules of the column, and a valid_values rule checks it. For anomaly_detection it is the limit itself. freshness and schema take no threshold."
         },
         "operator": {
           "type": "string",
+          "description": "How the measured value is compared with threshold. The measured value stands on the left: >= with 0.99 means at least 99 percent. Without an operator, >= applies. For freshness the measured value is the age and the limit is window. Without an operator, <= applies there.",
           "enum": [
             ">=",
             ">",
@@ -80,10 +92,12 @@
           ]
         },
         "window": {
-          "$ref": "#/$defs/isoDuration"
+          "$ref": "#/$defs/isoDuration",
+          "description": "For freshness: the highest age of the newest value, such as PT6H. Without it, the rule has no limit. For anomaly_detection: the earlier period to compare with, such as P30D. For the other types: the period that the rule is about, such as P7D for the last seven days. The rule does not say which column holds the time. A tool that cannot apply the period says so and does not report a pass."
         },
         "severity": {
           "type": "string",
+          "description": "How serious a failure is. With error and critical, the run counts as failed. With warn and info, the failure is only reported.",
           "enum": [
             "info",
             "warn",
@@ -92,7 +106,8 @@
           ]
         },
         "description": {
-          "type": "string"
+          "type": "string",
+          "description": "What the rule says, in words. For accuracy, these words say when a row is right. A tool that cannot check them says so and does not report a pass."
         },
         "tags": {
           "$ref": "#/$defs/tags",
@@ -106,32 +121,36 @@
     },
     "exposeQoS": {
       "type": "object",
+      "description": "Service levels that the publisher promises for this output. They are targets and not measurements.",
       "additionalProperties": false,
       "properties": {
         "availability": {
-          "$ref": "#/$defs/availabilityPct"
+          "$ref": "#/$defs/availabilityPct",
+          "description": "The share of the time in which the output can be read, such as 99.9%. The contract does not say over which period this is measured."
         },
         "freshnessSLO": {
-          "$ref": "#/$defs/isoDuration"
+          "$ref": "#/$defs/isoDuration",
+          "description": "The longest time since the output was last written, whenever somebody reads it. An output that is written again often enough from old data meets it too. A quality rule of the type freshness looks at the age of the data itself."
         },
         "dataLossSLO": {
           "type": "string",
-          "description": "e.g., '0 rows'"
+          "description": "How much data may be lost after a failure, in words, such as '0 rows' or 'RPO <= 24 hours'."
         },
         "latencyP95": {
-          "$ref": "#/$defs/isoDuration"
+          "$ref": "#/$defs/isoDuration",
+          "description": "95 of 100 requests are answered within this time, such as PT2S."
         },
         "completenessTarget": {
           "type": "number",
+          "description": "The share of the expected values that are present, over the whole output, from 0 to 1. A quality rule of the type completeness looks at a column by itself.",
           "minimum": 0,
-          "maximum": 1,
-          "description": "Target completeness ratio (0.0 to 1.0)."
+          "maximum": 1
         },
         "errorBudget": {
           "type": "number",
+          "description": "The share that may go wrong before the service level counts as broken, from 0 to 1. The contract does not say what is counted. When it is about availability, it is 1 minus the availability: 0.001 for 99.9%.",
           "minimum": 0,
-          "maximum": 1,
-          "description": "Acceptable error rate (0.0 to 1.0)."
+          "maximum": 1
         },
         "tags": {
           "$ref": "#/$defs/tags",
@@ -150,10 +169,12 @@
     },
     "observability": {
       "type": "object",
+      "description": "What is measured while the output is in use, and who gets a message when a service level or a quality rule is broken.",
       "additionalProperties": false,
       "properties": {
         "metrics": {
           "type": "array",
+          "description": "The measurements that the publisher makes.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -163,20 +184,23 @@
             ],
             "properties": {
               "name": {
-                "type": "string"
+                "type": "string",
+                "description": "Name of the measurement."
               },
               "source": {
-                "type": "string"
+                "type": "string",
+                "description": "Where the value comes from, such as a statistic of the platform or a query."
               },
               "sli": {
                 "type": "string",
-                "description": "Human/machine-readable SLI check description"
+                "description": "What the value says about the service level, in words or in the language of a tool."
               }
             }
           }
         },
         "onBreach": {
           "type": "array",
+          "description": "Who gets a message when a service level or a quality rule is broken.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -196,17 +220,21 @@
                 ]
               },
               "channel": {
-                "type": "string"
+                "type": "string",
+                "description": "The place inside the service that gets the message, such as '#data-alerts'."
               },
               "target": {
-                "type": "string"
+                "type": "string",
+                "description": "Who gets the message, such as an email address or the name of an on-call service."
               },
               "url": {
                 "type": "string",
+                "description": "The address that a webhook is sent to. An address that holds a secret does not belong in a contract.",
                 "format": "uri"
               },
               "severity": {
                 "type": "string",
+                "description": "How serious the message says it is.",
                 "enum": [
                   "info",
                   "warning",
@@ -230,11 +258,12 @@
         },
         "alert": {
           "type": "object",
+          "description": "Messages about a build of the acquisition pattern: rows that were set aside because they could not be loaded, a source that has other columns than before, unusual values.",
           "additionalProperties": false,
-          "description": "Alert dispatcher config consumed by the acquisition Alerter (DLQ overflow, schema-fingerprint changes, anomaly signals).",
           "properties": {
             "channels": {
               "type": "array",
+              "description": "Where these messages go.",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
@@ -253,12 +282,12 @@
                   },
                   "path": {
                     "type": "string",
-                    "description": "For kind=file: NDJSON sink path (env-vars expanded)."
+                    "description": "For the kind file: the file that gets one JSON object per line. It can name environment variables, such as ${HOME}."
                   },
                   "url": {
                     "type": "string",
-                    "format": "uri",
-                    "description": "For kind=webhook: Slack-compatible incoming webhook URL. Validated against the SSRF guard at construction time."
+                    "description": "For the kind webhook: the address that gets the message. The message has the format of an incoming webhook of Slack. An address that holds a secret does not belong in a contract.",
+                    "format": "uri"
                   }
                 }
               }
@@ -277,29 +306,31 @@
     },
     "defaultSLIs": {
       "type": "object",
-      "description": "Default SLI trio that CLI can auto-generate based on expose kind.",
+      "description": "Three usual measurements that a tool can add by itself: freshness, completeness and latency. Their limits depend on the kind of the output.",
       "additionalProperties": false,
       "properties": {
         "enabled": {
           "type": "boolean",
-          "default": true,
-          "description": "Enable auto-generation of default SLIs."
+          "description": "Whether a tool adds them. The default is true.",
+          "default": true
         },
         "freshness": {
           "type": "object",
-          "description": "Default freshness SLI configuration.",
+          "description": "The measurement of the age of the data.",
           "additionalProperties": false,
           "properties": {
             "enabled": {
               "type": "boolean",
+              "description": "Whether this measurement is made. The default is true.",
               "default": true
             },
             "threshold": {
               "$ref": "#/$defs/isoDuration",
-              "description": "Freshness threshold (auto-set by kind: table=PT6H, stream=PT1M, api=PT1S)"
+              "description": "The highest age. Usual limits are PT6H for a table, PT1M for a stream and PT1S for an API."
             },
             "severity": {
               "type": "string",
+              "description": "How serious a broken limit is.",
               "enum": [
                 "info",
                 "warning",
@@ -319,22 +350,24 @@
         },
         "completeness": {
           "type": "object",
-          "description": "Default completeness SLI configuration.",
+          "description": "The measurement of the share of values that are present.",
           "additionalProperties": false,
           "properties": {
             "enabled": {
               "type": "boolean",
+              "description": "Whether this measurement is made. The default is true.",
               "default": true
             },
             "threshold": {
               "type": "number",
+              "description": "The lowest share, from 0 to 1. Usual limits are 0.95 for a table and 0.99 for a stream.",
               "minimum": 0,
               "maximum": 1,
-              "default": 0.95,
-              "description": "Completeness threshold (auto-set by kind: table=0.95, stream=0.99)"
+              "default": 0.95
             },
             "severity": {
               "type": "string",
+              "description": "How serious a broken limit is.",
               "enum": [
                 "info",
                 "warning",
@@ -354,26 +387,28 @@
         },
         "latency": {
           "type": "object",
-          "description": "Default latency SLI configuration.",
+          "description": "The measurement of the time until a request is answered.",
           "additionalProperties": false,
           "properties": {
             "enabled": {
               "type": "boolean",
+              "description": "Whether this measurement is made. The default is true.",
               "default": true
             },
             "threshold": {
               "$ref": "#/$defs/isoDuration",
-              "description": "P95 latency threshold (auto-set by kind: api=PT200MS, table=PT5S, stream=PT100MS)"
+              "description": "The longest time, such as PT5S for a table."
             },
             "percentile": {
               "type": "number",
+              "description": "Which share of the requests has to be within the limit, in percent. The default is 95.",
               "minimum": 0,
               "maximum": 100,
-              "default": 95,
-              "description": "Latency percentile to measure."
+              "default": 95
             },
             "severity": {
               "type": "string",
+              "description": "How serious a broken limit is.",
               "enum": [
                 "info",
                 "warning",
