@@ -690,7 +690,6 @@
                 "name": "transform",
                 "pattern": "hybrid-reference",
                 "properties": {
-                  "model": "customer_profiles",
                   "sql": "SELECT customer_id FROM raw_customers"
                 },
                 "outputs": [
