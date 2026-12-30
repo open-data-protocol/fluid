@@ -2,7 +2,7 @@
 
 > Examples 1–13 target **`fluidVersion: "0.7.5"`**, which every later schema still accepts. Example 14 uses **0.7.6**. The latest stable version is [0.7.7](/fluid/schema/versions).
 > Each example **adds one block** to the previous one. Read in order to learn the schema by accretion.
-> Every complete contract on this page is valid by the JSON Schema of the version it declares (Draft 2020-12). An example that shows only the new block is valid when merged into the example before it. The reference implementation also checks what it can run, so its `fluid validate` refuses some of them.
+> Every complete contract on this page is valid by the JSON Schema of the version it declares (Draft 2020-12). An example that shows only the new block is valid when merged into the example before it. The reference implementation also checks what it can run, so its `fluid validate` refuses some of them. `fluid validate --spec-only` checks only the rules of FLUID.
 > File names such as `01-minimal.fluid.yml` are illustrative: FLUID does not prescribe a file name, and the reference implementation scaffolds `contract.fluid.yaml`.
 > For the schema's mental model first, see [**Anatomy**](/fluid/schema/anatomy).
 > For a one-row-per-field lookup, see [**Cheatsheet**](/fluid/schema/cheatsheet).
@@ -233,7 +233,7 @@ accessPolicy:
   grants:
     - principal: "group:analytics-team@company.com"
       permissions: [read, select, query]
-      resources:   ["$.exposes[?(@.kind=='table')]"]
+      resources:   ["$.exposes[?(@.exposeId=='customer_ltv')]"]
     - principal: "serviceAccount:airflow@acme-prod.iam.gserviceaccount.com"
       permissions: [read, select]
       conditions:

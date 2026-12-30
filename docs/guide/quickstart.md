@@ -65,6 +65,7 @@ fluid validate contract.fluid.yaml     # ✅ Valid FLUID contract (schema v0.7.7
 
 Add this line as the **first line** of your contract file so the [YAML Language Server](https://github.com/redhat-developer/yaml-language-server) (bundled with the VS Code YAML extension) gives you live completion and validation. Use the URL of the version the file declares; pointing a 0.7.4 file at the 0.7.5 schema would hide 0.7.5-only fields that its own schema rejects.
 
+<!-- fluid-check: merge-into=minimal@0.7.7 -->
 ```yaml
 # yaml-language-server: $schema=https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.7.json
 fluidVersion: "0.7.7"

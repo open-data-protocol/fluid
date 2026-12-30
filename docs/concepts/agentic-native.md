@@ -18,6 +18,7 @@ An AI agent must answer four questions before it uses a data product. A person c
 
 All of these parts are optional. A contract without them is valid, and the question stays open.
 
+<!-- fluid-check: merge-into=minimal@0.7.7 -->
 ```yaml
 sovereignty:
   jurisdiction: EU

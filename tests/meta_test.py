@@ -1375,6 +1375,85 @@ def source_gate_is_load_bearing() -> None:
     shutil.rmtree(root, ignore_errors=True)
 
 
+def the_tables_of_fields_follow_the_schema() -> None:
+    print("\ntables of fields on the pages:")
+
+    root = sandbox()
+    shutil.copy(REPO / "generate-schema-tables.py", root / "generate-schema-tables.py")
+    (root / "docs").mkdir()
+    sheet = root / "docs" / "sheet.md"
+    stable = json.loads((root / "scripts" / "schema-versions.json").read_text())["latestStable"]
+    schema = root / _load_script("schema_versions").schema_path(stable)
+    head = "| Field | Purpose | Required | Since | Type |\n|---|---|:-:|:-:|---|\n"
+    marker = "<!-- fields: exposes[] without tags, labels -->\n"
+
+    def says(name: str, code: int, words: str, *args: str) -> str:
+        r = run(root, "generate-schema-tables.py", *args)
+        check(name, r.returncode == code and "Traceback" not in r.stderr and words in r.stdout + r.stderr, f"exit={r.returncode} {(r.stdout + r.stderr)[-300:]}")
+        return sheet.read_text()
+
+    sheet.write_text("# Fields\n\n" + marker + head + "| `kind` | A text by hand. | | | |\n\nMore.\n")
+    says("notices that the rows are missing", 1, "docs/sheet.md:6: not up to date", "--check")
+    # Not every output has a description in the schema of 0.7.7, so the script asks for the texts.
+    page = says("asks for a text that neither the page nor the schema has", 1, "'contract' has no text here")
+    sheet.write_text(re.sub(r"^(\| `[^`]+` \|) \|", r"\1 A text. |", page, flags=re.M))
+    page = says("brings the table up to date", 0, "every table on 1 pages is up to date")
+    says("accepts what it has written", 0, "every table on 1 pages is up to date", "--check")
+    kind = next(line for line in page.split("\n") if line.startswith("| `kind` "))
+    check("keeps the text by hand, and fills in the rest", kind.startswith("| `kind` | A text by hand. | ✅ | 0.5.7 | `table` \\| `view`"), kind[:120])
+    check("marks an experimental part, and a value that is one", ", [experimental](/fluid/releases/" in page and "`data_profile` (experimental)" in kind, page[-300:])
+    check("names the version of a listed member that came later", "| 0.5.7 | `object`: `state`, `retention`, `expire` (0.7.6), " in page, page[-300:])
+    check("leaves the rest of the page alone", page.startswith("# Fields\n\n" + marker + head) and page.endswith("\n\nMore.\n"))
+    for name, old, new in (
+        ("a wrong tick", kind, kind.replace("✅", "")),
+        ("a wrong version", kind, kind.replace("0.5.7", "0.7.1")),
+        ("a missing value", kind, kind.replace("`view` \\| ", "")),
+        ("a row that is gone", kind + "\n", ""),
+        ("a row for a field that does not exist", kind, kind + "\n" + kind.replace("`kind`", "`kinds`")),
+    ):
+        sheet.write_text(page.replace(old, new))
+        says(f"notices {name}", 1, "not up to date", "--check")
+    sheet.write_text(page.replace(kind, kind + "\n| `lifecycle.retention` | How long. | | | |"))
+    check("fills in a row for a member further down", "| `lifecycle.retention` | How long. | | 0.5.7 | `duration` |" in says("takes a row for a member further down", 0, "up to date"))
+    sheet.write_text(page)
+    before = schema.read_text()
+    new = {
+        "colour": {"type": "string", "default": "red", "description": "NEW in v9.9.9: The colour. More about it."},
+        "frame": {"type": "object", "required": ["high"], "properties": {"wide": {}, "high": {}}, "description": "The frame."},
+        "shade": {"type": "string", "anyOf": [{"enum": ["dark"]}, {"pattern": "^light-[a-z]+$"}, {"pattern": "^a|b$"}], "description": "The shade."},
+    }
+    edit_json(schema, lambda d: d["$defs"]["expose"]["properties"]["description"].update(description="Other words.") or d)
+    says("names a field that the schema describes with other words", 0, "so read their texts: exposes[].description")
+    edit_json(schema, lambda d: d["$defs"]["expose"]["properties"]["kind"].update(default="table") or d)
+    edit_json(schema, lambda d: d["$defs"]["expose"]["properties"].update(new) or d["$defs"]["expose"].update(dependentRequired={"colour": ["shade"]}) or d)
+    later = says("takes a new member", 0, "up to date")
+    check("gives a new member the first sentence of its description", "| `colour` | The colour. |" in later)
+    check("shows no default for a member that is always required", "default" not in next(line for line in later.split("\n") if line.startswith("| `kind` ")))
+    check("shows the default of the schema", f"| {stable} | `string`, default `red` |" in later, later[-400:])
+    check("marks a member that a listed object requires", "| `object`: `wide`, `high` ✅ |" in later, later[-400:])
+    check("shows how a text begins that a pattern allows beside fixed values", f" | {stable} | `dark` \\| `light-…` \\| another text in a fixed form |" in later, later[-400:])
+    check("says that a member is required with another one", "| `shade` | The shade. | sometimes |" in later, later[-400:])
+    schema.write_text(before)
+    for name, text in (
+        ("a marker for no object", marker.replace("exposes[]", "exposed[]") + head),
+        ("a marker without a table", marker + "\nMore.\n"),
+        ("a marker with a typing error", marker.replace("fields:", "fields") + head),
+        ("a marker without its space", marker.replace("<!-- fields", "<!--fields") + head),
+        ("a misspelled marker beside a good one", page + "\n" + marker.replace("fields", "feilds") + head),
+        ("a table without a marker, with other blanks", page + "\n" + head.replace("| Field", " |  Field")),
+        ("a column with a typing error", page.replace("| Since |", "| Sinse |")),
+        ("a line right under the table", page.replace("\n\nMore.", "\nMore.")),
+        ("a member to leave out that does not exist", page.replace("without tags, labels", "without tags, label")),
+    ):
+        sheet.write_text(text)
+        says(f"refuses {name}", 2, "docs/sheet.md:")
+    sheet.write_text(page)
+    (root / "docs" / "schema").mkdir()
+    (root / "docs" / "schema" / "cheatsheet.md").write_text(page)
+    says("refuses a cheatsheet without the table for the contract itself", 2, "docs/schema/cheatsheet.md: the table for the contract itself is gone", "--check")
+    shutil.rmtree(root, ignore_errors=True)
+
+
 def advice_covers_what_only_0_7_7_refuses() -> None:
     """docs/design/0.8.md promises it, under "Compatibility": what 0.7.7 made stricter gets advice in 0.8."""
     print("\nadvice for what only 0.7.7 refuses:")
@@ -2587,6 +2666,57 @@ def the_example_tool_shows_no_secret_and_ends() -> None:
     shutil.rmtree(root, ignore_errors=True)
 
 
+def the_examples_on_the_pages_are_checked() -> None:
+    print("\nexamples on the pages:")
+
+    root = sandbox()
+    shutil.copy(REPO / "README.md", root / "README.md")
+    shutil.copytree(REPO / "docs", root / "docs", ignore=shutil.ignore_patterns(".vuepress", "node_modules"))
+
+    r = run(root, "scripts/check-examples.py")
+    check("passes on the pages as they are", r.returncode == 0 and " 0 errors" in r.stdout, f"exit={r.returncode} {(r.stdout + r.stderr)[-600:]}")
+
+    text = (root / "docs" / "schema" / "minimal-contract.md").read_text()
+    whole = text.split("```yaml\n")[1].split("```")[0]
+
+    def block(source: str, mark: str = "") -> str:
+        return (f"<!-- fluid-check: {mark} -->\n" if mark else "") + f"```yaml\n{source}```\n"
+
+    into = "merge-into=minimal@0.7.7"
+    mistakes = [
+        ("a wrong whole contract", block(whole.replace("kind: DataProduct", "kind: Nothing")), 1, "/kind:"),
+        ("a wrong merged block", block("tags: 7\n", into), 2, "/tags:"),
+        ("a block that should be invalid and is valid", block("tags: [a]\n", f"{into} expect-invalid=tags"), 2, "The result is valid"),
+        ("a block that is refused at another place", block("tags: 7\n", f"{into} expect-invalid=kind"), 2, "Refused is:"),
+        ("a block that should be invalid without saying where", block("tags: 7\n", f"{into} expect-invalid"), 2, "unknown word"),
+        ("a mark for nothing but comments", block("# tags: 7\n", into), 2, "nothing but comments"),
+        # Whatever stands before a block, it is read or it is an error.
+        ("a block in a quote", "> ```yaml\n> tags: 7\n> ```\n", 1, "is not checked"),
+        ("a block behind a list mark", "- ```yaml\n  tags: 7\n  ```\n", 1, "is not checked"),
+        ("a block after another one behind a list mark", "- ```bash\n  make\n  ```\n\n" + block("tags: 7\n"), 5, "is not checked"),
+        ("a block after a line that only looks like a fence", "    ```text\n\n" + block("tags: 7\n"), 3, "is not checked"),
+        ("a block after code in a line", "```one line``` is code.\n\n" + block("tags: 7\n"), 3, "is not checked"),
+        ("a block after a comment with a fence", "<!--\n```text\n-->\n\n" + block("tags: 7\n"), 5, "is not checked"),
+        ("a block for the one before it, which is skipped", block("tags: [a]\n", into) + block("tags: [b]\n", "skip, a reason") + block("tags: [c]\n", "merge-into=prev"), 10, "no block before this one"),
+        ("a block without a mark", block("tags: [a]\n"), 1, "Add a mark"),
+        ("a skip without a reason", block("tags: [a]\n", "skip"), 2, "needs a reason"),
+        ("an unknown word", block("tags: [a]\n", f"{into} schema-only"), 2, "unknown word"),
+        ("a mark without a block", f"<!-- fluid-check: {into} -->\n\nText.\n", 1, "no YAML block"),
+        ("a key that is there twice", block("tags: [a]\ntags: [b]\n", into), 2, "there twice"),
+        ("a contract that is not consistent", block(whole.replace('"0.7.7"', '"0.8.0-preview.1"') + "builds: [{ id: a, pattern: embedded-logic, engine: sql, properties: { sql: SELECT 1 } }, { id: a, pattern: embedded-logic, engine: sql, properties: { sql: SELECT 1 } }]\n"), 1, "same id"),
+    ]
+    # One page for each mistake, and one run for all of them.
+    for number, (_, markdown, _, _) in enumerate(mistakes):
+        (root / "docs" / f"made-up-{number}.md").write_text(markdown)
+    r = run(root, "scripts/check-examples.py")
+    check("exits with 1 for wrong examples", r.returncode == 1 and "Traceback" not in r.stderr, f"exit={r.returncode} {r.stderr[-600:]}")
+    # An error is its file and line, and the indented lines under it.
+    said = {entry.split(": ", 1)[0]: entry for entry in re.split(r"\n(?=\S)", r.stdout)}
+    for number, (name, _, line, words) in enumerate(mistakes):
+        error = said.get(f"docs/made-up-{number}.md:{line}", "")
+        check(f"rejects {name}, with file and line", words in error, error[-400:] or r.stdout[-600:])
+
+
 def check_tool_judges_a_foreign_tool() -> None:
     print("\ntest your tool:")
 
@@ -3483,6 +3613,7 @@ if __name__ == "__main__":
         rules_for_texts_are_compared_as_a_whole()
         versions_are_read_or_refused()
         source_gate_is_load_bearing()
+        the_tables_of_fields_follow_the_schema()
         advice_covers_what_only_0_7_7_refuses()
         a_valid_contract_stays_valid_with_one_member_less()
         what_0_7_7_replaced_is_not_in_0_8()
@@ -3498,6 +3629,7 @@ if __name__ == "__main__":
         shared_extensions_are_checked()
         rules_of_consistency_have_cases()
         the_example_tool_shows_no_secret_and_ends()
+        the_examples_on_the_pages_are_checked()
         check_tool_judges_a_foreign_tool()
         compat_gate_is_sound()
         drift_gate_is_load_bearing()

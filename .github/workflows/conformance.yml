@@ -3,7 +3,7 @@
 
 # The gate that makes FLUID a standard rather than a schema with a docs site.
 #
-# Eleven jobs, deliberately separate so a red build says WHICH promise broke:
+# Twelve jobs, deliberately separate so a red build says WHICH promise broke:
 #
 #   meta         proves the gates below can fail. Runs first: a green
 #                conformance run means nothing if the runner cannot go red.
@@ -17,6 +17,7 @@
 #                JavaScript. Both languages must give the same result.
 #   compat       enforces the backward-compatibility promise the README and
 #                every release note make.
+#   examples     every YAML example in README.md and docs/ is as its page says.
 #   interop      the example for ODPS and ODCS is current, valid and linked, and
 #                the consumer cases beside it are as expected.
 #   drift        the vendored schemas are byte-identical to the ones in the
@@ -34,7 +35,8 @@
 #   generated    specs/ (the HTML reference) and schema-diffs/ are what the
 #                generators produce from schema/ today, every other file
 #                under schema/ and specs/ is frozen and unchanged, and the site
-#                gets each schema at its address.
+#                gets each schema at its address. The tables of fields on the
+#                pages say what the latest stable schema says.
 #   docs-links   internal absolute links in docs/ carry the /fluid/ base.
 #                Moved here from link-check.yml for the same reason as drift.
 #   licences     every file states its licence and copyright, in itself or in
@@ -56,6 +58,8 @@ on:
       - "tests/**"
       - "conformance/**"
       - "scripts/**"
+      - "docs/**"
+      - "README.md"
       - "specs/**"
       - "schema-diffs/**"
       - "interop/**"
@@ -63,6 +67,7 @@ on:
       - "LICENSES/**"
       - "generate-docs.py"
       - "generate-schema-diffs.py"
+      - "generate-schema-tables.py"
       - ".github/workflows/conformance.yml"
   # NO `paths:` filter here, and that is the point. A path-filtered check
   # cannot be a REQUIRED check: on a pull request that does not match, the
@@ -237,6 +242,19 @@ jobs:
       - name: every release keeps its backward-compatibility promise
         run: python3 scripts/check-compat.py
 
+  examples:
+    name: examples on the pages
+    runs-on: ubuntu-latest
+    needs: meta
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install "jsonschema[format]>=4.22" "pyyaml>=6,<7"
+      - name: every YAML example on the pages is checked
+        run: python3 scripts/check-examples.py
+
   interop:
     name: ODPS and ODCS example
     runs-on: ubuntu-latest
@@ -328,6 +346,8 @@ jobs:
         run: |
           node scripts/sync-public-assets.mjs
           python3 scripts/check-site.py docs/.vuepress/public
+      - name: the tables of fields on the pages match the latest stable schema
+        run: python3 generate-schema-tables.py --check
 
   licences:
     name: every file states its licence

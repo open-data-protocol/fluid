@@ -406,7 +406,8 @@ published.
    is deliberate and belongs in `scripts/compat-waivers.txt` **with the evidence
    that settled it** — the waiver file is a decision record, not a mute button.
 5. Regenerate `specs/` and `schema-diffs/` (`python3 generate-docs.py`,
-   `python3 generate-schema-diffs.py`) and run `conformance/check_reference.py`
+   `python3 generate-schema-diffs.py`), bring the tables on the pages up to date
+   (`python3 generate-schema-tables.py`) and run `conformance/check_reference.py`
    against the reference implementation.
 
 Re-vendoring an existing version can add constraints too: 0.7.5 was first

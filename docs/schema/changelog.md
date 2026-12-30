@@ -139,7 +139,7 @@ No narrowing change. The gate flags the identifier pattern (upper-case letters b
 
 - `exposes[].semantics` (entities, measures, dimensions, metrics).
 - `exposes[].binding.icebergConfig`, `exposes[].binding.properties`, and `binding.format` value `iceberg`.
-- Top-level `orchestration` (an open object; see the note under [Cheatsheet → orchestration](/fluid/schema/cheatsheet#orchestration-fields)).
+- Top-level `orchestration` (an open object; see the note under [Cheatsheet: orchestration](/fluid/schema/cheatsheet#orchestration)).
 - `exposes[].description`, `exposes[].crawler`, `exposes[].iceberg`, `exposes[].contract.quality`.
 - `metadata.provenance`, `metadata.tags`.
 - `hybrid-reference` build properties `models`, `select`, `target`.
