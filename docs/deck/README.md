@@ -165,7 +165,7 @@ A visual tour of FLUID. Use ← / → (or the controls) to move between slides. 
 <li><strong>Vendors</strong> — build the next generation of FLUID-aware tools.</li>
 <li><strong>Developers</strong> — shape the spec and grow the ecosystem.</li>
 </ul>
-<p>Help us build the missing protocol for the agentic era. Start with the <a href="/fluid/guide/">guide</a>, explore the <a href="/fluid/concepts/">concepts</a>, or dive into the <a href="/fluid/schema/">schema</a> (latest stable version 0.7.5).</p>
+<p>Help us build the missing protocol for the agentic era. Start with the <a href="/fluid/guide/">guide</a>, explore the <a href="/fluid/concepts/">concepts</a>, or dive into the <a href="/fluid/schema/">schema</a> (latest stable version 0.7.6).</p>
 </section>
 
 </Deck>

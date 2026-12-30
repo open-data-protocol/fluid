@@ -99,7 +99,7 @@ def test_my_tool():
 | `fluidVersion: 0.8` | the number `0.8` | Refuse it, and do not turn it into text |
 | the same key twice | only the last value, the first one is lost | Refuse the file |
 
-The example tool only switches off the date type. `check_tool.py` puts every text in quotes, so these traps do not change its result. Your users write YAML by hand, so test for them too.
+The example tool only switches off the date type. `check_tool.py` puts every text in quotes, so these traps do not change its result. Your users write YAML by hand, so test for them too. In 0.8, a contract has [a rule for such words](/fluid/design/0.8#words-that-yaml-readers-change).
 
 ## When an answer is wrong
 

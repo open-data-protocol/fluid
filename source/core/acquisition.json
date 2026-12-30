@@ -752,7 +752,7 @@
       "properties": {
         "gates": {
           "type": "array",
-          "description": "Checks on a record or on a run, made before the data is stored.",
+          "description": "Checks on a record or on a run, made before the data is stored. A tool reports a check that it cannot do as not checked, never as passed, and the run goes on.",
           "items": {
             "type": "object",
             "additionalProperties": true,
@@ -763,7 +763,7 @@
             "properties": {
               "rule": {
                 "type": "string",
-                "description": "What is checked. not_null: the columns have a value. unique: no value comes twice. regex: the text matches the `pattern`. range: the value lies between `min` and `max`. row_count_anomaly: the number of rows is not unusual. freshness: the data is new enough. unique, regex and range look only at values that are there, so a record without a value passes them. To require a value, add not_null.",
+                "description": "What is checked. not_null: the columns have a value. unique: no value comes twice. regex: the text matches the `pattern`. range: the value lies between `min` and `max`. row_count_anomaly: the number of rows is not unusual. freshness: the data is new enough. A gate has no place for the highest age, so such a gate is not checked. Write a rule of the type freshness with a `window` in `contract.dq.rules` instead. unique, regex and range look only at values that are there, so a record without a value passes them. To require a value, add not_null.",
                 "enum": [
                   "not_null",
                   "unique",
@@ -823,7 +823,7 @@
         },
         "onError": {
           "type": "string",
-          "description": "What happens when a record does not pass a check with the severity error. route_to_dlq: the record goes to the dead-letter queue, and the run goes on. When the queue is switched off, the run stops. abort_run: the run stops. best_effort: like route_to_dlq, but the run also goes on when the queue is switched off. It then reports how many records it dropped. The specification does not say yet what route_to_dlq does when a check on a whole run fails.",
+          "description": "What happens when a record does not pass a check with the severity error. route_to_dlq: the record goes to the dead-letter queue, and the run goes on. When the queue is switched off, the run stops. abort_run: the run stops. best_effort: like route_to_dlq, but the run also goes on when the queue is switched off. It then reports how many records it dropped. A check of a whole run, such as row_count_anomaly, has no single record for the queue. When it fails with the severity error, the run stops. With best_effort, the run goes on and reports the failure.",
           "enum": [
             "route_to_dlq",
             "abort_run",
@@ -833,7 +833,7 @@
         },
         "anomalies": {
           "type": "array",
-          "description": "Signs that something is wrong with a run, compared with earlier runs.",
+          "description": "Signs that something is wrong with a run, compared with earlier runs. A tool reports a sign that it cannot look for as not checked, never as passed, and the run goes on.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -870,7 +870,7 @@
               },
               "severity": {
                 "type": "string",
-                "description": "How serious the sign is: info, warn or error, from the least to the most.",
+                "description": "How serious the sign is. When a tool finds a sign with the severity error, the run stops. With `onError: best_effort`, the run goes on and reports the sign. With warn and info, the sign is only reported.",
                 "enum": [
                   "info",
                   "warn",
@@ -999,11 +999,11 @@
             },
             "timeout": {
               "$ref": "#/$defs/isoDuration",
-              "description": "A time limit for the lock, such as PT1H."
+              "description": "The longest time that a run waits for the lock, such as PT1H. Then it stops. This is for `onContended: queue`, because with the other two values no run waits."
             },
             "onContended": {
               "type": "string",
-              "description": "What a run does when another one holds the lock. abort: it stops. queue: it waits. replace: it takes the place of the other one.",
+              "description": "What a run does when another one holds the lock. abort: it stops. queue: it waits, at most as long as `timeout` says. replace: it takes the place of the other one.",
               "enum": [
                 "abort",
                 "queue",
