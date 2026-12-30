@@ -100,6 +100,7 @@
     },
     "name": {
       "type": "string",
+      "description": "The name of the data product, for people. A reference to the product uses its id.",
       "minLength": 1
     },
     "description": {
@@ -128,6 +129,7 @@
     },
     "metadata": {
       "type": "object",
+      "description": "Facts about the data product as a whole, such as who owns it, which layer it belongs to and how sensitive it is.",
       "additionalProperties": false,
       "required": [
         "owner"
@@ -155,13 +157,16 @@
               "description": "Tool, version and command that generated the contract.",
               "properties": {
                 "tool": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The name of the tool, such as fluid-cli."
                 },
                 "version": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The version of the tool."
                 },
                 "command": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The command that was run, such as 'fluid forge'."
                 }
               }
             }
@@ -200,17 +205,21 @@
         },
         "owner": {
           "type": "object",
+          "description": "Who is responsible for the data product. The schema requires none of the members. Name at least the team, so that a consumer knows whom to ask.",
           "additionalProperties": false,
           "properties": {
             "team": {
-              "type": "string"
+              "type": "string",
+              "description": "The name of the team that is responsible."
             },
             "email": {
               "type": "string",
+              "description": "The email address of the owner.",
               "format": "email"
             },
             "slack": {
-              "type": "string"
+              "type": "string",
+              "description": "The Slack channel where the owner can be reached, such as '#bike-data'."
             },
             "oncall": {
               "type": "string",
@@ -238,6 +247,7 @@
         },
         "createdAt": {
           "type": "string",
+          "description": "The creation time, such as 2026-01-15T09:00:00Z.",
           "format": "date-time"
         },
         "businessContext": {
@@ -271,6 +281,7 @@
     },
     "exposes": {
       "type": "array",
+      "description": "The outputs of the data product: what others can use, such as a table, an API or a stream. There is at least one.",
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/expose"
@@ -278,6 +289,7 @@
     },
     "consumes": {
       "type": "array",
+      "description": "The inputs of the data product that come from other data products. Each one names a product and one of its outputs.",
       "items": {
         "$ref": "#/$defs/consumeRef"
       }
@@ -313,10 +325,12 @@
       }
     },
     "lifecycle": {
-      "$ref": "#/$defs/lifecycle"
+      "$ref": "#/$defs/lifecycle",
+      "description": "The state of the data product, how long its data is kept, and what consumers need to know about its end."
     },
     "docs": {
-      "$ref": "#/$defs/docs"
+      "$ref": "#/$defs/docs",
+      "description": "Links to the documentation of the data product."
     },
     "sovereignty": {
       "$ref": "#/$defs/sovereignty",
