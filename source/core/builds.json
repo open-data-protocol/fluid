@@ -100,7 +100,7 @@
               },
               "condition": {
                 "type": "string",
-                "description": "When this build may run. success: the other build ended without a failure. completion: the other build has ended, with or without a failure.",
+                "description": "When this build may run. success: the other build ended without a failure. completion: the other build has ended, with or without a failure. always: without waiting for the other build.",
                 "enum": [
                   "success",
                   "completion",

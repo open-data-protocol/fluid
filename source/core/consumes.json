@@ -3,6 +3,7 @@
   "$defs": {
     "consumeRef": {
       "type": "object",
+      "description": "An input of the data product: an output of another data product that it reads.",
       "additionalProperties": false,
       "required": [
         "productId",
@@ -23,7 +24,8 @@
           "description": "The upstream contract's own id, for an upstream that has one, such as a product not built with FLUID that a catalog lists under its own id. When the member is missing, the id is derived as `<productId>.<exposeId>`."
         },
         "versionConstraint": {
-          "$ref": "#/$defs/semverRange"
+          "$ref": "#/$defs/semverRange",
+          "description": "The versions of the upstream contract that this product accepts, such as ^2.0.0."
         },
         "contractVersion": {
           "$ref": "#/$defs/semver",
@@ -34,10 +36,12 @@
         },
         "qosExpectations": {
           "type": "object",
+          "description": "The service levels that this product needs from the input. What the publisher promises is written in the upstream contract.",
           "additionalProperties": false,
           "properties": {
             "freshnessMax": {
-              "$ref": "#/$defs/isoDuration"
+              "$ref": "#/$defs/isoDuration",
+              "description": "The longest time that this product accepts since the input was last written, such as P1D. The publisher states its own value in `freshnessSLO`."
             },
             "maxStaleness": {
               "$ref": "#/$defs/isoDuration",
@@ -61,6 +65,7 @@
         },
         "requiredPolicies": {
           "type": "array",
+          "description": "The policies that the input must have, as a list of names. The schema does not say which names there are.",
           "items": {
             "type": "string"
           }
@@ -88,7 +93,8 @@
           "description": "Only for an input from another mesh, and required when upstreamWorkspace is set. The digest of the contract that this product was built against: the algorithm, a colon and the hash in small hexadecimal letters. A tool compares it with the digest of the contract today. When they differ, the input has changed since."
         },
         "extensions": {
-          "$ref": "#/$defs/extensions"
+          "$ref": "#/$defs/extensions",
+          "description": "Extensions that belong to this input."
         }
       },
       "dependentRequired": {
