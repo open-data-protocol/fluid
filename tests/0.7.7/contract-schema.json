@@ -469,7 +469,7 @@
       "valid": true
     },
     {
-      "description": "enum column type with an empty item between two commas",
+      "description": "enum column type with an empty item between two commas, as in 0.7.6",
       "contract": {
         "fluidVersion": "0.7.7",
         "kind": "DataProduct",
@@ -504,16 +504,10 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/contract/schema/0/type",
-          "keyword": "anyOf"
-        }
-      ]
+      "valid": true
     },
     {
-      "description": "enum column type with an unbalanced quote inside a level",
+      "description": "enum column type with an unbalanced quote inside a level, as in 0.7.6",
       "contract": {
         "fluidVersion": "0.7.7",
         "kind": "DataProduct",
@@ -548,16 +542,10 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/contract/schema/0/type",
-          "keyword": "anyOf"
-        }
-      ]
+      "valid": true
     },
     {
-      "description": "enum column type with two quoted levels and no comma between them",
+      "description": "enum column type with two quoted levels and no comma between them, as in 0.7.6",
       "contract": {
         "fluidVersion": "0.7.7",
         "kind": "DataProduct",
@@ -592,16 +580,10 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/contract/schema/0/type",
-          "keyword": "anyOf"
-        }
-      ]
+      "valid": true
     },
     {
-      "description": "enum column type with a tab inside a quoted level",
+      "description": "enum column type with a tab inside a quoted level, as in 0.7.6",
       "contract": {
         "fluidVersion": "0.7.7",
         "kind": "DataProduct",
@@ -636,13 +618,7 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/contract/schema/0/type",
-          "keyword": "anyOf"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "column missing the required name",

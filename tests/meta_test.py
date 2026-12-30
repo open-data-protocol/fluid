@@ -1399,6 +1399,7 @@ def experimental_parts_are_outside_the_promise() -> None:
         check(f"the promise {'breaks' if needed else 'still holds'} without the entry {part['name']!r}", bool(more) == needed, f"{sorted(more)[:3]}")
     for label, bad in (
         ("that leads nowhere", {"members": ["/$defs/expose/properties/nothing"]}),
+        ("past the end of a list", {"members": ["/$defs/binding/allOf/9/then/properties/x"]}),
         ("that is no member", {"members": ["/$defs/alerts"]}),
         ("inside a condition", {"members": ["/$defs/dqRule/allOf/0/if/properties/type"]}),
         ("to all values of a list", {"values": {"/$defs/exposeProfileWindow/properties/mode": ["tumbling", "snapshot"]}}),

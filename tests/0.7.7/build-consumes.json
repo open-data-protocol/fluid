@@ -906,6 +906,102 @@
       },
       "valid": false,
       "errors": [{ "pointer": "/environments/dev/exposes/0/exposeId", "keyword": "pattern" }]
+    },
+    {
+      "description": "a build without a pattern counts as hybrid-reference: it names a model",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bronze.crm.customers_v1",
+        "name": "Customers",
+        "metadata": {
+          "owner": {
+            "team": "data-platform"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "customers",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "STRING"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "gcp",
+              "format": "bigquery_table",
+              "location": {
+                "project": "crm",
+                "dataset": "bronze",
+                "table": "customers"
+              }
+            }
+          }
+        ],
+        "build": {
+          "engine": "dbt",
+          "properties": {
+            "model": "customers"
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "a build without a pattern counts as hybrid-reference, so it takes no sql",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bronze.crm.customers_v1",
+        "name": "Customers",
+        "metadata": {
+          "owner": {
+            "team": "data-platform"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "customers",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "STRING"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "gcp",
+              "format": "bigquery_table",
+              "location": {
+                "project": "crm",
+                "dataset": "bronze",
+                "table": "customers"
+              }
+            }
+          }
+        ],
+        "build": {
+          "engine": "sql",
+          "properties": {
+            "model": "customers",
+            "sql": "SELECT 1"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/build/properties",
+          "keyword": "additionalProperties",
+          "detail": "sql"
+        }
+      ]
     }
   ]
 }

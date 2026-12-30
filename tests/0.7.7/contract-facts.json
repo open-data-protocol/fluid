@@ -844,7 +844,7 @@
       ]
     },
     {
-      "description": "a version of 257 characters",
+      "description": "a version of 257 characters, as in 0.7.6",
       "contract": {
         "fluidVersion": "0.7.7",
         "kind": "DataProduct",
@@ -891,13 +891,7 @@
           }
         ]
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/exposes/0/version",
-          "keyword": "maxLength"
-        }
-      ]
+      "valid": true
     }
   ]
 }

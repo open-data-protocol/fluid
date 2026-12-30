@@ -74,7 +74,7 @@ exposes:
 
 ## Validate a contract
 
-With a JSON Schema Draft 2020-12 validator, against the schema of the declared version (validators that compile `pattern` as ECMA-262, as JavaScript ones do, should read the [known interoperability issue](https://open-data-protocol.github.io/fluid/schema/specification#known-interoperability-issue-one-pattern-is-not-an-ecma-262-regular-expression) first). Or with the reference implementation, [`data-product-forge`](https://open-data-protocol.github.io/fluid/concepts/forge-cli):
+With a JSON Schema Draft 2020-12 validator, against the schema of the declared version. A validator in JavaScript cannot load the schemas from 0.7.2 to 0.7.6 (a [known issue](https://open-data-protocol.github.io/fluid/schema/specification#known-interoperability-issue-one-pattern-is-not-an-ecma-262-regular-expression)). It can load 0.7.7. Or with the reference implementation, [`data-product-forge`](https://open-data-protocol.github.io/fluid/concepts/forge-cli):
 
 ```bash
 pip install data-product-forge

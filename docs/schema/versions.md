@@ -66,7 +66,7 @@ The stable versions were released as additive. The compatibility check later fou
 - **0.7.4 to 0.7.5.** On an acquisition build, four members of `kafka-connect` took any value and now have a type. `sink_topics` is a list of texts, `iceberg_sink_enabled` is true or false, `iceberg_catalog_overrides` is an object whose values are texts, and `streamingSink` is an object with a fixed set of members.
 - **0.7.5 to 0.7.6.** In `exposes[].policy.privacy.masking[].params`, four members took any value and now have a type. `keepFirst` and `keepLast` are whole numbers from 0 to 64. `keyEnv` and `saltEnv` are names of environment variables in upper case, with at most 128 characters.
 
-0.7.7 is stricter than 0.7.6 in more places. The plan is that three of its rules become wider again before it is stable: the length of Airflow ids, the levels of an `enum` column and the length of a version. What is stricter after that protects secrets or access, or belongs to an experimental part. The release notes will name each place with its reason.
+0.7.7 is stricter than 0.7.6 in more places. Each of them protects secrets or access, or belongs to an experimental part. The [release notes of 0.7.7](/fluid/releases/0.7.7#more-narrowings) name them.
 
 [`scripts/compat-waivers.txt`](https://github.com/open-data-protocol/fluid/blob/main/scripts/compat-waivers.txt) records each one from 0.7.1 on, with a value that shows it. It also records what the 0.7.7 preview narrows.
 
