@@ -69,7 +69,6 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 from xml.etree import ElementTree as ET
 
 REPO = Path(__file__).resolve().parent.parent
-SCHEMA_DIR = REPO / "schema"
 TESTS_DIR = REPO / "tests"
 KNOWN_FAILURES = Path(__file__).resolve().parent / "known-failures.txt"
 VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
@@ -77,7 +76,7 @@ sys.path.insert(0, str(REPO / "scripts"))  # the scripts import schema_versions 
 
 from build_schema import SourceError, build, extensions, version_in_work, version_of_the_source  # noqa: E402
 from consistency import RULES, SINCE, problems  # noqa: E402
-from schema_versions import corpus_folder, version_key, versions_in  # noqa: E402
+from schema_versions import corpus_folder, schema_path, version_key, versions_here  # noqa: E402
 
 EXTENSIONS = "extensions"  # the folder in tests/ with the cases for shared extensions
 ACTIONS = ("run", "publish", "access")  # what a tool can do with a contract, in the member tool of a case
@@ -110,7 +109,10 @@ def discover_versions() -> List[str]:
     the version in work, or else for the newest one that is published.
     """
     work = _in_work()
-    newest = {corpus_folder(v): v for v in versions_in([p.name for p in SCHEMA_DIR.glob("*.json")], "schema/")}
+    try:
+        newest = {corpus_folder(v): v for v in versions_here()}
+    except ValueError as exc:
+        raise CorpusError(str(exc)) from exc
     if work:
         newest[corpus_folder(work)] = work
     versions = []
@@ -146,7 +148,10 @@ def missing_corpora(versions: Sequence[str]) -> List[str]:
 
 
 def load_schema(version: str) -> Dict[str, Any]:
-    path = SCHEMA_DIR / f"fluid-schema-{version}.json"
+    try:
+        path = REPO / schema_path(version)
+    except ValueError as exc:
+        raise CorpusError(str(exc)) from exc
     if path.is_file():
         return json.loads(path.read_text())
     if version != _in_work():

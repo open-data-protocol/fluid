@@ -67,7 +67,7 @@ from typing import Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 
-from schema_versions import PUBLISHED, VERSION_RE, is_stable, published, version_key  # noqa: E402
+from schema_versions import PUBLISHED, VERSION_RE, is_stable, published, schema_path, version_key, versions_here  # noqa: E402
 
 REPO = Path(__file__).resolve().parent
 SCHEMA_DIR = REPO / "schema"
@@ -234,8 +234,12 @@ def check_inventory(data: Dict) -> List[str]:
 
     generated = {f"specs/{v}/{name}" for v in with_page(data) for name in output_files(data)}
     support = {f"specs/{v}/{name}": digest for v in page_versions(data) for name, digest in assets.items()}
-    synced_schemas = {f"schema/fluid-schema-{v}.json" for v in synced}
+    synced_schemas = {schema_path(v) for v in synced}
     problems: List[str] = []
+    try:
+        versions_here()
+    except ValueError as exc:
+        problems.append(str(exc))
 
     if not JQUERY_SOURCE.is_file() or sha256_of(JQUERY_SOURCE) != assets.get(JQUERY):
         problems.append(f"{JQUERY_SOURCE.relative_to(REPO).as_posix()}: missing, or differs from the sha256 of {JQUERY} in \"offlineAssets\"")
@@ -243,7 +247,7 @@ def check_inventory(data: Dict) -> List[str]:
     ours = {rel: (v, digest) for v, files in published().items() for rel, digest in files.items()}
     for rel, (version, digest) in sorted(ours.items()):
         path = REPO / rel
-        if ".." in rel.split("/") or not (rel == f"schema/fluid-schema-{version}.json" or rel.startswith(f"schema/{version}/")):
+        if ".." in rel.split("/") or not rel.startswith(f"schema/{version}/"):
             problems.append(f"{rel}: not a place for a file of {version} in {PUBLISHED.name}")
         elif path.is_symlink() or not path.is_file():
             problems.append(f"{rel}: published here, but the file is missing")
@@ -264,8 +268,7 @@ def check_inventory(data: Dict) -> List[str]:
         if not rel.startswith(("schema/", "specs/")) or ".." in rel.split("/"):
             problems.append(f"{rel}: \"frozen\" lists only files under schema/ and specs/")
             continue
-        named = re.fullmatch(r"schema/fluid-schema-(.+)\.json", rel)
-        if rel.startswith("schema/") and (rel.count("/") > 1 or (named and VERSION_RE.fullmatch(named[1]) and version_key(named[1]) >= (0, 8))):
+        if rel.startswith("schema/") and rel.count("/") > 1:
             problems.append(f"{rel}: from 0.8 on, a published file is recorded in {PUBLISHED.name} and not in \"frozen\"")
             continue
         digest = frozen_sha256(rel, entry, problems)
@@ -318,7 +321,10 @@ def render(version: str, out_dir: Path) -> None:
     from json_schema_for_humans.generate import generate_from_filename
     from json_schema_for_humans.generation_configuration import GenerationConfiguration
 
-    schema_file = SCHEMA_DIR / f"fluid-schema-{version}.json"
+    try:
+        schema_file = REPO / schema_path(version)
+    except ValueError as exc:
+        sys.exit(f"generate-docs: {exc}")
     if not schema_file.is_file():
         sys.exit(f"generate-docs: no schema for version {version}: {schema_file}")
     out_dir.mkdir(parents=True, exist_ok=True)

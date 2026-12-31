@@ -74,11 +74,10 @@ from urllib.parse import unquote
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from build_schema import SourceError, build, version_in_work
-from schema_versions import VERSION_RE, corpus_folder, pairs_to_compare, preview_versions, version_key, versions_in
+from schema_versions import VERSION_RE, corpus_folder, pairs_to_compare, preview_versions, schema_path, version_key, versions_here
 from text_rules import Unknown, matches, only_texts, refused_text
 
 REPO = Path(__file__).resolve().parent.parent
-SCHEMA_DIR = REPO / "schema"
 TESTS_DIR = REPO / "tests"
 WAIVERS = Path(__file__).resolve().parent / "compat-waivers.txt"
 
@@ -199,7 +198,7 @@ def die(message: str) -> None:
 
 def published_versions() -> List[str]:
     try:
-        return versions_in([p.name for p in SCHEMA_DIR.glob("*.json")], "schema/")
+        return versions_here()
     except ValueError as exc:
         die(str(exc))
 
@@ -219,7 +218,10 @@ def version_pairs(versions: Sequence[str]) -> List[Tuple[str, str]]:
 
 
 def load(version: str) -> Dict[str, Any]:
-    path = SCHEMA_DIR / f"fluid-schema-{version}.json"
+    try:
+        path = REPO / schema_path(version)
+    except ValueError as exc:
+        die(str(exc))
     if path.is_file():
         return json.loads(path.read_text())
     if version != in_work():
@@ -1402,7 +1404,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         key = f"{old_v}->{new_v}"
         family = f"{old_v}->{corpus_folder(new_v)}"
         allow = waived.get(family, {})
-        can_change = "-preview." in new_v or not (SCHEMA_DIR / f"fluid-schema-{new_v}.json").is_file()
+        can_change = "-preview." in new_v or not (REPO / schema_path(new_v)).is_file()
 
         def covered(finding: Finding) -> bool:
             marks = allow.get((finding.pointer, finding.slug), set())

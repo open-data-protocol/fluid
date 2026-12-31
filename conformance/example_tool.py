@@ -44,7 +44,7 @@ def check(contract: Any, schemas: Path) -> List[str]:
     if not isinstance(contract, dict):
         return ["the file is not an object"]
     # The contract never becomes a part of a path: the version is looked up in the list of files.
-    known = {path.stem[len("fluid-schema-") :]: path for path in schemas.glob("fluid-schema-*.json")}
+    known = {path.stem[len("fluid-schema-") :]: path for path in schemas.glob("**/fluid-schema-*.json")}
     version = contract.get("fluidVersion")
     if not isinstance(version, str) or version not in known:
         return [f"/fluidVersion: this tool has no schema for {version!r}. It has: {', '.join(sorted(known))}"]
@@ -63,7 +63,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("file", type=Path, metavar="FILE")
     args = ap.parse_args(argv)
 
-    if not any(args.schemas.glob("fluid-schema-*.json")):
+    if not any(args.schemas.glob("**/fluid-schema-*.json")):
         print(f"there is no schema file in {args.schemas}", file=sys.stderr)
         return 2
     try:

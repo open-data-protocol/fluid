@@ -32,8 +32,9 @@
 #                the pinned one. It cannot fail the run: its step is
 #                continue-on-error, and it is not a required check.
 #   generated    specs/ (the HTML reference) and schema-diffs/ are what the
-#                generators produce from schema/ today, and every other file
-#                under schema/ and specs/ is frozen and unchanged.
+#                generators produce from schema/ today, every other file
+#                under schema/ and specs/ is frozen and unchanged, and the site
+#                gets each schema at its address.
 #   docs-links   internal absolute links in docs/ carry the /fluid/ base.
 #                Moved here from link-check.yml for the same reason as drift.
 #   licences     every file states its licence and copyright, in itself or in
@@ -321,6 +322,12 @@ jobs:
         run: python3 generate-docs.py --check
       - name: schema-diffs/ matches a fresh generation
         run: python3 generate-schema-diffs.py --check
+      # From 0.8 on, a schema is not at its address in this repository. Only
+      # the files for the site are put together here; nothing is built.
+      - name: the site gets each schema at its address
+        run: |
+          node scripts/sync-public-assets.mjs
+          python3 scripts/check-site.py docs/.vuepress/public
 
   licences:
     name: every file states its licence

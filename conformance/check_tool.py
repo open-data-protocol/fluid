@@ -50,7 +50,8 @@ from typing import Any, Dict, List, Optional, Sequence, Set
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from consistency import RULES  # noqa: E402
-from run import SCHEMA_DIR, CorpusError, discover_versions, load_corpus, write_junit  # noqa: E402
+from run import CorpusError, discover_versions, load_corpus, write_junit  # noqa: E402
+from schema_versions import versions_here  # noqa: E402  (run adds scripts/ to the path)
 
 SHOWN = 20  # wrong or missing answers that are printed
 LINE = 200  # characters of the last line of a tool
@@ -165,7 +166,7 @@ def is_right(case: Dict[str, Any]) -> bool:
 
 def of_another_version(case: Dict[str, Any], version: str) -> bool:
     """Whether the contract names another published version. Its schema can give another answer."""
-    published = {path.stem[len("fluid-schema-") :] for path in SCHEMA_DIR.glob("fluid-schema-*.json")} - {version}
+    published = set(versions_here()) - {version}
     contract = case["contract"]
     return isinstance(contract, dict) and str(contract.get("fluidVersion")) in published
 
