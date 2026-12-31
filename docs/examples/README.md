@@ -265,6 +265,7 @@ exposes:
         readers: ["group:analytics-team@company.com"]
       privacy:
         masking:                                  # schema uses column+strategy, not a `piiColumns` shortcut
+          # The engine of the build has to do this. In the reference implementation, only an acquisition with DuckDB does.
           - { column: email, strategy: tokenize }
       agentPolicy:
         allowedModels:   [gpt-4, gpt-4-turbo, claude-3-opus, claude-3-sonnet]
@@ -283,7 +284,7 @@ exposes:
         purposeLimitation: "Customer-LTV analytics and retention modeling only."
 ```
 
-This block is enforced by FLUID-aware AI gateways. An LLM request that doesn't match `allowedModels` ∧ `allowedUseCases` ∧ token quotas is rejected before it ever sees the data.
+When the output also has an [`mcp` block](#_11-agent-consumable-output-port-mcp), a gateway that implements 0.7.4 enforces the lists of models and use cases on every read. The other members tell an agent and its operator what is expected.
 
 > 💡 **Custom business use-case names don't validate.** The schema enforces a fixed twelve-value vocabulary. Use `purposeLimitation` (free text) when you need to express something more specific like "Customer support chatbot only."
 
@@ -420,7 +421,7 @@ exposes:
       authz:
         readers: ["group:customer-success@company.com"]
       privacy:
-        masking:
+        masking:                                     # not done by Debezium in the reference implementation: see example 7
           - { column: email, strategy: tokenize }
       agentPolicy:                                   # per-expose location for AI/LLM governance
         allowedModels: [claude-3-opus, gpt-4-turbo]
@@ -441,7 +442,7 @@ exposes:
 build:
   pattern: acquisition                             # schema validates build.properties below as acquisitionPattern
   engine:  debezium                                # CDC engine
-  capabilities: [cdc, schema_evolution, dlp_scan, at_least_once]
+  capabilities: [cdc, schema_discovery, at_least_once]
 
   properties:                                      # ← acquisitionPattern lives here
     source:
@@ -473,8 +474,6 @@ build:
       onRemovedColumn: warn                        # drop    | warn | fail
       onTypeChange:    fail                        # cast    | warn | fail
 
-    preLand: [dlp_scan, tokenize_pii, quality_gate, emit_lineage_input]
-
     cost:
       budget:
         monthly: { rows: 50000000, bytes: "200GB", computeMinutes: 600 }
@@ -491,10 +490,6 @@ build:
     debezium:
       connector_class: io.debezium.connector.postgresql.PostgresConnector
       deployment: { mode: managed }                # the platform provisions the connector
-      image_signature:
-        verifier: cosign                           # cosign is the only verifier today
-        publicKey: "k8s://acme/cosign-pub"
-        slsaProvenance: required                   # required | optional | disabled
 
 orchestration:
   engine: airflow
@@ -530,7 +525,7 @@ lifecycle:
 This single file expresses, end-to-end:
 
 - **What** is published (Iceberg table, schema, DQ rules, PII treatment)
-- **How** it's produced (Debezium CDC from prod Postgres, exactly-once intent, schema-evolution policy, DLP pre-land hooks, signed connector image)
+- **How** it's produced (Debezium CDC from prod Postgres, at-least-once delivery, schema-evolution policy)
 - **Who** may read it (group + service-account grants, agent policy for AI)
 - **Where** it may live (EU only, GDPR)
 - **How long** operational artifacts stick around

@@ -41,7 +41,7 @@
                   "unique",
                   "natural"
                 ],
-                "description": "Entity key type: primary (unique, complete), foreign (references another table), unique (unique, possibly partial), natural (real-world identifier)."
+                "description": "Entity key type: primary (unique, complete), foreign (references another table), unique (unique, possibly partial), natural (real-world identifier, or the key of a slowly changing dimension, whose versions a validity window separates: see `dimensions[].typeParams.validityParams`)."
               },
               "expr": {
                 "type": "string",

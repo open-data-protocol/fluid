@@ -3265,6 +3265,104 @@
       "valid": true
     },
     {
+      "description": "a build without a pattern that names a model",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "build": {
+          "engine": "dbt",
+          "properties": {
+            "model": "trips"
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "a build without a pattern counts as hybrid-reference, so it has a model and no SQL",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "build": {
+          "engine": "sql",
+          "properties": {
+            "sql": "SELECT 1"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/build/properties",
+          "keyword": "required",
+          "detail": "model"
+        },
+        {
+          "pointer": "/build/properties",
+          "keyword": "additionalProperties",
+          "detail": "sql"
+        }
+      ]
+    },
+    {
       "description": "the address of a token endpoint is a text and not a number",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",
@@ -3521,56 +3619,6 @@
         {
           "pointer": "/build/properties/sink/catalogAuth/resource",
           "keyword": "type"
-        }
-      ]
-    },
-    {
-      "description": "a build that has properties names its pattern",
-      "contract": {
-        "fluidVersion": "0.8.0-preview.1",
-        "kind": "DataProduct",
-        "id": "bike_trips",
-        "name": "Bike trips",
-        "metadata": {
-          "owner": {
-            "team": "bike-data"
-          }
-        },
-        "exposes": [
-          {
-            "exposeId": "trips",
-            "kind": "table",
-            "contract": {
-              "schema": [
-                {
-                  "name": "trip_id",
-                  "type": "string"
-                }
-              ]
-            },
-            "binding": {
-              "platform": "postgres",
-              "format": "postgres_table",
-              "location": {
-                "schema": "public",
-                "table": "trips"
-              }
-            }
-          }
-        ],
-        "build": {
-          "engine": "sql",
-          "properties": {
-            "sql": "SELECT 1"
-          }
-        }
-      },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/build",
-          "keyword": "required",
-          "detail": "pattern"
         }
       ]
     },

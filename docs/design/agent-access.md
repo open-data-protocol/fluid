@@ -97,7 +97,7 @@ A [JSON Schema for the extension](https://github.com/open-data-protocol/fluid/bl
 
 We also wrote the six rules as a small program and gave it 48 calls, such as an agent alone, a token for another server and two parties with the same name. Each call got the expected answer. The time limit came later and is not in the program yet. No released tool follows the rules yet.
 
-Of the 3,710 contract files we looked at, 3,100 have an `agentPolicy`. All of these have rules for uses, and 308 have rules for models. Most of them come from one collection.
+Of the 3,710 contract files we looked at, 3,100 have an `agentPolicy`. All of these have rules for uses, and 308 have rules for models. Most of them come from one collection, and a program wrote most of those.
 
 ## What we do not build
 

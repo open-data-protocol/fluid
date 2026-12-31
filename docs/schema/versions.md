@@ -3,7 +3,7 @@
 Every published version of the FLUID JSON Schema. Point your validator at a version's JSON Schema; read its generated HTML reference for the field-by-field detail.
 
 - **Latest stable: 0.7.6.** Use it for new contracts.
-- **Preview: 0.7.7.** Published so that it can be read and validated against. It can still change before it is promoted. See [Stable and preview versions](#stable-and-preview-versions).
+- **Preview: 0.7.7.** Published so that it can be read and validated against. It can still change before it is promoted. The file itself does not say that it is a preview; this page does. See [Stable and preview versions](#stable-and-preview-versions).
 - **Next.** The plan is that 0.7.7 becomes stable on the day when the first preview of 0.8.0 appears. There is no date yet. The parts of 0.7.7 that describe how one tool works, or that are not settled, will be marked as experimental: they keep working, and they can change or move later. A [design draft for 0.8](/fluid/design/0.8) is open for comments. Nothing in it is released.
 
 | Version | Status | JSON Schema | HTML Reference |
@@ -66,7 +66,7 @@ The stable versions were released as additive. The compatibility check later fou
 - **0.7.4 to 0.7.5.** On an acquisition build, four members of `kafka-connect` took any value and now have a type. `sink_topics` is a list of texts, `iceberg_sink_enabled` is true or false, `iceberg_catalog_overrides` is an object whose values are texts, and `streamingSink` is an object with a fixed set of members.
 - **0.7.5 to 0.7.6.** In `exposes[].policy.privacy.masking[].params`, four members took any value and now have a type. `keepFirst` and `keepLast` are whole numbers from 0 to 64. `keyEnv` and `saltEnv` are names of environment variables in upper case, with at most 128 characters.
 
-0.7.7 is stricter than 0.7.6 in more places. The plan is that three of its rules become wider again before it is stable: the length of Airflow ids, the levels of an `enum` column and the length of a version. What is stricter after that protects secrets or access, or belongs to an experimental part. The release notes will name each place with its reason.
+0.7.7 is stricter than 0.7.6 in more places. Each of them protects secrets or access, or belongs to an experimental part. The [release notes of 0.7.7](/fluid/releases/0.7.7#more-narrowings) name them.
 
 [`scripts/compat-waivers.txt`](https://github.com/open-data-protocol/fluid/blob/main/scripts/compat-waivers.txt) records each one from 0.7.1 on, with a value that shows it. It also records what the 0.7.7 preview narrows.
 

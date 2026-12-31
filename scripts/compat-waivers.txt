@@ -139,63 +139,6 @@
 0.7.6->0.7.7 /$defs/acquisitionSource/properties/connection/properties/secretRef/anyOf anyOf-added
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: DELIBERATE, in a PREVIEW. A widening with one narrow edge.
-#
-# maxLength and pattern are REAL BREAKS (a 251 character id, and "abc\n" under
-# Python, are VALID under 0.7.6 and REJECTED by 0.7.7). minLength is a FALSE
-# ALARM: the old pattern already refused the empty string.
-#
-# $defs/airflowOrchestration/properties/dagId and
-# $defs/airflowTask/properties/taskId. Through 0.7.6, and in every copy of
-# 0.7.7 published here before forge-cli v0.38.0, the pattern was
-# ^[a-z0-9_][a-z0-9_.-]*[a-z0-9_]$|^[a-z0-9_]$ with no length limit. Both ids now
-# follow the ASCII part of Airflow's own rule: the pattern
-# ^[A-Za-z0-9_.-]+(?![\s\S]) with minLength 1 and maxLength 250. That is ASCII
-# letters of either case, digits, underscore, dot and dash, at most 250
-# characters. The end of the pattern is (?![\s\S]), "nothing follows", not $,
-# so that the same id is accepted or refused by every validator: in ECMA-262 a
-# $ matches only at the very end, but in Python's re it also matches before a
-# final newline, so a pattern ending in $ accepted "abc\n" in one language and
-# refused it in the other. The same change made dagId optional
-# ($defs/airflowOrchestration no longer requires it), which only widens.
-#
-# The gate reports the pattern and both lengths, because an id of 251 characters
-# was valid. The decision rests on two facts.
-#   - Every string the old pattern accepts uses only characters the new one
-#     allows, so the patterns alone narrow nothing under ECMA-262. Checked on
-#     66,430 strings: every string of up to 5 characters over the 9 symbols
-#     a Z 0 _ . - space, newline and a non-ASCII letter. With ECMA-262 regular
-#     expressions 0 strings accepted by 0.7.6 are refused by 0.7.7, and 7,923
-#     are newly accepted (upper case, and a leading or trailing dot or dash:
-#     Customer_DAG, -daily, daily.). With the published schemas' own
-#     validators in Python the one difference is a trailing newline: 282 of
-#     those strings, every one ending in a newline ("abc\n"), were accepted by
-#     0.7.6 because Python's $ matches before it, and are refused by 0.7.7. No
-#     ECMA-262 validator ever accepted them, and an id that ends in a newline
-#     is not one Airflow accepts. Nothing else is refused.
-#   - What 0.7.6 accepts and 0.7.7 now refuses is, besides that, an id longer
-#     than 250 characters: 250 characters of "a" is accepted by both, 251, 252
-#     and 1000 only by 0.7.6, and the empty string is refused by both.
-#     Airflow's own limit on a DAG id and a task id is 250 characters, so no id
-#     Airflow accepts is affected.
-#
-# Why it stands: 0.7.7 is a preview and a contract reaches it only by declaring
-# "0.7.7". The old pattern refused ids Airflow accepts, which made a DAG that
-# already existed in Airflow impossible to describe. The 0.7.7 corpus pins both
-# sides (tests/0.7.7/orchestration.json), including an id that ends in a
-# newline, which the previous pattern accepted under Python.
-# docs/schema/changelog.md and docs/releases/0.7.7.md say the pair is not
-# purely additive.
-#
-# MAINTAINER DECISION implied: that a preview may narrow an id's length, to the
-# 250 characters Airflow itself allows.
-#
-# Re-examine when 0.7.7 is promoted: a stable version may not narrow.
-0.7.6->0.7.7 /$defs/airflowOrchestration/properties/dagId maxLength-tightened
-0.7.6->0.7.7 /$defs/airflowOrchestration/properties/dagId minLength-tightened
-0.7.6->0.7.7 /$defs/airflowOrchestration/properties/dagId pattern-changed
-
-# ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. poolPerOutputTable was a member an
 # open object took with any value. orchestration.airflow.poolPerOutputTable
 # "yes" is VALID under 0.7.6 and REJECTED by 0.7.7 (type).
@@ -208,10 +151,11 @@
 0.7.6->0.7.7 /$defs/airflowOrchestration/properties/taskRunner property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: taskId, the same change and evidence as dagId above.
-0.7.6->0.7.7 /$defs/airflowTask/properties/taskId maxLength-tightened
-0.7.6->0.7.7 /$defs/airflowTask/properties/taskId minLength-tightened
-0.7.6->0.7.7 /$defs/airflowTask/properties/taskId pattern-changed
+# 0.7.6 -> 0.7.7: REAL BREAK, in an EXPERIMENTAL PART. On a binding with the platform kafka
+# and the format kafka_topic, properties.topic is a block with its own members now.
+# "topic: x" is VALID there under 0.7.6 and REJECTED by 0.7.7 (type). On every other
+# binding it holds any value, as in 0.7.6.
+0.7.6->0.7.7 /$defs/binding/allOf/2 allOf-branch-added
 
 # ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. registry was a member an open
@@ -220,56 +164,21 @@
 0.7.6->0.7.7 /$defs/binding/properties/properties/properties/registry property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. topic was a member an open object
-# took with any value. binding.properties.topic "orders" is VALID under 0.7.6
-# and REJECTED by 0.7.7 (type).
-0.7.6->0.7.7 /$defs/binding/properties/properties/properties/topic property-added-to-an-open-object
-
-# ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, DELIBERATE, in a PREVIEW. A widening with a
-# narrow edge: a column of type "enum(a,,b)" is VALID under 0.7.6 and REJECTED
-# by 0.7.7.
+# 0.7.6 -> 0.7.7: FALSE ALARM, a widening. The levels of an enum can now also be quoted
+# strings that hold any character but a control character:
+# enum('Dr.', '>10000', 'O''Brien', 'a, b'). What 0.7.6 accepts is still accepted, also an
+# empty item, enum(a,,b), or a quote that does not close, enum('it's').
 #
-# $defs/column/properties/type, the pattern (second anyOf branch). An enum's
-# parameters are now a comma-separated list of levels. A level is a quoted
-# string, in single or double quotes, that may hold any character but a
-# control character, with its own quote doubled as SQL writes it, or an
-# unquoted list of words. Through 0.7.6, and in every copy of 0.7.7 published
-# here before forge-cli v0.32.0, the parameters were any run of letters,
-# digits, underscores, spaces, commas, quotes and hyphens. Every other type
-# keeps that character set.
-#
-# The gate does not judge a new pattern with (?i), which ECMA-262 does not have. It
-# reports the change and asks for a decision. This one rests on comparing the
-# two patterns on 1,195,741 strings: every string of up to 5 characters (6
-# after "enum(") over the 9 symbols  a 0 - space , ' " . )  after each of the
-# 10 prefixes "enum(", "ENUM (", "varchar(", "decimal(", "timestamp with time
-# zone(", "map(", "enumx(", "enum", "string" and the empty prefix. A second
-# comparison covers 618,821 strings: every string of up to 4 characters (5
-# after "enum(") over the 13 symbols  a ' " , ) -  space, tab, newline, DEL,
-# U+0085, a non-ASCII letter and ">"  after each of the 8 prefixes "enum(",
-# "ENUM (", "varchar(", "decimal(", "map(", "enum", "string" and the empty
-# prefix. In both:
-#   - no type other than enum changes its verdict;
-#   - what 0.7.6 accepts and 0.7.7 now refuses (21,676 strings in the first
-#     run) is an enum with an empty item, a quote that does not open and close
-#     a level, or a whitespace control character inside a quoted level:
-#         enum(a,,b)   enum(a, )   enum(')   enum('it's')   enum('a'  'b')
-#         enum('a<TAB>b')
-#   - what 0.7.6 refuses and 0.7.7 now accepts (960 strings in the first run)
-#     is an enum with a quoted level that holds a character 0.7.6 refused:
-#         enum('Dr.', '>10000', 'O''Brien', 'a, b')   enum("Dr.", "Cir.")
-#   - unchanged: enum   enum()   enum(IE, United Kingdom)   varchar(255)
-#     decimal(18,4)   varchar('1, 2')
-#
-# Why it stands: 0.7.7 is a preview and a contract reaches it only by declaring
-# "0.7.7". The new grammar is what lets a level hold any character, and the
-# spellings it refuses are the ones it cannot read as a list of levels. The
-# 0.7.7 corpus pins both sides (tests/0.7.7/contract-schema.json).
-# docs/schema/changelog.md and docs/releases/0.7.7.md say the pair is not
-# purely additive.
-#
-# Re-examine when 0.7.7 is promoted: a stable version may not narrow.
+# The gate does not judge a new pattern with (?i), which ECMA-262 does not have. It reports
+# the change and asks for a decision. This one rests on comparing the two patterns on
+# 1,195,741 strings: every string of up to 5 characters (6 after "enum(") over the 9 symbols
+# a 0 - space , ' " . )  after each of the 10 prefixes "enum(", "ENUM (", "varchar(",
+# "decimal(", "timestamp with time zone(", "map(", "enumx(", "enum", "string" and the empty
+# prefix. A second comparison covers 618,821 strings: every string of up to 4 characters (5
+# after "enum(") over the 13 symbols  a ' " , ) -  space, tab, newline, DEL, U+0085, a
+# non-ASCII letter and ">"  after each of the 8 prefixes "enum(", "ENUM (", "varchar(",
+# "decimal(", "map(", "enum", "string" and the empty prefix. In both, 0.7.7 refuses no string
+# that 0.7.6 accepts. The copies from forge-cli v0.32.0 to v0.55.0 refused some.
 0.7.6->0.7.7 /$defs/column/properties/type/anyOf/1 pattern-changed
 
 # ---------------------------------------------------------------------------
@@ -335,12 +244,6 @@
 0.7.6->0.7.7 /$defs/runtime/properties/resources/properties/computeClass property-added-to-an-open-object
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.7.7: REAL BREAK, in a PREVIEW. A version has at most 256 characters.
-# "1.0.0-" followed by 260 times "a" is VALID under 0.7.6 and REJECTED by 0.7.7
-# (maxLength).
-0.7.6->0.7.7 /$defs/semver maxLength-tightened
-
-# ---------------------------------------------------------------------------
 # 0.7.6 -> 0.7.7: REAL BREAK. The corpus case with the vault reference that has
 # no #field, see secretRef above.
 0.7.6->0.7.7 acquisition/streaming CDC acquisition reaching every sub-block: source, sink, delivery, schema evolution, quality gates and anomalies, cost budget, catalog, concurrency lock, lineage, kafka-connect (schema registry + streaming sink + managed deployment), and debezium previously-valid-contract-now-rejected
@@ -351,13 +254,14 @@
 0.7.6->0.7.7 masking-aggparams/masking params name the salt and key environment variables and keep a prefix and suffix previously-valid-contract-now-rejected
 
 # ---------------------------------------------------------------------------
-# 0.7.6 -> 0.8.0  --  FALSE ALARM. A build with "properties" must name its
-# "pattern". Without the name it was never valid as 0.7.6: all four conditions of
-# $defs/build applied to it at once, hybrid-reference requires "model" and is
-# closed, and embedded-logic requires "sql" and is closed. Checked with no pattern:
-# without properties, VALID under both. With {}, {"sql": "x"}, {"model": "m"},
-# {"model": "m", "sql": "x"}, "str", [] or 5, rejected by 0.7.6 already.
-0.7.6->0.8.0 /$defs/build/if conditional-added sha256:e0eab6f472b9
+# 0.7.6 -> 0.8.0  --  FALSE ALARM. A build without a "pattern" counts as
+# hybrid-reference. As 0.7.6, a build with "properties" and no pattern was never
+# valid: all four conditions of $defs/build applied to it at once, hybrid-reference
+# requires "model" and is closed, and embedded-logic requires "sql" and is closed.
+# Checked with no pattern: without properties, VALID under both. With {},
+# {"sql": "x"}, {"model": "m"}, {"model": "m", "sql": "x"}, "str", [] or 5,
+# rejected by 0.7.6 already.
+0.7.6->0.8.0 /$defs/build/if conditional-added sha256:5c4372ac0030
 
 # ---------------------------------------------------------------------------
 # 0.7.6 -> 0.8.0  --  FALSE ALARM. The rule applies only to a column restriction with
@@ -378,30 +282,18 @@
 0.7.7->0.8.0 /$defs/acquisitionSource/properties/connection/properties/secretRef pattern-added sha256:4f84b928019a
 
 # ---------------------------------------------------------------------------
-# 0.7.7 -> 0.8.0  --  FALSE ALARM. The condition for embedded-logic now also needs the
-# member "pattern". With this pattern, both versions want sql: 0.7.7 does unless the
-# build has a stream or a package, and both are experimental. Without a pattern, see
-# $defs/build/if below.
-0.7.7->0.8.0 /$defs/build/allOf/1/if cannot-judge-if sha256:be37f0c78a3d
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. In 0.8 an extension of the build can stand in for the sql
+# of embedded-logic, and without one the sql is required. 0.7.7 requires it too, unless the
+# build has a stream or a package, and both are experimental.
+0.7.7->0.8.0 /$defs/build/allOf/1/then/if conditional-added sha256:af802fbcacd9
 
 # ---------------------------------------------------------------------------
-# 0.7.7 -> 0.8.0  --  FALSE ALARM. A build with "properties" must name its "pattern".
-# Without the name it was never valid as 0.7.7: all four conditions of $defs/build
-# applied to it at once, hybrid-reference requires "model", and embedded-logic is closed
-# and has no "model". Checked with no pattern: without properties, VALID under both. With
-# {}, {"sql": "x"}, {"model": "m"}, {"model": "m", "sql": "x"}, "str", [] or 5, rejected
-# by 0.7.7 already.
-0.7.7->0.8.0 /$defs/build/if conditional-added sha256:e0eab6f472b9
-
-# ---------------------------------------------------------------------------
-# 0.7.7 -> 0.8.0  --  FALSE ALARM. In 0.8 a type is any text that is not blank and has
-# no control character. 0.7.7 takes a text from its list, or one that fits a pattern.
-# Each of them begins with the name of a type, so it is not blank. No part of the
-# patterns takes a control character that 0.8 refuses: a quoted level takes none at all.
-# Checked with 22,802 random texts that 0.7.7 accepts: 0.8 accepts them all.
-0.7.7->0.8.0 /$defs/column/properties/type pattern-added sha256:06d53b434ffb
-0.7.7->0.8.0 /$defs/column/properties/type type-constraint-added sha256:06d53b434ffb
-0.7.7->0.8.0 /$defs/column/properties/type/not not-added sha256:748c909e7b64
+# 0.7.7 -> 0.8.0  --  FALSE ALARM. A build without a "pattern" counts as
+# hybrid-reference in both. In 0.7.7, the condition of $defs/build for this pattern also
+# holds when the member is missing. Checked with no pattern: without properties and with
+# {"model": "m"}, VALID under both. With {}, {"sql": "x"}, {"model": "m", "sql": "x"},
+# "str", [] or 5, rejected by both.
+0.7.7->0.8.0 /$defs/build/if conditional-added sha256:5c4372ac0030
 
 # ---------------------------------------------------------------------------
 # 0.7.7 -> 0.8.0  --  FALSE ALARM. 0.7.7 requires "contract" too, unless the kind is
@@ -412,13 +304,6 @@
 # 0.7.7 -> 0.8.0  --  FALSE ALARM. 0.7.7 refuses a column restriction with columns and a
 # tag already (oneOf).
 0.7.7->0.8.0 /$defs/exposePolicy/properties/authz/properties/columnRestrictions/items/dependentSchemas/tag dependentSchemas-added sha256:859721f4ec67
-
-# ---------------------------------------------------------------------------
-# 0.7.7 -> 0.8.0  --  FALSE ALARM. The type of a nested column has the same rules as the
-# type of a column above, in both versions.
-0.7.7->0.8.0 /$defs/nestedType/properties/type pattern-added sha256:06d53b434ffb
-0.7.7->0.8.0 /$defs/nestedType/properties/type type-constraint-added sha256:06d53b434ffb
-0.7.7->0.8.0 /$defs/nestedType/properties/type/not not-added sha256:748c909e7b64
 
 # ---------------------------------------------------------------------------
 # 0.7.7 -> 0.8.0  --  FALSE ALARM. No reference to $defs/secretRef is left. The three

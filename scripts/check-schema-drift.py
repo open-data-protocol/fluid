@@ -9,7 +9,7 @@
     python3 scripts/check-schema-drift.py --source-dir DIR # offline: a directory
                                                            # holding fluid-schema-*.json
                                                            # (and, optionally,
-                                                           # schema_manager.py)
+                                                           # _schema_versions.py)
 
 The FLUID schemas up to 0.7.7 are authored in forge-cli and vendored into schema/
 byte for byte. This script is the check that they still match; it lands nothing. It
@@ -34,7 +34,7 @@ What the default run checks, against scripts/schema-versions.json:
   1. every version listed in "synced" is byte-identical to the release's copy;
   2. the release bundles no version, at or above the oldest synced one, that
      is missing from "synced" -- so a new schema cannot ship unpublished;
-  3. the release's preview set (PREVIEW_VERSIONS in schema_manager.py) equals
+  3. the release's preview set (PREVIEW_VERSIONS in _schema_versions.py) equals
      "preview", and "latestStable" is the release's highest non-preview
      version, numbered previews not counted -- so a promotion to stable is not
      missed.
@@ -71,7 +71,7 @@ from schema_versions import PUBLISHED, VERSION_RE, is_stable, published, version
 REPO = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = REPO / "schema"
 VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
-PREVIEW_RE = re.compile(r"PREVIEW_VERSIONS\b[^=\n]*=\s*frozenset\(\s*\{([^}]*)\}\s*\)")
+PREVIEW_RE = re.compile(r"PREVIEW_VERSIONS\b[^=\n]*=\s*frozenset\(\s*(?:\{([^}]*)\}\s*)?\)")
 
 # A release tag, and nothing else. A ref is interpolated into URLs and into the
 # re-vendor hint this script prints (which people paste into a shell), so a
@@ -246,7 +246,7 @@ def parse_preview(text: str) -> Set[str]:
             "could not find `PREVIEW_VERSIONS = frozenset({...})` in the reference "
             "implementation's schema manager; update PREVIEW_RE in this script"
         )
-    quoted = re.findall(r"[\"']([^\"']*)[\"']", m.group(1))
+    quoted = re.findall(r"[\"']([^\"']*)[\"']", (m.group(1) or ""))
     unreadable = [v for v in quoted if not VERSION_RE.fullmatch(v)]
     if unreadable:
         raise SourceError(f"PREVIEW_VERSIONS holds what is not a version: {unreadable}")
@@ -417,7 +417,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument(
         "--schema-manager",
         type=Path,
-        help="with --source-dir: the schema_manager.py whose PREVIEW_VERSIONS to compare",
+        help="with --source-dir: the _schema_versions.py whose PREVIEW_VERSIONS to compare",
     )
     args = ap.parse_args(argv)
     if args.schema_manager and not args.source_dir:

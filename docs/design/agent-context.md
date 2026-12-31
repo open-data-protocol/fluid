@@ -13,7 +13,7 @@ Two sources shaped this page most: the maintainers' own contracts, which already
 - **A fact can be there and still be overlooked.** The study reports this about its own contract: it held both facts about the fees, but not plainly, and one of them far from the rule it belongs to. When two plain notes with the same facts were added to the text of the contract, one model gained 19 points on the questions about matching rules.
 - **A gap looks like everything else.** For the second test, LiveSQLBench, a model judged the documentation in two separate sessions. For 132 of 302 questions, both sessions found that it leaves a choice open. Most of these gaps seem to concern one question each. An agent can fill such a gap with a guess, and a single answer does not show it.
 - **FLUID has no place for them.** A contract can describe a column in words. It has no field for the unit of a column, for the meaning of a special value, for which totals make sense, or for which rows count when several fit.
-- **So authors use free labels.** In a collection of 3,293 contracts of the maintainers, each one says in labels what one row is, how the data is meant and which other names are in use. The names of these labels are a private habit. No other tool knows what they mean.
+- **So authors use free labels.** In a collection of 3,293 contracts of the maintainers, most of them written by a program, each one says in labels what one row is, how the data is meant and which other names are in use. The names of these labels are a private habit. No other tool knows what they mean.
 - **Example questions have no checked answer.** The same contracts hold 9,879 questions. For none of them does the contract say which query answers it.
 
 ## What others do

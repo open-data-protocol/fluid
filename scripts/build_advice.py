@@ -234,6 +234,8 @@ def _way(node: Any, where: str, want: Dict[str, Any], alive: Set[str]) -> Dict[s
     rule = want.get(where, {})
     # Some validators ask for the type beside other keywords. A valid contract has it right.
     kind = {"type": node["type"]} if (out or rule) and "type" in node else {}
+    if set(rule) & set(out) == {"properties"} and "additionalProperties" not in {**rule, **out} and not set(rule["properties"]) & set(out["properties"]):
+        return {**kind, **out, **rule, "properties": {**out["properties"], **rule["properties"]}}  # different members of one object
     if set(rule) & set(out):
         return {**kind, "allOf": [rule, out]}
     return {**kind, **out, **rule}

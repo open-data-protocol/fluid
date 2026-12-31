@@ -506,6 +506,116 @@
       "valid": true
     },
     {
+      "description": "a topic written as a text",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "kafka",
+              "format": "kafka_topic",
+              "location": {
+                "topic": "trips"
+              },
+              "properties": {
+                "topic": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/binding/properties/topic",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "a topic of any value on a binding that is no Kafka topic, as in 0.7.6",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                },
+                {
+                  "name": "station_id",
+                  "type": "string"
+                },
+                {
+                  "name": "minutes",
+                  "type": "integer"
+                },
+                {
+                  "name": "started_at",
+                  "type": "timestamp"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "snowflake",
+              "format": "snowflake_table",
+              "location": {
+                "database": "BIKES",
+                "schema": "PUBLIC",
+                "table": "TRIPS"
+              },
+              "properties": {
+                "topic": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
       "description": "a topic without partitions",
       "contract": {
         "fluidVersion": "0.7.7",

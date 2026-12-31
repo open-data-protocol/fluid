@@ -588,7 +588,7 @@
           "items": {
             "type": "string"
           },
-          "description": "The columns that an Iceberg table is partitioned by (`iceberg.tables.default-partition-by`).\n\nOn a BigQuery table with `exposes[].lifecycle.expire: true`, this may name one DATE, TIMESTAMP or DATETIME column to partition by. Without it the table is partitioned by ingestion time. With a column, retention counts from the date in that column, not from when the row landed: BigQuery deletes a partition `retention` after its date, so a backfill of older rows is deleted at once. Leave it out to count from the time the data was written, as on S3."
+          "description": "The columns that an Iceberg table is partitioned by (`iceberg.tables.default-partition-by`).\n\nOn a BigQuery table with `exposes[].lifecycle.expire: true`, this may name one DATE, TIMESTAMP or DATETIME column to partition by. Without it the table is partitioned by ingestion time. With a column, retention counts from the date in that column, not from when the row landed: BigQuery deletes a partition `retention` after its date, so a backfill of older rows is deleted at once. Leave it out to count from the time the data was written, as on S3.\n\nOn a Snowflake table with `exposes[].lifecycle.expire: true`, this names the one DATE or TIMESTAMP column that tells how old a row is."
         }
       }
     },
@@ -604,8 +604,7 @@
           "properties": {
             "registerLocation": {
               "type": "boolean",
-              "default": false,
-              "description": "When true, the S3 path of the binding is registered with AWS Lake Formation. Lake Formation can control access to the objects under that path only after that."
+              "description": "Whether the S3 location of the binding is registered with AWS Lake Formation. Only then can Lake Formation give a reader the files under it. true: this product registers it, which means location.bucket and location.path, or the whole bucket without a path. Without location.bucket nothing is registered. Removing the product ends the registration, whoever made it. false: somebody else registers it, and nothing in the contract shows whether they did. Left out: the contract does not say, and a tool warns when the contract withholds a column or a row. A registration does not end the rights to S3 that a reader has from IAM or from a bucket policy."
             },
             "bucketPolicy": {
               "type": "string",
@@ -615,7 +614,7 @@
                 "all-grantees"
               ],
               "default": "cross-account",
-              "description": "Which principals of grants[] also get a statement in the S3 bucket policy (s3:ListBucket and s3:GetBucketLocation on the bucket, s3:GetObject under location.path). A statement lets its principal read the objects straight from S3, past the column, row and cell filters of Lake Formation and past its revocations. 'cross-account' (the default): only principals whose ARN names an AWS account other than the one that deploys the contract. Principals of the same account get none, since Lake Formation gives them credentials on a registered location. 'none': no bucket policy. This is the tightest setting when the location is registered (registerLocation) and every reader, those of other accounts too, queries through an engine that is integrated with Lake Formation, or when the bucket policy is managed elsewhere. 'all-grantees': every principal, those of the same account too, which opens the direct S3 read path. The bucket policy that is written replaces every other statement on the bucket. When no principal is left, none is written."
+              "description": "Which principals of grants[] also get a statement in the S3 bucket policy (s3:ListBucket and s3:GetBucketLocation on the bucket, s3:GetObject on the files of the granted table and no others: those under location.path, or under {database}/{table}/ without one). A grant without location.table opens no files. A statement lets its principal read the objects straight from S3, past the column, row and cell filters of Lake Formation and past its revocations. So a principal that the contract restricts gets none, also not through another expose on the same files. Restricted is a principal from which a column restriction, a mask, a row filter, `columns` or `excludedColumns` withholds a part of the table, and one whose grant has neither SELECT nor ALL. 'cross-account' (the default): only principals whose ARN names an AWS account other than the one that deploys the contract. Principals of the same account get none, since Lake Formation gives them credentials on a registered location. 'none': no bucket policy. This is the tightest setting when the location is registered (registerLocation) and every reader, those of other accounts too, queries through an engine that is integrated with Lake Formation, or when the bucket policy is managed elsewhere. 'all-grantees': every principal of grants[], those of the same account too, which opens the direct S3 read path. A tool refuses it beside a principal that the contract restricts. The bucket policy that is written replaces every other statement on the bucket. When no principal is left, none is written."
             },
             "grants": {
               "type": "array",

@@ -257,7 +257,10 @@ def without_parts(schema: Dict[str, Any], parts: Sequence[Dict[str, Any]]) -> Di
         steps = [s.replace("~1", "/").replace("~0", "~") for s in pointer.split("/")[1:]]
         node = out
         for step in steps[:-1]:
-            node = node.get(step) if isinstance(node, dict) else None
+            if isinstance(node, list):
+                node = node[int(step)] if step.isdigit() and int(step) < len(node) else None
+            else:
+                node = node.get(step) if isinstance(node, dict) else None
         if not steps or not isinstance(node, dict) or steps[-1] not in node:
             die(f"{EXPERIMENTAL.name}: there is nothing at {pointer!r}")
         return node, steps[-1]

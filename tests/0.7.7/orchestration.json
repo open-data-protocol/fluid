@@ -9146,7 +9146,7 @@
       "valid": true
     },
     {
-      "description": "a dagId of 251 characters",
+      "description": "a dagId of 251 characters, as in 0.7.6",
       "contract": {
         "fluidVersion": "0.7.7",
         "kind": "DataProduct",
@@ -9322,13 +9322,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/orchestration/airflow/dagId",
-          "keyword": "maxLength"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "an empty dagId",
@@ -10423,7 +10417,7 @@
       "valid": true
     },
     {
-      "description": "a taskId of 251 characters",
+      "description": "a taskId of 251 characters, as in 0.7.6",
       "contract": {
         "fluidVersion": "0.7.7",
         "kind": "DataProduct",
@@ -10599,13 +10593,7 @@
           }
         }
       },
-      "valid": false,
-      "errors": [
-        {
-          "pointer": "/orchestration/airflow/tasks/0/taskId",
-          "keyword": "maxLength"
-        }
-      ]
+      "valid": true
     },
     {
       "description": "an empty taskId",
@@ -12257,6 +12245,134 @@
         {
           "pointer": "/orchestration/airflow/tasks/0/taskId",
           "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "tasks that have params and no operator: each rule applies only to tasks of its type",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bronze.crm.customers_v1",
+        "name": "Customers",
+        "metadata": {
+          "owner": {
+            "team": "data-platform"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "customers",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "STRING"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "gcp",
+              "format": "bigquery_table",
+              "location": {
+                "project": "crm",
+                "dataset": "bronze",
+                "table": "customers"
+              }
+            }
+          }
+        ],
+        "orchestration": {
+          "engine": "airflow",
+          "airflow": {
+            "dagId": "crm",
+            "tasks": [
+              {
+                "taskId": "list",
+                "type": "bash",
+                "params": {
+                  "bash_command": "ls"
+                }
+              },
+              {
+                "taskId": "clean",
+                "type": "python",
+                "params": {
+                  "python_callable": "clean"
+                }
+              },
+              {
+                "taskId": "bucket",
+                "type": "provider_action",
+                "provider": "gcp",
+                "action": "gcs.ensure_bucket",
+                "params": {
+                  "bucket": "crm"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "a bash task without an operator still needs its command",
+      "contract": {
+        "fluidVersion": "0.7.7",
+        "kind": "DataProduct",
+        "id": "bronze.crm.customers_v1",
+        "name": "Customers",
+        "metadata": {
+          "owner": {
+            "team": "data-platform"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "customers",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "STRING"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "gcp",
+              "format": "bigquery_table",
+              "location": {
+                "project": "crm",
+                "dataset": "bronze",
+                "table": "customers"
+              }
+            }
+          }
+        ],
+        "orchestration": {
+          "engine": "airflow",
+          "airflow": {
+            "dagId": "crm",
+            "tasks": [
+              {
+                "taskId": "list",
+                "type": "bash",
+                "params": {
+                  "path": "/tmp"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/orchestration/airflow/tasks/0/params",
+          "keyword": "anyOf"
         }
       ]
     }

@@ -29,7 +29,7 @@
         "name": "Kafka topics and registries",
         "why": "How the reference implementation creates a topic, registers its schema and numbers its Protobuf fields.",
         "members": [
-          "/$defs/binding/properties/properties/properties/topic",
+          "/$defs/binding/allOf/2/then/properties/properties/properties/topic",
           "/$defs/binding/properties/properties/properties/registry",
           "/$defs/column/properties/protobuf"
         ]

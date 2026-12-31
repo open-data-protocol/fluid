@@ -21,6 +21,7 @@ broken gate fails.
 from __future__ import annotations
 
 import contextlib
+import collections
 import copy
 import hashlib
 import http.client
@@ -39,7 +40,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 from xml.etree import ElementTree
 
 REPO = Path(__file__).resolve().parent.parent
@@ -1285,7 +1286,7 @@ def source_gate_is_load_bearing() -> None:
     again = "it is not about this rule"
     for name, change in (
         ("a condition", _source_edit("builds.json", lambda d: d["$defs"]["build"]["if"].update({"required": ["pattern"]}))),
-        ("what follows from it", _source_edit("builds.json", lambda d: d["$defs"]["build"]["then"]["required"].append("engine"))),
+        ("what follows from it", _source_edit("builds.json", lambda d: d["$defs"]["build"]["then"].update({"required": ["engine"]}))),
     ):
         change(source)
         r = run(root, *pair)
@@ -1346,6 +1347,128 @@ def source_gate_is_load_bearing() -> None:
     shutil.rmtree(root, ignore_errors=True)
 
 
+def advice_covers_what_only_0_7_7_refuses() -> None:
+    """docs/design/0.8.md promises it, under "Compatibility": what 0.7.7 made stricter gets advice in 0.8."""
+    print("\nadvice for what only 0.7.7 refuses:")
+
+    from jsonschema import Draft202012Validator as Validator
+
+    root = sandbox()
+    before, stricter = (Validator(json.loads((REPO / "schema" / f"fluid-schema-{v}.json").read_text())) for v in ("0.7.6", "0.7.7"))
+    builder = _load_script("build_schema", root / "scripts")
+    work = builder.version_of_the_source()
+    core = Validator(builder.build())
+    r = run(root, "scripts/build_advice.py", "--out", "out")
+    check("the advice is made for this test", r.returncode == 0, r.stderr[-300:])
+    advice = Validator(json.loads((root / "out" / f"fluid-advice-{work}.json").read_text()))
+    seen, silent = 0, []
+    for path in sorted(REPO.glob("tests/0.[78].*/*.json")):
+        for case in json.loads(path.read_text())["cases"]:
+            contract = case["contract"]
+            if not isinstance(contract, dict) or stricter.is_valid({**contract, "fluidVersion": "0.7.7"}) or not before.is_valid({**contract, "fluidVersion": "0.7.6"}):
+                continue
+            seen += 1
+            contract = {**contract, "fluidVersion": work}
+            # The core refuses a line break at the end of an id, which a validator in Python overlooks in 0.7.6.
+            if core.is_valid(contract) and advice.is_valid(contract):
+                silent.append(f"{path.name}: {case['description']}")
+    check("each case that only 0.7.7 refuses gets advice", seen > 100 and not silent, f"{seen} cases, without advice: {silent[:3]}")
+
+    # The same for each reference to a secret: every short text, and the limits of each store.
+    old = Validator(stricter.schema["$defs"]["secretRef"])
+    definitions = json.loads((root / "source" / "advice.json").read_text())["$defs"]
+    new = Validator({"$defs": {**definitions, "oneLine": core.schema["$defs"]["oneLine"]}, "$ref": "#/$defs/secretReference"})
+    texts = [
+        head + "".join(tail)
+        for head, letters in {"file:": "/.a#? ", "vault:": "/.a#@ ", "openbao://a/b": "/.#a?", "op:": "/.a:@#", "env:": "/A1- ", "X:": "/a", "aws-sm:": "/a.#:"}.items()
+        for size in range(6)
+        for tail in itertools.product(letters, repeat=size)
+    ]
+    ends = ("", "#f", "#", "?version=1", "?version=01", "#f?version=1", "?version=" + "a" * 32, "?version=" + "a" * 31, "?version=" + "a" * 65)
+    limits = ["vault://s/d", "aws://" + "a" * 512, "aws://" + "a" * 513, "aws-sm://arn:aws:secretsmanager:eu-central-1:123456789012:secret:a", "azure-kv://ab/s", "azure-kv://abc/s"]
+    limits += ["azure://" + "a" * 24 + "/s", "azure://" + "a" * 25 + "/s", "azure://abc/" + "a" * 128, "gcp-sm://projects/p/secrets/" + "a" * 255, "gcp://projects/p/secrets/" + "a" * 256]
+    limits += ["gcp-sm://projects/p/secrets/s/versions/latest", "gcp-sm://projects/p/secrets/s/versions/0", "file:///run/..data/x", "op://me@v/i", "op://me:pw@v/i"]
+    limits += [place + sign + "b" for place in ("file:///a", "op://a") for sign in ("\t", "\x1f", "\x7f", "\u00a0", "\u3000")] + ["a_b://x", "vault://.s/d"]
+    texts += [text + end for text in limits for end in ends]
+    silent = [text for text in texts if new.is_valid(text) and not old.is_valid(text)]
+    check("each reference to a secret that 0.7.7 refuses gets advice", len(texts) > 10000 and not silent, f"{len(silent)} of {len(texts)} get none: {silent[:3]}")
+    # 0.7.7 lets a token stand before an @. The advice does not, because it can be the secret itself.
+    louder = [text for text in texts if old.is_valid(text) and not new.is_valid(text)]
+    check("a reference that 0.7.7 accepts gets none, except with an @ before the place", louder and all("@" in text for text in louder), f"{[text for text in louder if '@' not in text][:3]}")
+    shutil.rmtree(root, ignore_errors=True)
+
+
+def a_valid_contract_stays_valid_with_one_member_less() -> None:
+    """The promise of docs/design/0.8.md, on more than the cases: valid ones again, each without one of its members.
+
+    A sample: at most two valid contracts for each member that is gone, and for the words beside it.
+    """
+    print("\nolder contracts with one member less:")
+
+    from jsonschema import Draft202012Validator as Validator
+
+    compat = _load_script("check-compat")
+    builder = _load_script("build_schema")
+    work, core = builder.version_of_the_source(), Validator(builder.build())
+
+    def less(node: Any, path: str = "") -> Iterator[Tuple[Any, str]]:
+        """The node without one member, and what is gone. Some words belong to it, because they decide which rules apply."""
+        if isinstance(node, dict):
+            beside = [f"{word}={node[word]}" for word in ("kind", "type", "pattern", "engine", "platform", "format") if isinstance(node.get(word), str)]
+            for name, value in node.items():
+                text = f"={value}" if isinstance(value, str) and len(value) < 30 else ""
+                yield {k: v for k, v in node.items() if k != name}, " ".join([f"{path}/{name}{text}", *beside])
+                for smaller, gone in less(value, f"{path}/{name}"):
+                    yield {**node, name: smaller}, gone
+        elif isinstance(node, list):
+            for n, value in enumerate(node):
+                for smaller, gone in less(value, path):
+                    yield [*node[:n], smaller, *node[n + 1 :]], gone
+
+    for version in ("0.7.6", "0.7.7"):
+        older = Validator(compat.without_parts(compat.load(version), compat.experimental_parts(version)))
+        tried, valid, refused = collections.Counter(), collections.Counter(), []
+        for path in sorted((REPO / "tests" / version).glob("*.json")):
+            for case in json.loads(path.read_text())["cases"]:
+                # A validator in Python overlooks a line break at the end of an id.
+                if not case["valid"] or "\\n\"" in json.dumps(case["contract"]):
+                    continue
+                for contract, gone in [(case["contract"], ""), *less(case["contract"])]:
+                    if "fluidVersion" not in contract or valid[gone] > 1 or tried[gone] > 4:
+                        continue
+                    tried[gone] += 1
+                    if older.is_valid({**contract, "fluidVersion": version}):
+                        valid[gone] += 1
+                        if not core.is_valid({**contract, "fluidVersion": work}):
+                            refused.append(f"{path.name}: {case['description'][:60]}, without {gone}")
+        check(f"what {version} accepts is valid as {work}, also without one member", len(valid) > 300 and not refused, f"{sum(valid.values())} contracts, refused: {refused[:3]}")
+
+
+def what_0_7_7_replaced_is_not_in_0_8() -> None:
+    """0.8 began with the texts of 0.7.6. Where 0.7.7 says something else, the old words must be gone."""
+    print("\nwords that 0.7.7 replaced:")
+
+    compat, builder = _load_script("check-compat"), _load_script("build_schema")
+
+    def said(node: Any, word: str, at: str = "") -> Iterator[Tuple[str, Any]]:
+        if isinstance(node, dict):
+            if isinstance(node.get(word), (str, bool, int)):
+                yield at, node[word]
+            for name, value in node.items():
+                yield from said(value, word, f"{at}/{name}")
+        elif isinstance(node, list):
+            for n, value in enumerate(node):
+                yield from said(value, word, f"{at}/{n}")
+
+    # What 0.7.7 adds there is about the audience and the clearance of a consumer, which are experimental.
+    may_stay = {"/$defs/consumerRef/properties/exposeIds"}
+    for word in ("description", "default"):
+        old, new, core = (dict(said(s, word)) for s in (compat.load("0.7.6"), compat.load("0.7.7"), builder.build()))
+        replaced = {at for at, value in old.items() if new.get(at) != value}
+        left = sorted(at for at in replaced - may_stay if at in core and core[at] == old[at])
+        check(f"0.8 has no {word} that 0.7.7 replaced", bool(replaced) and not left, f"{len(replaced)} replaced, still there: {left}")
+
+
 def experimental_parts_are_outside_the_promise() -> None:
     print("\nexperimental parts:")
 
@@ -1399,6 +1522,7 @@ def experimental_parts_are_outside_the_promise() -> None:
         check(f"the promise {'breaks' if needed else 'still holds'} without the entry {part['name']!r}", bool(more) == needed, f"{sorted(more)[:3]}")
     for label, bad in (
         ("that leads nowhere", {"members": ["/$defs/expose/properties/nothing"]}),
+        ("past the end of a list", {"members": ["/$defs/binding/allOf/9/then/properties/x"]}),
         ("that is no member", {"members": ["/$defs/alerts"]}),
         ("inside a condition", {"members": ["/$defs/dqRule/allOf/0/if/properties/type"]}),
         ("to all values of a list", {"values": {"/$defs/exposeProfileWindow/properties/mode": ["tumbling", "snapshot"]}}),
@@ -2712,6 +2836,11 @@ def drift_gate_is_load_bearing() -> None:
     r = drift(root, release, manager)
     check("catches a preview promoted to stable upstream", r.returncode == 1, f"exit={r.returncode}")
 
+    # Python writes an empty set as frozenset(), and that is no unreadable one
+    manager.write_text("PREVIEW_VERSIONS: FrozenSet[str] = frozenset()\n")
+    r = drift(root, release, manager)
+    check("reads an empty list of previews", r.returncode == 1 and "could not find" not in r.stderr, f"exit={r.returncode} {r.stderr[-200:]}")
+
     # 4. a schema manager it cannot read is an error, not a pass
     manager.write_text("PREVIEW = set()\n")
     r = drift(root, release, manager)
@@ -3167,6 +3296,9 @@ if __name__ == "__main__":
         rules_for_texts_are_compared_as_a_whole()
         versions_are_read_or_refused()
         source_gate_is_load_bearing()
+        advice_covers_what_only_0_7_7_refuses()
+        a_valid_contract_stays_valid_with_one_member_less()
+        what_0_7_7_replaced_is_not_in_0_8()
         experimental_parts_are_outside_the_promise()
         a_publication_keeps_its_promises()
         a_shared_extension_can_wait()

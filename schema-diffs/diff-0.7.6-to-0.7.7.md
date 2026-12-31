@@ -1,9 +1,9 @@
 # Schema Changes: 0.7.6 → 0.7.7
 
-**Total changes:** 141
-- ✅ Added: 105
-- ❌ Removed: 6
-- 📝 Modified: 30
+**Total changes:** 149
+- ✅ Added: 102
+- ❌ Removed: 7
+- 📝 Modified: 40
 
 ---
 
@@ -56,11 +56,6 @@
 "The Airflow DAG id, exactly as Airflow spells it. The ASCII part of Airflow's rule: letters (either ..."
 ```
 
-### `$defs.airflowOrchestration.properties.dagId.maxLength`
-```json
-250
-```
-
 ### `$defs.airflowOrchestration.properties.dagId.minLength`
 ```json
 1
@@ -79,7 +74,7 @@
 ```json
 {
   type: "object"
-  description: "NEW in v0.7.7 (preview): Where this build's scheduled `fluid apply` task runs when `fluid generate s..."
+  description: "NEW in v0.7.7: Where this build's scheduled `fluid apply` task runs when `fluid generate schedule` (..."
   additionalProperties: false
   properties: {
     kind: {
@@ -97,7 +92,7 @@
       type: "string"
       maxLength: 512
       pattern: "^/[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*/?(?![\\s\\S])"
-      description: "NEW in v0.7.7 (preview): The sealed release folder inside the image, an absolute path whose segments..."
+      description: "NEW in v0.7.7: The sealed release folder inside the image, an absolute path whose segments hold only..."
     }
   }
   if: {
@@ -110,11 +105,6 @@
 ### `$defs.airflowTask.properties.taskId.description`
 ```json
 "The Airflow task id, exactly as Airflow spells it. The ASCII part of Airflow's rule: letters (either..."
-```
-
-### `$defs.airflowTask.properties.taskId.maxLength`
-```json
-250
 ```
 
 ### `$defs.airflowTask.properties.taskId.minLength`
@@ -200,49 +190,9 @@
 ### `$defs.binding.properties.properties.properties`
 ```json
 {
-  topic: {
-    type: "object"
-    description: "NEW in v0.7.7 (preview): The Kafka topic this expose is, on a Kafka binding (platform: kafka, format..."
-    required: ["partitions"]
-    additionalProperties: false
-    properties: {
-      partitions: {
-        type: "integer"
-        minimum: 1
-        description: "Number of partitions. Raising it updates the topic in place; lowering it replaces the topic, which t..."
-      }
-      replicationFactor: {
-        type: "integer"
-        anyOf: [{"const": -1}, {"minimum": 1}]
-        description: "Replicas per partition, or -1 for the broker's default (Kafka 2.4 and later). Unset is -1."
-      }
-      cleanupPolicy: {
-        type: "string"
-        enum: ["delete", "compact", "compact,delete"]
-        description: "cleanup.policy: delete for facts, compact for a change stream keyed by its entity. Unset leaves the ..."
-      }
-      key: {
-        type: "array"
-        minItems: 1
-        uniqueItems: true
-        items: {
-          type: "string"
-          minLength: 1
-        }
-        description: "The record key's columns, names from contract.schema. Checked against the schema; a key subject is n..."
-      }
-      config: {
-        type: "object"
-        additionalProperties: {
-          type: "string"
-        }
-        description: "Further topic settings, name to string value (min.insync.replicas, segment.ms). Not partitions, repl..."
-      }
-    }
-  }
   registry: {
     $ref: "#/$defs/schemaRegistry"
-    description: "NEW in v0.7.7 (preview): The registry a produced topic's subject is registered in, on a Kafka bindin..."
+    description: "NEW in v0.7.7: The registry a produced topic's subject is registered in, on a Kafka binding (platfor..."
   }
 }
 ```
@@ -271,7 +221,7 @@
 {
   type: "array"
   minItems: 1
-  description: "NEW in v0.7.7 (preview): The identifier formats of this string column (RFC-data-rules.md section 3),..."
+  description: "NEW in v0.7.7: The identifier formats of this string column (RFC-data-rules.md section 3), a list of..."
   items: {
     type: "object"
     additionalProperties: false
@@ -311,7 +261,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): Placeholder values of this string column: stand-ins for a real value that i..."
+  description: "NEW in v0.7.7: Placeholder values of this string column: stand-ins for a real value that is not know..."
   properties: {
     values: {
       type: "array"
@@ -369,7 +319,7 @@
       description: "The column's field number in the .proto forge generates when the topic's value is Protobuf (binding...."
     }
   }
-  description: "NEW in v0.7.7 (preview): How this column is written when the topic's value is Protobuf (binding.seri..."
+  description: "NEW in v0.7.7: How this column is written when the topic's value is Protobuf (binding.serialization...."
 }
 ```
 
@@ -378,7 +328,7 @@
 {
   type: "string"
   pattern: "^[A-Za-z][A-Za-z0-9_.]*$"
-  description: "NEW in v0.7.7 (preview): The attribute this column carries with every other column of the contract t..."
+  description: "NEW in v0.7.7: The attribute this column carries with every other column of the contract that names ..."
 }
 ```
 
@@ -395,7 +345,7 @@
   type: "object"
   additionalProperties: false
   required: ["column", "value"]
-  description: "NEW in v0.7.7 (preview): A column of the expose and a literal of its type."
+  description: "NEW in v0.7.7: A column of the expose and a literal of its type."
   properties: {
     column: {
       type: "string"
@@ -413,7 +363,7 @@
 {
   type: "string"
   enum: ["internal", "external"]
-  description: "NEW in v0.7.7 (preview): Who the consumer is relative to the organisation that owns the data. An ext..."
+  description: "NEW in v0.7.7: Who the consumer is relative to the organisation that owns the data. An external cons..."
 }
 ```
 
@@ -422,7 +372,7 @@
 {
   type: "string"
   enum: [...4 items...]
-  description: "NEW in v0.7.7 (preview): The highest classification the consumer is cleared to read (lower case, as ..."
+  description: "NEW in v0.7.7: The highest classification the consumer is cleared to read (lower case, as metadata.c..."
 }
 ```
 
@@ -432,7 +382,7 @@
   type: "object"
   additionalProperties: false
   required: ["by", "summaries"]
-  description: "NEW in v0.7.7 (preview): The groups a condition reads (RFC-data-rules.md section 1.7). The member ro..."
+  description: "NEW in v0.7.7: The groups a condition reads (RFC-data-rules.md section 1.7). The member rows of a gr..."
   properties: {
     by: {
       type: "array"
@@ -486,7 +436,7 @@
 ```json
 {
   $ref: "#/$defs/fluidSqlText"
-  description: "NEW in v0.7.7 (preview): Only on type condition, and required there. A FLUID SQL/1 predicate over th..."
+  description: "NEW in v0.7.7: Only on type condition, and required there. A FLUID SQL/1 predicate over the row (and..."
 }
 ```
 
@@ -504,14 +454,14 @@
 
 ### `$defs.dqRule.properties.type.description`
 ```json
-"The kind of rule. NEW in v0.7.7 (preview): condition, a FLUID SQL/1 predicate (check) that each cove..."
+"The kind of rule. NEW in v0.7.7: condition, a FLUID SQL/1 predicate (check) that each covered row, o..."
 ```
 
 ### `$defs.dqRule.properties.when`
 ```json
 {
   $ref: "#/$defs/fluidSqlText"
-  description: "NEW in v0.7.7 (preview): Only on type condition. A FLUID SQL/1 predicate over the row (no summary na..."
+  description: "NEW in v0.7.7: Only on type condition. A FLUID SQL/1 predicate over the row (no summary name): the r..."
 }
 ```
 
@@ -521,7 +471,7 @@
   type: "object"
   additionalProperties: false
   required: ["function"]
-  description: "NEW in v0.7.7 (preview): One value over the rows of a group: SQL's aggregate, with SQL's null rules,..."
+  description: "NEW in v0.7.7: One value over the rows of a group: SQL's aggregate, with SQL's null rules, over the ..."
   properties: {
     function: {
       type: "string"
@@ -530,17 +480,17 @@
     column: {
       type: "string"
       minLength: 1
-      description: "NEW in v0.7.7 (preview): The column summarized: none for count, a number of bounded scale for sum, a..."
+      description: "NEW in v0.7.7: The column summarized: none for count, a number of bounded scale for sum, a number, s..."
     }
     filter: {
       $ref: "#/$defs/fluidSqlText"
-      description: "NEW in v0.7.7 (preview): A FLUID SQL/1 predicate over the group row (no summary name): only rows for..."
+      description: "NEW in v0.7.7: A FLUID SQL/1 predicate over the group row (no summary name): only rows for which it ..."
     }
     rows: {
       type: "string"
       enum: ["all", "before"]
       default: "all"
-      description: "NEW in v0.7.7 (preview): all reads the whole group, the row itself included. before reads the rows t..."
+      description: "NEW in v0.7.7: all reads the whole group, the row itself included. before reads the rows that sort e..."
     }
   }
 }
@@ -571,7 +521,7 @@
 ```json
 {
   $ref: "#/$defs/recordMapping"
-  description: "NEW in v0.7.7 (preview): How the stream's records become the output's rows. Requires stream, and rep..."
+  description: "NEW in v0.7.7: How the stream's records become the output's rows. Requires stream, and replaces sql."
 }
 ```
 
@@ -579,7 +529,7 @@
 ```json
 {
   $ref: "#/$defs/sparkPackage"
-  description: "NEW in v0.7.7 (preview): A prebuilt PySpark package a batch Spark build runs by its sha256 digest, i..."
+  description: "NEW in v0.7.7: A prebuilt PySpark package a batch Spark build runs by its sha256 digest, in place of..."
 }
 ```
 
@@ -588,7 +538,7 @@
 {
   spark: {
     $ref: "#/$defs/sparkParameters"
-    description: "NEW in v0.7.7 (preview): Where and how a Spark build runs."
+    description: "NEW in v0.7.7: Where and how a Spark build runs."
   }
 }
 ```
@@ -597,7 +547,7 @@
 ```json
 {
   $ref: "#/$defs/streamSource"
-  description: "NEW in v0.7.7 (preview): The stream the build reads. On a managed Flink build (parameters.flink.mana..."
+  description: "NEW in v0.7.7: The stream the build reads. On a managed Flink build (parameters.flink.management) sq..."
 }
 ```
 
@@ -651,7 +601,7 @@
 ```json
 {
   $ref: "#/$defs/exposeProfile"
-  description: "NEW in v0.7.7 (preview): what a kind data_profile expose publishes about another expose of this cont..."
+  description: "NEW in v0.7.7: what a kind data_profile expose publishes about another expose of this contract: aggr..."
 }
 ```
 
@@ -659,7 +609,7 @@
 ```json
 {
   type: "array"
-  description: "NEW in v0.7.7 (preview): Rules about valid data (RFC-data-rules.md): checks, derived columns, summar..."
+  description: "NEW in v0.7.7: Rules about valid data (RFC-data-rules.md): checks, derived columns, summaries over c..."
   items: {
     $ref: "#/$defs/invariant"
   }
@@ -826,7 +776,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): the declaration of a data profile output port. It names the profiled expose..."
+  description: "NEW in v0.7.7: the declaration of a data profile output port. It names the profiled expose, the colu..."
   required: [...5 items...]
   properties: {
     source: {
@@ -1002,7 +952,7 @@
 {
   type: "string"
   minLength: 1
-  description: "NEW in v0.7.7 (preview): A FLUID SQL/1 text (RFC-data-rules.md section 2): a closed SQL expression s..."
+  description: "NEW in v0.7.7: A FLUID SQL/1 text (RFC-data-rules.md section 2): a closed SQL expression subset, wit..."
 }
 ```
 
@@ -1117,7 +1067,7 @@
 ```json
 {
   type: "object"
-  description: "NEW in v0.7.7 (preview): A rule about valid data (RFC-data-rules.md section 1). Exactly one form: ch..."
+  description: "NEW in v0.7.7: A rule about valid data (RFC-data-rules.md section 1). Exactly one form: check, a pre..."
   additionalProperties: false
   required: ["id"]
   properties: {
@@ -1152,7 +1102,7 @@
 ```json
 {
   type: "object"
-  description: "NEW in v0.7.7 (preview): A summary over child rows (RFC-data-rules.md section 1.2): SQL's aggregate,..."
+  description: "NEW in v0.7.7: A summary over child rows (RFC-data-rules.md section 1.2): SQL's aggregate, with SQL'..."
   additionalProperties: false
   required: ["function", "from", "via"]
   properties: {
@@ -1187,7 +1137,7 @@
 ```json
 {
   type: "object"
-  description: "NEW in v0.7.7 (preview): A functional dependency (RFC-data-rules.md section 1.2): equal values in fr..."
+  description: "NEW in v0.7.7: A functional dependency (RFC-data-rules.md section 1.2): equal values in from mean eq..."
   additionalProperties: false
   required: ["from", "to"]
   properties: {
@@ -1252,7 +1202,7 @@
 ```json
 {
   $ref: "#/$defs/packagingContainerMode"
-  description: "NEW in v0.7.7 (preview): Ownership of the Athena workgroup (aws_athena_workgroup) the product's quer..."
+  description: "NEW in v0.7.7: Ownership of the Athena workgroup (aws_athena_workgroup) the product's queries and db..."
 }
 ```
 
@@ -1260,7 +1210,7 @@
 ```json
 {
   $ref: "#/$defs/packagingContainerMode"
-  description: "NEW in v0.7.7 (preview): Ownership of the EMR Serverless application (aws_emrserverless_application)..."
+  description: "NEW in v0.7.7: Ownership of the EMR Serverless application (aws_emrserverless_application) a Spark b..."
 }
 ```
 
@@ -1268,7 +1218,7 @@
 ```json
 {
   $ref: "#/$defs/packagingContainerMode"
-  description: "NEW in v0.7.7 (preview): Ownership of the KMS key (aws_kms_key) that encrypts the product's data, ch..."
+  description: "NEW in v0.7.7: Ownership of the KMS key (aws_kms_key) that encrypts the product's data, checkpoints ..."
 }
 ```
 
@@ -1276,7 +1226,7 @@
 ```json
 {
   $ref: "#/$defs/packagingContainerMode"
-  description: "NEW in v0.7.7 (preview): Ownership of the Lake Formation tag vocabulary (aws_lakeformation_lf_tag). ..."
+  description: "NEW in v0.7.7: Ownership of the Lake Formation tag vocabulary (aws_lakeformation_lf_tag). Shared: th..."
 }
 ```
 
@@ -1284,7 +1234,7 @@
 ```json
 {
   const: "shared"
-  description: "NEW in v0.7.7 (preview): The MWAA environment (aws_mwaa_environment) is the platform team's, so shar..."
+  description: "NEW in v0.7.7: The MWAA environment (aws_mwaa_environment) is the platform team's, so shared is the ..."
 }
 ```
 
@@ -1292,7 +1242,7 @@
 ```json
 {
   $ref: "#/$defs/packagingContainerMode"
-  description: "NEW in v0.7.7 (preview): Ownership of the Glue schema registry (aws_glue_registry) that holds produc..."
+  description: "NEW in v0.7.7: Ownership of the Glue schema registry (aws_glue_registry) that holds produced subject..."
 }
 ```
 
@@ -1322,13 +1272,13 @@
   type: "object"
   additionalProperties: false
   minProperties: 1
-  description: "NEW in v0.7.7 (preview): The owner's privacy rules for releases of this product's records. Each memb..."
+  description: "NEW in v0.7.7: The owner's privacy rules for releases of this product's records. Each member tighten..."
   properties: {
     unit: {
       type: "object"
       additionalProperties: false
       required: ["expose"]
-      description: "NEW in v0.7.7 (preview): The privacy unit, the entity whose presence a release hides. One row of `ex..."
+      description: "NEW in v0.7.7: The privacy unit, the entity whose presence a release hides. One row of `expose` is o..."
       properties: {
         expose: {
           $ref: "#/$defs/identifier"
@@ -1345,18 +1295,18 @@
       type: "number"
       exclusiveMinimum: 0
       maximum: 1
-      description: "NEW in v0.7.7 (preview): The most total privacy loss, zero-concentrated (rho), that one release may ..."
+      description: "NEW in v0.7.7: The most total privacy loss, zero-concentrated (rho), that one release may state. Abo..."
     }
     formalDpRequired: {
       type: "boolean"
       default: true
-      description: "NEW in v0.7.7 (preview): Whether every release must hold a formal differential privacy guarantee. Tr..."
+      description: "NEW in v0.7.7: Whether every release must hold a formal differential privacy guarantee. True (the de..."
     }
     minimumCell: {
       type: "integer"
       minimum: 10
       default: 10
-      description: "NEW in v0.7.7 (preview): The fewest records a cell of an output-checked release may hold and still b..."
+      description: "NEW in v0.7.7: The fewest records a cell of an output-checked release may hold and still be publishe..."
     }
     sensitiveColumns: {
       type: "array"
@@ -1364,7 +1314,7 @@
       items: {
         $ref: "#/$defs/privacyColumn"
       }
-      description: "NEW in v0.7.7 (preview): Columns that leave only under the formal guarantee: an output-checked relea..."
+      description: "NEW in v0.7.7: Columns that leave only under the formal guarantee: an output-checked release publish..."
     }
   }
 }
@@ -1375,7 +1325,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): One output row per element of an array. A record whose array is null or emp..."
+  description: "NEW in v0.7.7: One output row per element of an array. A record whose array is null or empty produce..."
   required: ["path", "as"]
   properties: {
     path: {
@@ -1397,7 +1347,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): How the stream's records become the output's rows. An output column the map..."
+  description: "NEW in v0.7.7: How the stream's records become the output's rows. An output column the mapping does ..."
   properties: {
     explode: {
       $ref: "#/$defs/recordExplode"
@@ -1419,7 +1369,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): Where one output column, or one nested field of one, is read from."
+  description: "NEW in v0.7.7: Where one output column, or one nested field of one, is read from."
   required: ["name", "from"]
   properties: {
     name: {
@@ -1441,7 +1391,7 @@
     }
     maskAtIngest: {
       enum: ["hash"]
-      description: "NEW in v0.7.7 (preview): Mask the value before it lands. hash = HMAC-SHA256 keyed by parameters.spar..."
+      description: "NEW in v0.7.7: Mask the value before it lands. hash = HMAC-SHA256 keyed by parameters.spark.maskKeyS..."
     }
   }
 }
@@ -1464,7 +1414,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): The schema registry that holds a topic's record schema, one definition for ..."
+  description: "NEW in v0.7.7: The schema registry that holds a topic's record schema, one definition for every engi..."
   required: ["kind"]
   properties: {
     kind: {
@@ -1512,7 +1462,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): Marks this time dimension as one bound of the validity window of a type II ..."
+  description: "NEW in v0.7.7: Marks this time dimension as one bound of the validity window of a type II slowly cha..."
   properties: {
     isStart: {
       type: "boolean"
@@ -1540,7 +1490,7 @@
   type: "object"
   additionalProperties: false
   minProperties: 1
-  description: "NEW in v0.7.7 (preview): How the versions of this natural entity begin and end. Only on the natural ..."
+  description: "NEW in v0.7.7: How the versions of this natural entity begin and end. Only on the natural entity of ..."
   properties: {
     activation: {
       type: "string"
@@ -1558,7 +1508,7 @@
     transitions: {
       type: "array"
       minItems: 1
-      description: "NEW in v0.7.7 (preview): The moves a tracked categorical column may make from one version of an enti..."
+      description: "NEW in v0.7.7: The moves a tracked categorical column may make from one version of an entity to the ..."
       items: {
         type: "object"
         additionalProperties: false
@@ -1588,7 +1538,7 @@
 ```json
 {
   type: "array"
-  description: "NEW in v0.7.7 (preview): Named joins from this expose to an expose of the same contract, declared on..."
+  description: "NEW in v0.7.7: Named joins from this expose to an expose of the same contract, declared on the many ..."
   items: {
     $ref: "#/$defs/semanticRelationship"
   }
@@ -1599,7 +1549,7 @@
 ```json
 {
   type: "object"
-  description: "NEW in v0.7.7 (preview): One foreign key, from the expose that declares it (the many side) to an exp..."
+  description: "NEW in v0.7.7: One foreign key, from the expose that declares it (the many side) to an expose of the..."
   additionalProperties: false
   required: [...5 items...]
   properties: {
@@ -1638,17 +1588,12 @@
 }
 ```
 
-### `$defs.semver.maxLength`
-```json
-256
-```
-
 ### `$defs.sparkPackage`
 ```json
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): A prebuilt PySpark package a Spark build runs in place of sql or a mapping,..."
+  description: "NEW in v0.7.7: A prebuilt PySpark package a Spark build runs in place of sql or a mapping, at builds..."
   required: ["uri", "sha256", "entryPoint"]
   properties: {
     uri: {
@@ -1692,7 +1637,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): What forge's Spark runner does with a row of a package's output that fails ..."
+  description: "NEW in v0.7.7: What forge's Spark runner does with a row of a package's output that fails the contra..."
   properties: {
     enabled: {
       type: "boolean"
@@ -1719,7 +1664,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): Where and how a Spark build runs, at builds[].properties.parameters.spark o..."
+  description: "NEW in v0.7.7: Where and how a Spark build runs, at builds[].properties.parameters.spark of an embed..."
   required: ["runtime"]
   properties: {
     runtime: {
@@ -1756,7 +1701,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): The runtime that maintains an Iceberg table no forge build writes (exposes[..."
+  description: "NEW in v0.7.7: The runtime that maintains an Iceberg table no forge build writes (exposes[].iceberg...."
   required: ["runtime"]
   properties: {
     runtime: {
@@ -1789,7 +1734,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): The record key, read as columns next to the value's. A record without a key..."
+  description: "NEW in v0.7.7: The record key, read as columns next to the value's. A record without a key reads its..."
   required: ["format", "schema"]
   properties: {
     format: {
@@ -1818,7 +1763,7 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): One piece of Kafka record metadata, read as a column. Its type is fixed by ..."
+  description: "NEW in v0.7.7: One piece of Kafka record metadata, read as a column. Its type is fixed by what it re..."
   required: ["name", "from"]
   properties: {
     name: {
@@ -1842,12 +1787,12 @@
 {
   type: "object"
   additionalProperties: false
-  description: "NEW in v0.7.7 (preview): The Kafka records a streaming build reads, described apart from the engine ..."
+  description: "NEW in v0.7.7: The Kafka records a streaming build reads, described apart from the engine that reads..."
   required: [...4 items...]
   properties: {
     kind: {
       const: "kafka"
-      description: "The streaming system. Only kafka in this preview."
+      description: "The streaming system. Only kafka in 0.7.7."
     }
     topic: {
       type: "string"
@@ -1879,7 +1824,7 @@
 {
   type: "number"
   minimum: 0
-  description: "NEW in v0.7.7 (preview): A number of rows, or a percentage (unit), read as an exact decimal from its..."
+  description: "NEW in v0.7.7: A number of rows, or a percentage (unit), read as an exact decimal from its text: at ..."
 }
 ```
 
@@ -1895,7 +1840,7 @@
 ```json
 {
   $ref: "#/$defs/privacyPolicy"
-  description: "NEW in v0.7.7 (preview): The owner's rules for any release of this product's records: the privacy un..."
+  description: "NEW in v0.7.7: The owner's rules for any release of this product's records: the privacy unit, the mo..."
 }
 ```
 
@@ -1934,6 +1879,11 @@
 ["dagId"]
 ```
 
+### `$defs.bindingGovernance.properties.lakeFormation.properties.registerLocation.default`
+```json
+false
+```
+
 ### `$defs.embeddedLogicPattern.required`
 ```json
 ["sql"]
@@ -1951,6 +1901,18 @@
 **After:**
 ```json
 "Resources this grant applies to. JSONPath expressions referencing exposes[] items. If omitted, appli..."
+```
+
+### `$defs.acquisitionPattern.properties.preLand.description`
+
+**Before:**
+```json
+"Pre-land hook chain - runs on each batch before destination write."
+```
+
+**After:**
+```json
+"Hooks of an acquisition build on the duckdb engine; any other build that names one is refused. dlp_s..."
 ```
 
 ### `$defs.acquisitionSource.properties.connection.properties.secretRef.description`
@@ -1989,6 +1951,18 @@
 "^[A-Za-z0-9_.-]+(?![\\s\\S])"
 ```
 
+### `$defs.airflowTask.allOf`
+
+**Before:**
+```json
+[...5 items...]
+```
+
+**After:**
+```json
+[...5 items...]
+```
+
 ### `$defs.airflowTask.properties.taskId.pattern`
 
 **Before:**
@@ -1999,6 +1973,66 @@
 **After:**
 ```json
 "^[A-Za-z0-9_.-]+(?![\\s\\S])"
+```
+
+### `$defs.binding.allOf`
+
+**Before:**
+```json
+[{"if": {"properties": {"platform": {"const": "gcp"}}, "required": ["platform"]}, "then": {"properties": {"encryption": {"properties": {"kms": {"not": {"pattern": "^(alias/|arn:)"}}}}, "principals": {"additionalProperties": {"anyOf": [{"type": "string", "pattern": "^(user|group|serviceAccount|domain):.+$"}, {"type": "array", "items": {"type": "string", "pattern": "^(user|group|serviceAccount|domain):.+$"}}]}}}}}, {"if": {"properties": {"platform": {"const": "aws"}}, "required": ["platform"]}, "then": {"properties": {"encryption": {"properties": {"kms": {"not": {"pattern": "^projects/"}}}}, "principals": {"additionalProperties": {"anyOf": [{"type": "string", "pattern": "^arn:aws[a-z0-9-]*:iam::"}, {"type": "array", "items": {"type": "string", "pattern": "^arn:aws[a-z0-9-]*:iam::"}}]}}}}}]
+```
+
+**After:**
+```json
+[{"if": {"properties": {"platform": {"const": "gcp"}}, "required": ["platform"]}, "then": {"properties": {"encryption": {"properties": {"kms": {"not": {"pattern": "^(alias/|arn:)"}}}}, "principals": {"additionalProperties": {"anyOf": [{"type": "string", "pattern": "^(user|group|serviceAccount|domain):.+$"}, {"type": "array", "items": {"type": "string", "pattern": "^(user|group|serviceAccount|domain):.+$"}}]}}}}}, {"if": {"properties": {"platform": {"const": "aws"}}, "required": ["platform"]}, "then": {"properties": {"encryption": {"properties": {"kms": {"not": {"pattern": "^projects/"}}}}, "principals": {"additionalProperties": {"anyOf": [{"type": "string", "pattern": "^arn:aws[a-z0-9-]*:iam::"}, {"type": "array", "items": {"type": "string", "pattern": "^arn:aws[a-z0-9-]*:iam::"}}]}}}}}, {"description": "binding.properties.topic is the Kafka topic block on a Kafka topic binding only. On every other binding the member holds any value.", "if": {"required": ["platform", "format"], "properties": {"platform": {"const": "kafka"}, "format": {"const": "kafka_topic"}}}, "then": {"properties": {"properties": {"properties": {"topic": {"type": "object", "description": "NEW in v0.7.7: The Kafka topic this expose is, on a Kafka binding (platform: kafka, format: kafka_topic). `fluid apply --provider kafka` creates the topic through OpenTofu with these settings, the name being binding.location.topic (else the exposeId). partitions has no default: a topic created with one partition by omission is a production surprise. `lifecycle.retention` becomes the topic's retention.ms only with `lifecycle.expire: true`, the rule that decides when forge deletes data elsewhere. config holds any other topic setting as strings; the settings this block types (partitions, replication.factor, cleanup.policy, retention.ms) are refused there.", "required": ["partitions"], "additionalProperties": false, "properties": {"partitions": {"type": "integer", "minimum": 1, "description": "Number of partitions. Raising it updates the topic in place; lowering it replaces the topic, which the data-loss gate stops unless --allow-data-loss."}, "replicationFactor": {"type": "integer", "anyOf": [{"const": -1}, {"minimum": 1}], "description": "Replicas per partition, or -1 for the broker's default (Kafka 2.4 and later). Unset is -1."}, "cleanupPolicy": {"type": "string", "enum": ["delete", "compact", "compact,delete"], "description": "cleanup.policy: delete for facts, compact for a change stream keyed by its entity. Unset leaves the broker's default."}, "key": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}, "description": "The record key's columns, names from contract.schema. Checked against the schema; a key subject is not registered in this release."}, "config": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Further topic settings, name to string value (min.insync.replicas, segment.ms). Not partitions, replication.factor, cleanup.policy or retention.ms."}}}}}}}}]
+```
+
+### `$defs.bindingGovernance.properties.lakeFormation.properties.bucketPolicy.description`
+
+**Before:**
+```json
+"NEW in v0.7.6: Which grants[] principals get a statement in the aws_s3_bucket_policy emitted beside ..."
+```
+
+**After:**
+```json
+"NEW in v0.7.6: Which grants[] principals get a statement in the aws_s3_bucket_policy emitted beside ..."
+```
+
+### `$defs.bindingGovernance.properties.lakeFormation.properties.registerLocation.description`
+
+**Before:**
+```json
+"When true, emit aws_lakeformation_resource that registers the binding's S3 path with Lake Formation...."
+```
+
+**After:**
+```json
+"Whether the binding's S3 location is registered with Lake Formation, which it has to be before Lake ..."
+```
+
+### `$defs.bindingLocation.properties.partitionBy.description`
+
+**Before:**
+```json
+"NEW in v0.7.5: Iceberg partition columns — a FLUID abstraction over the Iceberg PARTITIONED BY / Par..."
+```
+
+**After:**
+```json
+"NEW in v0.7.5: Iceberg partition columns, a FLUID abstraction over the Iceberg PARTITIONED BY / Part..."
+```
+
+### `$defs.build.allOf`
+
+**Before:**
+```json
+[...4 items...]
+```
+
+**After:**
+```json
+[...4 items...]
 ```
 
 ### `$defs.build.properties.engine.anyOf`
@@ -2034,7 +2068,7 @@
 
 **After:**
 ```json
-[{"type": "string", "enum": ["string", "text", "varchar", "varchar2", "nvarchar", "char", "nchar", "character", "clob", "int", "integer", "int2", "int4", "int8", "int16", "int32", "int64", "tinyint", "smallint", "mediumint", "bigint", "long", "longint", "serial", "bigserial", "float", "float4", "float8", "float32", "float64", "double", "real", "decimal", "dec", "numeric", "number", "bignumeric", "money", "boolean", "bool", "bit", "date", "time", "datetime", "datetime2", "smalldatetime", "timestamp", "timestamptz", "timestamp_tz", "timestamp_ntz", "timestamp_ltz", "timestampntz", "interval", "year", "variant", "object", "array", "struct", "map", "record", "row", "json", "jsonb", "super", "binary", "varbinary", "bytes", "blob", "bytea", "raw", "geography", "geometry", "geom", "point", "uuid", "uniqueidentifier", "guid", "enum", "hll"]}, {"type": "string", "pattern": "(?i)^\\s*(?:enum\\s*\\(\\s*(?:(?:'(?:[^'\\x00-\\x1f\\x7f-\\x9f]|'')*'|\"(?:[^\"\\x00-\\x1f\\x7f-\\x9f]|\"\")*\"|[0-9A-Za-z_-]+(?:\\s+[0-9A-Za-z_-]+)*)\\s*(?:,\\s*(?:'(?:[^'\\x00-\\x1f\\x7f-\\x9f]|'')*'|\"(?:[^\"\\x00-\\x1f\\x7f-\\x9f]|\"\")*\"|[0-9A-Za-z_-]+(?:\\s+[0-9A-Za-z_-]+)*)\\s*)*)?\\)|(?!enum\\s*\\()(string|text|varchar|varchar2|nvarchar|char|nchar|character|clob|int|integer|int2|int4|int8|int16|int32|int64|tinyint|smallint|mediumint|bigint|long|longint|serial|bigserial|float|float4|float8|float32|float64|double|real|double\\s+precision|decimal|dec|numeric|number|bignumeric|money|boolean|bool|bit|date|time|datetime|datetime2|smalldatetime|timestamp|timestamptz|timestamp_tz|timestamp_ntz|timestamp_ltz|timestampntz|timestamp\\s+with(out)?\\s+time\\s+zone|interval|year|variant|object|array|struct|map|record|row|json|jsonb|super|binary|varbinary|bytes|blob|bytea|raw|geography|geometry|geom|point|uuid|uniqueidentifier|guid|enum|hll)(\\s*\\([0-9A-Za-z_,\\s'\\\"-]*\\))?)\\s*$"}]
+[{"type": "string", "enum": ["string", "text", "varchar", "varchar2", "nvarchar", "char", "nchar", "character", "clob", "int", "integer", "int2", "int4", "int8", "int16", "int32", "int64", "tinyint", "smallint", "mediumint", "bigint", "long", "longint", "serial", "bigserial", "float", "float4", "float8", "float32", "float64", "double", "real", "decimal", "dec", "numeric", "number", "bignumeric", "money", "boolean", "bool", "bit", "date", "time", "datetime", "datetime2", "smalldatetime", "timestamp", "timestamptz", "timestamp_tz", "timestamp_ntz", "timestamp_ltz", "timestampntz", "interval", "year", "variant", "object", "array", "struct", "map", "record", "row", "json", "jsonb", "super", "binary", "varbinary", "bytes", "blob", "bytea", "raw", "geography", "geometry", "geom", "point", "uuid", "uniqueidentifier", "guid", "enum", "hll"]}, {"type": "string", "pattern": "^\\s*(?:[eE][nN][uU][mM]\\s*\\(\\s*(?:(?:'(?:[^'\\x00-\\x1f\\x7f-\\x9f]|'')*'|\"(?:[^\"\\x00-\\x1f\\x7f-\\x9f]|\"\")*\"|[0-9A-Za-z\u0130\u0131\u212a\u017f_\\-]+(?:\\s+[0-9A-Za-z\u0130\u0131\u212a\u017f_\\-]+)*)\\s*(?:,\\s*(?:'(?:[^'\\x00-\\x1f\\x7f-\\x9f]|'')*'|\"(?:[^\"\\x00-\\x1f\\x7f-\\x9f]|\"\")*\"|[0-9A-Za-z\u0130\u0131\u212a\u017f_\\-]+(?:\\s+[0-9A-Za-z\u0130\u0131\u212a\u017f_\\-]+)*)\\s*)*)?\\)|([sS\u017f][tT][rR][iI\u0130\u0131][nN][gG]|[tT][eE][xX][tT]|[vV][aA][rR][cC][hH][aA][rR]|[vV][aA][rR][cC][hH][aA][rR]2|[nN][vV][aA][rR][cC][hH][aA][rR]|[cC][hH][aA][rR]|[nN][cC][hH][aA][rR]|[cC][hH][aA][rR][aA][cC][tT][eE][rR]|[cC][lL][oO][bB]|[iI\u0130\u0131][nN][tT]|[iI\u0130\u0131][nN][tT][eE][gG][eE][rR]|[iI\u0130\u0131][nN][tT]2|[iI\u0130\u0131][nN][tT]4|[iI\u0130\u0131][nN][tT]8|[iI\u0130\u0131][nN][tT]16|[iI\u0130\u0131][nN][tT]32|[iI\u0130\u0131][nN][tT]64|[tT][iI\u0130\u0131][nN][yY][iI\u0130\u0131][nN][tT]|[sS\u017f][mM][aA][lL][lL][iI\u0130\u0131][nN][tT]|[mM][eE][dD][iI\u0130\u0131][uU][mM][iI\u0130\u0131][nN][tT]|[bB][iI\u0130\u0131][gG][iI\u0130\u0131][nN][tT]|[lL][oO][nN][gG]|[lL][oO][nN][gG][iI\u0130\u0131][nN][tT]|[sS\u017f][eE][rR][iI\u0130\u0131][aA][lL]|[bB][iI\u0130\u0131][gG][sS\u017f][eE][rR][iI\u0130\u0131][aA][lL]|[fF][lL][oO][aA][tT]|[fF][lL][oO][aA][tT]4|[fF][lL][oO][aA][tT]8|[fF][lL][oO][aA][tT]32|[fF][lL][oO][aA][tT]64|[dD][oO][uU][bB][lL][eE]|[rR][eE][aA][lL]|[dD][oO][uU][bB][lL][eE]\\s+[pP][rR][eE][cC][iI\u0130\u0131][sS\u017f][iI\u0130\u0131][oO][nN]|[dD][eE][cC][iI\u0130\u0131][mM][aA][lL]|[dD][eE][cC]|[nN][uU][mM][eE][rR][iI\u0130\u0131][cC]|[nN][uU][mM][bB][eE][rR]|[bB][iI\u0130\u0131][gG][nN][uU][mM][eE][rR][iI\u0130\u0131][cC]|[mM][oO][nN][eE][yY]|[bB][oO][oO][lL][eE][aA][nN]|[bB][oO][oO][lL]|[bB][iI\u0130\u0131][tT]|[dD][aA][tT][eE]|[tT][iI\u0130\u0131][mM][eE]|[dD][aA][tT][eE][tT][iI\u0130\u0131][mM][eE]|[dD][aA][tT][eE][tT][iI\u0130\u0131][mM][eE]2|[sS\u017f][mM][aA][lL][lL][dD][aA][tT][eE][tT][iI\u0130\u0131][mM][eE]|[tT][iI\u0130\u0131][mM][eE][sS\u017f][tT][aA][mM][pP]|[tT][iI\u0130\u0131][mM][eE][sS\u017f][tT][aA][mM][pP][tT][zZ]|[tT][iI\u0130\u0131][mM][eE][sS\u017f][tT][aA][mM][pP]_[tT][zZ]|[tT][iI\u0130\u0131][mM][eE][sS\u017f][tT][aA][mM][pP]_[nN][tT][zZ]|[tT][iI\u0130\u0131][mM][eE][sS\u017f][tT][aA][mM][pP]_[lL][tT][zZ]|[tT][iI\u0130\u0131][mM][eE][sS\u017f][tT][aA][mM][pP][nN][tT][zZ]|[tT][iI\u0130\u0131][mM][eE][sS\u017f][tT][aA][mM][pP]\\s+[wW][iI\u0130\u0131][tT][hH]([oO][uU][tT])?\\s+[tT][iI\u0130\u0131][mM][eE]\\s+[zZ][oO][nN][eE]|[iI\u0130\u0131][nN][tT][eE][rR][vV][aA][lL]|[yY][eE][aA][rR]|[vV][aA][rR][iI\u0130\u0131][aA][nN][tT]|[oO][bB][jJ][eE][cC][tT]|[aA][rR][rR][aA][yY]|[sS\u017f][tT][rR][uU][cC][tT]|[mM][aA][pP]|[rR][eE][cC][oO][rR][dD]|[rR][oO][wW]|[jJ][sS\u017f][oO][nN]|[jJ][sS\u017f][oO][nN][bB]|[sS\u017f][uU][pP][eE][rR]|[bB][iI\u0130\u0131][nN][aA][rR][yY]|[vV][aA][rR][bB][iI\u0130\u0131][nN][aA][rR][yY]|[bB][yY][tT][eE][sS\u017f]|[bB][lL][oO][bB]|[bB][yY][tT][eE][aA]|[rR][aA][wW]|[gG][eE][oO][gG][rR][aA][pP][hH][yY]|[gG][eE][oO][mM][eE][tT][rR][yY]|[gG][eE][oO][mM]|[pP][oO][iI\u0130\u0131][nN][tT]|[uU][uU][iI\u0130\u0131][dD]|[uU][nN][iI\u0130\u0131][qQ][uU][eE][iI\u0130\u0131][dD][eE][nN][tT][iI\u0130\u0131][fF][iI\u0130\u0131][eE][rR]|[gG][uU][iI\u0130\u0131][dD]|[eE][nN][uU][mM]|[hH][lL][lL])(\\s*\\([0-9A-Za-z\u0130\u0131\u212a\u017f_,\\s'\"\\-]*\\))?)\\s*$"}]
 ```
 
 ### `$defs.column.properties.type.description`
@@ -2095,6 +2129,30 @@
 **After:**
 ```json
 ["exposeId", "kind", "binding"]
+```
+
+### `$defs.exposeLifecycle.properties.expire.description`
+
+**Before:**
+```json
+"NEW in v0.7.6: Delete stored data once it is older than `retention`. Default false, so a contract th..."
+```
+
+**After:**
+```json
+"NEW in v0.7.6: Delete stored data once it is older than `retention`. Default false, so a contract th..."
+```
+
+### `$defs.exposeLifecycle.properties.retention.description`
+
+**Before:**
+```json
+"How long this expose's data is kept (ISO-8601 duration, e.g. P30D, P7Y). A declaration unless `expir..."
+```
+
+**After:**
+```json
+"How long this expose's data is kept (ISO-8601 duration, e.g. P30D, P7Y). A declaration unless `expir..."
 ```
 
 ### `$defs.exposePolicy.properties.authz.properties.columnRestrictions.description`
@@ -2250,7 +2308,19 @@
 
 **After:**
 ```json
-"Opt-in preview. Adds recursive struct fields, array elements and map key/value types, the lakeflow b..."
+"Adds recursive struct fields, array elements and map key/value types, the lakeflow build engine (Dat..."
+```
+
+### `examples`
+
+**Before:**
+```json
+[{"fluidVersion": "0.5.7", "kind": "DataProduct", "id": "gold.customer.analytics_360_v1", "name": "Customer 360 Analytics", "description": "Unified customer profiles with ML-driven insights", "domain": "Customer Experience", "tags": ["customer-data", "analytics", "gold-layer"], "labels": {"team": "customer-analytics", "criticality": "high", "cost-center": "engineering"}, "metadata": {"layer": "Gold", "owner": {"team": "customer-analytics", "email": "customer-analytics@company.com"}, "businessContext": {"domain": "Customer Experience", "subdomain": "Customer Intelligence"}}, "exposes": [{"exposeId": "customer_profiles", "title": "Unified Customer Profiles", "version": "2.1.0", "kind": "table", "tags": ["pii", "customer-facing", "real-time"], "labels": {"sensitivity": "high", "retention": "7-years", "region": "us-central1"}, "contract": {"schema": [{"name": "customer_id", "type": "STRING", "required": true, "description": "Unique customer identifier", "sensitivity": "cleartext", "tags": ["identifier", "primary-key"], "labels": {"business-name": "Customer ID", "data-category": "identifier"}}]}, "binding": {"platform": "gcp", "format": "bigquery_table", "location": {"project": "company-data", "dataset": "gold_customer", "table": "profiles_v1"}}}]}]
+```
+
+**After:**
+```json
+[{"fluidVersion": "0.7.7", "kind": "DataProduct", "id": "gold.customer.analytics_360_v1", "name": "Customer 360 Analytics", "description": "Unified customer profiles with ML-driven insights", "domain": "Customer Experience", "tags": ["customer-data", "analytics", "gold-layer"], "labels": {"team": "customer-analytics", "criticality": "high", "cost-center": "engineering"}, "metadata": {"layer": "Gold", "owner": {"team": "customer-analytics", "email": "customer-analytics@company.com"}, "businessContext": {"domain": "Customer Experience", "subdomain": "Customer Intelligence"}}, "exposes": [{"exposeId": "customer_profiles", "title": "Unified Customer Profiles", "version": "2.1.0", "kind": "table", "tags": ["pii", "customer-facing", "real-time"], "labels": {"sensitivity": "high", "retention": "7-years", "region": "us-central1"}, "contract": {"schema": [{"name": "customer_id", "type": "STRING", "required": true, "description": "Unique customer identifier", "sensitivity": "cleartext", "tags": ["identifier", "primary-key"], "labels": {"business-name": "Customer ID", "data-category": "identifier"}}]}, "binding": {"platform": "gcp", "format": "bigquery_table", "location": {"project": "company-data", "dataset": "gold_customer", "table": "profiles_v1"}}}]}]
 ```
 
 ### `properties.consumers.description`
@@ -2298,5 +2368,5 @@
 
 **After:**
 ```json
-"FLUID 0.7.7 \u2014 Preview: recursive streaming types"
+"FLUID 0.7.7: recursive streaming types"
 ```
