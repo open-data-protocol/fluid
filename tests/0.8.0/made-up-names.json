@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "made-up-names",
   "description": "One thing in each contract that a tool cannot know, most often a made-up name. Every place that takes a new name has one. The cases are for tools that read, write or act on a contract: the member tool says what such a tool does.",
   "cases": [
     {
       "description": "the platform of an output",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -64,7 +64,7 @@
     {
       "description": "the format of an output",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -121,7 +121,7 @@
     {
       "description": "the encoding of a key",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -177,7 +177,7 @@
     {
       "description": "the encoding of a value",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -233,7 +233,7 @@
     {
       "description": "the platform of an output in an environment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -303,7 +303,7 @@
     {
       "description": "the format of an output in an environment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -373,7 +373,7 @@
     {
       "description": "the engine of a build",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -451,7 +451,7 @@
     {
       "description": "the materialization of a model",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -529,7 +529,7 @@
     {
       "description": "the platform that a build runs on",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -607,7 +607,7 @@
     {
       "description": "the orchestrator of a build",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -685,7 +685,7 @@
     {
       "description": "the channel for a message about a build",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -761,7 +761,7 @@
     {
       "description": "the language of the logic in a build",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -820,7 +820,7 @@
     {
       "description": "the format that a source is read in",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -908,7 +908,7 @@
     {
       "description": "the format that a sink is written in",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -996,7 +996,7 @@
     {
       "description": "the table catalog of a sink",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1084,7 +1084,7 @@
     {
       "description": "the format of records that could not be delivered",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1172,7 +1172,7 @@
     {
       "description": "the data catalog where a product is registered",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1260,7 +1260,7 @@
     {
       "description": "the target of a managed deployment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1348,7 +1348,7 @@
     {
       "description": "a framework for machine learning",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1416,7 +1416,7 @@
     {
       "description": "a law, where a violation blocks the deployment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1487,7 +1487,7 @@
     {
       "description": "a legal ground for a transfer, where a violation blocks the deployment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1558,7 +1558,7 @@
     {
       "description": "the channel of an alert",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1621,7 +1621,7 @@
     {
       "description": "the channel for a breach",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1684,7 +1684,7 @@
     {
       "description": "a law, where a violation is only a warning",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1753,7 +1753,7 @@
     {
       "description": "the orchestrator of the contract",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1837,7 +1837,7 @@
     {
       "description": "a container that several products can share",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1907,7 +1907,7 @@
     {
       "description": "the type of a column",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1959,7 +1959,7 @@
     {
       "description": "a column type that begins like a known one and holds a part of a statement",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2011,7 +2011,7 @@
     {
       "description": "a known platform in capital letters, which is another name",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2065,7 +2065,7 @@
     {
       "description": "an extension of the contract",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2149,7 +2149,7 @@
     {
       "description": "an extension of an output",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2233,7 +2233,7 @@
     {
       "description": "an extension of the binding of an output",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2317,7 +2317,7 @@
     {
       "description": "an extension of a column",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2401,7 +2401,7 @@
     {
       "description": "an extension of a build",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2485,7 +2485,7 @@
     {
       "description": "an extension of an input",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2569,7 +2569,7 @@
     {
       "description": "an extension of a consumer",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2653,7 +2653,7 @@
     {
       "description": "an extension of an environment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2737,7 +2737,7 @@
     {
       "description": "an extension of an output of an environment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2821,7 +2821,7 @@
     {
       "description": "a shared extension",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2875,7 +2875,7 @@
     {
       "description": "an extension that the contract requires",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2932,7 +2932,7 @@
     {
       "description": "an extension that stands in for the contract of an output",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",

@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "lifecycle-expire-bucketpolicy",
   "description": "Expose-level additions in 0.7.6: lifecycle.expire (a boolean on the expose lifecycle, which keeps the closed property set of 0.7.5's lifecycle plus that one member), and lakeFormation.bucketPolicy's enum.",
   "cases": [
     {
       "description": "an expose lifecycle declares a retention period and opts in to expiry",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -50,7 +50,7 @@
     {
       "description": "lifecycle.expire is a string instead of a boolean",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -98,7 +98,7 @@
     {
       "description": "the expose lifecycle carries a property outside its closed set",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -147,7 +147,7 @@
     {
       "description": "lakeFormation.bucketPolicy restricts the S3 bucket policy to no statements",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -198,7 +198,7 @@
     {
       "description": "lakeFormation.bucketPolicy names a scope outside its enum",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

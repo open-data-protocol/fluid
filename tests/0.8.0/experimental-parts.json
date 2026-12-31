@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "experimental-parts",
   "description": "The experimental parts of the 0.7.7 preview are not in the core of 0.8. Each is refused at its place, so nobody reads one as settled.",
   "cases": [
     {
       "description": "alerts",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -66,7 +66,7 @@
     {
       "description": "privacy rules for releases",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -137,7 +137,7 @@
     {
       "description": "rules about valid data",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -194,7 +194,7 @@
     {
       "description": "the least number of children in a relationship",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -275,7 +275,7 @@
     {
       "description": "an output of kind data_profile",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -330,7 +330,7 @@
     {
       "description": "a stream",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -394,7 +394,7 @@
     {
       "description": "a protobuf field number",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -453,7 +453,7 @@
     {
       "description": "an identifier format of a column",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -520,7 +520,7 @@
     {
       "description": "placeholder values of a column",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -586,7 +586,7 @@
     {
       "description": "an attribute that columns share",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -643,7 +643,7 @@
     {
       "description": "a producer outside the product",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -704,7 +704,7 @@
     {
       "description": "the audience of a consumer",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -767,7 +767,7 @@
     {
       "description": "the clearance of a consumer",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",

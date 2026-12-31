@@ -1,12 +1,12 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
+  "corpusVersion": "0.8.0-preview.2",
   "group": "agent-memory-draft1",
   "description": "What the columns of a memory mean, and how long a memory may be used: the parts of the extension, one mistake at a time, and every place in a contract where it does not belong.",
   "cases": [
     {
       "description": "the example",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -73,7 +73,7 @@
     {
       "description": "only a source",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -125,7 +125,7 @@
     {
       "description": "a shared memory of a team",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -180,7 +180,7 @@
     {
       "description": "kept apart by two columns",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -248,7 +248,7 @@
     {
       "description": "an end without a beginning",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -301,7 +301,7 @@
     {
       "description": "an end for single memories only",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -354,7 +354,7 @@
     {
       "description": "hours for unverified memories",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -421,7 +421,7 @@
     {
       "description": "empty",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -476,7 +476,7 @@
     {
       "description": "no columns",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -541,7 +541,7 @@
     {
       "description": "empty columns",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -597,7 +597,7 @@
     {
       "description": "no source, because the tool has none",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -663,7 +663,7 @@
     {
       "description": "only the person",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -718,7 +718,7 @@
     {
       "description": "only what keeps memories apart",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -777,7 +777,7 @@
     {
       "description": "a typing error in a role",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -852,7 +852,7 @@
     {
       "description": "a typing error in a field",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -929,7 +929,7 @@
     {
       "description": "source is a number",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1002,7 +1002,7 @@
     {
       "description": "source is empty",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1075,7 +1075,7 @@
     {
       "description": "subject is a number",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1148,7 +1148,7 @@
     {
       "description": "subject is empty",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1221,7 +1221,7 @@
     {
       "description": "recordedAt is a number",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1294,7 +1294,7 @@
     {
       "description": "recordedAt is empty",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1367,7 +1367,7 @@
     {
       "description": "verified is a number",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1440,7 +1440,7 @@
     {
       "description": "verified is empty",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1513,7 +1513,7 @@
     {
       "description": "validFrom is a number",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1586,7 +1586,7 @@
     {
       "description": "validFrom is empty",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1659,7 +1659,7 @@
     {
       "description": "validUntil is a number",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1732,7 +1732,7 @@
     {
       "description": "validUntil is empty",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1805,7 +1805,7 @@
     {
       "description": "expiresAt is a number",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1878,7 +1878,7 @@
     {
       "description": "expiresAt is empty",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1951,7 +1951,7 @@
     {
       "description": "columns as a list",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2018,7 +2018,7 @@
     {
       "description": "kept apart by nothing",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2089,7 +2089,7 @@
     {
       "description": "kept apart by one column twice",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2163,7 +2163,7 @@
     {
       "description": "kept apart by a text",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2234,7 +2234,7 @@
     {
       "description": "kept apart by an empty name",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2307,7 +2307,7 @@
     {
       "description": "unverified without a time",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2379,7 +2379,7 @@
     {
       "description": "unverified without a column that says so",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2452,7 +2452,7 @@
     {
       "description": "unverified without the time of writing",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2525,7 +2525,7 @@
     {
       "description": "unverified until soon",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2598,7 +2598,7 @@
     {
       "description": "unverified with another field",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2673,7 +2673,7 @@
     {
       "description": "erasure without a person",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2746,7 +2746,7 @@
     {
       "description": "erasure without a time",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2818,7 +2818,7 @@
     {
       "description": "erasure soon",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2891,7 +2891,7 @@
     {
       "description": "erasure in P",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -2964,7 +2964,7 @@
     {
       "description": "erasure in PT, which has no number",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3037,7 +3037,7 @@
     {
       "description": "erasure with a T and nothing after it",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3110,7 +3110,7 @@
     {
       "description": "erasure with a line break",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3183,7 +3183,7 @@
     {
       "description": "erasure in days as a number",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3256,7 +3256,7 @@
     {
       "description": "erasure with another field",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3331,7 +3331,7 @@
     {
       "description": "unverified in P",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3404,7 +3404,7 @@
     {
       "description": "unverified as a text",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3475,7 +3475,7 @@
     {
       "description": "erasure as a text",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3546,7 +3546,7 @@
     {
       "description": "an output without a contract",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3607,7 +3607,7 @@
     {
       "description": "an output without columns",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3667,7 +3667,7 @@
     {
       "description": "an output with an address of its contract only",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3728,7 +3728,7 @@
     {
       "description": "at the top of the contract",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3793,7 +3793,7 @@
     {
       "description": "in a binding",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3858,7 +3858,7 @@
     {
       "description": "in a column",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -3923,7 +3923,7 @@
     {
       "description": "in a build",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4000,7 +4000,7 @@
     {
       "description": "in an input",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4071,7 +4071,7 @@
     {
       "description": "in a consumer",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4142,7 +4142,7 @@
     {
       "description": "in an environment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4211,7 +4211,7 @@
     {
       "description": "a second output with a mistake",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4317,7 +4317,7 @@
     {
       "description": "a memory beside an ordinary output",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4399,7 +4399,7 @@
     {
       "description": "a change for one environment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4482,7 +4482,7 @@
     {
       "description": "a change that is wrong, which only shows once it is applied",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4563,7 +4563,7 @@
     {
       "description": "erasure is a word, after the change for the environment is applied",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4634,7 +4634,7 @@
     {
       "description": "another extension stays free",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4706,7 +4706,7 @@
     {
       "description": "an output without columns that has another extension",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4793,7 +4793,7 @@
     {
       "description": "a contract without the extension",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4830,7 +4830,7 @@
     {
       "description": "the same name inside of another extension of an environment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -4913,7 +4913,7 @@
     {
       "description": "in the binding of an output of an environment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",

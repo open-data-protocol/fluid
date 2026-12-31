@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "binding-governance",
   "description": "Per-resource bindingGovernance mounted at exposes[].binding.governance: the closed governance and lakeFormation property sets, the grants[] items object (required principal/permissions, the ARN pattern on principal, the LF permission enum, minItems/uniqueItems on permissions, uniqueItems on permissionsWithGrantOption/columns/excludedColumns, and the closed per-grant property set), the rowFilter object (required name/rowExpression, uniqueItems on columnNames/excludedColumnNames, and its closed property set), and from 0.7.6 the maskedViews object (required definer/validationConnection and its closed property set).",
   "cases": [
     {
       "description": "bindingGovernance.lakeFormation with a column allow-list grant, a column deny-list grant, LF tags, and a row- and column-filtered rowFilter",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -70,7 +70,7 @@
     {
       "description": "governance carries a future cloud-specific block not yet defined in the schema",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -143,7 +143,7 @@
     {
       "description": "lakeFormation carries a retention setting outside its documented property set",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -214,7 +214,7 @@
     {
       "description": "lakeFormation maskedViews names the view definer role and the validation connection (0.7.6)",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -245,7 +245,7 @@
     {
       "description": "lakeFormation maskedViews omits the required definer",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -280,7 +280,7 @@
     {
       "description": "lakeFormation maskedViews omits the required validationConnection",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -315,7 +315,7 @@
     {
       "description": "lakeFormation maskedViews carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -354,7 +354,7 @@
     {
       "description": "a grant omits the required principal",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -409,7 +409,7 @@
     {
       "description": "a grant omits the required permissions",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -464,7 +464,7 @@
     {
       "description": "a grant carries a grant-option-expiry property outside its closed set",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -521,7 +521,7 @@
     {
       "description": "a grant's principal is a bare role name instead of an IAM ARN",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -576,7 +576,7 @@
     {
       "description": "a grant's permissions array is empty",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -631,7 +631,7 @@
     {
       "description": "a grant repeats the same permission twice",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -686,7 +686,7 @@
     {
       "description": "a grant's permissions list includes a value outside the LF permission enum",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -741,7 +741,7 @@
     {
       "description": "a grant's permissionsWithGrantOption repeats the same permission twice",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -796,7 +796,7 @@
     {
       "description": "a grant's columns list repeats the same column twice",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -851,7 +851,7 @@
     {
       "description": "a grant's excludedColumns list repeats the same column twice",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -905,7 +905,7 @@
     {
       "description": "the rowFilter omits the required name",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -957,7 +957,7 @@
     {
       "description": "the rowFilter omits the required rowExpression",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1009,7 +1009,7 @@
     {
       "description": "the rowFilter carries a priority property outside its closed set",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1063,7 +1063,7 @@
     {
       "description": "the rowFilter's columnNames repeats the same column twice",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1115,7 +1115,7 @@
     {
       "description": "the rowFilter's excludedColumnNames repeats the same column twice",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

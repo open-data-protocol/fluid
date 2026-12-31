@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "build-consumes",
   "description": "The build block and its four pattern variants (hybrid-reference, embedded-logic, multi-stage, acquisition) -- including each variant's own closed property set, not just its required member -- the build-level capabilities vocabulary and dependencies[].condition enum, the builds array of independent build configurations, the consumes array and consumeRef, and the inline environments overrides object. A conformant implementation reproduces every verdict below.",
   "cases": [
     {
       "description": "hybrid-reference build carries every optional member: outputs, dependencies, tags, labels, an adapter-qualified engine, and pattern-specific select/materializations/vars",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -46,7 +46,7 @@
     {
       "description": "build.pattern is set to a value outside its four-member enum",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -71,7 +71,7 @@
     {
       "description": "build carries a top-level member the schema does not define",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -101,7 +101,7 @@
     {
       "description": "build.engine is a name that 0.7.6 did not know",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -129,7 +129,7 @@
     {
       "description": "hybrid-reference build's properties omit the required model",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -154,7 +154,7 @@
     {
       "description": "hybrid-reference build's properties carry an embedded-logic field (sql) that its own closed set does not admit",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -183,7 +183,7 @@
     {
       "description": "embedded-logic build carries sql, a language choice, and free-form parameters",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -215,7 +215,7 @@
     {
       "description": "build.engine flink (new in 0.7.6) runs Flink SQL, with the deployment settings under parameters",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -251,7 +251,7 @@
     {
       "description": "embedded-logic build's properties omit the required sql",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -276,7 +276,7 @@
     {
       "description": "embedded-logic build's language is a name that 0.7.6 did not know",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -304,7 +304,7 @@
     {
       "description": "embedded-logic build's properties carry a hybrid-reference field (model) that its own closed set does not admit",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -333,7 +333,7 @@
     {
       "description": "hybrid-reference build declares a dependency whose condition falls outside its three-member enum",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -363,7 +363,7 @@
     {
       "description": "multi-stage build orchestrates two dependent stages under a bounded parallelism",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -397,7 +397,7 @@
     {
       "description": "multi-stage build's stage carries a pattern value that is valid at the build level but outside the stage's narrower two-member enum",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -426,7 +426,7 @@
     {
       "description": "multi-stage build's orchestration.parallelism is set below its minimum of one",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -458,7 +458,7 @@
     {
       "description": "multi-stage build's properties carry a top-level member outside multiStagePattern's closed set",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -487,7 +487,7 @@
     {
       "description": "a stage has its own sql and names no pattern",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -542,7 +542,7 @@
     {
       "description": "a stage has a model and names no pattern",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -597,7 +597,7 @@
     {
       "description": "a stage has no properties and names no pattern",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -649,7 +649,7 @@
     {
       "description": "a stage has its own sql and names the pattern hybrid-reference",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -705,7 +705,7 @@
     {
       "description": "acquisition build ingests from a minimal external source with no transformation",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -733,7 +733,7 @@
     {
       "description": "acquisition build's properties omit the required source",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -758,7 +758,7 @@
     {
       "description": "acquisition build's properties carry a hybrid-reference field (model) that its own closed set does not admit",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -790,7 +790,7 @@
     {
       "description": "acquisition build declares a capability value outside the build.capabilities vocabulary",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -820,7 +820,7 @@
     {
       "description": "builds array declares two independent configurations for a multi-modal product, batch and streaming",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -847,7 +847,7 @@
     {
       "description": "second entry of the builds array fails its own pattern-specific required member",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -875,7 +875,7 @@
     {
       "description": "consumeRef declares every optional member: version constraint, full qos expectations, required policies, purpose, tags, and labels",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -916,7 +916,7 @@
     {
       "description": "consumeRef omits the required productId",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -941,7 +941,7 @@
     {
       "description": "consumeRef omits the required exposeId",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -966,7 +966,7 @@
     {
       "description": "consumeRef uses the legacy 'provider' member name the schema comment says was renamed away",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -991,7 +991,7 @@
     {
       "description": "consumeRef's qosExpectations.minCompleteness is set above its maximum of one",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1016,7 +1016,7 @@
     {
       "description": "consumeRef's qosExpectations carries a member outside its own closed set",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1041,7 +1041,7 @@
     {
       "description": "environments overrides declare a dev environment with metadata, an expose override, tags, and labels",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1076,7 +1076,7 @@
     {
       "description": "environments.dev carries a member outside environmentConfig's closed set",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -1101,7 +1101,7 @@
     {
       "description": "environments.dev's expose override names an exposeId that violates the identifier grammar",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

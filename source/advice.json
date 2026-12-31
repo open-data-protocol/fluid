@@ -1,6 +1,6 @@
 {
   "$comment": "Advice for contracts that are valid. scripts/build_advice.py joins it with the names in register.json and gives it the way through the core to each place. A place is written as in the core. Each rule has a title, which is the id of the advice, and a description, which a tool shows instead of the message of its validator, because that message can repeat a secret.",
-  "edition": 1,
+  "edition": 2,
   "places": {
     "/$defs/acquisitionCatalog/properties/register/items": { "kind": "dataCatalog" },
     "/$defs/acquisitionDelivery/properties/dlq/properties/sink/properties/format": { "kind": "format" },

@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "version",
   "description": "Which versions a contract can name. A preview accepts its own full name and what 0.7.6 accepts. It refuses 0.8.0, which is not published yet.",
   "cases": [
     {
       "description": "accepted: the preview itself",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -209,7 +209,7 @@
     {
       "description": "refused: the next preview, which can have other rules",
       "contract": {
-        "fluidVersion": "0.8.0-preview.2",
+        "fluidVersion": "0.8.0-preview.3",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -264,7 +264,7 @@
     {
       "description": "refused: a preview whose number only begins with 1",
       "contract": {
-        "fluidVersion": "0.8.0-preview.10",
+        "fluidVersion": "0.8.0-preview.20",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -735,7 +735,7 @@
     {
       "description": "refused: a letter in front of the version",
       "contract": {
-        "fluidVersion": "v0.8.0-preview.1",
+        "fluidVersion": "v0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -778,7 +778,7 @@
     {
       "description": "refused: a space after the version",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1 ",
+        "fluidVersion": "0.8.0-preview.2 ",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -821,7 +821,7 @@
     {
       "description": "refused: a line break after the version",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1\n",
+        "fluidVersion": "0.8.0-preview.2\n",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
