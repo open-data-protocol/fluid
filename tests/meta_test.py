@@ -1133,6 +1133,7 @@ def _source_mistakes() -> List[Tuple[str, Callable[[Path], None], List[str]]]:
         ("a pattern with an end and no rule for line breaks", _definitions({"identifier": {"type": "string", "pattern": "^a$"}}), ["common.json", "identifier", "oneLine"]),
         ("the same behind a class with a bracket", _definitions({"identifier": {"type": "string", "pattern": r"^[a\]]$"}}), ["common.json", "identifier", "oneLine"]),
         ("a keyword that does not exist", _definitions({"labels": {"requird": ["a"]}}), ["common.json", "labels", "requird"]),
+        ("a default for a member that is required", _definitions({"labels": {"required": ["a"], "properties": {"a": {"default": 1}}}}), ["common.json", "labels", "'a' is required", "says nothing"]),
         ("a condition that does not require what it tests", _definitions({"labels": {"if": {"properties": {"a": {"const": 1}}}, "then": {"required": ["b"]}}}), ["common.json", "labels", "'a'", "does not require"]),
         ("a condition that refers to a definition", _definitions({"labels": {"if": {"allOf": [{"$ref": "#/$defs/tags"}]}, "then": False}}), ["common.json", "labels", "if/allOf/0 refers to"]),
         ("the same in a branch of a condition", _definitions({"labels": {"if": {"anyOf": [{"required": ["a"]}, {"properties": {"b": {"const": 1}}}]}, "then": False}}), ["common.json", "labels", "'b'", "does not require"]),

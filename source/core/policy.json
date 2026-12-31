@@ -309,7 +309,7 @@
     },
     "agentPolicy": {
       "type": "object",
-      "description": "Governance of AI and LLM use. It controls which AI models can consume data and the limits of that use, so that data owners can enforce policies such as 'reporting yes, training no'.",
+      "description": "Governance of AI and LLM use. It controls which AI models can consume data and the limits of that use, so that data owners can enforce policies such as 'reporting yes, training no'. An output without this block has none of these limits.",
       "additionalProperties": false,
       "properties": {
         "allowedModels": {
@@ -418,12 +418,12 @@
         "canReason": {
           "type": "boolean",
           "default": false,
-          "description": "Whether AI agents can use this data for multi-step reasoning/chain-of-thought. False = simple retrieval only."
+          "description": "Whether AI agents can use this data for multi-step reasoning/chain-of-thought. False = simple retrieval only. When it is missing, it counts as false."
         },
         "canStore": {
           "type": "boolean",
           "default": false,
-          "description": "Whether AI systems can cache/store this data. False = ephemeral processing only."
+          "description": "Whether AI systems can cache/store this data. False = ephemeral processing only. When it is missing, it counts as false."
         },
         "retentionPolicy": {
           "type": "object",
@@ -437,14 +437,14 @@
             "requireDeletion": {
               "type": "boolean",
               "default": true,
-              "description": "Whether AI system must delete data after use."
+              "description": "Whether AI system must delete data after use. When it is missing, it counts as true. This also holds without a `retentionPolicy`."
             }
           }
         },
         "auditRequired": {
           "type": "boolean",
           "default": true,
-          "description": "Whether AI consumption must be logged/audited."
+          "description": "Whether AI consumption must be logged/audited. When it is missing, it counts as true."
         },
         "purposeLimitation": {
           "type": "string",

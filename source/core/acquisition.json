@@ -1063,8 +1063,7 @@
             "embedded",
             "bring-your-own",
             "managed"
-          ],
-          "default": "embedded"
+          ]
         },
         "server_url": {
           "type": "string",

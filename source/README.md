@@ -158,6 +158,8 @@ Validators in every language must give the same result. So the script stops at:
 - **a keyword that JSON Schema does not have.** Validators ignore it, so a typing
   error would go unnoticed.
 - **an example or a default value that breaks its own rule.**
+- **a default value for a member that is required.** It says what counts when the
+  member is missing, and a contract without this member is not valid.
 
 The same list holds for a shared extension. Its schema can use `oneLine` too, as an
 exact copy of the definition in the core.
