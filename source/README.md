@@ -224,8 +224,10 @@ One pull request publishes a preview:
 
 5. From the second preview on, no release of forge-cli knows the preview on the day when it
    comes out, so the required check `corpus` fails. Write `--without 0.8.0-preview.2` behind
-   `conformance/check_reference.py` in `.github/workflows/conformance.yml`. Take it out again
-   when a release reads the preview, because the check fails then until it is gone.
+   `conformance/check_reference.py` in `.github/workflows/conformance.yml`, and also behind
+   `publish.py --newest-preview` there. That second one keeps the check of a tag on the
+   preview before it, because the new one has no tag yet. Take both out again when a release
+   reads the preview, because the check fails then until the first one is gone.
 
 After the merge, a maintainer makes a release on GitHub with the tag
 `v0.8.0-preview.1`. Immutable releases are on in the settings of the repository, so
@@ -239,7 +241,10 @@ python3 scripts/publish.py --next
 ```
 
 From then on, the cases here are for the next preview. The cases of a published preview
-are in its release.
+are in its release. So CI also checks out the tag of the newest published preview, and
+runs the cases of that release against forge-cli. It needs the tag, so make the release
+right after the merge. `python3 scripts/publish.py --newest-preview` says which preview
+it is.
 
 It also removes `notBefore` where it names the new version. Then the register and the
 advice get a new edition. A person who sets a version by hand, such as 0.8.0, does both
