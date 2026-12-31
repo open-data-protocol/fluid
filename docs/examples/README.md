@@ -2,7 +2,7 @@
 
 > Examples 1–13 target **`fluidVersion: "0.7.5"`**, which every later schema still accepts. Example 14 uses **0.7.6**, the [latest stable schema](/fluid/schema/fluid-schema-0.7.6.json).
 > Each example **adds one block** to the previous one. Read in order to learn the schema by accretion.
-> Every complete contract on this page validates against the JSON Schema of the version it declares (Draft 2020-12) and with the reference implementation's `fluid validate`; examples that show only the new block validate when merged into the example before them.
+> Every complete contract on this page is valid by the JSON Schema of the version it declares (Draft 2020-12). An example that shows only the new block is valid when merged into the example before it. The reference implementation also checks what it can run, so its `fluid validate` refuses some of them.
 > File names such as `01-minimal.fluid.yml` are illustrative: FLUID does not prescribe a file name, and the reference implementation scaffolds `contract.fluid.yaml`.
 > For the schema's mental model first, see [**Anatomy**](/fluid/schema/anatomy).
 > For a one-row-per-field lookup, see [**Cheatsheet**](/fluid/schema/cheatsheet).
@@ -97,7 +97,7 @@ Why bother: every consumer (humans, BI tools, AI agents) now has a machine-reada
 ## 3. Add data quality
 
 > **Goal:** assert that certain quality conditions must hold for the data to be considered valid.
-> **New in this step:** `exposes[].contract.dq.rules[]`.
+> **New in this step:** `exposes[].contract.dq.rules[]`, and `validationRules` of a column.
 
 <!-- fluid-check: merge-into=prev -->
 ```yaml
@@ -109,17 +109,18 @@ exposes:
     contract:
       schema:
         - { name: payment_id, type: STRING,  required: true }
-        - { name: amount,     type: NUMERIC, required: true }
-        - { name: currency,   type: STRING,  required: true }
+        - { name: amount,     type: NUMERIC, required: true, validationRules: [ { type: range, constraint: "> 0" } ] }
+        - { name: currency,   type: STRING,  required: true, validationRules: [ { type: enum, constraint: "USD,EUR,GBP,JPY" } ] }
+        - { name: created_at, type: TIMESTAMP, required: true }
       dq:
         rules:
           - id: positive_amount
             type: valid_values                          # type ∈ freshness | completeness | uniqueness | valid_values | accuracy | schema | anomaly_detection | drift_detection
-            selector: "amount > 0"
+            selector: amount                            # a column; its validationRules say which values are allowed
             severity: error                             # severity ∈ info | warn | error | critical
           - id: known_currency
             type: valid_values
-            selector: "currency IN ('USD','EUR','GBP','JPY')"
+            selector: currency
             severity: warn
           - id: freshness_15m
             type: freshness
@@ -132,7 +133,7 @@ exposes:
       location: { project: company-data, dataset: bronze_finance, table: payments }
 ```
 
-DQ rules run as part of every build. `severity: error` fails the pipeline; `warn` annotates the run.
+In the reference implementation, `fluid test` checks these rules. It ends with an error when a rule with `severity: error` fails. A rule with `warn` is only reported.
 
 ---
 
@@ -406,16 +407,20 @@ exposes:
     contract:
       schema:
         - { name: customer_id,  type: STRING,    required: true,  tags: [primary-key] }
-        - { name: email,        type: STRING,    required: true,  sensitivity: tokenized }
+        - name: email
+          type: STRING
+          required: true
+          sensitivity: tokenized
+          validationRules: [ { type: regex, constraint: '^[^@]+@[^@]+\.[^@]+$' } ]
         - { name: country,      type: STRING,    required: true }
         - { name: created_at,   type: TIMESTAMP, required: true }
         - { name: updated_at,   type: TIMESTAMP, required: true }
         - { name: _ingested_at, type: TIMESTAMP, required: true, description: "FLUID-emitted ingestion timestamp" }
       dq:
         rules:
-          - { id: not_null_pk,  type: completeness, selector: "customer_id IS NOT NULL",         severity: error }
-          - { id: valid_email,  type: valid_values, selector: "email RLIKE '^[^@]+@[^@]+\\.[^@]+$'", severity: warn }
-          - { id: unique_pk,    type: uniqueness,   selector: customer_id,                       severity: error }
+          - { id: not_null_pk,  type: completeness, selector: customer_id, severity: error }
+          - { id: valid_email,  type: valid_values, selector: email,       severity: warn }
+          - { id: unique_pk,    type: uniqueness,   selector: customer_id, severity: error }
     policy:                                          # expose-level (sibling of contract), not inside contract
       authn: iam
       authz:

@@ -137,12 +137,12 @@ exposes:
       schema:
         - { name: customer_id, type: STRING,  required: true,  description: "Stable customer key", tags: [identifier, primary-key] }
         - { name: email,       type: STRING,  required: true,  sensitivity: tokenized }
-        - { name: ltv,         type: NUMERIC, required: false, description: "Lifetime value in USD" }
+        - { name: ltv,         type: NUMERIC, required: false, description: "Lifetime value in USD", validationRules: [ { type: range, constraint: ">= 0" } ] }
       dq:
         rules:
           - id: ltv_non_negative
             type: valid_values                   # type ∈ freshness | completeness | uniqueness | valid_values | accuracy | schema | anomaly_detection | drift_detection
-            selector: "ltv >= 0"
+            selector: ltv                        # a column; its validationRules say which values are allowed
             severity: error                      # severity ∈ info | warn | error | critical
       schemaPolicy: evolve_safe                  # strict | discover_and_freeze | evolve_safe | evolve_all
 
