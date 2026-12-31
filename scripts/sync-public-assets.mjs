@@ -10,13 +10,18 @@
 // fluid-schema-0.7.4.json — keeping every schema `$id` URL resolvable
 // byte-for-byte.
 //
+// From 0.8 on, a schema is in the folder of its version in the repository,
+// and its address has no such folder. So it moves up one folder in the
+// mirror. source/README.md says why. scripts/check-site.py checks that each
+// schema is at its address.
+//
 // The canonical copies stay at the repo root (untouched by the Python
 // generators and the schema drift check). These public/ mirrors are
 // git-ignored and rebuilt on every `npm run docs:dev` / `docs:build`
 // via the npm "sync:assets" prebuild step.
 // =====================================================================
 
-import { cpSync, rmSync, existsSync, mkdirSync } from 'node:fs'
+import { cpSync, rmSync, existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -34,4 +39,13 @@ for (const dir of ['schema', 'specs']) {
   mkdirSync(dirname(dest), { recursive: true })
   cpSync(src, dest, { recursive: true })
   console.log(`[sync-assets] ${dir}/ -> docs/.vuepress/public/${dir}/`)
+}
+
+const schemas = resolve(publicDir, 'schema')
+for (const version of existsSync(schemas) ? readdirSync(schemas) : []) {
+  const name = `fluid-schema-${version}.json`
+  if (existsSync(resolve(schemas, version, name))) {
+    renameSync(resolve(schemas, version, name), resolve(schemas, name))
+    console.log(`[sync-assets] schema/${version}/${name} -> docs/.vuepress/public/schema/${name}`)
+  }
 }

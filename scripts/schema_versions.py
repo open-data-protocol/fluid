@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2025 The FLUID Authors
 # SPDX-License-Identifier: Apache-2.0
-"""How a schema version is written. No other script knows it.
+"""How a schema version is written, and where its schema is. The other Python scripts ask here.
 
 A version is X.Y.Z, or X.Y.Z-preview.N for a numbered preview. Each number is 0 or
 starts with 1 to 9, and N starts at 1, so each version has one spelling.
@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
+REPO = Path(__file__).resolve().parent.parent
 RECORD = Path(__file__).resolve().parent / "schema-versions.json"
 PUBLISHED = Path(__file__).resolve().parent / "published.json"
 _NUMBER = r"(0|[1-9][0-9]*)"
@@ -46,6 +47,32 @@ def versions_in(names: Sequence[str], where: str) -> List[str]:
             if not VERSION_RE.fullmatch(version):
                 raise ValueError(f"{where}: cannot read a version from {name} (expected X.Y.Z or X.Y.Z-preview.N)")
             found.append(version)
+    return sorted(found, key=version_key)
+
+
+def schema_path(version: str) -> str:
+    """Where this repository keeps the schema of a version: from 0.8 on in the folder of the version.
+
+    The address of the schema is another one, and it stays: its ``$id``. scripts/sync-public-assets.mjs
+    puts the file there on the site. "Publishing a preview" in source/README.md says why.
+    """
+    folder = "schema" if version_key(version) < (0, 8) else f"schema/{version}"
+    return f"{folder}/fluid-schema-{version}.json"
+
+
+def versions_here() -> List[str]:
+    """The versions that have a schema in schema/, oldest first. A schema at another place is an error."""
+    found = []
+    for path in sorted(path.relative_to(REPO).as_posix() for path in (REPO / "schema").glob("**/fluid-schema-*.json")):
+        name = path.rsplit("/", 1)[1]
+        version = versions_in([name], "schema/")[0]
+        if path != schema_path(version):
+            why = "" if path != f"schema/{name}" else (
+                ". Releases of forge-cli up to 0.56 download the schema of a version that they do not know from the "
+                "old place, and then they run the contract by the rules of the versions that they know"
+            )
+            raise ValueError(f"{path}: this schema belongs to {schema_path(version)}{why}")
+        found.append(version)
     return sorted(found, key=version_key)
 
 

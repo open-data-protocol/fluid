@@ -13,7 +13,7 @@ pip install "jsonschema[format]>=4.22" pyyaml
 ## What your tool has to do
 
 1. Read the file, as YAML or as JSON. A file that is not an object is not a contract.
-2. Look at `fluidVersion`. Refuse a version that you do not know, and say so.
+2. Look at `fluidVersion`. Refuse a version that you do not know, and say so. Do not download its schema and go on: a new version can also change what a tool must do, and a check against the schema does not show that.
 3. Check the contract against the JSON Schema of that version (Draft 2020-12). In that draft `format` is only a note, so do not refuse a contract because of it.
 4. From 0.8 on, check the [five rules of consistency](https://github.com/open-data-protocol/fluid/blob/main/tests/README.md#consistency), which a schema cannot state.
 5. Look at `requiredExtensions`. A contract can require an extension that your tool does not know. It can still be right, so check it as usual and answer `0`. But your tool must not build, publish or give access with it.
@@ -81,7 +81,7 @@ from pathlib import Path
 
 def test_my_tool():
     version, folder = "0.8.0-preview.1", "tests/0.8.0"
-    other = {path.stem.removeprefix("fluid-schema-") for path in Path("schema").glob("fluid-schema-*.json")} - {version}
+    other = {path.stem.removeprefix("fluid-schema-") for path in Path("schema").glob("**/fluid-schema-*.json")} - {version}
     for path in Path(folder).glob("*.json"):
         for case in json.loads(path.read_text(encoding="utf-8"))["cases"]:
             if str(case["contract"].get("fluidVersion")) in other:

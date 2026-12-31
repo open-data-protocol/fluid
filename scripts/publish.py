@@ -9,9 +9,9 @@
                                                   # ... and nothing in the record of that commit changed
     python3 scripts/publish.py --next             # the source and the cases get the next number
 
-A version has one file for its schema and a folder for what belongs to it:
+All files of a version are in its folder:
 
-    schema/fluid-schema-<version>.json
+    schema/<version>/fluid-schema-<version>.json
     schema/<version>/register.json
     schema/<version>/advice.json
     schema/<version>/extensions/<name>.json
@@ -55,7 +55,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from build_schema import REPO, SourceError, as_text, build, extensions, read_json, version_in_work, version_of_the_source
-from schema_versions import PUBLISHED, corpus_folder, published, version_key
+from schema_versions import PUBLISHED, corpus_folder, published, schema_path, version_key
 
 
 def _made() -> Dict[str, str]:
@@ -64,7 +64,7 @@ def _made() -> Dict[str, str]:
 
     register, advice, version = build_advice()
     made = {
-        f"schema/fluid-schema-{version}.json": build(),
+        schema_path(version): build(),
         f"schema/{version}/register.json": register,
         f"schema/{version}/advice.json": advice,
         **{f"schema/{version}/extensions/{name}.json": schema for name, schema in extensions().items() if name in register["names"]},

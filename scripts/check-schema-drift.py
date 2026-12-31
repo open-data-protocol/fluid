@@ -66,10 +66,9 @@ import urllib.request
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
-from schema_versions import PUBLISHED, VERSION_RE, is_stable, published, version_key, versions_in
+from schema_versions import PUBLISHED, VERSION_RE, is_stable, published, schema_path, version_key, versions_here, versions_in
 
 REPO = Path(__file__).resolve().parent.parent
-SCHEMA_DIR = REPO / "schema"
 VERSIONS_FILE = REPO / "scripts" / "schema-versions.json"
 PREVIEW_RE = re.compile(r"PREVIEW_VERSIONS\b[^=\n]*=\s*frozenset\(\s*(?:\{([^}]*)\}\s*)?\)")
 
@@ -270,18 +269,18 @@ def check(source, record: Dict) -> List[str]:
     floor = min(synced, key=version_key)
 
     # schema/ itself must be readable, whatever the release holds.
-    versions_in([p.name for p in SCHEMA_DIR.iterdir()], "schema/")
+    versions_here()
     upstream = source.versions()
     print(f"reference: {source.label}")
     print(f"  bundles: {', '.join(upstream) or '(none)'}")
 
     for version in synced:
-        local = SCHEMA_DIR / f"fluid-schema-{version}.json"
+        local = REPO / schema_path(version)
         if version not in upstream:
             problems.append(f"{version}: listed as synced, but {source.label} does not bundle it")
             continue
         if not local.is_file():
-            problems.append(f"{version}: listed as synced, but schema/{local.name} is missing")
+            problems.append(f"{version}: listed as synced, but {schema_path(version)} is missing")
             continue
         theirs = source.schema(version)
         ours = local.read_bytes()
@@ -290,14 +289,14 @@ def check(source, record: Dict) -> List[str]:
             continue
         kind = "formatting only (same JSON, different bytes)" if canonical(ours) == canonical(theirs) else "content differs"
         problems.append(
-            f"{version}: schema/{local.name} drifted from {source.label}: {kind}\n"
-            f"        re-vendor: curl -fsSL {source.url(version)} -o schema/{local.name}"
+            f"{version}: {schema_path(version)} drifted from {source.label}: {kind}\n"
+            f"        re-vendor: curl -fsSL {source.url(version)} -o {schema_path(version)}"
         )
 
     ours_first = published()
     for version in upstream:
         if version in ours_first:
-            if source.schema(version) == (SCHEMA_DIR / f"fluid-schema-{version}.json").read_bytes():
+            if source.schema(version) == (REPO / schema_path(version)).read_bytes():
                 print(f"  ok   {version}  a copy of what is published here")
             else:
                 problems.append(f"{version}: {source.label} has another text than the one published here. It has to copy that one again")

@@ -34,7 +34,7 @@ import sys
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
-from schema_versions import VERSION_RE
+from schema_versions import VERSION_RE, schema_path
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCE = REPO / "source" / "core"
@@ -222,7 +222,7 @@ def doubt_about(rule: Dict[str, Any], known: Set[str]) -> str:
 
 
 def _published(version: str) -> Path:
-    return REPO / "schema" / f"fluid-schema-{version}.json"
+    return REPO / schema_path(version)
 
 
 def as_text(content: Any) -> str:
@@ -289,7 +289,7 @@ def build() -> Dict[str, Any]:
         # Compared as sorted text, so that true and 1 are not taken as equal.
         if json.dumps(json.loads(published.read_text(encoding="utf-8")), sort_keys=True) != json.dumps(schema, sort_keys=True):
             raise SourceError(
-                f"contract.json: the source differs from schema/{published.name}. "
+                f"contract.json: the source differs from {published.relative_to(REPO).as_posix()}. "
                 "A published version does not change; the source needs a new version."
             )
     return schema

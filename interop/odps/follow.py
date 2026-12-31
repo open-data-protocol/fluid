@@ -36,10 +36,10 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set,
 import yaml
 from generate import (
     PINNED,
-    REPO,
     CannotCheck,
     contract_id,
     contracts_in,
+    fluid_schema,
     load_yaml,
     pinned_schema,
     schema_errors,
@@ -93,11 +93,11 @@ def contract_errors(case: Case, name: str, document: Any, profile: Dict[str, Any
     kind, version = profile.get("type"), profile.get("version")
     if not isinstance(document, dict):
         return [f"{name}: is not a contract"]
-    fluid = REPO / "schema" / f"fluid-schema-{version}.json"
+    fluid = fluid_schema(version)
     if kind == "ODCS" and f"odcs-{version}" in PINNED:
         schema = case.schemas[f"odcs-{version}"]
         stated = str(document.get("apiVersion", "")).lstrip("v")
-    elif kind == "FLUID" and fluid.is_file():
+    elif kind == "FLUID" and fluid:
         schema = json.loads(fluid.read_text(encoding="utf-8"))
         stated = document.get("fluidVersion")
     else:

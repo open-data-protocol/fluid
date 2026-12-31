@@ -70,7 +70,6 @@ def sandbox() -> Path:
     # The tests change the source. So in the copy, its version is not published yet.
     version = _load_script("build_schema", tmp / "scripts").version_of_the_source()
     edit_json(tmp / "scripts" / "published.json", lambda d: {**d, "versions": {v: files for v, files in d["versions"].items() if v != version}})
-    (tmp / "schema" / f"fluid-schema-{version}.json").unlink(missing_ok=True)
     shutil.rmtree(tmp / "schema" / version, ignore_errors=True)
     return tmp
 
@@ -891,6 +890,18 @@ def versions_are_read_or_refused() -> None:
             check(f"refuses the name fluid-schema-{bad}.json", False)
         except ValueError:
             check(f"refuses the name fluid-schema-{bad}.json", True)
+    places = {version: versions.schema_path(version) for version in ("0.7.7", "0.7.10", "0.8.0-preview.1", "0.8.0", "1.0.0")}
+    check(
+        "from 0.8 on, the schema of a version is in its folder",
+        places == {
+            "0.7.7": "schema/fluid-schema-0.7.7.json",
+            "0.7.10": "schema/fluid-schema-0.7.10.json",
+            "0.8.0-preview.1": "schema/0.8.0-preview.1/fluid-schema-0.8.0-preview.1.json",
+            "0.8.0": "schema/0.8.0/fluid-schema-0.8.0.json",
+            "1.0.0": "schema/1.0.0/fluid-schema-1.0.0.json",
+        },
+        f"{places}",
+    )
     listed = ["0.7.5", "0.7.6", "0.7.7", "0.8.0-preview.1", "0.8.0-preview.2", "0.8.0", "0.8.1"]
     pairs = [f"{old}->{new}" for old, new in versions.pairs_to_compare(listed, {"0.7.7"})]
     check(
@@ -917,7 +928,8 @@ def versions_are_read_or_refused() -> None:
         member["enum"].append(version)
         del member["pattern"]
         schema["properties"]["exposes"].update(exposes)
-        (root / "schema" / f"fluid-schema-{version}.json").write_text(json.dumps(schema))
+        (root / "schema" / version).mkdir(exist_ok=True)
+        (root / versions.schema_path(version)).write_text(json.dumps(schema))
 
     root = sandbox()
     numbered(root, "0.9.0-preview.1")
@@ -945,7 +957,14 @@ def versions_are_read_or_refused() -> None:
     r = run(root, "scripts/check-compat.py")
     check("a waiver does not name a single preview", r.returncode == 2 and "all its previews" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
     waivers.write_text(recorded)
-    (root / "schema" / "fluid-schema-0.9.0-preview.2.json").unlink()
+    # A published stable version cannot change any more, so its waiver needs no SHA-256.
+    numbered(root, "0.9.0", maxItems=50)
+    _add_waiver(waivers, offered[0].split(" sha256:")[0])
+    r = run(root, "scripts/check-compat.py", "--from", "0.7.6", "--to", "0.9.0")
+    check("a waiver without a SHA-256 counts for a stable version in its folder", r.returncode == 0 and "1 waived" in r.stdout, f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}")
+    shutil.rmtree(root / "schema" / "0.9.0")
+    waivers.write_text(recorded)
+    (root / versions.schema_path("0.9.0-preview.2")).unlink()
     numbered(root, "0.9.0-preview.2")
 
     record = root / "scripts" / "schema-versions.json"
@@ -962,11 +981,12 @@ def versions_are_read_or_refused() -> None:
     release, manager = _fake_release(root)
     drift_args = ("--source-dir", str(release), "--schema-manager", str(manager))
     manager.write_text(manager.read_text().replace('"0.7.7"', '"0.7.7", "0.9.0-preview.1"'))
-    name = "fluid-schema-0.9.0-preview.1.json"
-    shutil.copy(root / "schema" / name, release / name)
+    here = versions.schema_path("0.9.0-preview.1")
+    name = here.rsplit("/", 1)[1]
+    shutil.copy(root / here, release / name)
     r = run(root, "scripts/check-schema-drift.py", *drift_args)
     check("the drift check refuses a numbered preview that is not published here", r.returncode == 1 and "published here first" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
-    edit_json(root / "scripts" / "published.json", lambda doc: doc["versions"].update({"0.9.0-preview.1": {f"schema/{name}": "0" * 64}}) or doc)
+    edit_json(root / "scripts" / "published.json", lambda doc: doc["versions"].update({"0.9.0-preview.1": {here: "0" * 64}}) or doc)
     r = run(root, "scripts/check-schema-drift.py", *drift_args)
     check(
         "the drift check takes a copy of a published preview, and does not call it the latest stable",
@@ -1331,7 +1351,9 @@ def source_gate_is_load_bearing() -> None:
     # once a version is published, its source does not change
     builder = _load_script("build_schema", root / "scripts")
     unpublished = builder.version_in_work()
-    (root / "schema" / written.name).write_text(json.dumps(made))
+    published = root / _load_script("schema_versions").schema_path(work)
+    published.parent.mkdir()
+    published.write_text(json.dumps(made))
     check(
         "a version is in work until schema/ has its file",
         unpublished == work and builder.version_in_work() is None,
@@ -1553,6 +1575,7 @@ def a_publication_keeps_its_promises() -> None:
     advice = root / "source" / "advice.json"
     builder = _load_script("build_schema", root / "scripts")
     first = builder.version_of_the_source()
+    schema = f"schema/{first}/fluid-schema-{first}.json"
 
     def publish(*args: str) -> subprocess.CompletedProcess:
         return run(root, "scripts/publish.py", *args)
@@ -1562,7 +1585,7 @@ def a_publication_keeps_its_promises() -> None:
 
     says("writes and records every file of the version", publish(), 0, "written and recorded")
     files = json.loads(record.read_text())["versions"].get(first, {})
-    wanted = {f"schema/fluid-schema-{first}.json", f"schema/{first}/register.json", f"schema/{first}/advice.json"}
+    wanted = {schema, f"schema/{first}/register.json", f"schema/{first}/advice.json"}
     wanted |= {f"schema/{first}/extensions/{path.name}" for path in (root / "source" / "extensions").glob("*.json")}
     check(
         "the record has the SHA-256 of what was written",
@@ -1572,9 +1595,30 @@ def a_publication_keeps_its_promises() -> None:
     says("publishes a version once", publish(), 1, "is published")
     says("accepts what it has published", publish("--check"), 0, "every promise is kept")
     says("the cases pass with the published schema", run(root, "conformance/run.py", "-q", "--version", first), 0)
+    contract = root / "contract.json"
+    contract.write_text(json.dumps(next(c["contract"] for c in json.loads((root / "tests" / _folder(first) / "version.json").read_text())["cases"] if c["valid"] and c["contract"]["fluidVersion"] == first)))
+    says("the example tool finds the published schema", run(root, "conformance/example_tool.py", str(contract)), 0, "right")
 
     def lock() -> str:
         return run(root, "generate-docs.py", "--check-files").stderr
+
+    # Releases of forge-cli up to 0.56 take the schema of a version that they do not know from there.
+    shutil.copy(REPO / "generate-schema-diffs.py", root / "generate-schema-diffs.py")
+    old_place = root / "schema" / f"fluid-schema-{first}.json"
+    shutil.copy(root / schema, old_place)
+    for script, *args in (("generate-docs.py", "--check-files"), ("conformance/run.py", "-q"), ("scripts/check-compat.py",), ("generate-schema-diffs.py", "--check"), ("scripts/check-site.py", ".")):
+        r = run(root, script, *args)
+        check(
+            f"{script.rsplit('/', 1)[-1]} refuses a schema at the place where an older forge-cli looks for it, and says why",
+            r.returncode != 0 and f"{old_place.relative_to(root)}: this schema belongs to {schema}" in r.stderr and "forge-cli up to 0.56" in r.stderr,
+            f"exit={r.returncode} {r.stderr[-300:]}",
+        )
+    old_place.unlink()
+    for label, source, wrong in (("of 0.7.5 in a folder", "schema/fluid-schema-0.7.5.json", "schema/0.7.5"), ("in the folder of another version", schema, "schema/0.8.7")):
+        (root / wrong).mkdir()
+        shutil.copy(root / source, root / wrong)
+        says(f"the runner refuses a schema {label}", run(root, "conformance/run.py", "-q"), 2, f"this schema belongs to {source}")
+        shutil.rmtree(root / wrong)
 
     never = "A published file never changes"
     check("the file check accepts the published files", never not in lock() and "published here, but" not in lock())
@@ -1588,12 +1632,12 @@ def a_publication_keeps_its_promises() -> None:
 
     versions = root / "scripts" / "schema-versions.json"
     before = versions.read_text()
-    for path in (f"schema/{first}/more.json", "schema/fluid-schema-0.8.0-preview.77.json"):
-        (root / path).write_text("{}")
-        edit_json(versions, lambda d: d["frozen"].update({path: hashlib.sha256(b"{}").hexdigest()}) or d)
-        check(f"the file check takes no {path.rsplit('/', 1)[1]} from the list of frozen files", f"{path}: from 0.8 on" in lock())
-        (root / path).unlink()
-        versions.write_text(before)
+    more = f"schema/{first}/more.json"
+    (root / more).write_text("{}")
+    edit_json(versions, lambda d: d["frozen"].update({more: hashlib.sha256(b"{}").hexdigest()}) or d)
+    check("the file check takes no file of 0.8 from the list of frozen files", f"{more}: from 0.8 on" in lock())
+    (root / more).unlink()
+    versions.write_text(before)
 
     pristine = {path: path.read_text() for path in (register, extension, advice)}
     edit_json(register, lambda d: {**d, "$comment": "Another text."})
@@ -1672,6 +1716,56 @@ def a_publication_keeps_its_promises() -> None:
     says("exits 2 for an empty commit", publish("--check", "--since", ""), 2, "cannot read")
     says("exits 2 for a commit that git does not know", publish("--check", "--since", "nowhere"), 2, "nowhere")
     says("exits 2 for --since without --check", publish("--since", "HEAD"), 2)
+    shutil.rmtree(root, ignore_errors=True)
+
+
+def the_site_has_each_schema_at_its_address() -> None:
+    print("\nthe files for the site:")
+
+    root = sandbox()
+    version = _load_script("build_schema", root / "scripts").version_of_the_source()
+    run(root, "scripts/publish.py")
+    site = root / "docs" / ".vuepress" / "public"
+    schema, register = site / "schema" / f"fluid-schema-{version}.json", site / "schema" / version / "register.json"
+    second = site / "schema" / version / schema.name
+    node = shutil.which("node")
+    if not node:
+        check("node is there, as on GitHub", not os.environ.get("GITHUB_ACTIONS"))
+        print("  skip  the script that puts the files together: it needs node")
+        shutil.rmtree(root, ignore_errors=True)
+        return
+
+    def gate() -> subprocess.CompletedProcess:
+        return run(root, "scripts/check-site.py", str(site))
+
+    r = subprocess.run([node, str(root / "scripts" / "sync-public-assets.mjs")], capture_output=True, text=True, cwd=root)
+    check(
+        "a schema from its folder comes to its address, and to no other",
+        r.returncode == 0 and schema.is_file() and schema.read_bytes() == (root / "schema" / version / schema.name).read_bytes() and not second.exists(),
+        f"exit={r.returncode} {r.stderr[-300:]}",
+    )
+    r = gate()
+    check("the check of the site passes", r.returncode == 0, f"exit={r.returncode} {r.stderr[-300:]}")
+
+    for file in (schema, register, site / "schema" / "fluid-schema-0.7.6.json"):
+        original = file.read_bytes()
+        address = f"https://open-data-protocol.github.io/fluid/{file.relative_to(site).as_posix()}"
+        file.unlink()
+        r = gate()
+        check(f"notices that {file.name} is not there", r.returncode == 1 and f"{address}: the site has no such file" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+        file.write_bytes(original + b" ")
+        r = gate()
+        check(f"notices another byte in {file.name}", r.returncode == 1 and f"{address}: the site has another text" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+        file.write_bytes(original)
+    shutil.copy(schema, second)
+    r = gate()
+    check("notices a second address", r.returncode == 1 and f"/{version}/{schema.name}: no schema has this address" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+    second.unlink()
+    edit_json(root / "schema" / "fluid-schema-0.7.5.json", lambda d: {**d, "$id": "https://example.com/schema.json"})
+    r = gate()
+    check("notices a schema that names another address", r.returncode == 1 and "schema/fluid-schema-0.7.5.json: its $id is 'https://example.com/schema.json'" in r.stderr, f"exit={r.returncode} {r.stderr[-300:]}")
+    r = run(root, "scripts/check-site.py", "tests")
+    check("a folder that is no site is no pass", r.returncode == 2, f"exit={r.returncode} {r.stderr[-300:]}")
     shutil.rmtree(root, ignore_errors=True)
 
 
@@ -2460,8 +2554,13 @@ def check_tool_judges_a_foreign_tool() -> None:
     for group in ("consistency", "metadata"):
         r = judge(*good, group=group)
         check(f"the example tool is right for {group}", r.returncode == 0 and "Every answer in this group is right." in r.stdout, told(r))
+    places = _load_script("schema_versions", root / "scripts")
+    stable = root / places.schema_path(_folder(work))
+    stable.parent.mkdir()
+    stable.write_text("{}")  # published, so a tool can know it
     r = judge(*good, group="version")
-    published = {path.stem[len("fluid-schema-") :] for path in (root / "schema").glob("fluid-schema-*.json")}
+    published = set(places.versions_here())
+    shutil.rmtree(stable.parent)
     others = json.loads((root / "tests" / _folder(work) / "version.json").read_text())["cases"]
     left = sum(str(c["contract"].get("fluidVersion")) in published for c in others)
     counted = f"left out:                   {left} " in r.stdout and f"{work}, {len(others) - left} cases" in r.stdout
@@ -3301,6 +3400,7 @@ if __name__ == "__main__":
         what_0_7_7_replaced_is_not_in_0_8()
         experimental_parts_are_outside_the_promise()
         a_publication_keeps_its_promises()
+        the_site_has_each_schema_at_its_address()
         a_shared_extension_can_wait()
         advice_source_gate_is_load_bearing()
         register_keeps_the_names_of_076()

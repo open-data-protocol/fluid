@@ -187,6 +187,15 @@ changes, and every version has its own files:
 | The advice | `schema/0.8.0-preview.1/advice.json` |
 | A shared extension | `schema/0.8.0-preview.1/extensions/<name>.json` |
 
+In this repository, all of them are in the folder `schema/0.8.0-preview.1/`, the schema
+too: `schema/0.8.0-preview.1/fluid-schema-0.8.0-preview.1.json`. Its address has no such
+folder, so `scripts/sync-public-assets.mjs` moves it when the site is built.
+
+There are two places because of forge-cli, the reference implementation. For a version
+that they do not know, its releases up to 0.56 download
+`schema/fluid-schema-<version>.json` from `main`, and then they run the contract by the
+rules of the versions that they know. So from 0.8 on, nothing may be there.
+
 One pull request publishes a preview:
 
 1. Write the files, and record their SHA-256 in `scripts/published.json`:
@@ -222,9 +231,12 @@ It also removes `notBefore` where it names the new version. Then the register an
 advice get a new edition. A person who sets a version by hand, such as 0.8.0, does both
 by hand.
 
-Two checks on every pull request keep the promises:
+Three checks on every pull request keep the promises:
 
-- `python3 generate-docs.py --check-files` compares each published file with its SHA-256.
+- `python3 generate-docs.py --check-files` compares each published file with its SHA-256,
+  and refuses a schema at a wrong place.
+- `python3 scripts/check-site.py <folder of the site>` checks that each published file is
+  at its address. It also runs before the site goes online.
 - `python3 scripts/publish.py --check` compares the record with the one on `main`. It
   also says when a name has gone from the register, when a shared extension is missing or
   refuses more than before, and when the register, the advice or an extension has changed

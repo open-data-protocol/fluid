@@ -138,6 +138,9 @@ a pair whose newer version is a preview.
 
 `npm run docs:build` first runs `scripts/sync-public-assets.mjs`, which copies
 `schema/` and `specs/` into `docs/.vuepress/public/`, so the site serves every
-schema from 0.5.7 on at the URL its `$id` names, and each HTML reference beside it. The
+schema from 0.5.7 on at the URL its `$id` names, and each HTML reference beside it. From
+0.8 on, the schema of a version is in the folder of that version in `schema/`, and the
+script moves it to its URL ([why](source/README.md#publishing-a-preview)).
+`python3 scripts/check-site.py docs/.vuepress/dist` checks the result. The
 deploy workflow (`.github/workflows/deploy-docs.yml`) runs
 `python3 generate-docs.py` with the locked renderer before that build.

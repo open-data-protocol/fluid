@@ -57,6 +57,10 @@ from jsonschema.validators import validator_for
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
+
+from schema_versions import schema_path  # noqa: E402
+
 EXAMPLE = HERE / "example"
 FLUID, PUBLISHER = "bike-trips.fluid.yaml", "bike-trips.publisher.yaml"
 ODPS, ORIGIN = "bike-trips.odps.yaml", "bike-trips.origin.yaml"
@@ -663,10 +667,19 @@ def schema_errors(schema: Dict[str, Any], document: Any, name: str) -> List[str]
     return [f"{name}: {e.json_path}: {e.message[:200]}" for e in causes]
 
 
+def fluid_schema(version: Any) -> Optional[Path]:
+    """The schema of this FLUID version. None when there is no such version here."""
+    try:
+        path = REPO / schema_path(version)
+    except (TypeError, ValueError):
+        return None
+    return path if path.is_file() else None
+
+
 def fluid_errors(fluid: Any) -> List[str]:
     version = fluid.get("fluidVersion") if isinstance(fluid, dict) else None
-    schema = REPO / "schema" / f"fluid-schema-{version}.json"
-    if version != "0.7.6" or not schema.is_file():
+    schema = fluid_schema(version)
+    if version != "0.7.6" or not schema:
         return [f"{FLUID}: this mapping is for FLUID 0.7.6, not {version}"]
     return schema_errors(json.loads(schema.read_text(encoding="utf-8")), fluid, FLUID)
 

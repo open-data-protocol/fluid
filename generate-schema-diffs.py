@@ -26,7 +26,7 @@ SCHEMA_DIR = SCRIPT_DIR / "schema"
 DIFFS_DIR = SCRIPT_DIR / "schema-diffs"
 sys.path.insert(0, str(SCRIPT_DIR / "scripts"))
 
-from schema_versions import pairs_to_compare, preview_versions, versions_in  # noqa: E402
+from schema_versions import pairs_to_compare, preview_versions, schema_path, versions_here  # noqa: E402
 
 
 def log(msg: str):
@@ -41,7 +41,10 @@ def find_schema_files() -> List[str]:
         log("❌ Schema directory does not exist.")
         return []
 
-    versions = versions_in([p.name for p in SCHEMA_DIR.glob("*.json")], str(SCHEMA_DIR))
+    try:
+        versions = versions_here()
+    except ValueError as exc:
+        sys.exit(f"generate-schema-diffs: {exc}")
     log(f"Found {len(versions)} schema versions")
     return versions
 
@@ -283,7 +286,7 @@ def main(argv=None) -> int:
     outputs: List[Tuple[Path, str]] = []
     for old_ver, new_ver in pairs:
         log(f"Comparing {old_ver} -> {new_ver}")
-        old_path, new_path = (SCHEMA_DIR / f"fluid-schema-{v}.json" for v in (old_ver, new_ver))
+        old_path, new_path = (SCRIPT_DIR / schema_path(v) for v in (old_ver, new_ver))
         outputs.append(generate_diff(old_ver, old_path, new_ver, new_path))
     outputs.append(generate_index(versions, pairs, preview))
 
