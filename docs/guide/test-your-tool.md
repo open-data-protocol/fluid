@@ -4,11 +4,15 @@ This page is for people who write a tool that reads FLUID contracts, in any lang
 
 ## What you need
 
-The cases and the schemas are files in [the repository](https://github.com/open-data-protocol/fluid), in `tests/` and `schema/`. To run our test program you need Python 3, also when your tool is written in another language. Get the repository, and run all commands of this page in its folder. First install two packages:
+The cases and the schemas are files in [the repository](https://github.com/open-data-protocol/fluid), in `tests/` and `schema/`. To run our test program you need Python 3.9 or newer, also when your tool is written in another language. Get the repository, and run all commands of this page in its folder. First install two packages. A virtual environment keeps them apart from your other tools:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install "jsonschema[format]>=4.22" pyyaml
 ```
+
+On Windows, the second line is `.venv\Scripts\activate`.
 
 ## What your tool has to do
 
@@ -16,11 +20,14 @@ pip install "jsonschema[format]>=4.22" pyyaml
 2. Look at `fluidVersion`. Refuse a version that you do not know, and say so. Do not download its schema and go on: a new version can also change what a tool must do, and a check against the schema does not show that.
 3. Check the contract against the JSON Schema of that version (Draft 2020-12). In that draft `format` is only a note, so do not refuse a contract because of it.
 4. From 0.8 on, check the [five rules of consistency](https://github.com/open-data-protocol/fluid/blob/main/tests/README.md#consistency), which a schema cannot state.
-5. Look at `requiredExtensions`. A contract can require an extension that your tool does not know. It can still be right, so check it as usual and answer `0`. But your tool must not build, publish or give access with it.
+5. From 0.8 on, check the contract against the advice of that version. It is a second JSON Schema, `advice.json`, in the folder of the version. A contract that it refuses is still right, so answer `0`. Show the place and the `description` of each failed rule that has one. Do not leave this step out: some mistakes with secrets only get advice, such as a password where the address of a secret belongs.
+6. Look at `requiredExtensions`. A contract can require an extension that your tool does not know. It can still be right, so check it as usual and answer `0`. But your tool must not build, publish or give access with it.
+
+Never show a value that your tool refuses, because somebody may have written a password there. Many validators and parsers repeat the value in their messages. Name the place and the rule instead.
 
 ## Start with the smallest tool
 
-[`conformance/example_tool.py`](https://github.com/open-data-protocol/fluid/blob/main/conformance/example_tool.py) does all five steps:
+[`conformance/example_tool.py`](https://github.com/open-data-protocol/fluid/blob/main/conformance/example_tool.py) does all six steps:
 
 ```bash
 python3 conformance/example_tool.py interop/odps/example/bike-trips.fluid.yaml
@@ -98,8 +105,9 @@ def test_my_tool():
 | `jurisdiction: NO` (Norway) | `false` | Tell the user to write it in quotes: `"NO"` |
 | `fluidVersion: 0.8` | the number `0.8` | Refuse it, and do not turn it into text |
 | the same key twice | only the last value, the first one is lost | Refuse the file |
+| ten aliases (`*name`) of ten aliases, and so on | billions of values from a few lines | Count the values and the characters with each alias written out, before you build anything, and stop above a limit |
 
-The example tool only switches off the date type. `check_tool.py` puts every text in quotes, so these traps do not change its result. Your users write YAML by hand, so test for them too. In 0.8, a contract has [a rule for such words](/fluid/design/0.8#words-that-yaml-readers-change).
+The example tool switches off the date type, refuses a version that is a number, and has a limit for aliases. It does not find a word such as `NO` or the same key twice. When strangers can give your tool a file, also limit the time. `check_tool.py` puts every text in quotes, so these traps do not change its result. Your users write YAML by hand, so test for them too. In 0.8, a contract has [a rule for such words](/fluid/design/0.8#words-that-yaml-readers-change).
 
 ## When an answer is wrong
 
