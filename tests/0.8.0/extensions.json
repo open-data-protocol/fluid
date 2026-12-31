@@ -2591,6 +2591,265 @@
       "valid": true
     },
     {
+      "description": "one output that is not in a list is not read as a gap for an extension",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": {
+          "exposeId": "trips",
+          "kind": "table",
+          "contract": {
+            "schema": [
+              {
+                "name": "trip_id",
+                "type": "string"
+              }
+            ]
+          },
+          "binding": {
+            "platform": "postgres",
+            "format": "postgres_table",
+            "location": {
+              "schema": "public",
+              "table": "trips"
+            }
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "one build that is not in a list is not read as a gap for an extension",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "builds": {
+          "id": "trips",
+          "pattern": "embedded-logic",
+          "engine": "sql",
+          "properties": {
+            "sql": "select 1"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/builds",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "an output of the kind other without an extension misses only its contract",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "other",
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0",
+          "keyword": "required",
+          "detail": "contract"
+        }
+      ]
+    },
+    {
+      "description": "an output of another kind misses only its contract, also with an extension",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "com.example.costs": {
+                "costCentre": "4711"
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0",
+          "keyword": "required",
+          "detail": "contract"
+        }
+      ]
+    },
+    {
+      "description": "a build that is only a word is not read as a gap for an extension",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "build": "dbt"
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/build",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
+      "description": "a build in the list that is only a word is not read as a gap for an extension",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.1",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "builds": [
+          "dbt"
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/builds/0",
+          "keyword": "type"
+        }
+      ]
+    },
+    {
       "description": "the same for one of several builds",
       "contract": {
         "fluidVersion": "0.8.0-preview.1",

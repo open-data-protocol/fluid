@@ -368,7 +368,7 @@
       "description": "The version of the contract as a whole, a semantic version. Each expose keeps its own version. Optional: a contract that states none has none."
     }
   },
-  "$comment": "An output without a contract, and an embedded-logic build whose properties have no sql, are complete only with an extension. So the contract must say which extensions a tool has to know.",
+  "$comment": "An extension can stand in for the contract of an output of the kind other, and for the sql of an embedded-logic build. Then the contract must say which extensions a tool has to know. Where nothing stands in, the output or the build itself says what is missing.",
   "if": {
     "anyOf": [
       {
@@ -377,7 +377,17 @@
         ],
         "properties": {
           "exposes": {
+            "type": "array",
             "contains": {
+              "required": [
+                "kind",
+                "extensions"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "other"
+                }
+              },
               "not": {
                 "required": [
                   "contract"
@@ -393,9 +403,11 @@
         ],
         "properties": {
           "build": {
+            "type": "object",
             "required": [
               "pattern",
-              "properties"
+              "properties",
+              "extensions"
             ],
             "properties": {
               "pattern": {
@@ -418,10 +430,13 @@
         ],
         "properties": {
           "builds": {
+            "type": "array",
             "contains": {
+              "type": "object",
               "required": [
                 "pattern",
-                "properties"
+                "properties",
+                "extensions"
               ],
               "properties": {
                 "pattern": {
