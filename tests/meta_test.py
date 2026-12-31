@@ -1417,6 +1417,17 @@ def advice_covers_what_only_0_7_7_refuses() -> None:
     # 0.7.7 lets a token stand before an @. The advice does not, because it can be the secret itself.
     louder = [text for text in texts if old.is_valid(text) and not new.is_valid(text)]
     check("a reference that 0.7.7 accepts gets none, except with an @ before the place", louder and all("@" in text for text in louder), f"{[text for text in louder if '@' not in text][:3]}")
+
+    # What the texts show, people copy. So an address there is one that gets no advice.
+    def shown(node: Any) -> Iterator[str]:
+        for key, value in node.items() if isinstance(node, dict) else enumerate(node):
+            if isinstance(value, (dict, list)):
+                yield from shown(value)
+            elif key == "description":
+                yield from (found.rstrip(".") for found in re.findall(r"\b(?:env|file|vault|openbao|aws|aws-sm|gcp|gcp-sm|azure|azure-kv)://[^\s,;)\"']+", value))
+    addresses = [address for path in sorted((REPO / "source").rglob("*.json")) for address in shown(json.loads(path.read_text()))]
+    wrong = [address for address in addresses if not new.is_valid(address)]
+    check("no text of the source shows an address that gets advice", len(addresses) > 3 and not wrong and not new.is_valid("vault://airbyte/token"), f"{len(addresses)} addresses, with advice: {wrong}")
     shutil.rmtree(root, ignore_errors=True)
 
 
