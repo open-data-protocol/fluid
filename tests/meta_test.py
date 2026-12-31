@@ -1417,6 +1417,17 @@ def advice_covers_what_only_0_7_7_refuses() -> None:
     # 0.7.7 lets a token stand before an @. The advice does not, because it can be the secret itself.
     louder = [text for text in texts if old.is_valid(text) and not new.is_valid(text)]
     check("a reference that 0.7.7 accepts gets none, except with an @ before the place", louder and all("@" in text for text in louder), f"{[text for text in louder if '@' not in text][:3]}")
+
+    # What the texts show, people copy. So an address there is one that gets no advice.
+    def shown(node: Any) -> Iterator[str]:
+        for key, value in node.items() if isinstance(node, dict) else enumerate(node):
+            if isinstance(value, (dict, list)):
+                yield from shown(value)
+            elif key == "description":
+                yield from (found.rstrip(".") for found in re.findall(r"\b(?:env|file|vault|openbao|aws|aws-sm|gcp|gcp-sm|azure|azure-kv)://[^\s,;)\"']+", value))
+    addresses = [address for path in sorted((REPO / "source").rglob("*.json")) for address in shown(json.loads(path.read_text()))]
+    wrong = [address for address in addresses if not new.is_valid(address)]
+    check("no text of the source shows an address that gets advice", len(addresses) > 3 and not wrong and not new.is_valid("vault://airbyte/token"), f"{len(addresses)} addresses, with advice: {wrong}")
     shutil.rmtree(root, ignore_errors=True)
 
 
@@ -2500,6 +2511,76 @@ runpy.run_path({example!r}, run_name="__main__")
 }
 
 
+def the_example_tool_shows_no_secret_and_ends() -> None:
+    """People start their own tool from conformance/example_tool.py. So its mistakes would come back in theirs."""
+    print("\nthe example tool:")
+
+    root = sandbox()
+    version = _load_script("build_schema", root / "scripts").version_of_the_source()
+    run(root, "scripts/publish.py")
+    secret = "FAKE-S3cret-Pa55word"
+    output = {"exposeId": "trips", "kind": "table", "contract": {"schema": [{"name": "id", "type": "string"}]}, "binding": {"platform": "local", "format": "csv", "location": {"path": "trips.csv"}}}
+    start = {"fluidVersion": version, "kind": "DataProduct", "id": "bike.trips", "name": "Bike trips", "metadata": {"owner": {"team": "bike-data"}}, "exposes": [output]}
+    registry = {"schema_registry": {"url": "https://registry.example.com", "auth": {"secretRef": secret}}}
+    source = {"kind": "kafka", "mode": "streaming", "connection": {"secretRef": "env://KAFKA"}, "streams": ["trips"]}
+    build = {"id": "load", "pattern": "acquisition", "engine": "kafka-connect", "properties": {"source": source, "sink": {"format": "iceberg"}, "kafka-connect": registry}}
+    at = "/builds/0/properties/kafka-connect/schema_registry/auth/secretRef"
+
+    def says(name: str, text: Any, code: int, *words: str, file: str = "contract.yaml", never: str = secret) -> None:
+        path = root / file
+        path.write_text(text if isinstance(text, str) else json.dumps(text))
+        try:
+            r = subprocess.run([PYTHON, str(root / "conformance" / "example_tool.py"), str(path)], capture_output=True, text=True, cwd=root, timeout=60)
+        except subprocess.TimeoutExpired:
+            check(name, False, "no end after 60 seconds")
+            return
+        said = r.stdout + r.stderr
+        check(name, r.returncode == code and all(word in said for word in words) and never not in said, f"exit={r.returncode} {said[-300:]}")
+
+    says("a contract that is right gets no advice for nothing", start, 0, "right", never="advice")
+    says("a password in place of a reference gets advice", {**start, "builds": [build]}, 0, "right", "advice:", f"{at}: unknown-secret-address")
+    says("and 0.7.7 refuses it, without a word of the password", {**start, "fluidVersion": "0.7.7", "builds": [build]}, 1, "not right", f"{at}: ")
+    says("a refused value is not shown, only its place and the rule", {**start, "builds": [{**build, "outputs": secret}]}, 1, '/builds/0/outputs: type "array"')
+    says("a line of YAML that cannot be read is not shown", f"id: a\npassword: {secret}: x\n", 2, "cannot read", "line 2, column ")
+    says("nor one of JSON", f'{{"id": "a",\n "password": "{secret}" "x"}}', 2, "cannot read", "line 2, column ", file="contract.json")
+    says("nor a version that is no text", f"id: a\nfluidVersion:\n  password: {secret}\n", 1, "not right", "/fluidVersion: ")
+    glued = {**start, "exposes": [{**output, "labels": "HERE"}]}
+    says("nor a name that is a value by mistake", json.dumps(glued).replace('"HERE"', f"{{password:{secret}}}"), 1, "/exposes/0/labels/*: type")
+    twice = {"exposes": [{"exposeId": "trips"}, {"exposeId": "trips"}]}
+    says("also when one of the five rules finds the mistake", {**start, "environments": {f"password:{secret}": twice}}, 1, "/environments/*/exposes/1/exposeId: rule output-id")
+    says("a file that is nested too deep is no wrong contract", "[" * 100_000, 2, "RecursionError", file="contract.json")
+
+    def nested(first: str, levels: int, each: str = "{{ name: c, type: struct, fields: [{} ] }}") -> str:
+        """Columns inside of columns: ten aliases of the level below, on each level."""
+        lines = [f"  com.example.columns:\n    c0: &c0 {first}"]
+        lines += [f"    c{i}: &c{i} " + each.format(", ".join([f"*c{i - 1}"] * 10)) for i in range(1, levels)]
+        head = [f"{key}: {json.dumps(value)}" for key, value in start.items() if key != "exposes"]
+        tail = ["exposes:", "  - exposeId: trips", "    kind: table", f"    contract: {{ schema: [*c{levels - 1}] }}", f"    binding: {json.dumps(output['binding'])}"]
+        return "\n".join([*head, "extensions:", *lines, *tail])
+
+    column = "{ name: c, type: string }"
+    says("a few aliases are fine", nested(column, 3), 0, "right")
+    for name, text in (
+        ("whose aliases stand for billions of values", nested(column, 10)),
+        ("with an alias inside of its own node", nested("{ name: c, type: struct, fields: [*c0] }", 1)),
+        ("with a list of pairs in a list of pairs", nested(column, 10, "!!pairs [ {} ]").replace("*c", "a: *c")),
+        ("with merge keys on ten levels", nested(column, 10, "{{ <<: [{}] }}")),
+        ("with a long text and many aliases of it", nested("{ name: c, type: string, description: &d " + "x" * 50_000 + ", tags: [" + ", ".join(["*d"] * 200) + "] }", 1)),
+    ):
+        says(f"a small file {name} ends at once", text, 2, "TooLarge")
+    says("so does a JSON file with too many values", {**start, "requiredExtensions": [1, "a"] * 30_000}, 2, "TooLarge", file="contract.json")
+
+    rules = root / "conformance" / "consistency.py"
+    kept = rules.read_text()
+    rules.write_text(kept + "\n\ndef problems(contract):\n    raise ValueError(contract)\n")
+    says("a crash does not show what the tool was working on", {**start, "labels": {"note": secret}}, 2, "ValueError")
+    rules.write_text(kept)
+    (root / "schema" / version / "advice.json").unlink()
+    says("without the file with the advice, the tool says that it did not check it", start, 0, "right", "not checked")
+    says("and 0.7.7 has none", {**start, "fluidVersion": "0.7.7"}, 0, "right", never="advice")
+    shutil.rmtree(root, ignore_errors=True)
+
+
 def check_tool_judges_a_foreign_tool() -> None:
     print("\ntest your tool:")
 
@@ -2569,9 +2650,9 @@ def check_tool_judges_a_foreign_tool() -> None:
     check("{} takes the path in the middle of a command", r.returncode == 0, told(r))
 
     text = example.read_text()
-    line = "return [f\"{p['pointer']}: rule {p['rule']}\" for p in problems(contract)]"
+    line = "wrong = [f\"{place(p['pointer'].split('/')[1:])}: rule {p['rule']}\" for p in problems(contract)]"
     assert line in text, "the line of the example tool that reports the rules"
-    example.write_text(text.replace(line, "return []"))
+    example.write_text(text.replace(line, "wrong = []"))
     r = judge(*good)
     check("the example tool without the five rules is red", r.returncode == 1 and "two outputs have the same exposeId" in r.stdout, told(r))
     example.write_text(text)
@@ -3409,6 +3490,7 @@ if __name__ == "__main__":
         runners_notice_a_wrong_advice()
         shared_extensions_are_checked()
         rules_of_consistency_have_cases()
+        the_example_tool_shows_no_secret_and_ends()
         check_tool_judges_a_foreign_tool()
         compat_gate_is_sound()
         drift_gate_is_load_bearing()

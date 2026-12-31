@@ -110,7 +110,7 @@ Each entry requires `exposeId`, `kind`, `contract` and `binding`, and is closed.
 | `dq.rules[].id` | Rule id. | ✅ |
 | `dq.rules[].type` | `freshness` \| `completeness` \| `uniqueness` \| `valid_values` \| `accuracy` \| `schema` \| `anomaly_detection` \| `drift_detection`. | ✅ |
 | `dq.rules[].severity` | `info` \| `warn` \| `error` \| `critical`. | ✅ |
-| `dq.rules[].selector` | Predicate or column the rule applies to (e.g. `"amount > 0"`). | |
+| `dq.rules[].selector` | What the rule looks at, such as the name of a column. | |
 | `dq.rules[].threshold` | Numeric threshold for the operator. | |
 | `dq.rules[].operator` | `>=` \| `>` \| `<=` \| `<` \| `==` \| `!=`. | |
 | `dq.rules[].window` | ISO-8601 duration window (e.g. `PT15M`). | |
