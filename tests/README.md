@@ -167,6 +167,28 @@ list says that it gets none. A case without `advice` says nothing about it. Each
 object has exactly `pointer` and `id`. A failed rule counts only when the rule has a
 `description`. Its `title` is the id. The same pointer and id count once.
 
+Three pieces of advice need code, because a schema cannot compare an environment with the
+contract. An environment can name another platform for an output. Then nothing of the
+`binding` in the contract counts there, also not what protects the data:
+
+| `id` | The `binding` in the contract | The `binding` in the environment |
+|---|---|---|
+| `lost-encryption` | sets the encryption: it has `encryption`, and its `kms` is not `none` | has no `encryption` |
+| `lost-principals` | keeps somebody out: it has `principals`, and at least one of them has an empty list (`[]`), so nothing is granted to that one | has no `principals` |
+| `lost-governance` | says who can read what: `governance.lakeFormation` has `grants`, `tags` or a `rowFilter`, and not an empty one | has no `governance` |
+
+The pointer is the `binding` in the environment, such as
+`/environments/prod/exposes/0/binding`. A member there is enough, also when it limits
+nothing, such as `encryption: { kms: none }`. When the environment names the platform
+`local`, the machine where the tool runs, there is none of this advice, because a key or
+a principal has no use there. Nor is there any for an output that the contract does not
+have.
+
+The texts are in the second schema too, as definitions that have the id as their name. No
+rule refers to them. A version without such a definition does not have this advice: in
+the first preview, a `binding` always changes member by member, so nothing is lost.
+`conformance/environments.py` and `conformance/environments.mjs` have the rule as code.
+
 A tool can group its messages by the id, or translate them, without reading their text.
 
 ### Tools

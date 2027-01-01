@@ -3482,6 +3482,956 @@
           "id": "container-of-the-platform"
         }
       ]
+    },
+    {
+      "description": "an environment on another platform without the encryption, the principals and the governance of the contract",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/trips"
+              },
+              "encryption": {
+                "kms": "alias/fluid/trips"
+              },
+              "principals": {
+                "analysts": "arn:aws:iam::123456789012:role/analytics-reader",
+                "stewards": []
+              },
+              "governance": {
+                "lakeFormation": {
+                  "grants": [
+                    {
+                      "principal": "arn:aws:iam::123456789012:role/analytics-reader",
+                      "permissions": [
+                        "SELECT"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "trips"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/environments/prod/exposes/0/binding",
+          "id": "lost-encryption"
+        },
+        {
+          "pointer": "/environments/prod/exposes/0/binding",
+          "id": "lost-governance"
+        },
+        {
+          "pointer": "/environments/prod/exposes/0/binding",
+          "id": "lost-principals"
+        }
+      ]
+    },
+    {
+      "description": "the same environment with all three, each asking for nothing",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/trips"
+              },
+              "encryption": {
+                "kms": "alias/fluid/trips"
+              },
+              "principals": {
+                "analysts": "arn:aws:iam::123456789012:role/analytics-reader",
+                "stewards": []
+              },
+              "governance": {
+                "lakeFormation": {
+                  "grants": [
+                    {
+                      "principal": "arn:aws:iam::123456789012:role/analytics-reader",
+                      "permissions": [
+                        "SELECT"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "trips"
+                  },
+                  "encryption": {
+                    "kms": "none"
+                  },
+                  "principals": {
+                    "analysts": [],
+                    "stewards": []
+                  },
+                  "governance": {}
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": []
+    },
+    {
+      "description": "an environment on another platform with one of two that the contract has",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/trips"
+              },
+              "encryption": {
+                "kms": "alias/fluid/trips"
+              },
+              "principals": {
+                "analysts": "arn:aws:iam::123456789012:role/analytics-reader",
+                "stewards": []
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "trips"
+                  },
+                  "principals": {
+                    "analysts": "group:analysts@acme.example",
+                    "stewards": []
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/environments/prod/exposes/0/binding",
+          "id": "lost-encryption"
+        }
+      ]
+    },
+    {
+      "description": "an environment on another platform, without the key that the product makes, the tags and the row filter",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/trips"
+              },
+              "encryption": {}
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/stations"
+              },
+              "governance": {
+                "lakeFormation": {
+                  "tags": {
+                    "domain": "mobility"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "exposeId": "riders",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/riders"
+              },
+              "governance": {
+                "lakeFormation": {
+                  "rowFilter": {
+                    "name": "berlin",
+                    "rowExpression": "city = 'Berlin'"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "trips"
+                  }
+                }
+              },
+              {
+                "exposeId": "stations",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "stations"
+                  }
+                }
+              },
+              {
+                "exposeId": "riders",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "riders"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/environments/prod/exposes/0/binding",
+          "id": "lost-encryption"
+        },
+        {
+          "pointer": "/environments/prod/exposes/1/binding",
+          "id": "lost-governance"
+        },
+        {
+          "pointer": "/environments/prod/exposes/2/binding",
+          "id": "lost-governance"
+        }
+      ]
+    },
+    {
+      "description": "an environment on another platform, where the contract has nothing that limits",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/trips"
+              },
+              "encryption": {
+                "kms": "none"
+              },
+              "principals": {
+                "analysts": "arn:aws:iam::123456789012:role/analytics-reader"
+              },
+              "governance": {
+                "lakeFormation": {
+                  "registerLocation": true,
+                  "bucketPolicy": "none",
+                  "grants": [],
+                  "tags": {}
+                }
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "trips"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": []
+    },
+    {
+      "description": "an environment in another format on the same platform keeps all three",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/trips"
+              },
+              "encryption": {
+                "kms": "alias/fluid/trips"
+              },
+              "principals": {
+                "analysts": "arn:aws:iam::123456789012:role/analytics-reader",
+                "stewards": []
+              },
+              "governance": {
+                "lakeFormation": {
+                  "grants": [
+                    {
+                      "principal": "arn:aws:iam::123456789012:role/analytics-reader",
+                      "permissions": [
+                        "SELECT"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "aws",
+                  "format": "redshift_table",
+                  "location": {
+                    "database": "bikes",
+                    "schema": "public",
+                    "table": "trips"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": []
+    },
+    {
+      "description": "an environment on the machine where the tool runs",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/trips"
+              },
+              "encryption": {
+                "kms": "alias/fluid/trips"
+              },
+              "principals": {
+                "analysts": "arn:aws:iam::123456789012:role/analytics-reader",
+                "stewards": []
+              },
+              "governance": {
+                "lakeFormation": {
+                  "grants": [
+                    {
+                      "principal": "arn:aws:iam::123456789012:role/analytics-reader",
+                      "permissions": [
+                        "SELECT"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "environments": {
+          "dev": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "local",
+                  "format": "parquet",
+                  "location": {
+                    "path": "out/trips.parquet"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": []
+    },
+    {
+      "description": "an environment in a cloud, where the contract is on a computer and already names the key",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "local",
+              "format": "parquet",
+              "location": {
+                "path": "out/trips.parquet"
+              },
+              "encryption": {
+                "kms": "alias/fluid/trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "trips"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/environments/prod/exposes/0/binding",
+          "id": "lost-encryption"
+        }
+      ]
+    },
+    {
+      "description": "several environments with the outputs in another order, and a name with a slash and a tilde",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/trips"
+              },
+              "encryption": {
+                "kms": "alias/fluid/trips"
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/stations"
+              },
+              "principals": {
+                "analysts": "arn:aws:iam::123456789012:role/analytics-reader",
+                "stewards": []
+              }
+            }
+          }
+        ],
+        "environments": {
+          "test": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "tags": [
+                  "test"
+                ]
+              }
+            ]
+          },
+          "eu/west~1": {
+            "exposes": [
+              {
+                "exposeId": "stations",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "stations"
+                  }
+                }
+              },
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "trips"
+                  }
+                }
+              }
+            ]
+          },
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "stations",
+                "tags": [
+                  "prod"
+                ]
+              },
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "trips"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/environments/eu~1west~01/exposes/0/binding",
+          "id": "lost-principals"
+        },
+        {
+          "pointer": "/environments/eu~1west~01/exposes/1/binding",
+          "id": "lost-encryption"
+        },
+        {
+          "pointer": "/environments/prod/exposes/1/binding",
+          "id": "lost-encryption"
+        }
+      ]
+    },
+    {
+      "description": "an environment with an output that the contract does not have, and one without an exposeId",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/trips"
+              },
+              "encryption": {
+                "kms": "alias/fluid/trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "stations",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "stations"
+                  }
+                }
+              },
+              {
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "trips"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": []
+    },
+    {
+      "description": "an environment with the platform in capital letters, which is another name",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/trips"
+              },
+              "encryption": {
+                "kms": "alias/fluid/trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "AWS",
+                  "format": "iceberg",
+                  "location": {
+                    "bucket": "acme-lake",
+                    "path": "warehouse/trips"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "advice": [
+        {
+          "pointer": "/environments/prod/exposes/0/binding",
+          "id": "lost-encryption"
+        },
+        {
+          "pointer": "/environments/prod/exposes/0/binding/platform",
+          "id": "unknown-name"
+        }
+      ]
     }
   ]
 }

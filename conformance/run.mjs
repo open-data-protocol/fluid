@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import Ajv from 'ajv/dist/2020.js'
 import { problems } from './consistency.mjs'
-import { applied } from './environments.mjs'
+import { applied, lost } from './environments.mjs'
 
 const TESTS = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'tests')
 
@@ -84,12 +84,13 @@ function errorsOf(validate, contract) {
   }))
 }
 
-// The advice for a contract. Only a rule with a text for people is advice, and its
-// title is the id; the others are parts of one. The same place and id count once.
+// The advice for a contract, from the schema and from the code. Only a rule with a text for
+// people is advice, and its title is the id; the others are parts of one. The same place and
+// id count once.
 function adviceOf(advise, contract) {
-  if (advise(contract)) return []
-  const given = advise.errors.filter((e) => e.parentSchema?.description)
-  return [...new Set(given.map((e) => JSON.stringify([e.instancePath, e.parentSchema.title])))]
+  const errors = advise(contract) ? [] : advise.errors
+  const given = errors.filter((e) => e.parentSchema?.description).map((e) => JSON.stringify([e.instancePath, e.parentSchema.title]))
+  return [...new Set([...given, ...pairs(lost(contract), 'id')])]
 }
 
 // What differs between two complete lists, or an empty text.

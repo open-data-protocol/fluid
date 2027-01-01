@@ -23,7 +23,9 @@ Two more files are about **advice**. A contract that gets advice is still valid.
 - `register.json` is the register: the names that are known, such as platforms and
   formats, and what each name is.
 - `advice.json` says where in a contract such a name stands. It also has some more
-  rules, for example about the address of a secret.
+  rules, for example about the address of a secret. Under `code` it has the texts of
+  the advice that a schema cannot give.
+  [tests/README.md](../tests/README.md#advice) says when a tool gives it.
 
 `scripts/build_advice.py` makes one JSON Schema from these two files and `core/`.
 A tool checks a contract against the core first, and then against the advice. It

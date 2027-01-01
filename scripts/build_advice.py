@@ -43,6 +43,7 @@ UNKNOWN_NAME = (
     "Check the spelling, or register the name."
 )
 UNKNOWN_TYPE = "This type does not begin with a type name from the register. It is valid. Check the spelling, or register the name."
+NEEDS_CODE = "No rule refers to this, because a JSON Schema cannot compare two places in a contract. tests/README.md in the repository of FLUID says when a tool gives this advice."
 COLUMN_TYPE = "columnType"
 # The title of a rule is the id of its advice, such as unknown-name.
 ID = re.compile("[a-z]+(-[a-z]+)*")
@@ -309,7 +310,7 @@ def build_advice() -> Tuple[Dict[str, Any], Dict[str, Any], str]:
     version = core["$id"].rsplit("fluid-schema-", 1)[1][: -len(".json")]
     doc = register(core, version)
     own = read_json(ADVICE)
-    _exactly(ADVICE.name, own, ("$comment", "edition", "places", "rules", "$defs"))
+    _exactly(ADVICE.name, own, ("$comment", "edition", "places", "rules", "code", "$defs"))
     want = _wanted(core, doc, own)
 
     definitions = core["$defs"]
@@ -344,13 +345,20 @@ def build_advice() -> Tuple[Dict[str, Any], Dict[str, Any], str]:
     unused = sorted(set(made) - used)
     if unused:
         raise SourceError(f"{ADVICE.name}: nothing refers to {unused[0]!r}")
+    # A tool finds here which advice needs code in this version, and its text.
+    for name, text in own["code"].items():
+        _text(f"{ADVICE.name}: code {name!r}", text)
+        if name in made or name in definitions:
+            raise SourceError(f"{ADVICE.name}: {name!r} under code is also a definition")
+        made[name] = {"$comment": NEEDS_CODE, "title": name, "description": text}
 
     schema = {
         "$schema": core["$schema"],
         "title": f"Advice for FLUID {version}, edition {own['edition']}, with edition {doc['edition']} of the register",
         "description": "For contracts that are valid. What this schema refuses is advice, and the contract stays valid. "
         "Show the description of the rule and not the message of the validator, which can repeat a secret. The title of the rule is the id of the advice. "
-        "A failed rule without a description is a part of a larger one.",
+        "A failed rule without a description is a part of a larger one. "
+        f"Some advice needs code, and here are only its texts, as definitions: {', '.join(sorted(own['code']))}.",
         **root,
         "$defs": {name: made[name] for name in sorted(made)},
     }
@@ -403,7 +411,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     waiting = still_waiting()
     print(
         f"register, edition {doc['edition']}: {len(doc['names'])} names and {len(doc['words'])} words of {len(doc['kinds'])} kinds\n"
-        f"advice for {version}, edition {own['edition']}: {len(own['places'])} places for names, {len(own['rules'])} more rules\n"
+        f"advice for {version}, edition {own['edition']}: {len(own['places'])} places for names, {len(own['rules'])} more rules, {len(own['code'])} that need code\n"
         f"ids: {', '.join(sorted({rule['title'] for place, rule in rules_in(advice, '') if place and rule.get('description')}))}"
         + (f"\nnot in this version yet: {', '.join(waiting)}" if waiting else "")
     )

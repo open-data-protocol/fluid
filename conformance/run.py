@@ -10,7 +10,8 @@ mean something other than "the reference implementation did not crash".
 The version in work is checked too. It is the version that ``source/`` is
 written for, as long as ``schema/`` has no file for it. Its schema is made in
 memory by ``scripts/build_schema.py``. A valid case of this version can also say
-which advice it gets; ``scripts/build_advice.py`` makes the schema for that.
+which advice it gets; ``scripts/build_advice.py`` makes the schema for that, and
+``environments.py`` has the advice that needs code.
 
 From 0.8 on, a valid contract must also be consistent, by the rules in
 ``consistency.py``. A case names the problems of its contract. A valid case that
@@ -77,7 +78,7 @@ sys.path.insert(0, str(REPO / "scripts"))  # the scripts import schema_versions 
 
 from build_schema import SourceError, build, extensions, version_in_work, version_of_the_source  # noqa: E402
 from consistency import RULES, SINCE, problems  # noqa: E402
-from environments import applied  # noqa: E402
+from environments import applied, lost  # noqa: E402
 from schema_versions import corpus_folder, published, schema_path, version_key, versions_here  # noqa: E402
 
 EXTENSIONS = "extensions"  # the folder in tests/ with the cases for shared extensions
@@ -458,6 +459,7 @@ def _result(case: Dict[str, Any], rules: bool, advisor: Any) -> Dict[str, Any]:
         return {"ok": True}
     # Only a rule with a text for people is advice, and its title is the id. The others are parts of one.
     given = {(_pointer(e), e.schema["title"]) for e in advisor.iter_errors(contract) if isinstance(e.schema, dict) and e.schema.get("description")}
+    given |= {(one["pointer"], one["id"]) for one in lost(contract)}
     return _compare("advice", given, case["advice"], "id")
 
 

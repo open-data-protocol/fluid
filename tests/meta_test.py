@@ -2120,6 +2120,10 @@ def _advice_mistakes(example: str) -> List[Tuple[str, Callable[[Path], None], Li
             [airflow, "one step below"],
         ),
         ("a definition with a name of the core", advice(lambda d: d["$defs"].update({"identifier": {}})), ["'identifier'", "also in the core"]),
+        ("an id that needs code, without a text", advice(lambda d: d["code"].update({"lost-encryption": ""})), ["'lost-encryption'", "must be a text"]),
+        ("an id that needs code, in another form", advice(lambda d: d["code"].update({"Lost key": "x"})), ["Lost key", "needs a title"]),
+        ("an id that needs code, with the name of a definition", advice(lambda d: d["code"].update({"binding": "x"})), ["'binding'", "also a definition"]),
+        ("an id that needs code, and that a rule has with another text", advice(lambda d: d["code"].update({"unknown-name": "x"})), ["'unknown-name'", "has two texts"]),
     ]
 
 
@@ -2720,6 +2724,78 @@ def the_rule_for_environments_has_cases() -> None:
     shutil.rmtree(root, ignore_errors=True)
 
 
+# The rule for the advice about environments with one mistake. Each has to fail a case.
+LOST_GONE_WRONG = (
+    ("the encryption", 'if "encryption" in binding and', "if False and"),
+    ("a contract that asks for no key", 'binding["encryption"].get("kms") != "none"', "True"),
+    ("the key that the product makes", 'binding["encryption"].get("kms") != "none"', 'binding["encryption"].get("kms", "none") != "none"'),
+    ("the grants", '("grants", "tags", "rowFilter")', '("tags", "rowFilter")'),
+    ("the tags", '("grants", "tags", "rowFilter")', '("grants", "rowFilter")'),
+    ("the row filter", '("grants", "tags", "rowFilter")', '("grants", "tags")'),
+    ("a governance that limits nothing", 'if any(lake.get(part) for part in ("grants", "tags", "rowFilter")):', 'if "governance" in binding:'),
+    ("the principals", 'if [] in binding.get("principals", {}).values():', "if False:"),
+    ("principals that all have an identity", 'if [] in binding.get("principals", {}).values():', 'if binding.get("principals"):'),
+    ("one principal of several", 'if [] in binding.get("principals", {}).values():', 'if {*map(str, binding.get("principals", {}).values())} == {"[]"}:'),
+    ("the same platform", 'not in (old["platform"], "local")', 'not in ("local",)'),
+    ("the machine where the tool runs", 'not in (old["platform"], "local")', 'not in (old["platform"],)'),
+    ("a contract on that machine", 'if old and new and new["platform"] not in', 'if old and new and old["platform"] != "local" and new["platform"] not in'),
+    ("what the environment names", "for member in _protection(old) if member not in new]", "for member in _protection(old)]"),
+    ("the place of an output", 'bindings.get(output.get("exposeId"))', "list(bindings.values())[i]"),
+    ("an output that is not there", 'bindings.get(output.get("exposeId"))', 'bindings[output.get("exposeId")]'),
+    ("an output without an exposeId", 'bindings.get(output.get("exposeId"))', 'bindings.get(output["exposeId"])'),
+    ("the tilde in a pointer", '.replace("~", "~0")', ""),
+    ("the slash in a pointer", '.replace("/", "~1")', ""),
+)
+
+
+def the_advice_that_needs_code_has_cases() -> None:
+    print("\nadvice that needs code:")
+
+    root = sandbox()
+    work = _load_script("build_schema", root / "scripts").version_in_work()
+    rule = root / "conformance" / "environments.py"
+    pristine = rule.read_text()
+    folder = root / "tests" / _folder(work)
+    cases = [c for path in sorted(folder.glob("*.json")) for c in json.loads(path.read_text())["cases"] if "advice" in c]
+    ids = set(json.loads((root / "source" / "advice.json").read_text())["code"])
+
+    def noticed(text: str) -> bool:
+        """Whether a case has other advice than the rule in this text gives, or stops it."""
+        made: Dict[str, Any] = {}
+        exec(compile(text, str(rule), "exec"), made)
+        for case in cases:
+            try:
+                given = made["lost"](case["contract"])
+            except (KeyError, IndexError):
+                return True
+            if {(one["pointer"], one["id"]) for one in given} != {(one["pointer"], one["id"]) for one in case["advice"] if one["id"] in ids}:
+                return True
+        return False
+
+    named = {one["id"] for c in cases for one in c["advice"]}
+    check("the cases pass as shipped, and each id has one", len(ids) > 2 and not noticed(pristine) and ids <= named, f"{sorted(ids - named)}")
+    for name, old, new in LOST_GONE_WRONG:
+        assert pristine.count(old) == 1, f"{name}: {old!r} is not in environments.py once"
+        check(f"a case notices a wrong rule about {name}", noticed(pristine.replace(old, new)))
+    _, old, new = LOST_GONE_WRONG[0]
+    rule.write_text(pristine.replace(old, new))
+    r = run(root, "conformance/run.py", "--version", work, "--group", "advice-rules")
+    check("the runner asks this rule too", r.returncode == 1 and "the advice is not as declared" in r.stdout, f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-200:]}")
+    shutil.rmtree(root, ignore_errors=True)
+
+    # What a new part means for the data, somebody has to decide.
+    definitions = _load_script("build_schema").build()["$defs"]
+    governance = definitions["bindingGovernance"]["properties"]
+    for place, parts, protects, others in (
+        ("a binding", definitions["binding"]["properties"], "encryption governance principals", "platform format location icebergConfig vectorConfig tags labels properties packaging serialization extensions"),
+        ("the encryption", definitions["binding"]["properties"]["encryption"]["properties"], "kms", ""),
+        ("the governance", governance, "lakeFormation", ""),
+        ("the governance with Lake Formation", governance["lakeFormation"]["properties"], "grants tags rowFilter", "registerLocation bucketPolicy maskedViews"),
+    ):
+        new = set(parts) ^ {*protects.split(), *others.split()}
+        check(f"each part of {place} is known here, as one that protects the data or one that does not", not new, f"{sorted(new)}: does it protect the data? Then environments.py counts it")
+
+
 # Tools to test check_tool.py with. {example} is the path of the example tool.
 TOOLS_UNDER_TEST = {
     "yes": "",
@@ -2778,6 +2854,11 @@ def the_example_tool_shows_no_secret_and_ends() -> None:
     says("a contract that is right gets no advice for nothing", start, 0, "right", never="advice")
     says("a password in place of a reference gets advice", {**start, "builds": [build]}, 0, "right", "advice:", f"{at}: unknown-secret-address")
     says("and 0.7.7 refuses it, without a word of the password", {**start, "fluidVersion": "0.7.7", "builds": [build]}, 1, "not right", f"{at}: ")
+    lake = {**output, "binding": {"platform": "aws", "format": "csv", "location": {"bucket": "acme-lake", "path": "trips"}, "encryption": {"kms": "product"}}}
+    table = {"platform": "gcp", "format": "bigquery_table", "location": {"project": "acme-prod", "dataset": "bikes", "table": "trips"}}
+    moved = {**start, "exposes": [lake], "environments": {"prod": {"exposes": [{"exposeId": "trips", "binding": table}]}}}
+    says("an environment on another platform that loses the key gets advice", moved, 0, "right", "advice:", "/environments/prod/exposes/0/binding: lost-encryption. The contract sets")
+    says("and the first preview has no such advice, because a key stays there", {**moved, "fluidVersion": "0.8.0-preview.1"}, 0, "right", never="lost-")
     says("a refused value is not shown, only its place and the rule", {**start, "builds": [{**build, "outputs": secret}]}, 1, '/builds/0/outputs: type "array"')
     says("a line of YAML that cannot be read is not shown", f"id: a\npassword: {secret}: x\n", 2, "cannot read", "line 2, column ")
     says("nor one of JSON", f'{{"id": "a",\n "password": "{secret}" "x"}}', 2, "cannot read", "line 2, column ", file="contract.json")
@@ -3783,6 +3864,7 @@ if __name__ == "__main__":
         shared_extensions_are_checked()
         rules_of_consistency_have_cases()
         the_rule_for_environments_has_cases()
+        the_advice_that_needs_code_has_cases()
         the_example_tool_shows_no_secret_and_ends()
         the_examples_on_the_pages_are_checked()
         check_tool_judges_a_foreign_tool()
