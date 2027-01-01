@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "relationships",
   "description": "The semantic model's named relationships and validity windows, which came from the 0.7.7 preview.",
   "cases": [
     {
       "description": "a relationship and a validity window",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -106,7 +106,7 @@
     {
       "description": "a relationship without its target",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -211,7 +211,7 @@
     {
       "description": "a relationship without a name",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -316,7 +316,7 @@
     {
       "description": "a relationship without its columns",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -419,7 +419,7 @@
     {
       "description": "a relationship without the target's columns",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -522,7 +522,7 @@
     {
       "description": "a relationship without a cardinality",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -627,7 +627,7 @@
     {
       "description": "a relationship with an unknown member",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -734,7 +734,7 @@
     {
       "description": "a relationship with a cardinality outside the list",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -839,7 +839,7 @@
     {
       "description": "a relationship with a join outside the list",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -944,7 +944,7 @@
     {
       "description": "a relationship over no column",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1047,7 +1047,7 @@
     {
       "description": "a relationship to no column",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1150,7 +1150,7 @@
     {
       "description": "a shared column named twice",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1256,7 +1256,7 @@
     {
       "description": "a list of shared columns that is empty",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1359,7 +1359,7 @@
     {
       "description": "a point in time with no name",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1464,7 +1464,7 @@
     {
       "description": "a validity window with an unknown member",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1571,7 +1571,7 @@
     {
       "description": "a validity window with a chain outside the list",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1676,7 +1676,7 @@
     {
       "description": "the start of a validity window as a text",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",

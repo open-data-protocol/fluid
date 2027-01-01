@@ -348,7 +348,7 @@ def check_case(files: Files, schemas: Dict[str, Any]) -> Tuple[List[str], Dict[s
         addresses = expected["files"]
         if not all(isinstance(value, str) for pair in addresses.items() for value in pair):
             raise Broken(f"{EXPECTED}: files is not a list of addresses with one file each")
-        wrong = schema_errors(schemas["odps-4.3-draft"], product, PRODUCT)
+        wrong = schema_errors(schemas["odps-4.3-rc"], product, PRODUCT)
         if wrong:
             return wrong, {}
         case = Case(files, addresses, schemas)

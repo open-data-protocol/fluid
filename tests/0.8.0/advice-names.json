@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "advice-names",
   "description": "Advice about names that are not in the register, at each place that takes such a name. Every contract here is valid.",
   "cases": [
     {
       "description": "unknown platform, format and encodings of an output",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -66,7 +66,7 @@
     {
       "description": "registered platform, format and encodings of an output",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -108,7 +108,7 @@
     {
       "description": "unknown engine, materialization, runtime, orchestrator and channel of a build",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -194,7 +194,7 @@
     {
       "description": "registered engine, materialization, runtime, orchestrator and channel of a build",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -259,7 +259,7 @@
     {
       "description": "unknown language of the logic in a build",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -310,7 +310,7 @@
     {
       "description": "registered language of the logic in a build",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -356,7 +356,7 @@
     {
       "description": "unknown names at each place of an acquisition",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -456,7 +456,7 @@
     {
       "description": "registered names at each place of an acquisition",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -531,7 +531,7 @@
     {
       "description": "unknown framework, law, transfer mechanism, orchestrator and container",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -609,7 +609,7 @@
     {
       "description": "registered framework, law, transfer mechanism, orchestrator and container",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -666,7 +666,7 @@
     {
       "description": "unknown kinds of channel for an alert and a breach",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -727,7 +727,7 @@
     {
       "description": "registered kinds of channel for an alert and a breach",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -779,7 +779,7 @@
     {
       "description": "two unknown names at one place count once",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -828,7 +828,7 @@
     {
       "description": "unknown platform and format in the override for an environment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -892,7 +892,7 @@
     {
       "description": "registered platform and format in the override for an environment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -947,7 +947,7 @@
     {
       "description": "an extension without a domain name in the override for an environment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -997,7 +997,7 @@
     {
       "description": "a column type with its size, in capital letters",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1035,7 +1035,7 @@
     {
       "description": "a column type with the type of its members",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1073,7 +1073,7 @@
     {
       "description": "a column type with a blank before it",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1111,7 +1111,7 @@
     {
       "description": "a known column type over two lines",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1149,7 +1149,7 @@
     {
       "description": "a column type with a typing error",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1192,7 +1192,7 @@
     {
       "description": "a column type with a letter that the known name does not have",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1235,7 +1235,7 @@
     {
       "description": "a column type with a hyphen after a known name",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1278,7 +1278,7 @@
     {
       "description": "a column type with the number of its members",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1316,7 +1316,7 @@
     {
       "description": "an unknown column type over two lines",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1359,7 +1359,7 @@
     {
       "description": "an engine that begins with dbt-",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1404,7 +1404,7 @@
     {
       "description": "the same engine without the hyphen",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1454,7 +1454,7 @@
     {
       "description": "an extension with a domain name, also required",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1498,7 +1498,7 @@
     {
       "description": "a registered extension without a domain name",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1542,7 +1542,7 @@
     {
       "description": "an unknown extension without a domain name, also required",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1595,7 +1595,7 @@
     {
       "description": "an extension with a version number, which is no domain name",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",
@@ -1648,7 +1648,7 @@
     {
       "description": "an unknown extension without a domain name on an output",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "bike_trips",
         "name": "Bike trips",

@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "primitives",
   "description": "The shared primitive grammars referenced throughout the document: identifier, semver, semverRange, tags, labels, isoDuration, availabilityPct and lifecycleState. Each is exercised at one or more of its real usage sites (exposeId, expose.version, qos, lifecycle, consumes), not only where the envelope group already pins it down.",
   "cases": [
     {
       "description": "a document exercising tags, labels, semver with prerelease and build metadata, QoS availability and freshness, lifecycle state and retention, and a consumed version constraint together",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -50,7 +50,7 @@
     {
       "description": "top-level tags is an empty array and top-level labels is an empty object",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -75,7 +75,7 @@
     {
       "description": "QoS availability sits at the exact 100 percent upper boundary",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -99,7 +99,7 @@
     {
       "description": "lifecycle retention combines date and time units in one ISO-8601 duration",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -123,7 +123,7 @@
     {
       "description": "a consumed product id mixes an internal dot and hyphen in the identifier's middle",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -149,7 +149,7 @@
     {
       "description": "the expose id is a single underscore character",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -172,7 +172,7 @@
     {
       "description": "a consumed version constraint uses a compound range expression rather than a bare semver",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -198,7 +198,7 @@
     {
       "description": "a top-level tag contains an uppercase letter",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -223,7 +223,7 @@
     {
       "description": "the tags array repeats the same value twice",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -248,7 +248,7 @@
     {
       "description": "a top-level label value is a number instead of a string",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -273,7 +273,7 @@
     {
       "description": "the QoS freshness SLO omits the ISO-8601 duration's leading P",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -298,7 +298,7 @@
     {
       "description": "the QoS availability target exceeds 100 percent",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -323,7 +323,7 @@
     {
       "description": "the expose version is prefixed with a literal v",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -348,7 +348,7 @@
     {
       "description": "the expose version's major segment carries a leading zero",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -373,7 +373,7 @@
     {
       "description": "the expose lifecycle state is a value outside the vocabulary",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -398,7 +398,7 @@
     {
       "description": "the expose id ends with a hyphen",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -422,7 +422,7 @@
     {
       "description": "the expose id begins with a dot",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -446,7 +446,7 @@
     {
       "description": "the consumed version constraint is a number instead of a string",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -473,7 +473,7 @@
     {
       "description": "the expose id contains a space in the middle",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -497,7 +497,7 @@
     {
       "description": "the expose id is a single hyphen character",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -521,7 +521,7 @@
     {
       "description": "the expose version omits the patch segment",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -546,7 +546,7 @@
     {
       "description": "the expose version's prerelease segment contains an underscore",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -571,7 +571,7 @@
     {
       "description": "a top-level tag ends with a hyphen",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -596,7 +596,7 @@
     {
       "description": "top-level tags is a string instead of an array",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -621,7 +621,7 @@
     {
       "description": "top-level labels is an array instead of an object",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -646,7 +646,7 @@
     {
       "description": "the QoS freshness SLO is the bare duration designator with no unit components",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -671,7 +671,7 @@
     {
       "description": "lifecycle retention lists a day component before the year component",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -696,7 +696,7 @@
     {
       "description": "the QoS availability target omits the percent sign",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -721,7 +721,7 @@
     {
       "description": "the expose lifecycle state is set to the preview vocabulary value",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -745,7 +745,7 @@
     {
       "description": "a time of 200 milliseconds, as a fraction of a second",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -786,7 +786,7 @@
     {
       "description": "a time with hours, minutes and a fraction of a second",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -827,7 +827,7 @@
     {
       "description": "a fraction of a second without a digit before the point",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -874,7 +874,7 @@
     {
       "description": "a fraction of a second written with a comma",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -921,7 +921,7 @@
     {
       "description": "a fraction of a minute",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

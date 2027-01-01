@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "expose-policy",
   "description": "The exposePolicy block reached via exposes[].policy: its own closed property set, the authn enum, the authz sub-object (closed property set, columnRestrictions items' closed property set and access enum, and from 0.7.6 access: mask with its mask rule and rowFilters items' required principal/where, name pattern and closed property set), the privacy sub-object (closed property set, masking items' required column/strategy, closed property set and strategy enum, rowLevelPolicy's required expression and closed property set), and the classification enum.",
   "cases": [
     {
       "description": "policy block populated with authn, authz, privacy, and classification",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -69,7 +69,7 @@
     {
       "description": "policy carries an unrecognized top-level property",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -98,7 +98,7 @@
     {
       "description": "authn value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -125,7 +125,7 @@
     {
       "description": "authz carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -156,7 +156,7 @@
     {
       "description": "columnRestrictions item carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -194,7 +194,7 @@
     {
       "description": "columnRestrictions access value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -229,7 +229,7 @@
     {
       "description": "authz masks a column for one principal and filters rows for another (0.7.6)",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -268,7 +268,7 @@
     {
       "description": "columnRestrictions access mask without the mask rule",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -305,7 +305,7 @@
     {
       "description": "columnRestrictions mask rule on a deny restriction",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -343,7 +343,7 @@
     {
       "description": "columnRestrictions mask rule without an access",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -380,7 +380,7 @@
     {
       "description": "columnRestrictions mask rule outside the recognized set",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -418,7 +418,7 @@
     {
       "description": "rowFilters item omits the required where",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -451,7 +451,7 @@
     {
       "description": "rowFilters item omits the required principal",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -484,7 +484,7 @@
     {
       "description": "rowFilters item's where is empty",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -517,7 +517,7 @@
     {
       "description": "rowFilters item's name is not a lowercase identifier",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -548,7 +548,7 @@
     {
       "description": "rowFilters item carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -590,7 +590,7 @@
     {
       "description": "privacy carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -620,7 +620,7 @@
     {
       "description": "masking rule omits column",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -658,7 +658,7 @@
     {
       "description": "masking rule omits strategy",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -696,7 +696,7 @@
     {
       "description": "masking rule carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -733,7 +733,7 @@
     {
       "description": "masking strategy value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -764,7 +764,7 @@
     {
       "description": "rowLevelPolicy omits expression",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -798,7 +798,7 @@
     {
       "description": "rowLevelPolicy carries an unrecognized property",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -832,7 +832,7 @@
     {
       "description": "classification value outside the enum",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

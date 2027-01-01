@@ -103,7 +103,7 @@ The rules hold for a tool that knows this extension. Someone who reads the table
 
 - The core stays as it is. `sensitivity` marks personal data, `policy` says who may read and what for, `accessPolicy` who may write, `consumes` which product the memories come from, and `builds` how they are taken out of it.
 - All rules apply, and the stricter one wins. A row filter of the core also holds for memories. A column that a reader may not see is left out, even when it is the source, and the tool says so.
-- The policy of the input counts too. When its `agentPolicy` says `canStore: false`, no memory is made from it.
+- The policy of the input counts too. When it has an `agentPolicy` without `canStore: true`, no memory is made from it.
 - Without `recordedAt`, only the platform can keep a retention, so the contract needs `lifecycle.expire: true`. When both are missing, the tool cannot keep the retention and refuses.
 - A contract that relies on these rules lists the extension in `requiredExtensions`. Otherwise a tool that does not know it can ignore it.
 - The [advice](/fluid/design/0.8#what-a-check-says) of 0.8 will report a memory without `source`, personal data without `subject`, `subject` without `keptApartBy`, and `keptApartBy` without `issuers` in the extension for access by agents.

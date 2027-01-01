@@ -212,6 +212,9 @@ def doubt_about(rule: Dict[str, Any], known: Set[str]) -> str:
     ends = "$" in re.sub(r"\\.|\[(?:\\.|[^\]])*\]", "", pattern)
     if ends and rule.get("$ref") != ONE_LINE:
         return f"the pattern {pattern!r} has an end, so {{\"$ref\": \"{ONE_LINE}\"}} belongs beside it"
+    needed = [m for m, r in rule.get("properties", {}).items() if m in rule.get("required", []) and isinstance(r, dict) and "default" in r]
+    if needed:
+        return f"{needed[0]!r} is required, so its default value says nothing"
     for place, tested in rules_in(rule.get("if", {}), "if"):
         if "$ref" in tested:
             return f"{place} refers to {tested['$ref']}, and this script does not look into it"

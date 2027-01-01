@@ -182,12 +182,41 @@ jobs:
       # standard and the engine surfaces on this repo's PRs rather than in a
       # customer's container. An installation that fails, fails this job: else
       # nobody would see that the check did not run. The release also has to know
-      # every version that is published here, a preview too.
+      # every version that is published here, a preview too. A preview that no
+      # release reads yet is named with --without until one does: on the line below
+      # that runs check_reference.py, and on the one with --newest-preview.
       - name: install the reference implementation
         run: pip install data-product-forge
 
       - name: check the reference implementation against the corpus
         run: python3 conformance/check_reference.py
+
+      # The cases in tests/ go on with the source, so the cases of a published
+      # preview are only in its release. They run from its tag. A missing tag
+      # fails the checkout. After a stable version there is nothing to do here.
+      - name: find the newest published preview
+        id: preview
+        run: python3 scripts/publish.py --newest-preview >> "$GITHUB_OUTPUT"
+
+      - name: check out the release of that preview
+        if: steps.preview.outputs.version != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ steps.preview.outputs.version }}
+          path: preview
+          persist-credentials: false
+
+      # bash, so that a failure before the pipe counts. The second line fails
+      # when no case ran.
+      - name: check the reference implementation against that preview
+        if: steps.preview.outputs.version != ''
+        shell: bash
+        env:
+          VERSION: ${{ steps.preview.outputs.version }}
+        working-directory: preview
+        run: |
+          python3 conformance/check_reference.py --version "$VERSION" | tee reference.log
+          grep -Eq 'vs corpus: [1-9][0-9]* cases' reference.log
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -265,9 +294,9 @@ jobs:
           python-version: "3.12"
       - run: pip install "jsonschema[format]>=4.22" "pyyaml>=6,<7"
 
-      # The ODPS schema is a development draft that changes. The script fetches
+      # The ODPS schema is a release candidate and can change. The script fetches
       # it at a fixed commit and refuses any other bytes, so the result depends
-      # only on this repository's contents. Moving to a newer draft is an edit
+      # only on this repository's contents. Moving to a newer version is an edit
       # to interop/odps/generate.py, reviewed in a pull request.
       - name: the rules of the mapping hold
         run: python3 interop/odps/generate.py --self-test --cache /tmp/schemas

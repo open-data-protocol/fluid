@@ -223,7 +223,7 @@ Most objects are closed: a field that the schema does not know makes the contrac
 | `deniedUseCases` | What it may not be used for. | | 0.7.1 | list of `inference` \| `reasoning` \| `analysis` \| `summarization` \| `classification` \| `embedding` \| `search` \| `qa` \| `code_generation` \| `fine_tuning` \| `training` \| `rag` |
 | `canReason` | Whether an agent may use the data to reason in several steps. | | 0.7.1 | `boolean`, default `false` |
 | `canStore` | Whether an AI system may keep the data. | | 0.7.1 | `boolean`, default `false` |
-| `retentionPolicy` | How long an AI system may keep the data, and whether it must delete it. | | 0.7.1 | `object`: `maxRetentionDays`, `requireDeletion` |
+| `retentionPolicy` | How long an AI system may keep the data, and whether it must delete it. It must, unless `requireDeletion` is `false`. | | 0.7.1 | `object`: `maxRetentionDays`, `requireDeletion` |
 | `auditRequired` | Whether each use by AI is recorded. | | 0.7.1 | `boolean`, default `true` |
 | `purposeLimitation` | The allowed purpose, in words. | | 0.7.1 | `string` |
 

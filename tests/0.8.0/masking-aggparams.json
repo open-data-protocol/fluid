@@ -1,13 +1,13 @@
 {
-  "corpusVersion": "0.8.0-preview.1",
-  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.1.json",
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "masking-aggparams",
   "description": "Typed parameters added in 0.7.6: masking params' saltEnv/keyEnv environment-variable-name pattern and keepFirst/keepLast integer bounds (0..64), which leave params open to other members as the schema states; and a semantic measure's closed aggParams object with its 0..1 percentile bounds.",
   "cases": [
     {
       "description": "masking params name the salt and key environment variables and keep a prefix and suffix",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -61,7 +61,7 @@
     {
       "description": "masking params.saltEnv is not an environment-variable name",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -118,7 +118,7 @@
     {
       "description": "masking params.keyEnv is not an environment-variable name",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -175,7 +175,7 @@
     {
       "description": "masking params.keepFirst is negative",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -232,7 +232,7 @@
     {
       "description": "masking params.keepLast exceeds 64",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -289,7 +289,7 @@
     {
       "description": "masking params.keepLast is a string instead of an integer",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -346,7 +346,7 @@
     {
       "description": "a percentile measure carries aggParams at the inclusive upper bound",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -398,7 +398,7 @@
     {
       "description": "aggParams.percentile is above 1",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -455,7 +455,7 @@
     {
       "description": "aggParams.percentile is negative",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",
@@ -512,7 +512,7 @@
     {
       "description": "aggParams carries a property outside its closed set",
       "contract": {
-        "fluidVersion": "0.8.0-preview.1",
+        "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
         "id": "customer_profiles",
         "name": "Customer Profiles",

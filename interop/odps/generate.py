@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025 The FLUID Authors
 # SPDX-License-Identifier: Apache-2.0
-"""Publish the example product as ODPS 4.3 (development draft) and ODCS.
+"""Publish the example product as ODPS 4.3 (release candidate) and ODCS.
 
 This is the mapping of README.md as code, for the parts the example uses. It reads
 
@@ -68,11 +68,11 @@ ODPS, ORIGIN = "bike-trips.odps.yaml", "bike-trips.origin.yaml"
 RAW = "https://raw.githubusercontent.com"
 # name -> (address at a fixed commit, SHA-256 of the file)
 PINNED: Dict[str, Tuple[str, str]] = {
-    # Development draft of 22 December 2026. Not a released version.
-    "odps-4.3-draft": (
-        f"{RAW}/Open-Data-Product-Initiative/semantics/c5bb79f07658ec7f7a3cb13f3e27dd26df3e6de8"
+    # Release candidate of 1 January 2027. Not the final version.
+    "odps-4.3-rc": (
+        f"{RAW}/Open-Data-Product-Initiative/v4.3RC/626824426642a1a9a310f0db02ad1e8958c9dc75"
         "/drafts/semantics/schema/odps.json",
-        "ce3cf8c0a13c847c23f5c1d128eef64606d6a0e2d5fca5d6d0ccc5236744f4f3",
+        "fa877af1aae47556c85d6115a9ea8561d586afa5cacfab5d7d2c47d4be53efb1",
     ),
     "odcs-3.1.0": (
         f"{RAW}/bitol-io/open-data-contract-standard/b9d3ffc5aabe9e058afe4469cabe5a218fe9946d"
@@ -409,7 +409,7 @@ def _odps_service_levels(out: Published, lang: str, base: str, at: str, expose: 
         out.word(f"{base}/description/{lang}", f"Service levels of the output {name}.")
         out.word(f"{base}/dimensions/0/dimension", "uptime")
         level = number(Fraction(qos["availability"].rstrip("%")))
-        # The schema of the draft takes a whole number or text here, so 99.5 is written as text.
+        # The schema of ODPS 4.3 takes a whole number or text here, so 99.5 is written as text.
         level = level if isinstance(level, int) else str(level)
         out.declared(f"{base}/dimensions/0/objective", level, f"{at}/qos/availability", NO_PERIOD)
         out.word(f"{base}/dimensions/0/unit", "percent")
@@ -563,7 +563,7 @@ def _odcs_quality(out: Published, target: str, source: str, rule: Dict[str, Any]
 # --------------------------------------------------------------------------
 
 HEADER = "# Written by interop/odps/generate.py. Do not edit; change the source and run the script.\n"
-DRAFT = "# ODPS 4.3 is a development draft, not a released version. The product is invented.\n"
+CANDIDATE = "# ODPS 4.3 is a release candidate, not the final version. The product is invented.\n"
 
 
 def generate(fluid: Dict[str, Any], publisher: Dict[str, Any], archive: bytes) -> Dict[str, str]:
@@ -576,7 +576,7 @@ def generate(fluid: Dict[str, Any], publisher: Dict[str, Any], archive: bytes) -
     def text(value: Any) -> str:
         return yaml.safe_dump(value, sort_keys=False, allow_unicode=True, width=110)
 
-    files = {n: HEADER + (DRAFT if n == ODPS else "") + text(d.document) for n, d in documents.items()}
+    files = {n: HEADER + (CANDIDATE if n == ODPS else "") + text(d.document) for n, d in documents.items()}
     origin = {n: {"values": d.values, "leftOut": d.left_out} for n, d in documents.items()}
     files[ORIGIN] = HEADER + text(origin)
     return files
@@ -696,7 +696,7 @@ def check(source: Dict[str, Any], committed: Dict[str, str], schemas: Dict[str, 
     problems += [f"{n}: nothing writes this file" for n in extra]
 
     odps = yaml.safe_load(files[ODPS])
-    problems += schema_errors(schemas["odps-4.3-draft"], odps, ODPS)
+    problems += schema_errors(schemas["odps-4.3-rc"], odps, ODPS)
     for name in sorted(set(files) - {ODPS, ORIGIN}):
         odcs = yaml.safe_load(files[name])
         problems += schema_errors(schemas["odcs-3.1.0"], odcs, name)

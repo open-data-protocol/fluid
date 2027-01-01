@@ -1,6 +1,6 @@
 {
   "$comment": "The names that are known, and what each of them is. A name that is missing here is valid too.",
-  "edition": 1,
+  "edition": 2,
   "kinds": {
     "channel": "Where a message goes",
     "columnType": "The first word of a column type",
@@ -22,9 +22,9 @@
   },
   "names": {
     "Adequacy": { "kinds": ["transferMechanism"], "title": "Transfer to a country whose protection is found adequate, such as by a decision of the European Commission", "link": "https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en" },
-    "agent-access-draft1": { "kinds": ["extension"], "title": "Access by agents, a shared draft", "link": "https://open-data-protocol.github.io/fluid/design/agent-access", "notBefore": "0.8.0-preview.2" },
-    "agent-context-draft1": { "kinds": ["extension"], "title": "What an agent has to know about the data, a shared draft", "link": "https://open-data-protocol.github.io/fluid/design/agent-context", "notBefore": "0.8.0-preview.2" },
-    "agent-memory-draft1": { "kinds": ["extension"], "title": "The memory of agents, a shared draft", "link": "https://open-data-protocol.github.io/fluid/design/agent-memory", "notBefore": "0.8.0-preview.2" },
+    "agent-access-draft1": { "kinds": ["extension"], "title": "Access by agents, a shared draft", "link": "https://open-data-protocol.github.io/fluid/design/agent-access" },
+    "agent-context-draft1": { "kinds": ["extension"], "title": "What an agent has to know about the data, a shared draft", "link": "https://open-data-protocol.github.io/fluid/design/agent-context" },
+    "agent-memory-draft1": { "kinds": ["extension"], "title": "The memory of agents, a shared draft", "link": "https://open-data-protocol.github.io/fluid/design/agent-memory" },
     "airbyte": { "kinds": ["engine"], "title": "Airbyte", "link": "https://docs.airbyte.com/" },
     "airflow": { "kinds": ["orchestrator"], "title": "Apache Airflow", "link": "https://airflow.apache.org/docs/" },
     "APPI": { "kinds": ["law"], "title": "Act on the Protection of Personal Information of Japan", "link": "https://www.ppc.go.jp/en/legal/" },

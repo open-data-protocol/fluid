@@ -2,7 +2,7 @@
 
 Small test cases for tools that read an ODPS product and follow it to its contracts. Each folder holds the documents and the result a reader
 must find, in the way of the [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite). The products are invented. ODPS means the Open Data Product Specification; version 4.3 is
-a development draft and can change.
+a release candidate and can change.
 
 | Case | What it shows | What a reader must find |
 |---|---|---|

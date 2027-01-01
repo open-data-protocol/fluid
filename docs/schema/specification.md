@@ -344,7 +344,7 @@ A column restriction names either `columns` or a `tag`. A tool refuses a `tag` t
 | `deniedUseCases` | list of `inference` \| `reasoning` \| `analysis` \| `summarization` \| `classification` \| `embedding` \| `search` \| `qa` \| `code_generation` \| `fine_tuning` \| `training` \| `rag` | | What it may not be used for. |
 | `canReason` | `boolean`, default `false` | | Whether an agent may use the data to reason in several steps. |
 | `canStore` | `boolean`, default `false` | | Whether an AI system may keep the data. |
-| `retentionPolicy` | `object`: `maxRetentionDays`, `requireDeletion` | | How long an AI system may keep the data, and whether it must delete it. |
+| `retentionPolicy` | `object`: `maxRetentionDays`, `requireDeletion` | | How long an AI system may keep the data, and whether it must delete it. It must, unless `requireDeletion` is `false`. |
 | `auditRequired` | `boolean`, default `true` | | Whether each use by AI is recorded. |
 | `purposeLimitation` | `string` | | The allowed purpose, in words. |
 | `tags` | `tag[]` | | Tags. |

@@ -271,7 +271,7 @@
             "evolve_all"
           ],
           "default": "strict",
-          "description": "Schema evolution policy. strict = fail on any schema change; discover_and_freeze = capture from source on first run, fail thereafter; evolve_safe = accept additive changes; evolve_all = accept all changes (cast on type narrowing, route failures to the dead-letter queue)."
+          "description": "Schema evolution policy. strict = fail on any schema change; discover_and_freeze = capture from source on first run, fail thereafter; evolve_safe = accept additive changes; evolve_all = accept all changes (cast on type narrowing, route failures to the dead-letter queue). When it is missing, it counts as strict."
         },
         "schema": {
           "type": "array",

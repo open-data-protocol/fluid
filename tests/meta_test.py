@@ -1133,6 +1133,7 @@ def _source_mistakes() -> List[Tuple[str, Callable[[Path], None], List[str]]]:
         ("a pattern with an end and no rule for line breaks", _definitions({"identifier": {"type": "string", "pattern": "^a$"}}), ["common.json", "identifier", "oneLine"]),
         ("the same behind a class with a bracket", _definitions({"identifier": {"type": "string", "pattern": r"^[a\]]$"}}), ["common.json", "identifier", "oneLine"]),
         ("a keyword that does not exist", _definitions({"labels": {"requird": ["a"]}}), ["common.json", "labels", "requird"]),
+        ("a default for a member that is required", _definitions({"labels": {"required": ["a"], "properties": {"a": {"default": 1}}}}), ["common.json", "labels", "'a' is required", "says nothing"]),
         ("a condition that does not require what it tests", _definitions({"labels": {"if": {"properties": {"a": {"const": 1}}}, "then": {"required": ["b"]}}}), ["common.json", "labels", "'a'", "does not require"]),
         ("a condition that refers to a definition", _definitions({"labels": {"if": {"allOf": [{"$ref": "#/$defs/tags"}]}, "then": False}}), ["common.json", "labels", "if/allOf/0 refers to"]),
         ("the same in a branch of a condition", _definitions({"labels": {"if": {"anyOf": [{"required": ["a"]}, {"properties": {"b": {"const": 1}}}]}, "then": False}}), ["common.json", "labels", "'b'", "does not require"]),
@@ -1672,12 +1673,13 @@ def the_reference_check_wants_every_published_version() -> None:
     shutil.rmtree(root / "tests" / "optional")
     few.write_text(json.dumps({**cases, "cases": [broken]}))
     *older, stable = sorted(path.name for path in (root / "tests").glob("[0-9]*") if path.name != _folder(preview))
+    earlier = list(json.loads((root / "scripts" / "published.json").read_text())["versions"])
     made_up = root / "conformance" / "fluid_build"
     made_up.mkdir()
     (made_up / "__init__.py").write_text("")
 
     def answers(known: Sequence[str], *args: str, consistent: bool = True) -> subprocess.CompletedProcess:
-        """The check with a made-up implementation that has these versions, and is right about them."""
+        """The check with a made-up implementation that has these versions and the earlier previews, and is right about them."""
         (made_up / "schema_manager.py").write_text(
             f"""import json
 from pathlib import Path
@@ -1687,7 +1689,7 @@ from consistency import SINCE, problems
 from jsonschema import Draft202012Validator
 from schema_versions import schema_path, version_key
 
-SCHEMAS = {{v: json.loads(Path(schema_path(v)).read_text()) for v in {list(known)!r}}}
+SCHEMAS = {{v: json.loads(Path(schema_path(v)).read_text()) for v in {[*known, *earlier]!r}}}
 
 
 class FluidSchemaManager:
@@ -1722,6 +1724,23 @@ class FluidSchemaManager:
     r = run(root, "scripts/publish.py", "--next")
     check("goes on to the next preview for this test", r.returncode == 0, r.stderr[-300:])
     says("says where the cases of an earlier preview are", answers([*older, stable, preview]), 0, f"{preview} has its cases in the release v{preview}")
+    says("fails when the release lacks an earlier preview", answers([*older, stable]), 1, f"MISSING  {preview}", f"in the release v{preview}")
+    says("leaves out an earlier preview when somebody asks for it", answers([*older, stable], "--without", preview), 0, f"{preview} has its cases")
+
+    def newest(name: str, output: str, *args: str) -> None:
+        r = run(root, "scripts/publish.py", "--newest-preview", *args)
+        check(name, r.returncode == 0 and r.stdout == output and (bool(output) or "none to check" in r.stderr), f"exit={r.returncode} {r.stdout!r} {r.stderr[-300:]}")
+
+    record = root / "scripts" / "published.json"
+    base = preview.split("-preview.")[0]
+    newest("names the newest published preview for CI", f"version={preview}\n")
+    edit_json(record, lambda d: {**d, "versions": {f"{base}-preview.10": {}, **d["versions"], f"{base}-preview.9": {}}})
+    newest("orders previews by their number", f"version={base}-preview.10\n")
+    newest("passes over a preview that no release reads yet", f"version={base}-preview.9\n", "--without", f"{base}-preview.10")
+    edit_json(record, lambda d: {**d, "versions": {**d["versions"], base: {}}})
+    newest("names no preview once the version is stable", "")
+    edit_json(record, lambda d: {**d, "versions": {}})
+    newest("names no preview when none is published", "")
     shutil.rmtree(root, ignore_errors=True)
 
 

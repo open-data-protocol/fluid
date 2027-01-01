@@ -40,11 +40,11 @@ The names in the table are the parts of each document that hold the answer. A da
 | What do its terms and measures mean? | – | `semanticType`, `synonyms`, `relationships`, `authoritativeDefinitions`, `context` | `synonyms`, `authoritativeDefinitions`, `context` | `exposes[].semantics` |
 | Where may the data be kept? | – | – | – | `sovereignty` |
 
-The Open Data Product Initiative describes catalogs, relationships between products and shared terms in specifications of their own: ODPC, ODPG and ODPV. The next version of ODPS, 4.3, is a development draft. It proposes a part for the meaning of data and an optional link from a contract to a build.
+The Open Data Product Initiative describes catalogs, relationships between products and shared terms in specifications of their own: ODPC, ODPG and ODPV. The next version of ODPS, 4.3, is a release candidate. It proposes a part for the meaning of data and an optional link from a contract to a build.
 
 ## Using them together
 
-- **FLUID as the source.** A team keeps the build, the schema and the policies in one FLUID contract and publishes the parts that consumers need in the other formats. The ODPS document is where consumers start. In the ODPS 4.3 draft, it can then lead to the FLUID contract, and tools that read only ODCS get an ODCS contract that is generated from it. The reference implementation writes ODCS 3.1 or 3.2, Bitol's Open Data Product Standard 1.0 or 1.1, and ODPS 4.1 or 4.2. See [Reference Implementation](/fluid/concepts/forge-cli).
+- **FLUID as the source.** A team keeps the build, the schema and the policies in one FLUID contract and publishes the parts that consumers need in the other formats. The ODPS document is where consumers start. In the release candidate of ODPS 4.3, it can then lead to the FLUID contract, and tools that read only ODCS get an ODCS contract that is generated from it. The reference implementation writes ODCS 3.1 or 3.2, Bitol's Open Data Product Standard 1.0 or 1.1, and ODPS 4.1 or 4.2. See [Reference Implementation](/fluid/concepts/forge-cli).
 - **ODPS with ODCS.** Each way of access in an ODPS document can link to the ODCS contract of the data behind it. This works without a FLUID contract.
 - **Bitol's two standards.** An output port of the Open Data Product Standard can name its ODCS contract by id.
 - **From one format to another.** A [mapping with an example](https://github.com/open-data-protocol/fluid/tree/main/interop/odps) shows which statements carry over, and which are lost.
@@ -56,13 +56,13 @@ The Open Data Product Initiative describes catalogs, relationships between produ
 - **Where the data may be kept.**
 - **The source for the other formats:** the reference implementation writes ODCS, ODPS and Bitol's Open Data Product Standard from it.
 
-ODPS tells consumers what a product offers, with its terms and its price. In the 4.3 draft, it can lead to the FLUID contract.
+ODPS tells consumers what a product offers, with its terms and its price. In the release candidate of 4.3, it can lead to the FLUID contract.
 
 ## Sources
 
 The table follows the published JSON Schemas of the versions named above, as of 24 December 2026:
 
-- [ODPS 4.2](https://opendataproducts.org/v4.2/schema/odps.json) and the [4.3 development draft](https://github.com/Open-Data-Product-Initiative/semantics/tree/main/drafts/semantics)
+- [ODPS 4.2](https://opendataproducts.org/v4.2/schema/odps.json) and the [release candidate of 4.3](https://opendataproducts.org/v4.3RC/)
 - [ODCS 3.2.0](https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json)
 - [Open Data Product Standard 1.1.0](https://github.com/bitol-io/open-data-product-standard/blob/v1.1.0/schema/odps-json-schema-v1.1.0.json)
 - [FLUID 0.7.7](https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.7.7.json)

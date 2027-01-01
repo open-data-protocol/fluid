@@ -8,6 +8,7 @@
     python3 scripts/publish.py --check --since origin/main
                                                   # ... and nothing in the record of that commit changed
     python3 scripts/publish.py --next             # the source and the cases get the next number
+    python3 scripts/publish.py --newest-preview   # which published preview CI checks
 
 All files of a version are in its folder:
 
@@ -30,6 +31,12 @@ what may still change here:
   stays valid,
 * no shared extension goes away, because its name keeps working,
 * a change to the register, the advice or an extension raises its edition.
+
+``--newest-preview`` prints ``version=<version>`` for the newest published version, when that
+is a preview. CI takes it from there, checks out the tag of the preview, and runs the cases
+of that release. ``--without`` passes over a preview that no release of the reference
+implementation reads yet. When a stable version is newer than every preview, nothing is
+printed on standard output.
 
 With ``--since``, the record of that commit must stand here unchanged, and only the
 version of the source can be new. CI compares with main.
@@ -195,6 +202,12 @@ def _record_of(commit: str) -> Optional[Dict[str, Dict[str, str]]]:
     return json.loads(git("show", f"{found}:{path}"))["versions"]
 
 
+def newest_preview(without: Sequence[str]) -> Optional[str]:
+    """The newest published version that is not left out, when it is a preview."""
+    versions = sorted(set(published()) - set(without), key=version_key)
+    return versions[-1] if versions and "-preview." in versions[-1] else None
+
+
 # --------------------------------------------------------------------------
 # the next preview
 # --------------------------------------------------------------------------
@@ -241,11 +254,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     which = ap.add_mutually_exclusive_group()
     which.add_argument("--check", action="store_true", help="say which promise about published files is broken")
     which.add_argument("--next", action="store_true", help="give the source and the cases the number of the next preview")
+    which.add_argument("--newest-preview", action="store_true", help="print the published preview that CI checks")
+    ap.add_argument("--without", action="append", default=[], metavar="VERSION", help="with --newest-preview: a preview that no release reads yet")
     ap.add_argument("--since", metavar="COMMIT", help="with --check: nothing in the record of this commit has changed")
     args = ap.parse_args(argv)
     if args.since and not args.check:
         ap.error("--since needs --check")
+    if args.without and not args.newest_preview:
+        ap.error("--without needs --newest-preview")
     try:
+        if args.newest_preview:
+            version = newest_preview(args.without)
+            if version:
+                print(f"version={version}")
+            else:
+                print("publish: no published preview is newer than the stable versions, so there is none to check", file=sys.stderr)
+            return 0
         if args.check:
             problems = check(args.since)
             for problem in problems:

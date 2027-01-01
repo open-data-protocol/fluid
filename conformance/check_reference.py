@@ -28,7 +28,8 @@ A contract is right when the case says it is valid and names no ``problems``, as
 ``check_tool.py``.
 
 The installed release has to know every published version. When a numbered preview is
-missing there, all other cases run, and then the check fails. A preview can be published
+missing there, all other cases run, and then the check fails. This also holds for a preview
+whose cases are only in its release. A preview can be published
 before a release reads it. Then name it: ``--without 0.8.0-preview.2``. That works only as
 long as the release really lacks it, and only for a preview. The version in work is left
 out, and the check says so.
@@ -110,7 +111,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     versions = args.versions
     known = list(getattr(manager, "BUNDLED_VERSIONS", []))
-    missing: Dict[str, int] = {}  # a published preview that the release lacks, and the number of its cases
+    missing: Dict[str, Optional[int]] = {}  # a published preview that the release lacks, and the number of its cases here
     for version in args.without:
         why = "only a published preview can be left out" if "-preview." not in version or version not in published() else "this release has it" if version in known else ""
         if why:
@@ -131,6 +132,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for version in published():
             if "-preview." in version and version not in versions:
                 print(f"{version} has its cases in the release v{version}, so they do not run here")
+                if known and version not in known and version not in args.without:
+                    missing[version] = None
         for version in list(versions):
             if version == work:
                 print(f"{version} is in work and no release has it, so it is left out (--version {version} runs it)")
@@ -216,7 +219,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             f"\nMISSING  {version}\n"
             f"  It is published, and the installed reference implementation does not know it.\n"
             f"  That one knows {', '.join(known)}.\n"
-            f"  So none of its {count} cases ran. Install a release that reads it. If there is none yet,\n"
+            f"  {f'So none of its {count} cases ran' if count else f'Its cases are in the release v{version}'}. Install a release that reads it. If there is none yet,\n"
             f"  say so with --without {version}"
         )
 

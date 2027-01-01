@@ -334,12 +334,12 @@
         "dataResidency": {
           "type": "boolean",
           "default": true,
-          "description": "Whether data must remain within jurisdiction boundaries at rest and in transit. True = strict residency."
+          "description": "Whether data must remain within jurisdiction boundaries at rest and in transit. True = strict residency. When it is missing, it counts as true."
         },
         "crossBorderTransfer": {
           "type": "boolean",
           "default": false,
-          "description": "Whether cross-border data transfer is permitted. False = data never leaves jurisdiction."
+          "description": "Whether cross-border data transfer is permitted. False = data never leaves jurisdiction. When it is missing, it counts as false."
         },
         "transferMechanisms": {
           "type": "array",
@@ -399,7 +399,7 @@
             "audit"
           ],
           "default": "strict",
-          "description": "How sovereignty violations are handled. strict = block deployment, advisory = warn, audit = log only."
+          "description": "How sovereignty violations are handled. strict = block deployment, advisory = warn, audit = log only. When it is missing, it counts as strict."
         },
         "validationRequired": {
           "type": "boolean",
