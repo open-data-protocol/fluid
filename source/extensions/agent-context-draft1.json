@@ -164,7 +164,7 @@
           "minProperties": 1,
           "propertyNames": { "minLength": 1 },
           "additionalProperties": { "$ref": "#/$defs/metricFacts" },
-          "description": "Words about metrics. Each member has the name of a metric in the semantic model of this output."
+          "description": "Facts about metrics. Each member has the name of a metric in the semantic model of this output."
         }
       }
     },
@@ -234,8 +234,16 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "Words about one metric.",
+      "description": "Facts about one metric.",
       "properties": {
+        "unit": {
+          "$ref": "#/$defs/line",
+          "description": "The unit of the metric, such as EUR, % or days."
+        },
+        "desiredDirection": {
+          "enum": ["higher_is_better", "lower_is_better", "neutral"],
+          "description": "Which way is better. neutral: neither way is better. Without this member, nothing is said, and a tool shows no judgement."
+        },
         "synonyms": { "$ref": "#/$defs/synonyms" },
         "instructions": { "$ref": "#/$defs/instructions" },
         "openQuestions": { "$ref": "#/$defs/openQuestions" }
