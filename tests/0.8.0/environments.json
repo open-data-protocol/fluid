@@ -2,7 +2,7 @@
   "corpusVersion": "0.8.0-preview.2",
   "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
   "group": "environments",
-  "description": "The contract for one environment: an object changes member by member, an output is found by its exposeId, and anything else is replaced. Each case names the whole result.",
+  "description": "The contract for one environment: an object changes member by member, an output is found by its exposeId, a binding that names another platform replaces the whole one, and anything else is replaced. Each case names the whole result.",
   "cases": [
     {
       "description": "an object changes member by member, at every depth",
@@ -1021,6 +1021,398 @@
               }
             }
           }
+        }
+      }
+    },
+    {
+      "description": "a binding that names another platform replaces the whole one: a file on a computer, and a table in the cloud",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "local",
+              "format": "parquet",
+              "location": {
+                "path": "out/trips.parquet"
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "stations"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "databricks",
+                  "format": "delta_table",
+                  "location": {
+                    "catalog": "main",
+                    "schema": "bikes",
+                    "table": "trips"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "databricks",
+                "format": "delta_table",
+                "location": {
+                  "catalog": "main",
+                  "schema": "bikes",
+                  "table": "trips"
+                }
+              }
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "stations"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "a binding that names another platform replaces the whole one, also a member of the same name",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "database": "test",
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "stations"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "snowflake",
+                  "format": "snowflake_table",
+                  "location": {
+                    "schema": "BIKES",
+                    "table": "TRIPS"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "snowflake",
+                "format": "snowflake_table",
+                "location": {
+                  "schema": "BIKES",
+                  "table": "TRIPS"
+                }
+              }
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "stations"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "a binding with the same platform changes member by member, also when the format is another one",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "local",
+              "format": "parquet",
+              "location": {
+                "path": "out/trips.parquet"
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "stations"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "local",
+                  "format": "csv",
+                  "location": {
+                    "path": "out/trips.csv"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "local",
+                "format": "csv",
+                "location": {
+                  "path": "out/trips.csv"
+                }
+              }
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "stations"
+                }
+              }
+            }
+          ]
         }
       }
     }

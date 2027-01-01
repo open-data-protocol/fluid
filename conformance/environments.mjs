@@ -14,11 +14,18 @@ function changed(value, change) {
   return Object.fromEntries([...old, ...made])
 }
 
+// An output for the environment. On another platform it is in another place, and nothing of the old one stays.
+function changedOutput(output, change) {
+  const result = changed(output, change)
+  const moved = output.binding && change.binding && change.binding.platform !== output.binding.platform
+  return moved ? { ...result, binding: change.binding } : result
+}
+
 export function applied(contract, name) {
   const { environments, ...base } = contract
   const { exposes = [], ...change } = environments[name]
   const outputs = new Map(exposes.map((output) => [output.exposeId, output]))
   const result = changed(base, change)
   if (!outputs.size) return result
-  return { ...result, exposes: result.exposes.map((output) => changed(output, outputs.get(output.exposeId) ?? {})) }
+  return { ...result, exposes: result.exposes.map((output) => changedOutput(output, outputs.get(output.exposeId) ?? {})) }
 }

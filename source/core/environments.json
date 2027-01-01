@@ -53,7 +53,7 @@
               },
               "binding": {
                 "$ref": "#/$defs/binding",
-                "description": "Where the output is in this environment, such as in another database."
+                "description": "Where the output is in this environment, such as in another database. With the platform of the contract, only what is named here changes. With another platform, this is the whole binding."
               },
               "qos": {
                 "$ref": "#/$defs/exposeQoS",
