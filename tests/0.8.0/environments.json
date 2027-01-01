@@ -1289,6 +1289,152 @@
       }
     },
     {
+      "description": "a binding that names another platform replaces the whole one, also its key and its principals",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "aws",
+              "format": "iceberg",
+              "location": {
+                "bucket": "acme-lake",
+                "path": "warehouse/trips"
+              },
+              "encryption": {
+                "kms": "alias/fluid/trips"
+              },
+              "principals": {
+                "analysts": "arn:aws:iam::123456789012:role/analytics-reader",
+                "stewards": []
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "stations"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "binding": {
+                  "platform": "gcp",
+                  "format": "bigquery_table",
+                  "location": {
+                    "project": "acme-prod",
+                    "dataset": "bikes",
+                    "table": "trips"
+                  },
+                  "principals": {
+                    "analysts": "group:analysts@acme.example"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "gcp",
+                "format": "bigquery_table",
+                "location": {
+                  "project": "acme-prod",
+                  "dataset": "bikes",
+                  "table": "trips"
+                },
+                "principals": {
+                  "analysts": "group:analysts@acme.example"
+                }
+              }
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "stations"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
       "description": "a binding with the same platform changes member by member, also when the format is another one",
       "contract": {
         "fluidVersion": "0.8.0-preview.2",

@@ -13,8 +13,9 @@
 // another language gives the same results: the same verdict for each case, and for
 // a refused contract each declared error, at the same place and with the same
 // keyword. A valid case can also name the problems of its contract, the advice for
-// it and the contract for an environment, and both runners compare these too. It starts with 0.8, because Ajv cannot
-// load the earlier schemas. The optional cases are left out.
+// it and the contract for an environment, and both runners compare these too. It
+// starts with 0.8, because Ajv cannot load the earlier schemas. The optional cases
+// are left out.
 //
 // The cases of a shared extension, in tests/extensions/, run with its own schema. The
 // core must accept every contract there, so that only the extension decides.

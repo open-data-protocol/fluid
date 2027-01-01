@@ -53,7 +53,7 @@
               },
               "binding": {
                 "$ref": "#/$defs/binding",
-                "description": "Where the output is in this environment, such as in another database. With the platform of the contract, only what is named here changes. With another platform, this is the whole binding."
+                "description": "Where the output is in this environment, such as in another database. When it names the platform that the output has in the contract, only what is named here changes. When it names another platform, this is the whole binding. Then nothing of the old one counts, such as its `principals`, `encryption` or `governance`."
               },
               "qos": {
                 "$ref": "#/$defs/exposeQoS",
@@ -76,11 +76,11 @@
         },
         "tags": {
           "$ref": "#/$defs/tags",
-          "description": "Environment configuration tags."
+          "description": "The tags of the contract in this environment."
         },
         "labels": {
           "$ref": "#/$defs/labels",
-          "description": "Environment configuration labels."
+          "description": "The labels of the contract in this environment."
         },
         "extensions": {
           "$ref": "#/$defs/extensions",

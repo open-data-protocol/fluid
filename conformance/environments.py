@@ -15,7 +15,11 @@ The result has no ``environments``: it is the contract for this one.
 
 Prior art: JSON Merge Patch (https://www.rfc-editor.org/rfc/rfc7396) also merges
 objects and replaces everything else. It removes a member that is given as null. Here
-null is a value like any other.
+null is a value like any other. The strategic merge patch of Kubernetes
+(https://kubernetes.io/docs/tasks/manage-kubernetes-objects/update-api-object-kubectl-patch/)
+finds an entry of a list by a key, as an output is found here. A patch that changes the
+type of an object can drop the members of the old type there, with ``$retainKeys``. Here
+another platform does this for a binding.
 """
 
 from __future__ import annotations
