@@ -8364,7 +8364,7 @@
       ]
     },
     {
-      "description": "a metric with a unit, which only a column has",
+      "description": "a metric with a unit",
       "contract": {
         "fluidVersion": "0.8.0-preview.2",
         "kind": "DataProduct",
@@ -8444,12 +8444,617 @@
           }
         ]
       },
+      "valid": true
+    },
+    {
+      "description": "a metric that is better when it is higher, with a unit",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "metrics": {
+                  "finished_rides": {
+                    "unit": "rides",
+                    "desiredDirection": "higher_is_better"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a metric that is better when it is lower",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "metrics": {
+                  "finished_rides": {
+                    "desiredDirection": "lower_is_better"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a metric of which neither way is better",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "metrics": {
+                  "finished_rides": {
+                    "desiredDirection": "neutral"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "description": "a direction of a metric that nobody knows",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "metrics": {
+                  "finished_rides": {
+                    "desiredDirection": "up"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/metrics/finished_rides/desiredDirection",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "a direction of a metric that is no text",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "metrics": {
+                  "finished_rides": {
+                    "desiredDirection": true
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/metrics/finished_rides/desiredDirection",
+          "keyword": "enum"
+        }
+      ]
+    },
+    {
+      "description": "a unit of a metric that is blank",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "metrics": {
+                  "finished_rides": {
+                    "unit": "  "
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "valid": false,
+      "errors": [
+        {
+          "pointer": "/exposes/0/extensions/agent-context-draft1/metrics/finished_rides/unit",
+          "keyword": "pattern"
+        }
+      ]
+    },
+    {
+      "description": "a metric with the meaning of a value, which only a column has",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "ended_at",
+                  "type": "timestamp"
+                },
+                {
+                  "name": "price",
+                  "type": "decimal(10,2)",
+                  "required": true
+                },
+                {
+                  "name": "currency",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "battery",
+                  "type": "integer",
+                  "required": true
+                }
+              ]
+            },
+            "semantics": {
+              "measures": [
+                {
+                  "name": "ride_count",
+                  "agg": "count_distinct",
+                  "expr": "trip_id"
+                }
+              ],
+              "metrics": [
+                {
+                  "name": "finished_rides",
+                  "type": "simple",
+                  "measure": "ride_count",
+                  "filter": "ended_at IS NOT NULL"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            },
+            "extensions": {
+              "agent-context-draft1": {
+                "metrics": {
+                  "finished_rides": {
+                    "values": [
+                      {
+                        "value": 0,
+                        "meaning": "Nobody rode a bike"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
       "valid": false,
       "errors": [
         {
           "pointer": "/exposes/0/extensions/agent-context-draft1/metrics/finished_rides",
           "keyword": "additionalProperties",
-          "detail": "unit"
+          "detail": "values"
         }
       ]
     },

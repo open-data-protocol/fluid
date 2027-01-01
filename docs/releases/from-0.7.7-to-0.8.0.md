@@ -237,6 +237,8 @@ Three things to know about the reference implementation in the previews:
 - With `duckdb` and without a `schemaPolicy`, it stores a new column. From the stable 0.8.0 on, it stops the run. To stop the run now, write `schemaPolicy: strict`.
 - With `duckdb` and a source of several CSV or Parquet files, it takes the columns from the first file. A column that is only in a later file is not stored, and the run does not say so. With `schemaPolicy: strict`, it stops the run only when the contract declares the column.
 
+Its [upgrade notes](https://agenticstiger.github.io/forge_docs/upgrading.html) name its known issues, version by version.
+
 ## What you can write now that was refused before
 
 Each of these is refused as 0.7.6 and as 0.7.7, and valid as `0.8.0-preview.1`. The reference implementation cannot run all of them yet, so check them with `fluid validate --spec-only`.

@@ -87,6 +87,7 @@ not require — today, `format` assertion (see "Format assertion" below).
 | `detail` | For `required`, the missing property. For `additionalProperties`, the offending one. |
 | `problems` | Only from 0.8 on and when `valid` is true. The problems of a contract that is not consistent. See below. |
 | `advice` | Optional, and only when `valid` is true. The advice that the contract gets. See below. |
+| `applied` | Optional, for a valid case from 0.8 on. The contract as it is for an environment. See below. |
 | `tool` | Optional. What a tool does with a contract that has something it cannot know. See below. |
 
 ### Messages
@@ -123,6 +124,28 @@ an environment checks the result once more. The outputs of a stage in a multi-st
 build are not looked at, because a stage can make something that only a later stage
 reads. `conformance/consistency.py` and `conformance/consistency.mjs` have the rules as
 code.
+
+### Environments
+
+`environments` says what differs in an environment, such as dev or prod: an object
+changes member by member, an output is found by its `exposeId`, a `binding` that names
+another platform replaces the whole one, another format on the same platform replaces
+the whole `location`, and anything else, such as a list, is replaced. The cases in
+`0.8.0/environments.json` are for a tool that applies these changes.
+
+```json
+"applied": { "prod": { "fluidVersion": "...", "...": "..." } }
+```
+
+Each object in `applied` is the whole contract for that environment. It has no member
+`environments`, so leave that out before you compare. The order of the members in an
+object does not count, and the order in a list does. Each of these contracts is valid
+and consistent. `conformance/environments.py` and `conformance/environments.mjs` have
+the rule as code.
+
+No case says what a tool does when an environment names an output that the contract does
+not have, or has an output without an `exposeId`, because the text of `environments` does
+not say it.
 
 ### Advice
 

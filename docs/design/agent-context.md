@@ -12,7 +12,7 @@ Two sources shaped this page most: the maintainers' own contracts, which already
 - **Some facts cannot be read off the data.** In another test, the author of the study removed some facts from the descriptions of other data. A model then had to write a contract from the rest. It could look at the data. It found most of the missing meanings of values. In three tries it never found the missing rule: which one wins when several rules fit. It guessed, and every answer that needed the rule was wrong. The study draws the same line for the two facts about fees. The data shows the empty list, but somebody has to decide and say that the fees add up.
 - **A fact can be there and still be overlooked.** The study reports this about its own contract: it held both facts about the fees, but not plainly, and one of them far from the rule it belongs to. When two plain notes with the same facts were added to the text of the contract, one model gained 19 points on the questions about matching rules.
 - **A gap looks like everything else.** For the second test, LiveSQLBench, a model judged the documentation in two separate sessions. For 132 of 302 questions, both sessions found that it leaves a choice open. Most of these gaps seem to concern one question each. An agent can fill such a gap with a guess, and a single answer does not show it.
-- **FLUID has no place for them.** A contract can describe a column in words. It has no field for the unit of a column, for the meaning of a special value, for which totals make sense, or for which rows count when several fit.
+- **FLUID has no place for them.** A contract can describe a column in words. It has no field for the unit of a column or a metric, for which way a metric is better, for the meaning of a special value, for which totals make sense, or for which rows count when several fit.
 - **So authors use free labels.** In a collection of 3,293 contracts of the maintainers, most of them written by a program, each one says in labels what one row is, how the data is meant and which other names are in use. The names of these labels are a private habit. No other tool knows what they mean.
 - **Example questions have no checked answer.** The same contracts hold 9,879 questions. For none of them does the contract say which query answers it.
 
@@ -107,7 +107,9 @@ exposes:
 | `columns.*.aggregations` | Which totals make sense, in the words of the semantic model: `sum`, `avg`, `count`, `count_distinct`, `min`, `max`, `median`, `percentile`. An empty list says: none. Without the field, nothing is said |
 | `columns.*.examples` | Typical values. They can be made up. They never come from protected data, because a contract has more readers than the data |
 | `synonyms` | Other names for an output, a column or a metric, one entry for each name |
-| `metrics.*` | `synonyms`, `instructions` and `openQuestions` for a metric of the semantic model |
+| `metrics.*.unit` | The unit of a metric of the semantic model, such as `EUR`, `%` or `days` |
+| `metrics.*.desiredDirection` | Which way is better for a metric: `higher_is_better`, `lower_is_better`, or `neutral` when neither way is. Without the field, nothing is said, and a tool shows no judgement |
+| `metrics.*` | Also `synonyms`, `instructions` and `openQuestions` |
 
 **Words for the rest**
 
@@ -204,6 +206,7 @@ A tool can also help an agent before a query runs, for example when it adds up s
 | `values` | the description of an entry in `enum`, only when the list is complete | – | – |
 | `aggregations` | – | `default_aggregation`: one of them, or `none` for an empty list | – |
 | `unit`, `unitColumn` | – | – | – |
+| `desiredDirection` | – | `extended_metadata.desired_direction`, with the same three values | – |
 | `matchingRows` | – | – | – |
 | `openQuestions` | – | – | – |
 
@@ -225,7 +228,7 @@ There is also a sign that needs no known result: ask the same question three tim
 
 ## What we tried
 
-- **A JSON Schema for the extension, and [187 small cases](https://github.com/open-data-protocol/fluid/blob/main/tests/extensions/agent-context-draft1.json):** 43 valid ones and 144 with a mistake, such as a query without a date, two units for one column, an open question that has an answer, a text with a character that nobody sees, or the extension in a wrong place. Python and JavaScript give the expected result for all of them. A test takes out each part of the schema once, and a case notices. Only three parts have no case, because they concern contracts that the core refuses already.
+- **A JSON Schema for the extension, and [194 small cases](https://github.com/open-data-protocol/fluid/blob/main/tests/extensions/agent-context-draft1.json):** 47 valid ones and 147 with a mistake, such as a query without a date, two units for one column, an open question that has an answer, a text with a character that nobody sees, or the extension in a wrong place. Python and JavaScript give the expected result for all of them. A test takes out each part of the schema once, and a case notices. Only three parts have no case, because they concern contracts that the core refuses already.
 - **A small program for the rules and for the look for gaps.** All 78 checks came out as expected. The program has no database. So it does not try row filters, the login that can only read, or the changes for an environment, and it does not know which functions are safe. Its record does not hold the environment and the hints yet. For example, it refuses a query that reads a table outside the contract, also inside a `WITH`. A party that may not see `ended_at` gets neither the column nor the metric and the query that read it.
 - **The labels of the 3,293 contracts, moved by a script:** what one row is, instructions, 9,879 questions, 106,938 other names for columns and 50,280 example values. All contracts stay valid, also with the unfinished schema of 0.8. In half of them, the whole block has less than 2,700 characters.
 - **What a script cannot move:** by a search for typical phrases, 82 percent of these contracts explain a special value in the description of a column, 62 percent say what must not be added up or counted, and 43 percent name a unit. A person has to read these and fill the fields.
