@@ -4,8 +4,8 @@
 
 The schema says it in the text of ``environments``: an object changes member by
 member, an output is found by its ``exposeId``, a binding that names another platform
-replaces the whole one, and anything else, such as a list, is replaced by what is
-given there.
+replaces the whole one, another format on the same platform replaces the whole location,
+and anything else, such as a list, is replaced by what is given there.
 
 ``applied(contract, name)`` is for a contract that is valid and consistent, with an
 environment that names only outputs of the contract. It leaves the contract as it is.
@@ -34,11 +34,13 @@ def _changed(value: Any, change: Any) -> Any:
 
 
 def _output(output: Dict[str, Any], change: Dict[str, Any]) -> Dict[str, Any]:
-    """An output for the environment. On another platform it is in another place, and nothing of the old one stays."""
+    """An output for the environment. On another platform nothing of the old binding stays, and in another format nothing of the old location."""
     result = _changed(output, change)
     old, new = output.get("binding"), change.get("binding")
     if old and new and new["platform"] != old["platform"]:
         result["binding"] = new
+    elif old and new and new["format"] != old["format"]:
+        result["binding"]["location"] = new["location"]
     return result
 
 

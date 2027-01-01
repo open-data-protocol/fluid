@@ -2668,6 +2668,9 @@ ENVIRONMENTS_GONE_WRONG = (
     ("the place of an output", "outputs.get(output[\"exposeId\"], {})) for output in result", "next(iter(outputs.values()))) for output in result"),
     ("the order of the outputs", "for output in result[\"exposes\"]]", "for output in sorted(result[\"exposes\"], key=lambda o: list(outputs).index(o[\"exposeId\"]) if o[\"exposeId\"] in outputs else -1)]"),
     ("the member environments", ' if member != "environments"', ""),
+    ("another platform", 'new["platform"] != old["platform"]', "False"),
+    ("another format", 'new["format"] != old["format"]', "False"),
+    ("what stays in another format", 'result["binding"]["location"] = new["location"]', 'result["binding"] = new'),
 )
 
 

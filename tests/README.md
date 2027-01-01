@@ -129,8 +129,9 @@ code.
 
 `environments` says what differs in an environment, such as dev or prod: an object
 changes member by member, an output is found by its `exposeId`, a `binding` that names
-another platform replaces the whole one, and anything else, such as a list, is replaced.
-The cases in `0.8.0/environments.json` are for a tool that applies these changes.
+another platform replaces the whole one, another format on the same platform replaces
+the whole `location`, and anything else, such as a list, is replaced. The cases in
+`0.8.0/environments.json` are for a tool that applies these changes.
 
 ```json
 "applied": { "prod": { "fluidVersion": "...", "...": "..." } }

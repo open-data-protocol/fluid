@@ -319,7 +319,7 @@
     },
     "environments": {
       "type": "object",
-      "description": "What differs in an environment, such as dev or prod. An object changes member by member, at every depth. An output is found by its exposeId. A binding that names another platform replaces the whole binding of the output, so nothing of the other place stays. Anything else, such as a list, is replaced by what is given here.",
+      "description": "What differs in an environment, such as dev or prod. An object changes member by member, at every depth. An output is found by its exposeId. A binding that names another platform replaces the whole binding of the output, so nothing of the other place stays. A binding that names another format on the same platform replaces the whole location, so it names every part of the address again. Its other members, such as encryption and principals, change member by member. Anything else, such as a list, is replaced by what is given here.",
       "additionalProperties": {
         "$ref": "#/$defs/environmentConfig"
       }

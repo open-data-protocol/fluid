@@ -53,7 +53,7 @@
               },
               "binding": {
                 "$ref": "#/$defs/binding",
-                "description": "Where the output is in this environment, such as in another database. When it names the platform that the output has in the contract, only what is named here changes. When it names another platform, this is the whole binding. Then nothing of the old one counts, such as its `principals`, `encryption` or `governance`."
+                "description": "Where the output is in this environment, such as in another database. When it names the platform and the format that the output has in the contract, only what is named here changes. When it names another format on the same platform, its `location` is the whole address, and the other members change member by member. When it names another platform, this is the whole binding. Then nothing of the old one counts, such as its `principals`, `encryption` or `governance`."
               },
               "qos": {
                 "$ref": "#/$defs/exposeQoS",

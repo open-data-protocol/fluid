@@ -14,11 +14,14 @@ function changed(value, change) {
   return Object.fromEntries([...old, ...made])
 }
 
-// An output for the environment. On another platform it is in another place, and nothing of the old one stays.
+// An output for the environment. On another platform nothing of the old binding stays, and in another format nothing of
+// the old location.
 function changedOutput(output, change) {
   const result = changed(output, change)
-  const moved = output.binding && change.binding && change.binding.platform !== output.binding.platform
-  return moved ? { ...result, binding: change.binding } : result
+  const [old, given] = [output.binding, change.binding]
+  if (old && given && given.platform !== old.platform) return { ...result, binding: given }
+  if (old && given && given.format !== old.format) return { ...result, binding: { ...result.binding, location: given.location } }
+  return result
 }
 
 export function applied(contract, name) {
