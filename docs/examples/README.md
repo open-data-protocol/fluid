@@ -211,7 +211,7 @@ exposes:
 build:
   pattern: hybrid-reference
   engine:  dbt
-  repository: "github.com/acme/analytics-dbt"
+  repository: "https://git.example.com/analytics-dbt"
   properties:
     model: customer_ltv                    # path within the dbt repo
 ```

@@ -250,7 +250,7 @@ Four patterns, validated conditionally:
 build:
   pattern: hybrid-reference                    # the logic stands elsewhere, here in a dbt project
   engine:  dbt-bigquery                        # dbt | dbt-<adapter> | sql | python | spark | glue | custom | duckdb | airbyte | meltano | dlt | kafka-connect | debezium | flink ⭐0.7.6 | lakeflow ⭐0.7.7
-  repository: https://github.com/company/customer-360
+  repository: https://git.example.com/customer-360
   properties:
     model: customer_profiles
     target: prod                               # as in `dbt --target`
