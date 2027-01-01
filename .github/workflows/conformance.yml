@@ -294,9 +294,9 @@ jobs:
           python-version: "3.12"
       - run: pip install "jsonschema[format]>=4.22" "pyyaml>=6,<7"
 
-      # The ODPS schema is a development draft that changes. The script fetches
+      # The ODPS schema is a release candidate and can change. The script fetches
       # it at a fixed commit and refuses any other bytes, so the result depends
-      # only on this repository's contents. Moving to a newer draft is an edit
+      # only on this repository's contents. Moving to a newer version is an edit
       # to interop/odps/generate.py, reviewed in a pull request.
       - name: the rules of the mapping hold
         run: python3 interop/odps/generate.py --self-test --cache /tmp/schemas

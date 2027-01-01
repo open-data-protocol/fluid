@@ -1,5 +1,5 @@
 # Written by interop/odps/generate.py. Do not edit; change the source and run the script.
-# ODPS 4.3 is a development draft, not a released version. The product is invented.
+# ODPS 4.3 is a release candidate, not the final version. The product is invented.
 schema: https://opendataproducts.org/v4.3/schema/odps.yaml
 version: '4.3'
 product:

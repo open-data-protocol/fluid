@@ -1,13 +1,13 @@
 # Publishing a FLUID product as ODPS and ODCS
 
-**Status: draft for review.** This page maps FLUID 0.7.6 to the development draft of the Open Data Product Specification (ODPS) 4.3 and to the Open Data
-Contract Standard (ODCS). ODPS 4.3 is not released and can change. FLUID appears in the draft as one contract type next to ODCS and DCS.
+**Status: draft for review.** This page maps FLUID 0.7.6 to the release candidate of the Open Data Product Specification (ODPS) 4.3 and to the Open Data
+Contract Standard (ODCS). ODPS 4.3 is not final and can change. It has FLUID as one contract type next to ODCS and DCS.
 
 | Specification | Version used here |
 |---|---|
 | FLUID | 0.7.6 |
-| ODPS | 4.3 development draft, [commit `c5bb79f`](https://github.com/Open-Data-Product-Initiative/semantics/tree/c5bb79f07658ec7f7a3cb13f3e27dd26df3e6de8/drafts/semantics) of 22 December 2026 |
-| ODCS | 3.1.0, as in the examples of the draft; the example is also checked against 3.2.0 |
+| ODPS | 4.3 release candidate, [commit `6268244`](https://github.com/Open-Data-Product-Initiative/v4.3RC/tree/626824426642a1a9a310f0db02ad1e8958c9dc75/drafts/semantics) of 1 January 2027 |
+| ODCS | 3.1.0, as in the examples of ODPS 4.3; the example is also checked against 3.2.0 |
 
 *ODPS* on this page always means the Open Data Product Specification. The FLUID 0.7.6 schema and release notes use the same letters for Bitol's Open Data Product
 Standard, which is a different document.
@@ -96,7 +96,7 @@ Now Forge stops with `odps_contract_checksum_mismatch` and names both checksums.
 Check the file that was published, as in step 2. An archive that you build again from the same contract has the same bytes only with the same compression library.
 A checksum says that this is the right file. It does not say that a build ran.
 
-ODPS 4.3 is a development draft. So the name of the format ends in `draft`, and the format can change.
+ODPS 4.3 is a release candidate and can change. In Forge, the name of the format still ends in `draft`.
 
 ## Rules
 
@@ -177,7 +177,7 @@ that there is no field with that meaning.
 
 ### Identity
 
-| FLUID | ODPS 4.3 draft | ODCS 3.1 | Note |
+| FLUID | ODPS 4.3 | ODCS 3.1 | Note |
 |---|---|---|---|
 | `id` | `details.<language>.productID` (same) | | |
 | `name` | `details.<language>.name` (same) | | FLUID does not name a language; the publisher does. ODCS 3.2 marks its field for it, `dataProduct`, as deprecated since 3.1 |
@@ -195,13 +195,13 @@ which is something else. FLUID 0.7.6 has no version of the product as a whole, s
 
 ### Contract and build
 
-| FLUID | ODPS 4.3 draft | Note |
+| FLUID | ODPS 4.3 | Note |
 |---|---|---|
 | The contract document | `contract.default` with `scope: product`, `type: FLUID` | The publisher supplies `url` |
 | An archive of the build | `buildURL`, `hashType`, `checksum` in the same profile | The publisher supplies them. The digest is over the bytes of the published file |
 | An ODCS contract of one output | `contract.<profile>` with `scope: data`, `type: ODCS` | The publisher supplies `url` and `version`, the version of ODCS the contract is written in. FLUID has no field for them |
 
-The checksum identifies bytes. It does not show who made the archive or that a build ran. The draft hashes the file after HTTP content decoding, so serve a
+The checksum identifies bytes. It does not show who made the archive or that a build ran. ODPS hashes the file after HTTP content decoding, so serve a
 `.tgz` without a `Content-Encoding` header; otherwise a client may hash the unpacked tar file. An archive can contain transformation code. A publisher who
 does not want to show it leaves these fields out.
 
@@ -210,7 +210,7 @@ profile to its contract profile.
 
 ### Outputs and access
 
-| FLUID | ODPS 4.3 draft | ODCS 3.1 | Note |
+| FLUID | ODPS 4.3 | ODCS 3.1 | Note |
 |---|---|---|---|
 | one entry of `exposes[]` | one `dataAccess` profile (same) | one `schema[]` object (same) | The publisher chooses which output is `default`. An ODCS contract can hold more than one object |
 | `title` | `dataAccess.<profile>.name` (same) | `schema[].businessName` (same) | |
@@ -253,7 +253,7 @@ for 0.8.0. Until then it differs in some points, above all for `accuracy` and fo
 - What a rule means for an output without rows is open in 0.7.6. The reference implementation fails `completeness` and passes `uniqueness` there. From 0.8.0 on, only
   `schema` and a rule about the number of rows are measured there. The others are not measured. That is not a pass, and it does not stop a run.
 
-| FLUID rule type | ODPS 4.3 draft, `dataQuality` dimension | ODCS 3.1, quality metric | Note |
+| FLUID rule type | ODPS 4.3, `dataQuality` dimension | ODCS 3.1, quality metric | Note |
 |---|---|---|---|
 | `completeness` | `completeness` (close) | `nullValues`, at most 1 minus the share, in percent (close) | ODPS does not say how the share is measured, so the text does. ODCS counts zero null values in an output without rows |
 | `uniqueness` | `uniqueness` (close) | `duplicateValues`, `mustBe: 0` (same) | In ODCS only for a share of 1. Below 1 it counts something else: duplicate rows |
@@ -270,7 +270,7 @@ profile to an access profile is a pricing plan that refers to both.
 
 FLUID 0.7.6 names these fields and does not define them. The second column is how this page reads them. From 0.8.0 on, the schema says the same.
 
-| FLUID, `exposes[].qos` | Read as | ODPS 4.3 draft, `SLA` dimension | ODCS 3.1, `slaProperties` | Note |
+| FLUID, `exposes[].qos` | Read as | ODPS 4.3, `SLA` dimension | ODCS 3.1, `slaProperties` | Note |
 |---|---|---|---|---|
 | `availability` | The share of time in which the output can be read | `uptime` (close) | `availability` (same) | FLUID states no measurement period, and ODPS has no field for one |
 | `freshnessSLO` | The longest time since the output was last written, when it is read | | | An output that is rewritten often enough from old data meets it. Publish it as ODCS `latency` only when the publisher confirms that the time counts from when the data was produced |
@@ -288,13 +288,13 @@ FLUID 0.7.6 names these fields and does not define them. The second column is ho
 
 ### Ownership, policy and meaning
 
-| FLUID | ODPS 4.3 draft | ODCS 3.1 | Note |
+| FLUID | ODPS 4.3 | ODCS 3.1 | Note |
 |---|---|---|---|
 | `metadata.owner.team` | | `team.name` (same) | A team is not the legal data holder, which ODPS asks for in `dataHolder` |
 | `metadata.team` | | `team` (close) | The e-mail address of a member has no ODCS field |
 | `policy.authz` readers and writers | | `roles[]` (close) | FLUID names people and groups, ODCS names the role that gives access |
 | `metadata.classification`, `accessPolicy`, `sovereignty` | | | They stay in the FLUID contract. The licence part of ODPS says where data may be used, not where it is kept |
-| `exposes[].semantics` | `semantics.payloads.<profile>` (open) | | The draft takes a semantic document with a media type. FLUID's model has none registered |
+| `exposes[].semantics` | `semantics.payloads.<profile>` (open) | | ODPS takes a semantic document with a media type. FLUID's model has none registered |
 | `builds`, `orchestration`, `consumes`, `lineage` | | | They stay in the FLUID contract, which the contract profile links |
 
 Pricing, licence terms, the legal data holder, payment and strategy have no source in FLUID. ODPS is the place for them.
@@ -305,7 +305,7 @@ These are findings from the mapping, not requests.
 
 | In FLUID | What happens |
 |---|---|
-| A quality target such as 99.5 percent | Left out of ODPS, because the schema of the draft allows only whole numbers there. A service-level objective can also be text in the schema, so 99.5 fits; the table in the ODPS text names only integers |
+| A quality target such as 99.5 percent | Left out of ODPS, because the schema of ODPS 4.3 allows only whole numbers there. A service-level objective can also be text in the schema, so 99.5 fits; the table in the ODPS text names only integers |
 | The time since the last write (`freshnessSLO`) | Left out of ODPS and ODCS |
 | An output as an Iceberg or Delta table | No value in the ODPS list of formats |
 | The percentile of a response time, the measurement period of an availability | Only in the text |
@@ -313,10 +313,10 @@ These are findings from the mapping, not requests.
 
 ## Moving from ODPS 4.2
 
-The ODPS draft has its own [migration guide](https://github.com/Open-Data-Product-Initiative/semantics/blob/c5bb79f07658ec7f7a3cb13f3e27dd26df3e6de8/drafts/semantics/migration-4.2-to-4.3.md).
+ODPS 4.3 has its own [migration guide](https://github.com/Open-Data-Product-Initiative/v4.3RC/blob/626824426642a1a9a310f0db02ad1e8958c9dc75/drafts/semantics/migration-4.2-to-4.3.md).
 For a product with a FLUID contract:
 
-| ODPS 4.2 | ODPS 4.3 draft |
+| ODPS 4.2 | ODPS 4.3 |
 |---|---|
 | `type` allows ODCS and DCS, so a FLUID contract cannot be named | `type: FLUID` |
 | `contractVersion` | `version`. The old name is refused, there is no alias |

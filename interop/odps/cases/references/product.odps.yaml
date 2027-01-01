@@ -1,5 +1,5 @@
 # Example only: an invented product, no real system, data or credentials.
-# ODPS 4.3 is a development draft, not a released version.
+# ODPS 4.3 is a release candidate, not the final version.
 schema: https://opendataproducts.org/v4.3/schema/odps.yaml
 version: "4.3"
 product:

@@ -86,7 +86,7 @@ The rules hold only for access through such a tool. An agent that uses the login
 
 ### In an ODPS product
 
-| Here | ODPS 4.3, development draft |
+| Here | ODPS 4.3, release candidate |
 |---|---|
 | an endpoint with `protocol: mcp` | a `dataAccess` profile with `outputPortType: AI`, `specification: MCP`, `format: MCP`, and the address as `accessURL` |
 | an authorization server in `issuers` | `authenticationMethod: OAuth` |
