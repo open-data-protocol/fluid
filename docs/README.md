@@ -36,7 +36,7 @@ FLUID is one YAML file that describes a data product end to end — **schema, bu
 ## The shape of a contract
 
 ```yaml
-fluidVersion: "0.7.6"
+fluidVersion: "0.7.7"
 kind: DataProduct
 id: demo.bronze.hello_world
 name: Hello World
@@ -65,7 +65,8 @@ exposes:
 - **[Guide](/fluid/guide/)** — what FLUID is, the quickstart, and the FAQ.
 - **[Concepts](/fluid/concepts/)** — contracts for AI agents, and how FLUID, ODPS and ODCS fit together.
 - **[Schema Reference](/fluid/schema/anatomy)** — every top-level block, a cheatsheet, and the full specification.
-- **[What's New in 0.7.6](/fluid/releases/0.7.6)** — the latest stable version: packaging modes, declared consumers, cross-mesh pins, row filters and masked columns, Flink builds, a continuous trigger, and the Bitol-shaped team, description, contract-id, serialization and quality fields.
-- **[0.7.7 (preview)](/fluid/releases/0.7.7)** — nested columns, and the Kafka stream and record mapping an embedded-logic build can read; opt-in, and still subject to change.
+- **[What's New in 0.7.7](/fluid/releases/0.7.7)** — the latest stable version: nested columns, relationships and validity windows in the semantic model, Kafka streams and record mappings, a column restriction by tag, and a version for the contract.
+- **[The first preview of 0.8.0](/fluid/releases/0.8.0-preview.1)** — for trying out: new names without a new version, extensions in more places, and advice for valid contracts.
+- **[What's New in 0.7.6](/fluid/releases/0.7.6)** — packaging modes, declared consumers, cross-mesh pins, row filters and masked columns, Flink builds, and a continuous trigger.
 - **[See the deck](/fluid/deck/)** — the FLUID story in slides.
 - **[Contributing & governance](/fluid/contributing/)** — how the standard is maintained, and how to take part.

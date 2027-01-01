@@ -1,4 +1,10 @@
 {
   "$comment": "Every file that this repository has published since 0.8, with its SHA-256. scripts/publish.py adds a version. An entry never changes and never goes away: a change makes the next version.",
-  "versions": {}
+  "versions": {
+    "0.8.0-preview.1": {
+      "schema/0.8.0-preview.1/fluid-schema-0.8.0-preview.1.json": "09c4c29731895d2f4851fc9d7b6e32d69ca1ea39f21f1eb9d938fcf70279b3b8",
+      "schema/0.8.0-preview.1/register.json": "841c7fe43ea68062adddf0f28c3098c48e188bde26aca525b0ef9c5850f1c203",
+      "schema/0.8.0-preview.1/advice.json": "ee89aed56e30e30a8e53f48f2252e8bf2d32842576fb6ced8ea05195d686e73c"
+    }
+  }
 }

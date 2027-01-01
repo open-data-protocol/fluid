@@ -404,7 +404,8 @@ def main(argv: List[str] | None = None) -> int:
         for v in versions:
             log(f"rendering {v} -> specs/{v}/fluid-spec.html")
             render(v, SPECS_DIR / v)
-        log(f"latest stable: {data['latestStable']}; preview: {', '.join(data.get('preview', [])) or 'none'}")
+        previews = [v for v in with_page(data) if not is_stable(v, set(data.get("preview", [])))]
+        log(f"latest stable: {data['latestStable']}; preview: {', '.join(previews) or 'none'}")
         return 0
 
     names = output_files(data)

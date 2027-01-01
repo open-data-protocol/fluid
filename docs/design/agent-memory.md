@@ -33,6 +33,7 @@ The draft on an architecture and the Modeled Information Format can say that a m
 
 The memory is an ordinary output with columns, so every rule of the core applies to it. The extension belongs to that output, and says what some of its columns mean. Its schema refuses it in any other place, and for an output without columns. The maintainers of this repository look after it. An excerpt:
 
+<!-- fluid-check: merge-into=minimal@0.8.0-preview.1 -->
 ```yaml
 requiredExtensions: [agent-memory-draft1]
 exposes:

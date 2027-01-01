@@ -58,6 +58,7 @@ Some more ideas come from the library that the study tests, which Qing Ye wrote 
 
 The extension belongs to an output. The contract itself can have it too, with words only, for what concerns the whole product. Its [schema](https://github.com/open-data-protocol/fluid/blob/main/source/extensions/agent-context-draft1.json) refuses it in any other place. The maintainers of this repository look after it. An excerpt:
 
+<!-- fluid-check: merge-into=minimal@0.8.0-preview.1 -->
 ```yaml
 exposes:
   - exposeId: trips
@@ -123,6 +124,7 @@ A text has at most 4,000 characters, an open question 500, and a query 10,000. T
 
 **The two facts of the study as fields.** With made-up data about fees, they look like this:
 
+<!-- fluid-check: merge-into=minimal@0.8.0-preview.1 -->
 ```yaml
 exposes:
   - exposeId: fee_rules

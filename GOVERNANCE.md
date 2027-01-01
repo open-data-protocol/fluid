@@ -30,7 +30,7 @@ implementation #1 under test — never the referee.
 
 ## The register of names
 
-From 0.8 on (in work), a contract can use a name that this project has not heard of,
+From 0.8 on, a contract can use a name that this project has not heard of,
 such as a new platform. [`source/register.json`](source/register.json) lists the
 names that are known. A name that is missing there is valid too.
 
@@ -100,13 +100,12 @@ or earlier, as recorded in
 
 - **Stable.** The latest stable version is the one the reference implementation
   treats as current. It is recorded separately from the highest version number.
-- **Preview.** 0.7.7 is one. It can change before it becomes stable. A contract uses
-  it only by naming it in `fluidVersion`. When a release of the reference
-  implementation changes it, the copy here is re-vendored to match.
+- **Preview.** Up to 0.7.7, a preview already had the number of the later stable version,
+  and it could change until then. No version is such a preview today.
 - **Numbered preview.** From 0.8.0 on, a preview has a number, such as
   `0.8.0-preview.1`, and its own address. A published one never changes: a change
   makes the next one. A contract uses it only by naming it in `fluidVersion`. The
-  reference implementation supports the newest one.
+  reference implementation supports at most the newest one.
 - **Earlier.** Versions below the latest stable remain vendored. The
   compatibility rule above covers them from 0.7.1 on.
 
@@ -119,10 +118,10 @@ pull request as the re-vendor.
 
 A stable version can have parts that describe how one tool works, or that are not
 settled. They are marked as experimental in a list for people and for tools, and the
-compatibility check reads it. They work, but a later version can change or move them. No
-stable version has such parts yet. The plan is that 0.7.7 is the first.
-[`scripts/experimental-parts.json`](scripts/experimental-parts.json) lists its parts, as a
-proposal until then, and the [design draft of 0.8](docs/design/0.8.md) explains them.
+compatibility check reads it. They work, but a later version can change or move them.
+0.7.7 is the first stable version with such parts.
+[`scripts/experimental-parts.json`](scripts/experimental-parts.json) lists its parts, and
+the [design draft of 0.8](docs/design/0.8.md) explains them.
 
 When in doubt, a part is experimental. It can move into the core later, but nothing
 can leave the core.

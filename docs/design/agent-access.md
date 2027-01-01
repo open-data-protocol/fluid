@@ -30,6 +30,7 @@ ODPS means the Open Data Product Specification, and ODCS the Open Data Contract 
 
 The extension belongs to an output. Its schema refuses it in any other place: an entry at the top of the contract would look like a rule for every output and protect none. The maintainers of this repository look after the extension. An excerpt:
 
+<!-- fluid-check: merge-into=minimal@0.8.0-preview.1 -->
 ```yaml
 requiredExtensions: [agent-access-draft1]
 exposes:

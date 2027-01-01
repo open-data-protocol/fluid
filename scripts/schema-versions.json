@@ -12,11 +12,11 @@
     "repository": "Agenticstiger/forge-cli",
     "schemaDir": "fluid_build/schemas",
     "previewSource": "fluid_build/_schema_versions.py",
-    "ref": "v0.57.0",
-    "commit": "d4693bcde896ddbc57423054d6d21c4bda6ec412"
+    "ref": "v0.59.0",
+    "commit": "36d6d5be892c2a65eed598d4b331b0e966e55b37"
   },
-  "latestStable": "0.7.6",
-  "preview": ["0.7.7"],
+  "latestStable": "0.7.7",
+  "preview": [],
   "synced": ["0.7.2", "0.7.3", "0.7.4", "0.7.5", "0.7.6", "0.7.7"],
   "notSynced": {
     "0.7.1": "The reference implementation bundles a different document under the same $id (it adds orchestration, icebergConfig, binding.properties and more). Re-vendoring it would change which documents the published 0.7.1 accepts, so it is a decision for the maintainers rather than a sync, and the published copy is left as it is.",

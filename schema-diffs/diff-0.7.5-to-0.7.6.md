@@ -6,13 +6,9 @@
 - 📝 Modified: 13
 
 <!-- HUMAN-NOTE:START -->
-> **Note — 0.7.6 is a preview.** 0.7.5 is the latest stable version. A contract
-> opts in to 0.7.6 by declaring `fluidVersion: "0.7.6"`; the reference
-> implementation (data-product-forge 0.18.1) never picks a preview as the
-> default for a contract that omits `fluidVersion`. A preview can still change
-> before it becomes stable, so this diff describes the copy vendored from
-> forge-cli v0.18.1. `scripts/check-compat.py --from 0.7.5
-> --to 0.7.6` reports no narrowing.
+> **Note.** Four masking parameters took any value in 0.7.5 and have a type in 0.7.6. The
+> [versions page](https://open-data-protocol.github.io/fluid/schema/versions#contracts-that-a-later-version-refuses)
+> names them. Every other valid 0.7.5 contract stays valid when it declares `"0.7.6"`.
 <!-- HUMAN-NOTE:END -->
 
 ---

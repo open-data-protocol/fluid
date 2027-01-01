@@ -1,14 +1,40 @@
 # Changelog
 
-Human-readable summaries of what changed between consecutive versions of the FLUID schema. Each entry links to the full auto-generated change list on GitHub. **0.7.6 is the latest stable version; 0.7.7 is a preview** (see [Versions](/fluid/schema/versions#stable-and-preview-versions)).
+Human-readable summaries of what changed between consecutive versions of the FLUID schema. Each entry links to the full auto-generated change list on GitHub. **0.7.7 is the latest stable version** (see [Versions](/fluid/schema/versions#stable-and-preview-versions)).
 
 "No narrowing change" below means that `python3 scripts/check-compat.py --from <a> --to <b>` reports none: every document valid under the earlier version stays valid under the later one (once it declares the later `fluidVersion`). Each summary lists the property paths present in the later schema and absent in the earlier one, plus new enum values.
 
-## 0.7.6 to 0.7.7 (preview): Recursive Streaming Types
+## 0.7.7 to 0.8.0-preview.1
+
+[Full diff →](https://github.com/open-data-protocol/fluid/blob/main/schema-diffs/diff-0.7.7-to-0.8.0-preview.1.md) · [Release note →](/fluid/releases/0.8.0-preview.1)
+
+This is a numbered preview. It never changes, and the next one can be different. A contract that is valid as 0.7.6 stays valid, and so does a contract for 0.7.7 that uses no [experimental part](/fluid/design/0.8#what-0-8-takes-from-0-7-7).
+
+**Added**
+
+- `requiredExtensions`, and `extensions` on `exposes[]`, its `binding` and its columns, on `build(s)`, `consumes[]` and `consumers[]`, and in `environments`.
+- `binding.location.workspace` and `binding.location.branch`.
+- `consumers[].type` values `agent` and `other`, and the `sensorType` value `GCSObjectExistenceSensor`.
+- `sovereignty.jurisdiction` values for all two-letter codes of ISO 3166-1.
+
+**Changed**
+
+- These members take any name: `binding.platform`, `binding.format`, `binding.serialization.key` and `binding.serialization.value`, `build(s).engine`, `execution.runtime.platform`, `orchestration.engine` (also under `execution`), the `language` of an embedded-logic build, the values in `materializations` of a hybrid-reference build, `machineLearning.framework`, `notifications[].type`, `alert.channels[].kind` and `onBreach[].type` of `observability`, `sovereignty.regulatoryFramework[]` and `sovereignty.transferMechanisms[]`. In an acquisition build: `source.reader.format`, `sink.format`, `sink.catalog`, `delivery.dlq.sink.format`, `catalog.register[]`, and `managed.target` of a deployment. `packaging.containers` takes any kind of container.
+- A column `type` is any text that is not blank and has no control character.
+- `consumes[].upstreamDigest` and `contract.schemaSignature` can use SHA-384 and SHA-512 too.
+- A duration can have a fraction of a second, such as `PT0.2S`.
+- `binding.icebergConfig.writeVersion` is any whole number from 1 on.
+- What 0.7.7 refuses and 0.7.6 accepts gives advice: some forms of a secret reference, `keyEnv` and `saltEnv` without `FLUID_PII_`, and a column restriction with neither `columns` nor a `tag`.
+
+**Removed**
+
+- The [experimental parts](/fluid/releases/0.7.7#experimental-parts) of 0.7.7. A few of their members stand in objects that take any member, such as `computeClass`. They are accepted there, have no meaning, and give the advice `experimental-part`.
+
+## 0.7.6 to 0.7.7: Recursive Streaming Types
 
 [Full diff →](https://github.com/open-data-protocol/fluid/blob/main/schema-diffs/diff-0.7.6-to-0.7.7.md) · [Release note →](/fluid/releases/0.7.7)
 
-Narrowings in secret references (see **Changed**). `keyEnv` and `saltEnv` must start with `FLUID_PII_`, and a column restriction needs `columns` or a `tag`. Sixteen members that took any value have a type now: `deployment.auth.token`, `connection.password`, `poolPerOutputTable`, `taskRunner`, `binding.properties.registry`, `binding.properties.topic` of a Kafka topic, `parameters.spark`, `iceberg.maintenance`, `resources.computeClass`, and `family`, `minPercent`, `maxPercent`, `minDays`, `maxDays`, `secretEnv` and `secretKeyring` in `masking[].params`. Each narrowing protects secrets or access, or belongs to an [experimental part](/fluid/design/0.8#what-0-8-takes-from-0-7-7). Everything else is additive. **Preview:** the 0.7.7 schema can still change before it is promoted. The file published here was re-vendored from forge-cli v0.57.0; it was first published from v0.27.0, and the items under "Added since the v0.27.0 copy" came after that.
+Narrowings in secret references (see **Changed**). `keyEnv` and `saltEnv` must start with `FLUID_PII_`, and a column restriction needs `columns` or a `tag`. Sixteen members that took any value have a type now: `deployment.auth.token`, `connection.password`, `poolPerOutputTable`, `taskRunner`, `binding.properties.registry`, `binding.properties.topic` of a Kafka topic, `parameters.spark`, `iceberg.maintenance`, `resources.computeClass`, and `family`, `minPercent`, `maxPercent`, `minDays`, `maxDays`, `secretEnv` and `secretKeyring` in `masking[].params`. Each narrowing protects secrets or access, or belongs to an [experimental part](/fluid/design/0.8#what-0-8-takes-from-0-7-7). Everything else is additive. 0.7.7 was a preview until it became stable with forge-cli 0.59.0. The file published here was re-vendored from forge-cli v0.57.0; it was first published from v0.27.0, and the items under "Added since the v0.27.0 copy" came after that.
 
 **Added**
 
@@ -139,7 +165,7 @@ No narrowing change. The gate flags the identifier pattern (upper-case letters b
 
 - `exposes[].semantics` (entities, measures, dimensions, metrics).
 - `exposes[].binding.icebergConfig`, `exposes[].binding.properties`, and `binding.format` value `iceberg`.
-- Top-level `orchestration` (an open object; see the note under [Cheatsheet → orchestration](/fluid/schema/cheatsheet#orchestration-fields)).
+- Top-level `orchestration` (an open object; see the note under [Cheatsheet: orchestration](/fluid/schema/cheatsheet#orchestration)).
 - `exposes[].description`, `exposes[].crawler`, `exposes[].iceberg`, `exposes[].contract.quality`.
 - `metadata.provenance`, `metadata.tags`.
 - `hybrid-reference` build properties `models`, `select`, `target`.

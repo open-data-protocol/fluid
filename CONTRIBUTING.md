@@ -7,7 +7,7 @@ request — it is the rule that most often surprises people.
 
 | Version | Written in | To change it |
 |---|---|---|
-| From 0.8 on (in work) | [`source/`](source/), in this repository | Open a pull request here. [source/README.md](source/README.md) has the steps |
+| From 0.8 on | [`source/`](source/), in this repository | Open a pull request here. [source/README.md](source/README.md) has the steps |
 | Up to 0.7.7 | [`forge-cli`](https://github.com/Agenticstiger/forge-cli), the reference implementation | Propose the change there. The rest of this section says why |
 
 To add a known name, such as a platform, to the register of 0.8, see [Registering a name](source/README.md#registering-a-name).
@@ -98,6 +98,7 @@ When the drift check fails, or forge-cli releases a new schema version
    pip install --require-hashes -r scripts/requirements-docs.lock
    python3 generate-docs.py            # specs/<version>/ for every synced version
    python3 generate-schema-diffs.py    # schema-diffs/
+   python3 generate-schema-tables.py   # the tables of fields on the pages
    ```
 
 5. Run the gates below. `python3 scripts/check-schema-drift.py` now compares
@@ -114,6 +115,7 @@ pip install "jsonschema[format]>=4.22" "pyyaml>=6,<7"
 
 python3 scripts/build_schema.py                     # the source of 0.8 must make one valid schema
 python3 scripts/build_advice.py                     # the register and the advice of 0.8 are in order
+python3 scripts/check-examples.py                   # the YAML examples on the pages are right
 python3 conformance/run.py                          # the corpus must be green
 python3 conformance/mutation_coverage.py --min-coverage 40   # and still worth something
 python3 tests/meta_test.py                          # the gates must be able to fail
@@ -129,6 +131,7 @@ requirements:
 pip install --require-hashes -r scripts/requirements-docs.lock
 python3 generate-docs.py --check                    # specs/ is current; every other file in schema/ and specs/ is a support file or frozen
 python3 generate-schema-diffs.py --check            # schema-diffs/ is current
+python3 generate-schema-tables.py --check           # the tables of fields on the pages are current
 ```
 
 The `[format]` extra is not optional. Without it `jsonschema` registers no

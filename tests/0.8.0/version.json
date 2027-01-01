@@ -427,7 +427,7 @@
       ]
     },
     {
-      "description": "refused: 0.7.7, a preview that has its own schema",
+      "description": "refused: 0.7.7, which has its own schema, with experimental parts",
       "contract": {
         "fluidVersion": "0.7.7",
         "kind": "DataProduct",

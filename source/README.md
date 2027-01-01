@@ -4,9 +4,10 @@ From 0.8 on, the JSON Schema of a FLUID contract is written here, and one script
 puts the files together. The versions up to 0.7.7 were written in the reference
 implementation. Their copies are in [`schema/`](../schema/).
 
-**0.8 is in work.** Nothing here is released, and all of it can change. The
-[design draft](../docs/design/0.8.md) says what 0.8 is about. Write contracts for
-the [latest stable version](../docs/schema/versions.md).
+**0.8.0 is not stable yet.** It appears in numbered [previews](#publishing-a-preview).
+A published preview never changes, and the source goes on with the next one. The
+[design draft](../docs/design/0.8.md) says what 0.8 is about. For real work, write
+contracts for the [latest stable version](../docs/schema/versions.md).
 
 ## Where things are
 
@@ -40,7 +41,7 @@ in both places. Each name exists only once.
 
 ## What it holds today
 
-All of 0.7.6, and the parts of the 0.7.7 preview that are not experimental.
+All of 0.7.6, and the parts of 0.7.7 that are not experimental.
 [`scripts/experimental-parts.json`](../scripts/experimental-parts.json) lists the
 experimental ones, with the reason for each.
 
@@ -87,9 +88,9 @@ An entry needs:
 A plain word that stands for no product, such as `none` or `other`, is under
 `words`. It has no link.
 
-`edition` stays 1 until the first preview is published. Once an edition is published it
-does not change, and the next change to the register or the advice raises the number.
-Until 0.8.0 is stable, a new edition appears together with a preview.
+The register and the advice each have a number, `edition`. A published edition does not
+change, so the first change to one of them after a publication raises its number. Until
+0.8.0 is stable, a new edition appears together with a preview.
 
 The rules, which [GOVERNANCE.md](../GOVERNANCE.md#the-register-of-names) explains:
 
@@ -108,8 +109,8 @@ The rules, which [GOVERNANCE.md](../GOVERNANCE.md#the-register-of-names) explain
 Then run the checks:
 
 ```bash
-python3 scripts/build_advice.py                         # the register and the advice are in order
-python3 conformance/run.py --version 0.8.0-preview.1    # every case gives the expected result
+python3 scripts/build_advice.py    # the register and the advice are in order
+python3 conformance/run.py         # every case gives the expected result
 ```
 
 ## Adding a shared extension
@@ -214,7 +215,17 @@ One pull request publishes a preview:
 
 3. Write the release notes under `docs/releases/`: what is new, what a contract has to
    change, and the SHA-256 of each file. The first command prints them. Add the version
-   to the [versions page](../docs/schema/versions.md).
+   to the [versions page](../docs/schema/versions.md), the
+   [list of releases](../docs/releases/README.md), the
+   [changelog](../docs/schema/changelog.md) and the menu in `docs/.vuepress/config.ts`.
+
+4. Look for the number of the preview before it, with `git grep`. Some pages name the
+   newest preview.
+
+5. From the second preview on, no release of forge-cli knows the preview on the day when it
+   comes out, so the required check `corpus` fails. Write `--without 0.8.0-preview.2` behind
+   `conformance/check_reference.py` in `.github/workflows/conformance.yml`. Take it out again
+   when a release reads the preview, because the check fails then until it is gone.
 
 After the merge, a maintainer makes a release on GitHub with the tag
 `v0.8.0-preview.1`. Immutable releases are on in the settings of the repository, so
@@ -226,6 +237,9 @@ The next pull request gives the source and the cases the next number:
 ```bash
 python3 scripts/publish.py --next
 ```
+
+From then on, the cases here are for the next preview. The cases of a published preview
+are in its release.
 
 It also removes `notBefore` where it names the new version. Then the register and the
 advice get a new edition. A person who sets a version by hand, such as 0.8.0, does both

@@ -94,7 +94,7 @@ def published() -> Dict[str, Dict[str, str]]:
 
 
 def is_stable(version: str, preview: Set[str]) -> bool:
-    """A numbered preview is told by its name, and 0.7.7 by the record."""
+    """A numbered preview is told by its name, and an older one by the record."""
     return "-preview." not in version and version not in preview
 
 

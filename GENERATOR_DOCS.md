@@ -9,7 +9,8 @@ Two directories in this repository are generated from `schema/` and committed:
 
 Neither is edited by hand. The `generated` job in
 `.github/workflows/conformance.yml` regenerates both on every pull request and
-fails if the committed files differ from a fresh run.
+fails if the committed files differ from a fresh run. It also checks the tables of
+fields on the pages under `docs/`, which `generate-schema-tables.py` keeps up to date.
 
 Nothing else may sit beside them. `generate-docs.py --check` also accounts for
 every file under `schema/` and `specs/`: each is either generated for a synced
@@ -79,8 +80,8 @@ pip-compile --generate-hashes --strip-extras \
     --output-file=scripts/requirements-docs.lock scripts/requirements-docs.txt
 ```
 
-A page is labelled by its schema's own `title`. The title of 0.7.7 does not say
-that it is a preview. `docs/schema/versions.md` says which state a version has.
+A page is labelled by its schema's own `title`. The title of a preview says that it is
+one.
 
 One of these files does not come from the renderer. json-schema-for-humans
 1.5.1 writes jQuery 3.4.1, which has known security advisories (CVE-2020-11022
@@ -133,6 +134,39 @@ diff file is a map of where to look, not a substitute for the schema. A
 hand-written summary between `<!-- HUMAN-NOTE:START -->` and
 `<!-- HUMAN-NOTE:END -->` in a diff file survives regeneration. The index marks
 a pair whose newer version is a preview.
+
+## `generate-schema-tables.py`
+
+```bash
+python3 generate-schema-tables.py           # bring the tables on the pages up to date
+python3 generate-schema-tables.py --check   # exit 1 if a table is not
+```
+
+The [Cheatsheet](docs/schema/cheatsheet.md) and the
+[Specification](docs/schema/specification.md) have a table for each object of a
+contract. A marker above the table names the object:
+
+```text
+<!-- fields: exposes[].binding -->
+```
+
+The script takes the latest stable version from the version record. It fills in which
+members the object has, whether each one is required, its type or values, its default,
+and since which version it exists. It marks the experimental parts. The text about a
+member belongs to people, so the script keeps it. A new member gets the first sentence
+of its description in the schema. When there is none, the script asks for a text and
+fails.
+
+So a new stable version needs two steps: run the script, and read the texts of the new
+rows and of the fields that it names. Those are the ones that the schema describes with
+other words than the version before, so a text on a page can be out of date. A row for a
+member further down, such as `encryption.kms`, can be added by hand, and the script
+fills in the rest.
+
+The script does not read the texts. A sentence that says something wrong passes the check,
+even one with a wrong default. So compare each new text with the description in the schema,
+and let somebody else read it. The same holds for the examples: `scripts/check-examples.py`
+finds out whether an example is valid, and not whether it does what the page says.
 
 ## The docs site
 

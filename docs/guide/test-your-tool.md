@@ -4,7 +4,14 @@ This page is for people who write a tool that reads FLUID contracts, in any lang
 
 ## What you need
 
-The cases and the schemas are files in [the repository](https://github.com/open-data-protocol/fluid), in `tests/` and `schema/`. To run our test program you need Python 3.9 or newer, also when your tool is written in another language. Get the repository, and run all commands of this page in its folder. First install two packages. A virtual environment keeps them apart from your other tools:
+The cases and the schemas are files in [the repository](https://github.com/open-data-protocol/fluid), in `tests/` and `schema/`. The cases of a preview are in its release. Get the release of the newest preview, because it also has the stable versions:
+
+```bash
+git clone --depth 1 --branch v0.8.0-preview.1 https://github.com/open-data-protocol/fluid
+cd fluid
+```
+
+Run all commands of this page in this folder. To run our test program you need Python 3.9 or newer, also when your tool is written in another language. First install two packages. A virtual environment keeps them apart from your other tools:
 
 ```bash
 python3 -m venv .venv
@@ -45,11 +52,10 @@ Here the example tool is the tool under test. For 0.7.6:
 python3 conformance/check_tool.py --version 0.7.6 -- python3 conformance/example_tool.py
 ```
 
-0.8.0-preview.1 is not published yet, so make its schema first:
+For the newest preview:
 
 ```bash
-python3 scripts/build_schema.py --out /tmp/fluid
-python3 conformance/check_tool.py --version 0.8.0-preview.1 -- python3 conformance/example_tool.py --schemas /tmp/fluid
+python3 conformance/check_tool.py --version 0.8.0-preview.1 -- python3 conformance/example_tool.py
 ```
 
 When every answer is right, it ends like this, here for 0.7.6:
@@ -80,7 +86,7 @@ Your tool may have rules of its own, for example about what a platform can do. T
 
 ## Or test it from your own test suite
 
-The cases are data: JSON files in `tests/`, one folder for each version. All previews of 0.8.0 use `tests/0.8.0`. In Python, with your own `my_tool_accepts`:
+The cases are data: JSON files in `tests/`, one folder for each version. All previews of 0.8.0 use `tests/0.8.0`, each in its own release. In Python, with your own `my_tool_accepts`:
 
 ```python
 import json

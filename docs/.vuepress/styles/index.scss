@@ -349,6 +349,12 @@ div[class*="language-"] {
   }
 }
 
+// A page with `pageClass: wide-tables` has more room, for tables that list
+// every field with its type and values.
+.wide-tables {
+  --content-width: 1040px;
+}
+
 // ---------------------------------------------------------------------
 // Page meta (edit link + last updated) — quiet, accent on hover.
 // ---------------------------------------------------------------------
