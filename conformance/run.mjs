@@ -12,8 +12,8 @@
 // conformance/run.py is the runner to use. This one shows that a validator in
 // another language gives the same results: the same verdict for each case, and for
 // a refused contract each declared error, at the same place and with the same
-// keyword. A valid case can also name the problems of its contract and the advice
-// for it, and both runners compare these too. It starts with 0.8, because Ajv cannot
+// keyword. A valid case can also name the problems of its contract, the advice for
+// it and the contract for an environment, and both runners compare these too. It starts with 0.8, because Ajv cannot
 // load the earlier schemas. The optional cases are left out.
 //
 // The cases of a shared extension, in tests/extensions/, run with its own schema. The
@@ -22,8 +22,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 import Ajv from 'ajv/dist/2020.js'
 import { problems } from './consistency.mjs'
+import { applied } from './environments.mjs'
 
 const TESTS = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'tests')
 
@@ -106,13 +108,22 @@ function beyondTheSchema(advise, c) {
   return difference('advice', adviceOf(advise, c.contract), pairs(c.advice, 'id'))
 }
 
+// Each contract for an environment is what the rule makes, and it is valid and consistent.
+function forAnEnvironment(validate, c) {
+  for (const [name, declared] of Object.entries(c.applied ?? {})) {
+    if (!isDeepStrictEqual(applied(c.contract, name), declared)) return `the contract for the environment ${name} is not as declared`
+    if (!validate(declared) || problems(declared).length) return `the contract for the environment ${name} is not valid and consistent`
+  }
+  return ''
+}
+
 // Why a case does not come out as the corpus says, or an empty text.
 function problem(validate, advise, c) {
   if (c.own) {
     const core = problem(validate, advise, { ...c, own: undefined, valid: true })
     return core ? `the core and not the extension: ${core}` : wrongVerdict(c.own, c)
   }
-  return wrongVerdict(validate, c) || (c.valid ? beyondTheSchema(advise, c) : '')
+  return wrongVerdict(validate, c) || (c.valid ? beyondTheSchema(advise, c) || forAnEnvironment(validate, c) : '')
 }
 
 function wrongVerdict(validate, c) {
@@ -141,6 +152,11 @@ function selfTest(validate, advise, cases) {
   if (advised) {
     broken['advice that the case does not name'] = { ...advised, advice: advised.advice.slice(1) }
     broken['advice that nobody gives'] = { ...advised, advice: [...advised.advice, { pointer: '/nowhere', id: 'unknown-name' }] }
+  }
+  const changed = cases.find((c) => c.applied)
+  if (changed) {
+    const [[name, contract]] = Object.entries(changed.applied)
+    broken['another contract for an environment'] = { ...changed, applied: { [name]: { ...contract, name: 'another name' } } }
   }
   const extended = cases.find((c) => c.own && !c.valid)
   if (extended) {

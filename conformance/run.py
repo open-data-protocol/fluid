@@ -14,7 +14,8 @@ which advice it gets; ``scripts/build_advice.py`` makes the schema for that.
 
 From 0.8 on, a valid contract must also be consistent, by the rules in
 ``consistency.py``. A case names the problems of its contract. A valid case that
-names none must have none.
+names none must have none. A case can also have the contract as it is for an
+environment, by the rule in ``environments.py``.
 
 ``tests/extensions/`` has the cases for a tool that knows a shared extension. They
 run with the version that ``source/`` is written for. The core must accept every
@@ -76,6 +77,7 @@ sys.path.insert(0, str(REPO / "scripts"))  # the scripts import schema_versions 
 
 from build_schema import SourceError, build, extensions, version_in_work, version_of_the_source  # noqa: E402
 from consistency import RULES, SINCE, problems  # noqa: E402
+from environments import applied  # noqa: E402
 from schema_versions import corpus_folder, published, schema_path, version_key, versions_here  # noqa: E402
 
 EXTENSIONS = "extensions"  # the folder in tests/ with the cases for shared extensions
@@ -252,6 +254,8 @@ def load_corpus(
                     _check_complete_list(f"{path}: case {desc!r}", case, member, second)
             if "tool" in case:
                 _check_tool(f"{path}: case {desc!r}", case)
+            if "applied" in case:
+                _check_applied(f"{path}: case {desc!r}", case)
             if "problems" in case and not has_rules(version):
                 raise CorpusError(f"{path}: case {desc!r} declares problems, and {version} has no rules of consistency")
             cases.append(
@@ -287,6 +291,20 @@ def _check_complete_list(where: str, case: Dict[str, Any], member: str, second: 
     unknown = sorted({item["rule"] for item in listed} - set(RULES)) if member == "problems" else []
     if unknown:
         raise CorpusError(f"{where}: {unknown[0]!r} is no rule of consistency")
+
+
+def _check_applied(where: str, case: Dict[str, Any]) -> None:
+    """``applied`` has the contract as it is for each environment that it names."""
+    given = case["applied"]
+    if not isinstance(given, dict) or not given or not all(isinstance(contract, dict) for contract in given.values()):
+        raise CorpusError(f"{where}: 'applied' must have a contract for at least one environment")
+    if not case["valid"] or case.get("problems"):
+        raise CorpusError(f"{where} is not valid and consistent, so it cannot declare 'applied'")
+    for name, contract in given.items():
+        if name not in case["contract"].get("environments", {}):
+            raise CorpusError(f"{where}: the contract has no environment {name!r}")
+        if "environments" in contract:
+            raise CorpusError(f"{where}: the contract for {name!r} has no member 'environments'")
 
 
 def _check_tool(where: str, case: Dict[str, Any]) -> None:
@@ -443,6 +461,17 @@ def _result(case: Dict[str, Any], rules: bool, advisor: Any) -> Dict[str, Any]:
     return _compare("advice", given, case["advice"], "id")
 
 
+def _for_an_environment(case: Dict[str, Any], validator: Any) -> Dict[str, Any]:
+    """Each contract in ``applied`` is what the rule makes, and a tool can use it: valid and consistent."""
+    for name, declared in case.get("applied", {}).items():
+        if applied(case["contract"], name) != declared:
+            return {"ok": False, "reason": f"the contract for the environment {name!r} is not as declared"}
+        errors = [_observed(e) for e in validator.iter_errors(declared)]
+        if errors or problems(declared):
+            return {"ok": False, "reason": f"the contract for the environment {name!r} is not valid and consistent", "observed": errors[:6] or problems(declared)}
+    return {"ok": True}
+
+
 def run_case(case: Dict[str, Any], validators: Dict[bool, Any], rules: bool = False, advisor: Any = None) -> Dict[str, Any]:
     validator = validators[bool(case.get("optional"))]
     errors = sorted(validator.iter_errors(case["contract"]), key=lambda e: str(e.path))
@@ -451,7 +480,8 @@ def run_case(case: Dict[str, Any], validators: Dict[bool, Any], rules: bool = Fa
 
     if case["valid"]:
         if actually_valid:
-            return _result(case, rules, advisor)
+            outcome = _result(case, rules, advisor)
+            return _for_an_environment(case, validator) if outcome["ok"] else outcome
         return {
             "ok": False,
             "reason": "expected the contract to be VALID, but the schema rejected it",

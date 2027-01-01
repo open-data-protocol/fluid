@@ -1,0 +1,1028 @@
+{
+  "corpusVersion": "0.8.0-preview.2",
+  "schema": "https://open-data-protocol.github.io/fluid/schema/fluid-schema-0.8.0-preview.2.json",
+  "group": "environments",
+  "description": "The contract for one environment: an object changes member by member, an output is found by its exposeId, and anything else is replaced. Each case names the whole result.",
+  "cases": [
+    {
+      "description": "an object changes member by member, at every depth",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "stations"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "metadata": {
+              "owner": {
+                "team": "bike-operations"
+              }
+            }
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-operations",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "trips"
+                }
+              }
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "stations"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "a list is replaced",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "stations"
+              }
+            }
+          }
+        ],
+        "tags": [
+          "trial",
+          "city"
+        ],
+        "labels": {
+          "cost-center": "1",
+          "area": "north"
+        },
+        "environments": {
+          "prod": {
+            "tags": [
+              "live"
+            ],
+            "labels": {
+              "cost-center": "77"
+            }
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "trips"
+                }
+              }
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "stations"
+                }
+              }
+            }
+          ],
+          "tags": [
+            "live"
+          ],
+          "labels": {
+            "cost-center": "77",
+            "area": "north"
+          }
+        }
+      }
+    },
+    {
+      "description": "an output is found by its exposeId and not by its place in the list",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "stations"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "stations",
+                "binding": {
+                  "platform": "postgres",
+                  "format": "postgres_table",
+                  "location": {
+                    "schema": "live"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "trips"
+                }
+              }
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "live",
+                  "table": "stations"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "the outputs keep the order of the contract",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "stations"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "exposes": [
+              {
+                "exposeId": "stations",
+                "tags": [
+                  "second"
+                ]
+              },
+              {
+                "exposeId": "trips",
+                "tags": [
+                  "first"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "trips"
+                }
+              },
+              "tags": [
+                "first"
+              ]
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "stations"
+                }
+              },
+              "tags": [
+                "second"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "a member that the contract does not have is added",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "stations"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "labels": {
+              "cost-center": "77"
+            },
+            "exposes": [
+              {
+                "exposeId": "trips",
+                "qos": {
+                  "availability": "99.9%"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "trips"
+                }
+              },
+              "qos": {
+                "availability": "99.9%"
+              }
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "stations"
+                }
+              }
+            }
+          ],
+          "labels": {
+            "cost-center": "77"
+          }
+        }
+      }
+    },
+    {
+      "description": "each environment changes the contract and not another environment",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "stations"
+              }
+            }
+          }
+        ],
+        "tags": [
+          "trial"
+        ],
+        "environments": {
+          "dev": {},
+          "prod": {
+            "tags": [
+              "live"
+            ]
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "dev": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "trips"
+                }
+              }
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "stations"
+                }
+              }
+            }
+          ],
+          "tags": [
+            "trial"
+          ]
+        },
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "trips"
+                }
+              }
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "stations"
+                }
+              }
+            }
+          ],
+          "tags": [
+            "live"
+          ]
+        }
+      }
+    },
+    {
+      "description": "inside an extension it is the same: a list of objects is replaced whole, null is a value, and an object can stand where a text was",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          },
+          {
+            "exposeId": "stations",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "stations"
+              }
+            }
+          }
+        ],
+        "extensions": {
+          "com.example.checks": {
+            "rules": [
+              {
+                "column": "trip_id",
+                "level": "low"
+              },
+              {
+                "column": "start"
+              }
+            ],
+            "limit": {
+              "rows": 5,
+              "bytes": 100
+            },
+            "note": "trial",
+            "mode": "loose"
+          }
+        },
+        "environments": {
+          "prod": {
+            "extensions": {
+              "com.example.checks": {
+                "rules": [
+                  {
+                    "column": "trip_id"
+                  }
+                ],
+                "limit": {
+                  "rows": 10
+                },
+                "note": null,
+                "mode": {
+                  "strict": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "trips"
+                }
+              }
+            },
+            {
+              "exposeId": "stations",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "stations"
+                }
+              }
+            }
+          ],
+          "extensions": {
+            "com.example.checks": {
+              "rules": [
+                {
+                  "column": "trip_id"
+                }
+              ],
+              "limit": {
+                "rows": 10,
+                "bytes": 100
+              },
+              "note": null,
+              "mode": {
+                "strict": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

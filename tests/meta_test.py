@@ -2660,6 +2660,63 @@ def rules_of_consistency_have_cases() -> None:
     shutil.rmtree(root, ignore_errors=True)
 
 
+# The rule for environments with one mistake. Each has to fail a case.
+ENVIRONMENTS_GONE_WRONG = (
+    ("a list", "        return change\n", "        return [*value, *change] if isinstance(value, list) and isinstance(change, list) else change\n"),
+    ("a null", "        return change\n", "        return value if change is None else change\n"),
+    ("an object in an object", "_changed(value[name], new) if name in value else new", "new"),
+    ("the place of an output", "outputs.get(output[\"exposeId\"], {})) for output in result", "next(iter(outputs.values()))) for output in result"),
+    ("the order of the outputs", "for output in result[\"exposes\"]]", "for output in sorted(result[\"exposes\"], key=lambda o: list(outputs).index(o[\"exposeId\"]) if o[\"exposeId\"] in outputs else -1)]"),
+    ("the member environments", ' if member != "environments"', ""),
+)
+
+
+def the_rule_for_environments_has_cases() -> None:
+    print("\nthe rule for environments:")
+
+    root = sandbox()
+    work = _load_script("build_schema", root / "scripts").version_in_work()
+    rule = root / "conformance" / "environments.py"
+    file = root / "tests" / _folder(work) / "environments.json"
+    pristine, cases = rule.read_text(), file.read_text()
+
+    def corpus() -> subprocess.CompletedProcess:
+        return run(root, "conformance/run.py", "--version", work, "--group", "environments")
+
+    r = corpus()
+    check("the cases pass as shipped", r.returncode == 0, f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}")
+    for name, old, new in ENVIRONMENTS_GONE_WRONG:
+        assert old in pristine, f"{name}: {old!r} is not in environments.py"
+        rule.write_text(pristine.replace(old, new, 1))
+        r = corpus()
+        check(f"a case notices a wrong rule about {name}", r.returncode == 1, f"exit={r.returncode} {r.stdout[-200:]} {r.stderr[-200:]}")
+    rule.write_text(pristine)
+
+    def with_first(change: Callable[[Dict[str, Any]], Any]) -> str:
+        doc = json.loads(cases)
+        change(doc["cases"][0])
+        return json.dumps(doc)
+
+    def only_elsewhere(case: Dict[str, Any]) -> None:
+        """The extension that the contract requires is used in another environment only."""
+        case["contract"]["requiredExtensions"] = ["com.example.checks"]
+        case["contract"]["environments"]["dev"] = {"extensions": {"com.example.checks": {}}}
+        case["applied"]["prod"]["requiredExtensions"] = ["com.example.checks"]
+
+    for label, change, code, words in (
+        ("another result", lambda c: c["applied"]["prod"].update({"name": "Another name"}), 1, "is not as declared"),
+        ("a result that is not consistent", only_elsewhere, 1, "is not valid and consistent"),
+        ("an environment that is not there", lambda c: c["applied"].update({"test": c["applied"]["prod"]}), 2, "has no environment 'test'"),
+        ("a result with environments", lambda c: c["applied"]["prod"].update({"environments": {}}), 2, "has no member 'environments'"),
+        ("no result", lambda c: c.update({"applied": {}}), 2, "at least one environment"),
+        ("a result of a contract that is not valid", lambda c: c.update({"valid": False, "errors": [{"pointer": "", "keyword": "required"}]}), 2, "cannot declare 'applied'"),
+    ):
+        file.write_text(with_first(change))
+        r = corpus()
+        check(f"the runner notices {label}", r.returncode == code and words in r.stdout + r.stderr, f"exit={r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}")
+    shutil.rmtree(root, ignore_errors=True)
+
+
 # Tools to test check_tool.py with. {example} is the path of the example tool.
 TOOLS_UNDER_TEST = {
     "yes": "",
@@ -3722,6 +3779,7 @@ if __name__ == "__main__":
         runners_notice_a_wrong_advice()
         shared_extensions_are_checked()
         rules_of_consistency_have_cases()
+        the_rule_for_environments_has_cases()
         the_example_tool_shows_no_secret_and_ends()
         the_examples_on_the_pages_are_checked()
         check_tool_judges_a_foreign_tool()
