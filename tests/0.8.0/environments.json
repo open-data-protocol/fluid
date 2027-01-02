@@ -128,6 +128,109 @@
       }
     },
     {
+      "description": "the metadata: the labels change one by one, and the tags are replaced",
+      "contract": {
+        "fluidVersion": "0.8.0-preview.2",
+        "kind": "DataProduct",
+        "id": "bike_trips",
+        "name": "Bike trips",
+        "metadata": {
+          "owner": {
+            "team": "bike-data",
+            "email": "bikes@example.org"
+          },
+          "tags": [
+            "bikes",
+            "berlin"
+          ],
+          "labels": {
+            "cost-center": "4711",
+            "tier": "silver"
+          }
+        },
+        "exposes": [
+          {
+            "exposeId": "trips",
+            "kind": "table",
+            "contract": {
+              "schema": [
+                {
+                  "name": "trip_id",
+                  "type": "string"
+                }
+              ]
+            },
+            "binding": {
+              "platform": "postgres",
+              "format": "postgres_table",
+              "location": {
+                "schema": "public",
+                "table": "trips"
+              }
+            }
+          }
+        ],
+        "environments": {
+          "prod": {
+            "metadata": {
+              "tags": [
+                "bikes"
+              ],
+              "labels": {
+                "tier": "gold",
+                "on-call": "day-and-night"
+              }
+            }
+          }
+        }
+      },
+      "valid": true,
+      "applied": {
+        "prod": {
+          "fluidVersion": "0.8.0-preview.2",
+          "kind": "DataProduct",
+          "id": "bike_trips",
+          "name": "Bike trips",
+          "metadata": {
+            "owner": {
+              "team": "bike-data",
+              "email": "bikes@example.org"
+            },
+            "tags": [
+              "bikes"
+            ],
+            "labels": {
+              "cost-center": "4711",
+              "tier": "gold",
+              "on-call": "day-and-night"
+            }
+          },
+          "exposes": [
+            {
+              "exposeId": "trips",
+              "kind": "table",
+              "contract": {
+                "schema": [
+                  {
+                    "name": "trip_id",
+                    "type": "string"
+                  }
+                ]
+              },
+              "binding": {
+                "platform": "postgres",
+                "format": "postgres_table",
+                "location": {
+                  "schema": "public",
+                  "table": "trips"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
       "description": "a list is replaced",
       "contract": {
         "fluidVersion": "0.8.0-preview.2",

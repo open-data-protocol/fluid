@@ -2724,6 +2724,25 @@ def the_rule_for_environments_has_cases() -> None:
     shutil.rmtree(root, ignore_errors=True)
 
 
+def an_environment_fits_the_contract() -> None:
+    """What an environment may change, the contract has to have. Otherwise a tool has to refuse a valid contract when it applies the environment."""
+    print("\nan environment and the contract:")
+
+    schema = _load_script("build_schema").build()
+    contract, definitions = schema["properties"], schema["$defs"]
+    change = definitions["environmentConfig"]["properties"]
+    metadata = change["metadata"]["properties"]
+    for place, parts, whole in (
+        ("the contract", change, contract),
+        ("the metadata", metadata, contract["metadata"]["properties"]),
+        ("the owner", metadata["owner"]["properties"], contract["metadata"]["properties"]["owner"]["properties"]),
+        ("an output", change["exposes"]["items"]["properties"], definitions["expose"]["properties"]),
+    ):
+        # The extensions of the contract itself take more than those of an environment.
+        other = [name for name, rule in parts.items() if name not in whole or ("$ref" in rule and name != "extensions" and rule["$ref"] != whole[name].get("$ref"))]
+        check(f"{place} has each member that an environment may change, by the same rule", bool(parts) and not other, f"{other}")
+
+
 # The rule for the advice about environments with one mistake. Each has to fail a case.
 LOST_GONE_WRONG = (
     ("the encryption", 'if "encryption" in binding and', "if False and"),
@@ -3864,6 +3883,7 @@ if __name__ == "__main__":
         shared_extensions_are_checked()
         rules_of_consistency_have_cases()
         the_rule_for_environments_has_cases()
+        an_environment_fits_the_contract()
         the_advice_that_needs_code_has_cases()
         the_example_tool_shows_no_secret_and_ends()
         the_examples_on_the_pages_are_checked()
