@@ -111,7 +111,15 @@ To try one of your own contracts, change its `fluidVersion` and read on. Does so
 
 The full list is in [`scripts/experimental-parts.json`](https://github.com/open-data-protocol/fluid/blob/main/scripts/experimental-parts.json).
 
-If your contract uses one of these parts, stay on 0.7.7 for now. A later version of the reference implementation brings them back, as extensions of its own.
+Does your contract use one of these parts? From version `0.60.0` on, the reference implementation has a place for each of them, in [extensions of its own](https://agenticstiger.github.io/forge_docs/advanced/forge-extensions.html). This command shows what would change in your contract, and writes nothing:
+
+```bash
+fluid contract upgrade contract.fluid.yaml
+```
+
+With `--write`, it changes the contract and the files that belong to it, such as its overlays. It changes `fluidVersion` too, so step 2 is done then. When the new contract does not pass the checks of the tool, it writes nothing and says why.
+
+These extensions belong to one tool, and not to FLUID. If you use another tool, or an older version of this one, stay on 0.7.7 for now.
 
 Do not rely on the validator for this step. 0.8 refuses most experimental parts. A few stand in objects where 0.7.6 accepts anything, such as `computeClass`. 0.8 accepts them there and gives them no meaning. The [advice](#_4-read-the-advice) `experimental-part` names them.
 
@@ -235,7 +243,7 @@ Three things to know about the reference implementation in the previews:
 
 - It compares the columns of the source with the contract only when the engine is `duckdb`. With another engine, a new column is stored. When the contract asks for a stop, the run says that the columns were not checked.
 - With `duckdb` and without a `schemaPolicy`, it stores a new column. From the stable 0.8.0 on, it stops the run. To stop the run now, write `schemaPolicy: strict`.
-- With `duckdb` and a source of several CSV or Parquet files, it takes the columns from the first file. A column that is only in a later file is not stored, and the run does not say so. With `schemaPolicy: strict`, it stops the run only when the contract declares the column.
+- With `duckdb` and a source of several CSV or Parquet files, it sees a column that is only in a later file from version `0.60.0` on. Older versions can leave it out, and the run does not say so.
 
 Its [upgrade notes](https://agenticstiger.github.io/forge_docs/upgrading.html) name its known issues, version by version.
 
