@@ -32,11 +32,11 @@
             },
             "tags": {
               "$ref": "#/$defs/tags",
-              "description": "Environment-specific metadata tags."
+              "description": "The tags on the metadata in this environment."
             },
             "labels": {
               "$ref": "#/$defs/labels",
-              "description": "Environment-specific metadata labels."
+              "description": "The labels on the metadata in this environment."
             }
           }
         },

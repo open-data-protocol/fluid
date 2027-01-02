@@ -276,6 +276,10 @@
         "tags": {
           "$ref": "#/$defs/tags",
           "description": "Product-level tags on metadata for discovery and categorization."
+        },
+        "labels": {
+          "$ref": "#/$defs/labels",
+          "description": "Labels on the metadata, such as the cost center."
         }
       }
     },
