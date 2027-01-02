@@ -12,8 +12,8 @@
     "repository": "Agenticstiger/forge-cli",
     "schemaDir": "fluid_build/schemas",
     "previewSource": "fluid_build/_schema_versions.py",
-    "ref": "v0.59.0",
-    "commit": "36d6d5be892c2a65eed598d4b331b0e966e55b37"
+    "ref": "v0.60.0",
+    "commit": "ed87e7917c40d24aaad2b657a2b402ef2eb07f9f"
   },
   "latestStable": "0.7.7",
   "preview": [],
