@@ -1,5 +1,5 @@
 {
-  "$comment": "Advice for contracts that are valid. scripts/build_advice.py joins it with the names in register.json and gives it the way through the core to each place. A place is written as in the core. Each rule has a title, which is the id of the advice, and a description, which a tool shows instead of the message of its validator, because that message can repeat a secret.",
+  "$comment": "Advice for contracts that are valid. scripts/build_advice.py joins it with the names in register.json and gives it the way through the core to each place. A place is written as in the core. Each rule has a title, which is the id of the advice, and a description, which a tool shows instead of the message of its validator, because that message can repeat a secret. Under code are the ids and texts of the advice that needs code, because a JSON Schema cannot compare two places in a contract. conformance/environments.py has its rules.",
   "edition": 2,
   "places": {
     "/$defs/acquisitionCatalog/properties/register/items": { "kind": "dataCatalog" },
@@ -188,6 +188,11 @@
       "title": "share-out-of-range",
       "description": "For this type, threshold is a share of the rows: more than 0 and at most 1. Write 99 percent as 0.99. A limit for the values themselves is written in the validationRules of the column."
     }
+  },
+  "code": {
+    "lost-encryption": "The contract sets the encryption of this output. This binding names another platform, so that does not count here. What this platform does by default applies, and that can be no encryption. Name a key here or set it on the platform, or write encryption: { kms: none } when the default is enough.",
+    "lost-governance": "The contract has grants, tags or a row filter for this output, in governance. This binding names another platform, so none of them counts here. A rule that is meant for every platform belongs in the policy of the output. When nothing is missing here, write governance: {}.",
+    "lost-principals": "In the contract, a principal of this output has an empty list, so nothing is granted to it. This binding names another platform, so that does not count here. The principal is used as it is written, and it can get access. Write principals here, with each principal of this output. An empty list means the same here."
   },
   "$defs": {
     "noSecret": {

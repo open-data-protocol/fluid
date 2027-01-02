@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2025 The FLUID Authors
 // SPDX-License-Identifier: Apache-2.0
 
-// The contract for one environment, by the rule of FLUID 0.8, in JavaScript.
-// environments.py says what the rule is. Both give the same result for every case.
+// The contract for one environment, by the rule of FLUID 0.8, and the advice about it, in
+// JavaScript. environments.py says what they are. Both give the same result for every case.
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
 
@@ -31,4 +31,30 @@ export function applied(contract, name) {
   const result = changed(base, change)
   if (!outputs.size) return result
   return { ...result, exposes: result.exposes.map((output) => changedOutput(output, outputs.get(output.exposeId) ?? {})) }
+}
+
+const isFilled = (value) => Object.keys(value ?? {}).length > 0
+
+// The members of a binding that protect the data. One that limits nothing does not count.
+function protection({ encryption, governance, principals }) {
+  const found = []
+  if (encryption && encryption.kms !== 'none') found.push('encryption')
+  const lake = governance?.lakeFormation ?? {}
+  if (['grants', 'tags', 'rowFilter'].some((part) => isFilled(lake[part]))) found.push('governance')
+  if (Object.values(principals ?? {}).some((one) => one.length === 0)) found.push('principals')
+  return found
+}
+
+export function lost(contract) {
+  const bindings = new Map(contract.exposes.map((output) => [output.exposeId, output.binding]))
+  return Object.entries(contract.environments ?? {}).flatMap(([name, { exposes = [] }]) => {
+    const where = `/environments/${name.replaceAll('~', '~0').replaceAll('/', '~1')}`
+    return exposes.flatMap(({ exposeId, binding }, i) => {
+      const old = bindings.get(exposeId)
+      // On the machine where the tool runs, a key or a principal has no use.
+      if (!old || !binding || [old.platform, 'local'].includes(binding.platform)) return []
+      const gone = protection(old).filter((member) => !(member in binding))
+      return gone.map((member) => ({ pointer: `${where}/exposes/${i}/binding`, id: `lost-${member}` }))
+    })
+  })
 }

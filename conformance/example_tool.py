@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from consistency import SINCE, problems
+from environments import lost
 from jsonschema import Draft202012Validator, ValidationError
 
 # How large a contract can be, in characters, with each alias of YAML written out. A few lines
@@ -125,9 +126,12 @@ def check(contract: Any, schemas: Path) -> Tuple[List[str], List[str]]:
     file = known[version].parent / "advice.json"
     if not file.is_file():
         return [], ["not checked, because there is no advice.json beside the schema"]
-    found = Draft202012Validator(json.loads(file.read_text(encoding="utf-8"))).iter_errors(contract)
+    advice = json.loads(file.read_text(encoding="utf-8"))
+    found = Draft202012Validator(advice).iter_errors(contract)
     # Only a failed rule with a description is advice. The others are parts of one.
     rules = [(place(error.absolute_path), error.schema) for error in found if isinstance(error.schema, dict) and error.schema.get("description")]
+    # Some advice needs code. It is for this version when the file has a text for its id.
+    rules += [(place(one["pointer"].split("/")[1:]), advice["$defs"][one["id"]]) for one in lost(contract) if one["id"] in advice["$defs"]]
     return [], sorted(f"{at}: {one['title']}. {one['description']}" for at, one in rules)
 
 
